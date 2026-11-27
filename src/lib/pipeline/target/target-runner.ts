@@ -81,6 +81,7 @@ export const TARGET_PATH_POLICY: GatePolicy = {
 /** How many files to probe (fetch + scan) for findings per run. */
 const MAX_PROBES = 6;
 const MAX_FINDING_SUMMARY_ITEMS = 8;
+const KINDS_TO_SHOW_IN_SUMMARY = 3;
 
 export interface TargetRunResult {
   /** false = config/infrastructure failure (not a gate rejection). */
@@ -103,7 +104,7 @@ export interface TargetRunResult {
   log: string[];
 }
 
-function kindSummary(findings: TargetFinding[], max = 3): string {
+function kindSummary(findings: TargetFinding[], max = KINDS_TO_SHOW_IN_SUMMARY): string {
   if (findings.length === 0) {
     return "";
   }
