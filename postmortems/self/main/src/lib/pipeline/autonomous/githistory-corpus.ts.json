@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/autonomous/githistory-corpus.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "OTHER",
+  "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/autonomous/githistory-corpus.test.ts — \nsrc/lib/pipeline/autonomous/githistory-corpus.test.ts:\n28 | describe(\"githistory-corpus\", () => {\n29 |   test(\"getCorpusStatus loads the real corpus with a coherent shape\", () => {\n30 |     const s =",
+  "evidence": "1 test file(s) checked. The refactor broke existing behavior.",
+  "constraints": "The previous refactor of src/lib/pipeline/autonomous/githistory-corpus.ts broke existing tests. Do not change observable behavior.",
+  "attempts": 1,
+  "parentHash": "7b64f5c54378e6f6bb0aabab6667f006bb70df2dcde80c6def8dadaf24b6e83a",
+  "hash": "c7eb78a7a95ede2a4e9f7e31dc7d830e0f26110fd56bb188bf526dce3a20e6da",
+  "lastAttemptAt": "2026-11-27T16:35:16.132Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-27T16:35:16.132Z",
+  "updatedAt": "2026-11-27T16:35:16.132Z",
+  "schema": 2
+}

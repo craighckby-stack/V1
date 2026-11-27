@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/autonomous/self-enhance-loop.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "REVIEW_REJECTED",
+  "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The Security Reviewer endorses the input validation as a necessary safety measure, but the Architecture Reviewer correctly identifies this as low-value churn given the function's implied contract. Since the change does not advance design or performance goals, and adding defensive checks on assumed required inputs is low-value churn, the change should be rejected in its current form. The developer should either remove the validation if the contract is guaranteed, or refactor the calling context to ensure valid inputs, rather than adding boilerplate checks here.",
+  "evidence": "Change summary: ## Changes\n- Added input validation to ensure `testContent` and `testPath` are non-empty strings, preventing potential crashes from regex execution or path resolution on invalid input.\n- Improved performance by pre-calculating the directory name of `testPath` once, instead of calling `dirname(testPath)` inside the loop condition check, although the original structure was already efficient enough for this specific logic. The primary fix is input validation.",
+  "constraints": "The previous refactor of src/lib/pipeline/autonomous/self-enhance-loop.ts was rejected by the debate tribunal (REQUIRES_REWRITE). Address the review feedback before retrying.",
+  "attempts": 1,
+  "parentHash": "90971d1509e32bbc9eae6bd94dd5124d1e944ae05cd9f9371d5b60a126871d38",
+  "hash": "7b64f5c54378e6f6bb0aabab6667f006bb70df2dcde80c6def8dadaf24b6e83a",
+  "lastAttemptAt": "2026-11-27T16:34:43.322Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-27T16:34:43.323Z",
+  "updatedAt": "2026-11-27T16:34:43.323Z",
+  "schema": 2
+}
