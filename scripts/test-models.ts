@@ -18,7 +18,7 @@ async function tryModel(model: string) {
     const content = r?.choices?.[0]?.message?.content;
     const c = content ?? "(no content)";
     
-    console.log(`  ${model}: OK -> ${String(c).slice(0,60)}`);
+    console.log(`  ${model}: OK -> ${c.slice(0,60)}`);
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : String(e);
     // Added model context to the failure log for better debugging

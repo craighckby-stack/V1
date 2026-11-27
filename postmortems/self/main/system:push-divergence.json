@@ -8,12 +8,12 @@
   "symptom": "Push to main rejected: remote has commits local doesn't (divergence)",
   "evidence": "git push stderr: To https://github.com/craighckby-stack/V2-Loop.git\n ! [rejected]          HEAD -> main (non-fast-forward)\nerror: failed to push some refs to 'https://github.com/craighckby-stack/V2-Loop.git'\nhint: Updates were rejected because the tip of your current branch is behind\nhint: its remote counterpart. If",
   "constraints": "The remote branch diverged from local history. Never auto-discard remote content: inspect origin/main and reconcile deliberately (rebase or merge) before pushing again.",
-  "attempts": 39,
+  "attempts": 38,
   "parentHash": "06c8bef53e17977b194385db4c2bab6c67cda65073b3f6059771eb8899e37104",
-  "hash": "3b20d87bbc090502d6ab78eddbe0877aea9802a19e252f0ac9d056d74f9bd86b",
-  "lastAttemptAt": "2026-11-27T16:15:08.456Z",
+  "hash": "7cac01544a695e384293353e7ce3b4fa1ab981f24a690f9bc1e2f147234c9cb9",
+  "lastAttemptAt": "2026-11-27T16:30:38.368Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.534Z",
-  "updatedAt": "2026-11-27T16:15:08.456Z",
+  "updatedAt": "2026-11-27T16:30:38.368Z",
   "schema": 2
 }
