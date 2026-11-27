@@ -23,10 +23,14 @@ export const runtime = "nodejs";
  *   postmortem    — every scar for the file (failure type, symptom,
  *                    status, attempts, source label).
  *   pipelineRun   — every gauntlet run (manual/auto) on the file.
- *   lesson        — active distilled rules (the aggregate the file's
- *                    postmortems feed into; shown for context, not a
- *                    per-file FK — lessons are distilled from ALL
- *                    autonomous postmortems, not per-file).
+ *
+ *   LESSONS ARE NOT TIMELINE ENTRIES (operator, 2026-11-27): lessons are
+ *   distilled from ALL autonomous postmortems — they have no per-file
+ *   relationship. An earlier revision pushed up to 20 active lessons into
+ *   EVERY file's timeline, crowding the 200-entry cap with entries that
+ *   are not this file's story and breaking the empty-case contract (a
+ *   file with no history must return an empty timeline). Lessons now
+ *   surface only as the summary's activeLessons count (context).
  *
  * Actor classification on the timeline:
  *   operator — git commits not from the loop; the human in the loop.
@@ -47,7 +51,7 @@ export const runtime = "nodejs";
 interface TimelineEntry {
   at: string; // ISO timestamp (sortable)
   atMs: number; // epoch ms for sorting
-  kind: "git-commit" | "mutation" | "postmortem" | "pipeline-run" | "lesson";
+  kind: "git-commit" | "mutation" | "postmortem" | "pipeline-run";
   actor: "operator" | "loop" | "system" | "manual" | "auto";
   /** A short human-readable headline. */
   title: string;
@@ -271,25 +275,9 @@ export async function GET(req: Request) {
       });
     }
 
-    // Lessons (active distilled rules — context, not per-file).
-    for (const l of lessonsResult as Array<{
-      id: string; content: string; kind: string; sourceType: string; sourceCount: number; createdAt: Date;
-    }>) {
-      entries.push({
-        at: l.createdAt.toISOString(),
-        atMs: l.createdAt.getTime(),
-        kind: "lesson",
-        actor: "loop",
-        title: `${l.kind} lesson (${l.sourceType}, ${l.sourceCount} scars) — ${l.content.slice(0, 100)}`,
-        details: {
-          id: l.id,
-          kind: l.kind,
-          sourceType: l.sourceType,
-          sourceCount: l.sourceCount,
-          content: l.content.slice(0, 200),
-        },
-      });
-    }
+    // Lessons are summary-only context (see the file header note): the
+    // count surfaces in summary.activeLessons; they never become timeline
+    // entries because they have no per-file relationship.
 
     // Sort newest-first; cap at 200.
     entries.sort((a, b) => b.atMs - a.atMs);

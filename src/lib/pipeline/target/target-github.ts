@@ -389,7 +389,8 @@ function lcsDiff(a: string[], b: string[]): DiffOp[] {
   // Check if the required DP table size (M+1)*(N+1) exceeds a safe allocation limit (e.g., 10M elements for Int32Array).
   const m = a.length;
   const n = b.length;
-  if ((m + 1) * (n + 1) > 10_000_000) {
+  const MAX_DP_TABLE_SIZE = 10_000_000;
+  if ((m + 1) * (n + 1) > MAX_DP_TABLE_SIZE) {
     return [
       ...a.map((t) => ({ op: "-" as const, text: t })),
       ...b.map((t) => ({ op: "+" as const, text: t })),

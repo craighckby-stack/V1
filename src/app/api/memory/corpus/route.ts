@@ -5,15 +5,26 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const MAX_MATCHED_TERMS = 5;
-const SEARCH_TIMEOUT_MS = 5000;
+const MAX_SAMPLE_HITS = 3;
 
 /**
- * GET /api/memory/corpus
+ * Demo keyword used when the caller supplies none. The `memory` console
+ * command fetches this route bare (no keyword) and renders the sample
+ * prior-art search — the demo term must produce a meaningful sample against
+ * whatever era the corpus is in (agent-loop engine roles are the archive's
+ * dominant vocabulary). (Regression note, operator 2026-11-27: a loop
+ * self-enhancement made `keyword` REQUIRED, which 400'd the bare console
+ * fetch and broke the `memory` command — the parameter is optional again.)
+ */
+const DEFAULT_DEMO_KEYWORD = "orchestrator agent loop";
+
+/**
+ * GET /api/memory/corpus[?keyword=...]
  *
  * Operator-facing view of the GitHistory-Sync corpus (the three
- * memory/commit-history.*.json archive files the operator's sibling
- * project keeps in sync). Read-only, no LLM, no DB — a pure file read
- * through the corpus module's lazy loader:
+ * memory/commit-history.*.json archive files the fleet harvester keeps
+ * in sync). Read-only, no LLM, no DB — a pure file read through the
+ * corpus module's mtime-checked live loader:
  *
  *   - status: loaded flag + engine/failed/successful/repo counts +
  *     the archive's generatedAt
@@ -21,77 +32,37 @@ const SEARCH_TIMEOUT_MS = 5000;
  *     appends to its history digest (so the operator can audit what
  *     evidence the distiller sees, including the honest CI-pending
  *     split of the "failed" bucket)
- *   - sampleHits: what searchEngines returns for a demo keyword, so
- *     the prior-art retrieval is visible without running a cycle
+ *   - sampleHits: what searchEngines returns for the keyword (the demo
+ *     term when none is given), so the prior-art retrieval is visible
+ *     without running a cycle
+ *
+ * All three reads are synchronous (local file reads through the corpus
+ * module's cache) — there is nothing here to race a timeout against.
  */
 export async function GET(request: Request) {
-  // Extract and validate keyword from query parameters first
-  const { searchParams } = new URL(request.url);
-  const keyword = searchParams.get("keyword");
-  
-  if (typeof keyword !== "string" || keyword.trim() === "") {
-    return NextResponse.json(
-      { ok: false, error: "Missing or empty 'keyword' query parameter. Please provide a valid 'keyword'." },
-      { status: 400 }
-    );
-  }
-  
   try {
-    // Run status and digest in parallel with the search operation
-    const [status, digest, searchResult] = await Promise.all([
-      getCorpusStatus(),
-      getFleetDigest(),
-      Promise.race([
-        searchEngines(keyword, 3),
-        new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error("Search operation timed out after 5000ms.")), SEARCH_TIMEOUT_MS)
-        )
-      ])
-    ]);
-      
-    // Validate search results before mapping
-    if (!Array.isArray(searchResult)) {
-      // This handles cases where searchEngines resolves successfully but returns non-array data
-      throw new Error(`Search returned invalid data format: expected array, got ${typeof searchResult}.`);
-    }
-    
-    // Optimization: If no results, return immediately without mapping overhead
-    if (searchResult.length === 0) {
-        return NextResponse.json({ ok: true, status, digest, sampleHits: [] });
-    }
+    const { searchParams } = new URL(request.url);
+    const rawKeyword = searchParams.get("keyword");
+    const keyword =
+      typeof rawKeyword === "string" && rawKeyword.trim() !== ""
+        ? rawKeyword.trim()
+        : DEFAULT_DEMO_KEYWORD;
 
-    // Map results only after successful retrieval
-    const mappedSample = searchResult.map((h: { engine: { id: string; role: string }; score: number; matchedTerms: string[] }) => {
-      if (!h.engine || typeof h.engine.id !== "string" || typeof h.engine.role !== "string" || 
-          typeof h.score !== "number" || !Array.isArray(h.matchedTerms)) {
-        throw new Error("Invalid search result item format detected in corpus data: missing required fields.");
-      }
-      
-      return {
-        id: h.engine.id,
-        role: h.engine.role,
-        score: Number(h.score.toFixed(2)),
-        matched: h.matchedTerms.slice(0, MAX_MATCHED_TERMS),
-      };
-    });
-    
-    return NextResponse.json({ ok: true, status, digest, sampleHits: mappedSample });
+    const status = getCorpusStatus();
+    const digest = getFleetDigest();
+    const hits = searchEngines(keyword, MAX_SAMPLE_HITS);
+
+    const sampleHits = hits.map((h) => ({
+      id: h.engine.id,
+      role: h.engine.role,
+      score: Number(h.score.toFixed(2)),
+      matched: h.matchedTerms.slice(0, MAX_MATCHED_TERMS),
+    }));
+
+    return NextResponse.json({ ok: true, keyword, status, digest, sampleHits });
   } catch (e) {
     const error = e instanceof Error ? e : new Error("Unknown corpus read failure during request processing.");
-    
-    // Determine status code based on error context
-    if (error.message === "Search operation timed out after 5000ms.") {
-        return NextResponse.json(
-          { ok: false, error: "Search operation timed out." },
-          { status: 504 }
-        );
-    }
-    
-    // For all other errors (validation, data format, internal library errors), return 500
-    // Provide a more actionable internal error message context for debugging, while keeping client response generic.
     console.error("Corpus API Error:", error.message, error.stack);
-    
-    // Since input validation (400) is handled before the try block, any error reaching here is internal (500).
     return NextResponse.json(
       { ok: false, error: "Internal server error while accessing corpus data." },
       { status: 500 }
