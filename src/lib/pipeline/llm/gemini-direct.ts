@@ -270,18 +270,16 @@ interface GeminiConfig {
  *  create a row without a Gemini key — this guard treats that case as
  *  "not configured" so the Gemini leg short-circuits cleanly). */
 export async function getGeminiConfig(): Promise<GeminiConfig | null> {
-  const row = await db.llmConfig.findUnique({ where: { id: SINGLETON_ID } }).catch((err: unknown) => {
-    // A transient DB error here used to collapse to `null` and read as
-    // "not configured" — silently disabling the Gemini leg with no log
-    // line. Surface it so an operator can tell a DB hiccup apart from
-    // a genuinely unconfigured key. (We still return null, not throw —
-    // the Gemini leg short-circuits cleanly and the Z.AI chain serves.)
+  try {
+    const row = await db.llmConfig.findUnique({ where: { id: SINGLETON_ID } });
+    if (!row) return null;
+    if (!row.geminiApiKey) return null;
+    return { apiKey: row.geminiApiKey, model: row.geminiModel };
+  } catch (err: unknown) {
+    // Surface DB read failure so operators can distinguish from genuinely unconfigured keys.
     console.error("[gemini] getGeminiConfig: DB read failed — treating as not-configured:", err instanceof Error ? err.message : String(err));
     return null;
-  });
-  if (!row) return null;
-  if (!row.geminiApiKey) return null;
-  return { apiKey: row.geminiApiKey, model: row.geminiModel };
+  }
 }
 
 /** Public view (key never included) — for the UI status indicator. */
