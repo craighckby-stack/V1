@@ -238,8 +238,7 @@ export async function ingestAutoFork(
   // Resolve the branch: explicit → default branch.
   let branch = seed.branch ?? "";
   if (!branch) {
-    // Run default branch fetch in parallel with other initial setup if possible, 
-    // but here we must await it before tree fetching.
+    // Run default branch fetch.
     branch = (await getRepoDefaultBranch(seed.repo, token)) ?? "main";
   }
 
@@ -311,7 +310,9 @@ export async function ingestAutoFork(
     result.filesIngested++;
 
     // Update the manifest with the blob sha.
-    const blobSha = treeRes.tree.files.find((f) => f.path === candidate.path)?.sha ?? fileRes.file.blobSha;
+    const treeFile = treeRes.tree.files.find((f) => f.path === candidate.path);
+    const blobSha = treeFile?.sha ?? fileRes.file.blobSha;
+    
     manifest[fileKey] = {
       blobSha,
       ingestedAt: new Date().toISOString(),
