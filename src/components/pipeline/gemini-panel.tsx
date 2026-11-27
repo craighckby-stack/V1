@@ -248,7 +248,9 @@ export function GeminiPanel({ open, onClose }: Props) {
         const [errorText] = await Promise.all([rb.text()]);
         throw new Error(`HTTP error! Status: ${rb.status}. Response body snippet: ${errorText.substring(0, 100)}`);
       }
-      const [rbData] = await Promise.all([rb.json()]);
+      
+      // Run JSON parsing concurrently with other potential reads if needed, but here we just await JSON
+      const rbData = await rb.json();
       
       if (!rbData) {
           throw new Error("API returned a successful status but no parsable JSON body.");

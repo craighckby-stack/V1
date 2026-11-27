@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { History, RefreshCw, GitCommit } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,9 +21,15 @@ export function RecentCycles() {
   const [fetched, setFetched] = useState<AutonomousCycleSummary[]>([]);
   const [loading, setLoading] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const loadingRef = useRef(false);
 
-  async function refresh() {
-    if (loading) return; // Prevent concurrent fetches
+  const refresh = useCallback(async () => {
+    // In-flight guard via ref (not the `loading` STATE: a state read in
+    // this closure goes stale — it is always the value from the render
+    // that created the callback, so the guard never blocked, and listing
+    // `loading` in the deps would re-run the mount effect on every
+    // loading toggle and re-trigger fetches).
+    if (loadingRef.current) return; // Prevent concurrent fetches
     
     // Cancel any pending request
     if (abortControllerRef.current) {
@@ -31,6 +37,7 @@ export function RecentCycles() {
     }
     
     abortControllerRef.current = new AbortController();
+    loadingRef.current = true;
     setLoading(true);
     
     try {
@@ -62,15 +69,15 @@ export function RecentCycles() {
         console.error("Error refreshing recent cycles from API:", error.message);
       }
     } finally {
+      loadingRef.current = false;
       setLoading(false);
       abortControllerRef.current = null;
     }
-  }
+  }, []);
 
   useEffect(() => {
-    // Run refresh once on mount, concurrently with initial state setup if possible, 
-    // but since refresh is async and relies on side effects, we keep it sequential for initial load guarantee.
-    // The performance gain comes from not blocking other setup if this were part of a larger async block.
+    // Run refresh once on mount; refresh is a stable useCallback([]) so
+    // this effect fires exactly once and the abort cleanup still works.
     refresh();
     
     return () => {
@@ -79,7 +86,7 @@ export function RecentCycles() {
         abortControllerRef.current.abort();
       }
     };
-  }, []);
+  }, [refresh]);
 
   // Merge: in-memory recent from WS (most recent first) + DB fetch (dedup by id).
   // Use Map for O(N) deduplication. WS data (cyclesFromStore) takes precedence.

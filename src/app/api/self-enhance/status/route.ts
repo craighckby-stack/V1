@@ -4,6 +4,7 @@ import { llmGateInfo } from "@/lib/pipeline/llm/agent-llm";
 import { getLessonOutcomes } from "@/lib/pipeline/autonomous/lesson-store";
 import { getHealthTrend } from "@/lib/pipeline/autonomous/health-metrics";
 import { readMutationFreezeState } from "@/lib/pipeline/autonomous/mutation-freeze";
+import { readUnrestrictedFilesState, unrestrictedFilesNotice } from "@/lib/pipeline/autonomous/unrestricted-files";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -52,12 +53,18 @@ export async function GET() {
   // even when the mutation machinery is fully stood down.
   const freezeState = readMutationFreezeState();
   const mutationFrozen = freezeState?.frozen === true;
+  // Operator unrestricted-files mode — read from the shared wipe-proof file
+  // SERVER-SIDE for the same reason as the freeze: the mode must be visible
+  // on the dashboard even when the worker is down, and an older worker
+  // binary may not report the field itself.
+  const unrestrictedState = readUnrestrictedFilesState();
+  const filesUnrestricted = unrestrictedState?.enabled === true;
   if (r?.ok && r.data) {
     // Cripple-check F8: surface worker reachability explicitly. Without
     // this flag, "loop stopped" and "worker process dead/respawning"
     // were indistinguishable to the UI — both rendered the same idle
     // panel while the actual cause was invisible.
-    return NextResponse.json({ ...r.data, mutationFrozen, freezeState: mutationFrozen ? freezeState : null, workerReachable: true, lessonOutcomes, healthTrend });
+    return NextResponse.json({ ...r.data, mutationFrozen, freezeState: mutationFrozen ? freezeState : null, workerReachable: true, lessonOutcomes, healthTrend, filesUnrestricted, unrestrictedState: filesUnrestricted ? unrestrictedState : null, unrestrictedNotice: filesUnrestricted ? unrestrictedFilesNotice() : null });
   }
 
   // Worker down — self-heal in the background (never block the poll; the
@@ -78,6 +85,11 @@ export async function GET() {
     // down: the lock lives in the shared file tier, not the worker.
     mutationFrozen,
     freezeState: mutationFrozen ? freezeState : null,
+    // Operator unrestricted-files mode — honest even (especially) with the
+    // worker down: the mode lives in the shared file tier, not the worker.
+    filesUnrestricted,
+    unrestrictedState: filesUnrestricted ? unrestrictedState : null,
+    unrestrictedNotice: filesUnrestricted ? unrestrictedFilesNotice() : null,
     // Shape parity with the worker's /status payload — null when the worker
     // (which owns the retention cache) is down, so the dashboard's branch
     // counter renders "unknown" rather than undefined.

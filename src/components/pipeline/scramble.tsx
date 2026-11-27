@@ -54,19 +54,19 @@ export function Scramble({ text, start, ms, className }: { text: string; start: 
 
       const newOut = solvedPrefix + scrambledTail;
       
-      // Only update state if the content has actually changed to avoid redundant re-renders
-      if (newOut !== out) {
-        setOut(newOut);
-      }
+      // Only update state if the content has actually changed to avoid
+      // redundant re-renders. Functional update: reads the CURRENT state
+      // instead of the effect closure's `out`, so the effect deps stay
+      // [start, text, ms] (adding `out` would re-arm the rAF on every
+      // frame, resetting t0 and freezing the animation mid-solve).
+      setOut((prev) => (newOut !== prev ? newOut : prev));
 
       if (p < 1) {
         raf = requestAnimationFrame(tick);
       } else {
         // Ensure final state is exactly 'text' when animation completes, 
         // preventing potential floating point inaccuracies from leaving a partial scramble.
-        if (out !== text) { // Performance optimization: only set if different
-            setOut(text);
-        }
+        setOut((prev) => (prev === text ? prev : text));
       }
     };
 
@@ -76,7 +76,9 @@ export function Scramble({ text, start, ms, className }: { text: string; start: 
         cancelAnimationFrame(raf);
       }
     };
-  }, [start, text, ms]); // Removed 'out' dependency
+  }, [start, text, ms]); // `out` is intentionally absent: state is read
+  // through functional updates inside the rAF tick (see setOut((prev) => …)),
+  // so no closure over `out` is needed here.
 
   if (text.length === 0) {
     return <span className={className}>{text}</span>;

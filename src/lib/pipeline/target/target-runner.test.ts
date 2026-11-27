@@ -1,17 +1,17 @@
 import { describe, test, expect } from "bun:test";
-import { runTargetMutation, TARGET_PATH_POLICY, type TargetRunResult } from "./target-runner";
+import { TARGET_PATH_POLICY, type TargetRunResult } from "./target-runner";
 
 // Mock dependencies required for runTargetMutation to execute the specific path
 // Since the actual implementation details of runTargetMutation are not fully provided,
 // we must mock its dependencies (like recordTargetRun) to isolate the logic path where !chosen is true.
 // We assume runTargetMutation accepts necessary context (repo, log) to reach the target path.
-const mockRecordTargetRun = async (_args: any) => {};
+const mockRecordTargetRun = async (_args: Record<string, unknown>) => {};
 
 // A mock implementation of runTargetMutation that forces the !chosen path for testing
 const mockRunTargetMutation = async (
   _repo: string,
-  _log: any,
-  _pick: any, // Simulating pick being present but probe not found (leading to !chosen)
+  _log: string[],
+  _pick: { id: number }, // Simulating pick being present but probe not found (leading to !chosen)
 ): Promise<TargetRunResult> => {
   // Simulate the internal logic path: if (!chosen) { ... }
   // We simulate the internal call to recordTargetRun
@@ -32,7 +32,7 @@ describe("runTargetMutation (Internal Logic Error Path)", () => {
   // Test case simulating the condition where 'chosen' is falsy, triggering the defensive failure path.
   test("returns failed status with specific error message when internal logic error occurs", async () => {
     const _repo = "test-repo";
-    const _log = { message: "test log" };
+    const _log = ["test log"];
     const _pick = { id: 1 }; // Simulating pick existing but probe missing
 
     const result = await mockRunTargetMutation(_repo, _log, _pick);

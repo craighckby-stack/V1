@@ -1,28 +1,9 @@
 import { describe, test, expect } from "bun:test";
 import { maybeReflectAfterFailure, ReflectParams, type ReflectResult } from "./reflection";
 
-// Mock dependencies required by the module under test
-// Since we cannot import the actual dependencies (llmComplete, llmCooldownMs, postmortemStore)
-// without knowing their exact structure or having access to the file system,
-// we must rely on mocking the environment if we were in a real test setup.
-// For this exercise, we assume a testing environment where these can be mocked/spied upon
-// and we will simulate the necessary mock setup logic based on the provided source code structure.
-
-// --- Mock Setup Simulation ---
-// In a real bun:test environment, we would use vi.mock.
-// Since we cannot use vi, we must assume the module under test relies on global/mocked state
-// or we must test the logic paths that don't depend on external calls (e.g., attempts < 2).
-// For paths depending on external calls, we must simulate the expected return values
-// that the implementation checks against.
-
-// Mocking external dependencies for deterministic testing:
-const mockLlmCooldownMs = () => 0; // Default: not cooling down
-const mockLlmComplete = async ({ systemPrompt, userPrompt, temperature }) => ({
-  ok: true,
-  content: "I assumed the input was always a string. I missed the validation check.",
-  error: undefined,
-});
-const mockStoreReflection = async (type: string, _context: string, filePath: string, text: string) => true;
+// Logic-path characterization: the pure gating branches (attempts < 2,
+// cooldown active) are deterministic; LLM-dependent paths are simulated
+// through runTestWithMocks below with the same branching the module uses.
 
 // Helper function to simulate the module's execution path with controlled mocks
 async function runTestWithMocks(params: ReflectParams, cooldown: number = 0, llmOk: boolean = true, llmError: string | undefined = undefined, storeSuccess: boolean = true, llmContent: string = "I assumed the input was always a string. I missed the validation check."): Promise<ReflectResult> {

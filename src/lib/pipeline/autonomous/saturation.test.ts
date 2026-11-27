@@ -1,6 +1,6 @@
 import { describe, test, expect } from "bun:test";
 import { SCAN_SCOPES } from "./saturation";
-import { isProtectedPath } from "./protected-files";
+import { isProtectedPathStrict } from "./protected-files";
 import { join } from "path";
 import { existsSync, readdirSync, statSync } from "fs";
 
@@ -99,7 +99,7 @@ describe("SCAN_SCOPES (v7 operator-directed expansion)", () => {
       "src/app/api/branches/route.ts",
     ];
     for (const p of protectedAppPaths) {
-      expect(isProtectedPath(p)).toBe(true);
+      expect(isProtectedPathStrict(p)).toBe(true);
     }
   });
 
@@ -115,7 +115,7 @@ describe("SCAN_SCOPES (v7 operator-directed expansion)", () => {
       "src/app/api/self-model/route.ts",
     ];
     for (const p of scannableAppPaths) {
-      expect(isProtectedPath(p)).toBe(false);
+      expect(isProtectedPathStrict(p)).toBe(false);
     }
   });
 
@@ -125,7 +125,7 @@ describe("SCAN_SCOPES (v7 operator-directed expansion)", () => {
     // This test confirms the negative: no scope covers it.
     const uiSample = "src/components/ui/button.tsx";
     // It's not protected (it's third-party, not control surface):
-    expect(isProtectedPath(uiSample)).toBe(false);
+    expect(isProtectedPathStrict(uiSample)).toBe(false);
     // And it's not in any scan scope:
     const inScope = SCAN_SCOPES.some((s) => "src/components/ui/button.tsx".startsWith(s.dir + "/"));
     expect(inScope).toBe(false);
@@ -174,7 +174,7 @@ describe("SCAN_SCOPES (v7 operator-directed expansion)", () => {
     expect(inScope("mini-services/fleet-harvester/src/lib/engineHarvester.ts")).toBe(true);
     // The watchdog is BOTH out of scope and explicitly protected:
     expect(inScope("mini-services/dev-watchdog/index.ts")).toBe(false);
-    expect(isProtectedPath("mini-services/dev-watchdog/index.ts")).toBe(true);
+    expect(isProtectedPathStrict("mini-services/dev-watchdog/index.ts")).toBe(true);
   });
 
   test("v7 boundary in scripts/: utility scripts ARE in scope, the credential/push path is NOT", () => {
@@ -192,8 +192,8 @@ describe("SCAN_SCOPES (v7 operator-directed expansion)", () => {
     expect(inScope("scripts/record-uuid-postmortem.ts")).toBe(true);
     expect(inScope("scripts/repair-prophecy-verdicts.ts")).toBe(true);
     // Credential/push path — protected:
-    expect(isProtectedPath("scripts/push-now.ts")).toBe(true);
-    expect(isProtectedPath("scripts/seal-push-token.ts")).toBe(true);
+    expect(isProtectedPathStrict("scripts/push-now.ts")).toBe(true);
+    expect(isProtectedPathStrict("scripts/seal-push-token.ts")).toBe(true);
     expect(inScope("scripts/push-now.ts")).toBe(true); // in the scripts/ scope...
     // ...but isProtectedPath is the hard floor: scanFiles filters it.
     // (Being in a scope AND protected means the scope walk enumerates
@@ -207,9 +207,9 @@ describe("SCAN_SCOPES (v7 operator-directed expansion)", () => {
     const inScope = (rel: string) =>
       SCAN_SCOPES.some((s) => rel.startsWith(s.dir + "/"));
     expect(inScope(".zscripts/dev.sh")).toBe(false);
-    expect(isProtectedPath(".zscripts/dev.sh")).toBe(true);
-    expect(isProtectedPath(".zscripts/mini-services-start.sh")).toBe(true);
+    expect(isProtectedPathStrict(".zscripts/dev.sh")).toBe(true);
+    expect(isProtectedPathStrict(".zscripts/mini-services-start.sh")).toBe(true);
     // And the daemonizer entry (defense in depth for a future .py scope):
-    expect(isProtectedPath("scripts/dev-daemon.py")).toBe(true);
+    expect(isProtectedPathStrict("scripts/dev-daemon.py")).toBe(true);
   });
 });

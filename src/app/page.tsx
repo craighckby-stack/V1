@@ -89,6 +89,14 @@ interface SelfEnhanceStatus {
   mutationFrozen?: boolean;
   /** When frozen: who locked it, when, and why (for the chip tooltip). */
   freezeState?: { at: string; by: string; reason?: string } | null;
+  /** Operator unrestricted-files mode — true while every PATH restriction
+   *  is lifted (protected files, prefixes, scaffolding all in scope;
+   *  content gates still enforce). Drives the UNRESTRICTED chip + the
+   *  [UNRESTRICTED]/[RESTRICT] header toggle. Optional for backward
+   *  compat with older payloads. */
+  filesUnrestricted?: boolean;
+  /** When unrestricted: who enabled it, when, and why (chip tooltip). */
+  unrestrictedState?: { at: string; by: string; reason?: string } | null;
 }
 
 interface PushTargetInfo {
@@ -993,6 +1001,69 @@ export default function Home() {
       emitOutput([`[FREEZE] Error: ${(e as Error).message}`]);
     } finally {
       setFreezeBusy(false);
+    }
+  }
+
+  /** Toggle the operator unrestricted-files mode from the header
+   *  [UNRESTRICTED]/[RESTRICT] button.
+   *
+   *  ENABLE (PIN required): lifting every path restriction is the
+   *  DANGEROUS direction — the protected set (runtime, gates, control
+   *  surface) and the scaffolding set (package.json, schema, Caddyfile)
+   *  all become in-scope. The PIN proves operator presence, same rule as
+   *  the freeze route's unlock. Content gates (evil tokens, secret scan,
+   *  AST, sandboxed tests, typecheck, debate) still enforce in every
+   *  mode — unrestricted FILES is not unrestricted CODE.
+   *
+   *  RESTORE (safe direction, no PIN): re-arms the full protection set
+   *  instantly in every process (wipe-proof tier, read live mid-cycle). */
+  const [unrestrictedBusy, setUnrestrictedBusy] = useState(false);
+  async function toggleUnrestricted() {
+    if (unrestrictedBusy) return;
+    const wantUnrestricted = !filesUnrestricted;
+    let pin: string | undefined;
+    let reason: string | undefined;
+    if (wantUnrestricted) {
+      pin =
+        window.prompt(
+          "Enable UNRESTRICTED FILES?\n\nEvery path restriction is lifted — protected files (runtime, gates, control surface, UI) and scaffolding (package.json, prisma schema, Caddyfile, tsconfig) all become mutation scope. Content gates (evil tokens, secret scan, AST, sandboxed tests, typecheck, debate) still enforce.\n\nOperator PIN required — lifting protections proves operator presence:"
+        ) ?? "";
+      if (!pin.trim()) {
+        emitOutput(["[UNRESTRICTED] Enable cancelled — no PIN entered. Restrictions stay active."]);
+        return;
+      }
+      reason =
+        window.prompt(
+          "Optional note for the unrestricted-mode record (why the restrictions are being lifted):"
+        ) ?? "";
+    }
+    setUnrestrictedBusy(true);
+    try {
+      const res = await fetch("/api/self-enhance/unrestricted", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          unrestricted: wantUnrestricted,
+          ...(pin ? { pin } : {}),
+          ...(reason && reason.trim() ? { reason: reason.trim() } : {}),
+        }),
+      });
+      const data = await res.json().catch(() => ({ ok: false, error: "non-JSON response" }));
+      const sres = await fetch("/api/self-enhance/status");
+      if (sres.ok) setStatus(await sres.json());
+      if (data.ok) {
+        emitOutput([
+          wantUnrestricted
+            ? `[UNRESTRICTED] ENGAGED — ${data.message ?? "every path restriction lifted; content gates still enforce"}`
+            : `[UNRESTRICTED] RESTORED — ${data.message ?? "full protection set active again"}`,
+        ]);
+      } else {
+        emitOutput([`[UNRESTRICTED] Refused — ${data.error ?? `HTTP ${res.status}`}`]);
+      }
+    } catch (e) {
+      emitOutput([`[UNRESTRICTED] Error: ${(e as Error).message}`]);
+    } finally {
+      setUnrestrictedBusy(false);
     }
   }
 
@@ -2624,6 +2695,10 @@ export default function Home() {
   // current state. Drives the header FROZEN chip, the [FREEZE]/[UNFREEZE]
   // control, and the [START] disabled state.
   const frozen = status?.mutationFrozen === true;
+  // Operator unrestricted-files mode — true while every PATH restriction is
+  // lifted. Drives the UNRESTRICTED chip + the [UNRESTRICTED]/[RESTRICT]
+  // control.
+  const filesUnrestricted = status?.filesUnrestricted === true;
 
   return (
     <div
@@ -2890,6 +2965,34 @@ export default function Home() {
               fallback, so an LLM key is NOT strictly required — but the tooltip
               guides the operator to add one for a second quota. This stops the
               "start a half-configured loop" scenario the operator flagged. */}
+          {/* Operator unrestricted-files chip — the "every path restriction
+              lifted" state. Red family (it IS the danger surface being
+              open) with the open-lock glyph so it reads as a STATE, not an
+              activity. The tooltip carries who/when/why from the tier. */}
+          {filesUnrestricted && (
+            <span
+              aria-label="Unrestricted files active — every path restriction lifted; content gates still enforce"
+              title={
+                status?.unrestrictedState
+                  ? `UNRESTRICTED FILES — enabled ${status.unrestrictedState.at.replace("T", " ").slice(0, 19)} UTC by ${status.unrestrictedState.by}${status.unrestrictedState.reason ? `: "${status.unrestrictedState.reason}"` : ""}. Every path restriction (protected files, prefixes, scaffolding) is lifted — all files in scope. Content gates (evil tokens, secret scan, AST, tests, typecheck, debate) still enforce. [RESTRICT] re-arms the full set, no PIN.`
+                  : "UNRESTRICTED FILES active — every path restriction lifted; content gates still enforce. [RESTRICT] re-arms the full set, no PIN."
+              }
+              style={{
+                color: "#f87171",
+                fontSize: "12px",
+                fontFamily: "inherit",
+                letterSpacing: "0.5px",
+                whiteSpace: "nowrap",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "4px",
+                cursor: "help",
+                animation: "loopPulse 2.4s ease-in-out infinite",
+              }}
+            >
+              ⊘ UNRESTRICTED
+            </span>
+          )}
           {/* [FREEZE] — the operator's "stop evolving, hold this state"
               lock. While unfrozen the button offers the lock (no PIN —
               locking down is the safe direction); while frozen it offers
@@ -2913,6 +3016,30 @@ export default function Home() {
             className={frozen ? "lbtn" : "lbtn lbtn--danger"}
           >
             [{freezeBusy ? "···" : frozen ? "UNFREEZE" : "FREEZE"}]
+          </button>
+          {/* [UNRESTRICTED]/[RESTRICT] — the operator's "unrestricted all
+              files" toggle. While restricted the button offers UNRESTRICTED
+              (operator PIN required — lifting every path restriction is the
+              dangerous direction and proves operator presence); while
+              unrestricted it offers RESTRICT (no PIN — re-arming protection is
+              the safe direction). Styled as danger-family while it ARMS the
+              open mode and standard while it releases one. */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleUnrestricted();
+            }}
+            disabled={unrestrictedBusy}
+            title={
+              filesUnrestricted
+                ? "RESTRICT — re-arm the full protection set (protected files, prefixes, scaffolding) instantly in every process. No PIN — restoring protection is the safe direction."
+                : "UNRESTRICTED — lift EVERY path restriction: protected files (runtime, gates, control surface, UI) and scaffolding (package.json, prisma schema, Caddyfile, tsconfig) all become mutation scope. Content gates (evil tokens, secret scan, AST, sandboxed tests, typecheck, debate) still enforce. Operator PIN required."
+            }
+            aria-label={filesUnrestricted ? "Restrict files — re-arm the full protection set" : "Unrestrict all files — lift every path restriction (operator PIN required)"}
+            className={filesUnrestricted ? "lbtn" : "lbtn lbtn--danger"}
+          >
+            [{unrestrictedBusy ? "···" : filesUnrestricted ? "RESTRICT" : "UNRESTRICTED"}]
           </button>
           <button
             type="button"

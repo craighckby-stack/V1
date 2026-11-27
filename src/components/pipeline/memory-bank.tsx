@@ -111,7 +111,9 @@ export function MemoryBank() {
     };
 
     fetchMemoryEntries();
-  }, [isMounted]);
+    // setEntries is a stable useState setter — listed for the
+    // exhaustive-deps contract; it never changes identity.
+  }, [isMounted, setEntries]);
 
   const validEntries = entries.filter(entry => {
     return entry && 

@@ -43,6 +43,7 @@
  */
 
 import { isProtectedPath as sharedIsProtectedPath } from "../autonomous/protected-files";
+import { isUnrestrictedFilesEnabled } from "../autonomous/unrestricted-files";
 import { stripComments } from "../autonomous/code-analysis";
 
 // ── SCAFFOLDING paths the loop must never mutate ──────────────────────
@@ -99,6 +100,14 @@ const SCAFFOLDING_BASENAMES = new Set(
  *  (single source of truth) + the scaffolding rules that only apply to
  *  this path. */
 function isProtectedPath(filePath: string): boolean {
+  // OPERATOR UNRESTRICTED MODE (2026-11-27): the shared predicate above
+  // already honors the toggle; this wrapper adds the SCAFFOLDING layer,
+  // which is lifted by the same operator switch — "unrestricted all
+  // files" means the path layers (shared + scaffolding + basename) all
+  // stand down. The CONTENT layers of this guard (HARD_EVIL_TOKENS,
+  // empty-content, convergent-move) are NOT path restrictions and keep
+  // enforcing in every mode.
+  if (isUnrestrictedFilesEnabled()) return false;
   if (sharedIsProtectedPath(filePath)) return true;
   if (SCAFFOLDING_PROTECTED_PATHS.has(filePath)) return true;
   const base = filePath.split("/").pop()!;

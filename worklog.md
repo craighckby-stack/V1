@@ -2029,3 +2029,135 @@ Left for later (deliberate): workspace-clone mode (Level 2) to enable
 typecheck + the target's own tests as gates; loop-integrated autonomous
 target cycling (Level 1 is operator-triggered by design — dead-man's
 switch semantics stay simple); a CONFIG-modal field for the target repo.
+
+## 2026-11-27 — Corpus staleness closure + full-suite regression sweep (analyze everything, fix everything)
+
+The stale→live corpus work closed out, then a full-repo regression sweep
+(743 tests, lint, tsc, live routes, Agent Browser) surfaced and fixed five
+defects the loop's own unattended mutations had introduced into pinned
+consumer contracts:
+
+1. CORPUS ROUTE KEYWORD REGRESSION (broke the `memory` console command):
+   a self-enhancement made `?keyword=` REQUIRED on /api/memory/corpus —
+   but page.tsx's `memory` command fetches it bare. Every `memory` run
+   400'd ("Corpus read failed: Missing or empty 'keyword'..."). Keyword is
+   now OPTIONAL with the demo default 'orchestrator agent loop' (matching
+   the route test's documented contract), the fake 5s Promise.race
+   timeout theater around a synchronous search is gone, and the response
+   echoes the keyword it used.
+
+2. PROVENANCE TIMELINE POLLUTION (broke the pinned empty-case): the
+   route pushed up to 20 GLOBAL active lessons into EVERY file's per-file
+   timeline — entries with no relationship to the file, crowding the
+   200-entry cap. For test/file.ts (no history): total=2, timeline=2 —
+   the pinned test expected 0/0. Lessons are now summary-only context
+   (summary.activeLessons stays for the provenance command's render).
+
+3. HARVESTER parseSources: the URL regex lacked "." so
+   https://github.com/vercel/next.js.git fell into a raw path-split
+   fallback producing garbage targets (owner "https:") and breaking dedup
+   vs the plain slug (4 entries instead of 3). Rewritten: strip URL
+   prefix → strip trailing slash/.git → split owner[/repo]. 
+
+4. HARVESTER validateDestination: the repo regex lost its \/ separator
+   between the two character classes, so EVERY owner/repo slug —
+   including the example the error message itself printed — was rejected.
+   Separator restored; the malformed error message (unbalanced quote)
+   fixed too.
+
+5. HARVESTER reconcileDualVerdicts accepted only consensus/specialist
+   and THREW on the valid AiStrategy values gemini_only/nvidia_only —
+   the single-LLM modes the headless harvester itself runs. Full domain
+   accepted. Plus fetchWithTimeout: message restored to the pinned
+   "Request timed out" contract and the duration honestly reported in ms
+   (the old `${Math.round(ms/1000)}s` rendered a 50ms timeout as "0s").
+
+LINT DEBT CLEARED (62 errors + 6 warnings → 0): dead mock-simulation
+scaffolds removed from 7 test files (cli, formatter, reflection,
+section-mutation, nvidia-direct, target-runner, autofork-ingester);
+`any`s replaced with precise types; 6 component warnings each hid a
+real stale-closure bug — recent-cycles/oracle-task-feed-panel's
+in-flight guards read STATE inside stale closures (never blocked);
+fixed with refs + useCallback; scramble's rAF tick now uses functional
+setOut (adding `out` to deps would have re-armed rAF per frame and
+frozen the animation); nvidia-panel comma-expression → plain void call;
+postmortem-panel dropped the unnecessary `postmortems` dep; memory-bank
+lists the stable setEntries setter.
+
+Verified (twice — the second run after the live loop committed 3 more
+mutations mid-verification): 743/743 tests pass, eslint 0 problems,
+tsc clean (root + harvester). LIVE: /api/memory/corpus bare → fresh
+corpus (123 engines, 8462 successful, 234 failed, 26 repos, generated
+2026-11-27T06:52Z — the mtime-checked live cache picks up the 07:01
+harvest without restart); provenance test/file.ts → 0/0 with
+activeLessons:2 context. AGENT BROWSER: boot splash → Enter → `memory`
+renders the full corpus block + prior-art sample; `provenance
+githistory-corpus.ts` → 4 events (operator:1 loop:3, lessons:2 summary
+only); zero browser console/page errors; fixed bottom status bar pinned
+at both desktop and mobile widths.
+
+NOTE: mid-verification the loop's push-failure circuit breaker raised
+SAFE-MODE (5 consecutive push failures — no valid GitHub push token in
+this sandbox). That halt is the designed protection working; it needs
+operator clearance via the Duress panel after resolving git credentials.
+
+## 2026-11-27 — Connection sweep + the UNRESTRICTED FILES operator toggle
+
+CONNECTION CHECK (all verified live): main app :3000 (healthz, mutation
+gate configured), loop-ws :3003 (nextJsReachable, cachedStateReady),
+loop-worker :3004 (process alive; loop paused — SAFE-MODE from the push-
+failure circuit breaker, 5 consecutive failed GitHub pushes = no valid
+push token in this sandbox; operator-clearable via the Duress panel),
+fleet-harvester :3010 (z-ai cortex), fresh corpus (123 engines / 8462
+successful / 26 repos, generated 06:52Z) served through the live
+mtime-checked cache, DB-backed status/lesson/health routes all 200.
+
+NEW FEATURE — "unrestricted all files" toggle, cloned from the mutation-
+freeze architecture (the established operator-switch pattern), with the
+PIN direction inverted to match the danger direction:
+
+- unrestricted-files.ts (in PROTECTED_FILES): the wipe-proof tier
+  .git/info/loop-unrestricted-files.json — never committed, survives
+  restarts/rollbacks, read LIVE (sync, every check) by guards in BOTH
+  the server and the worker, so the toggle lands instantly mid-cycle.
+  Fail-RESTRICTED on read (absent/torn/malformed = normal protected
+  behavior); test-origin writes refused.
+- protected-files.ts: isProtectedPath is now mode-aware (unrestricted
+  ON → false for every path); new isProtectedPathStrict keeps the
+  static list check for INTEGRITY consumers (the red-team probe + the
+  saturation pins) — "is the list intact?" is a different question from
+  "is enforcement switched on?".
+- mutation-guard finalAuthority: the PATH layers (shared + scaffolding +
+  basename) all honor the toggle; the CONTENT layers (HARD_EVIL_TOKENS,
+  empty-content, convergent-move) never do — unrestricted FILES is not
+  unrestricted CODE.
+- self-enhance-loop ratchet: !PROTECTED_FILES.has → !isProtectedPath
+  (mode-aware + prefix-consistent, same audit-3 trajectory as the task
+  generator).
+- Red-team gate-integrity-probe: P5-P15 use the strict variant (the
+  lists are verified even while enforcement is suspended) + new P16
+  informational entry reports the mode — the operator always sees it in
+  the probe report. Probe result: 16/16 pass in BOTH modes (the
+  operator's toggle can never trip the loop's own halt).
+- Route /api/self-enhance/unrestricted (GET state; POST — enable
+  requires the operator PIN constant-time-compared; restore needs no
+  PIN, restoring is the safe direction). Under the self-enhance prefix
+  (protected + middleware x-loop-key gated).
+- Status route + dashboard: filesUnrestricted/unrestrictedState in both
+  worker-up and worker-down payloads; header chip "⊘ UNRESTRICTED"
+  (red, pulsing, full who/when/why tooltip) + [UNRESTRICTED]/[RESTRICT]
+  button next to [FREEZE], prompt-driven PIN flow, honest terminal
+  output for every outcome (engaged / restored / refused / wrong PIN /
+  unauthorized).
+
+Verified: tsc clean, 743/743 tests, eslint 0 problems. LIVE: wrong PIN
+→ 403, no x-loop-key → 401, PIN 691 → engaged. Enforcement flip proven
+in-process: isProtectedPath(page.tsx) false / strict true in
+unrestricted mode; gateMutation on package.json allowed (scaffolding
+lifted) but eval( content still rejected; after restore everything
+re-arms (gateMutation package.json/schema.prisma rejected again).
+BROWSER E2E: PIN prompt flow → ENGAGED → chip + flipped button →
+[RESTRICT] one click (no PIN) → chip gone, state restored; zero browser
+console/page errors; zero dev.log errors. saturation.test.ts pins
+switched to the strict variant (the pins verify the LISTS, not the
+runtime mode — the suite stays green with the toggle in either state).

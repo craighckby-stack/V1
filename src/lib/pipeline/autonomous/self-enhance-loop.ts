@@ -468,7 +468,9 @@ OUTPUT FORMAT (mandatory):
 // loop's set and the task-generator's set had drifted apart). Re-exported
 // so the /api/self-enhance/files route keeps reporting the real set.
 export { PROTECTED_FILES } from "./protected-files";
-import { PROTECTED_FILES } from "./protected-files";
+// PROTECTED_FILES is no longer referenced directly here — the ratchet guard
+// and the scan both use the shared isProtectedPath predicate (which layers
+// the exact set + prefixes + the operator's unrestricted-files toggle).
 
 export interface SelfEnhanceResult {
   filePath: string;
@@ -1694,8 +1696,12 @@ Write ${base}.test.ts — a bun:test characterization suite pinning this ${sourc
       // pins or refactors within them. Test files are write-once (the scan
       // excludes *.test.ts), so the system can never weaken its own pins.
       // Protected files are skipped: they're the gate itself (importing the
-      // loop singleton in a test would have side effects).
-      if (!PROTECTED_FILES.has(relPath)) {
+      // loop singleton in a test would have side effects). The shared
+      // predicate also honors the operator's UNRESTRICTED FILES toggle —
+      // in unrestricted mode the ratchet pins every file, protected ones
+      // included (the operator explicitly opened the scope; the pins are
+      // write-once tests, they can only strengthen the gate).
+      if (!isProtectedPath(relPath)) {
         // Section-scoped ratchet: for large files, pin the section we're
         // about to mutate (writeTestsForFile scopes its prompt) instead of
         // skipping the module entirely — the pin and the mutation target

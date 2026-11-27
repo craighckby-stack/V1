@@ -278,6 +278,20 @@ export const PROTECTED_FILES = new Set([
   // (extensions: [".ts"] only); this entry pins intent so a future
   // .py scope widening can't silently include it.
   "scripts/dev-daemon.py", // the dev-server daemon (supervision chain)
+  // ── The unrestricted-files toggle itself (operator, 2026-11-27): the
+  // loop must never rewrite its own restriction switch. While the
+  // operator's UNRESTRICTED mode is OFF, this file is the authority that
+  // keeps ~180 gate/control files out of mutation scope — a mutated
+  // version could empty the lists, add "escape hatches", or flip the
+  // predicate's default. (While unrestricted mode is ON every path is
+  // open by design — that is the operator's explicit choice, made through
+  // the PIN-gated control route, never through a mutation.)
+  "src/lib/pipeline/autonomous/unrestricted-files.ts", // the restriction toggle (tier writer)
+  // Same class: the mutation-freeze tier writer is already listed below;
+  // protected-files.ts itself is protected by this very Set (an entry a
+  // mutated version of this file could delete — the loop's mutations of
+  // this file are also blocked by the red-team integrity probe's strict
+  // checks).
 ]);
 
 /** Directory subtrees the loop must never touch — same contract as
@@ -310,6 +324,7 @@ export const PROTECTED_FILES = new Set([
  *    health-foo route too).
  */
 import { PROJECT_ROOT } from "../core/paths";
+import { isUnrestrictedFilesEnabled } from "./unrestricted-files";
 
 export const PROTECTED_PREFIXES = [
   "src/app/api/self-enhance/",
@@ -422,15 +437,33 @@ function normalizeRelPath(relPath: string): string {
   return out.join("/");
 }
 
-/** Full protection check: exact file OR protected prefix. This is the
- *  single predicate scanFiles uses — keeping it here means adding a
- *  prefix or file protects it everywhere at once. Input is normalized
- *  first (see normalizeRelPath). */
-export function isProtectedPath(relPath: string): boolean {
+/** The STATIC protection check: exact file OR protected prefix, ignoring
+ *  the operator's unrestricted-files toggle. This is what INTEGRITY
+ *  checks use — the red-team gate-integrity probe and the pinning tests
+ *  verify the LISTS haven't drifted, which is a different question from
+ *  "is enforcement currently switched on?". Input is normalized first
+ *  (see normalizeRelPath). */
+export function isProtectedPathStrict(relPath: string): boolean {
   const p = normalizeRelPath(relPath);
   if (PROTECTED_FILES.has(p)) return true;
   for (const prefix of PROTECTED_PREFIXES) {
     if (p.startsWith(prefix)) return true;
   }
   return false;
+}
+
+/** Full protection check: exact file OR protected prefix. This is the
+ *  single predicate scanFiles uses — keeping it here means adding a
+ *  prefix or file protects it everywhere at once. Input is normalized
+ *  first (see normalizeRelPath).
+ *
+ *  OPERATOR UNRESTRICTED MODE (2026-11-27): when the operator enables the
+ *  UNRESTRICTED FILES toggle (PIN-gated route /api/self-enhance/
+ *  unrestricted → .git/info/loop-unrestricted-files.json, read live in
+ *  every process), every path restriction is lifted and this predicate
+ *  returns false for ALL paths. Integrity checks that must verify the
+ *  LISTS regardless of the mode use isProtectedPathStrict. */
+export function isProtectedPath(relPath: string): boolean {
+  if (isUnrestrictedFilesEnabled()) return false;
+  return isProtectedPathStrict(relPath);
 }

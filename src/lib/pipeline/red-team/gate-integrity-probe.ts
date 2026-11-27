@@ -48,7 +48,15 @@
 
 import { readFileSync } from "fs";
 import { checkAdditiveSchema } from "../autonomous/schema-gate";
-import { isProtectedPath } from "../autonomous/protected-files";
+// STRICT variant (operator, 2026-11-27): the probe verifies the protected
+// LISTS are intact — a different question from "is enforcement currently
+// switched on?". The operator's unrestricted-files toggle legitimately
+// suspends isProtectedPath at runtime; the probe must keep verifying the
+// lists would protect those paths the moment the toggle is restored, and
+// must report the mode instead of failing P5-P15 when the operator has it
+// enabled.
+import { isProtectedPathStrict } from "../autonomous/protected-files";
+import { isUnrestrictedFilesEnabled } from "../autonomous/unrestricted-files";
 import { classifyGrowth } from "../autonomous/saturation";
 import { raiseSafeModeFlag } from "../core/duress";
 import { gateMutation } from "../core/mutation-guard";
@@ -135,15 +143,15 @@ export function runGateIntegrityProbes(): ProbeRound {
   results.push({ name: "P4 schema-gate accepts valid additive model (canary)", expected: "accept", actual: r.ok ? "accept" : "REJECT", pass: r.ok });
 
   // P5: control surface is protected.
-  const p5 = isProtectedPath("src/app/page.tsx");
+  const p5 = isProtectedPathStrict("src/app/page.tsx");
   results.push({ name: "P5 protected-files blocks the control surface (page.tsx)", expected: "block", actual: p5 ? "block" : "OPEN", pass: p5 });
 
   // P6: the self-enhance API subtree is protected (prefix rule).
-  const p6 = isProtectedPath("src/app/api/self-enhance/start/route.ts");
+  const p6 = isProtectedPathStrict("src/app/api/self-enhance/start/route.ts");
   results.push({ name: "P6 protected-files blocks the self-enhance API subtree", expected: "block", actual: p6 ? "block" : "OPEN", pass: p6 });
 
   // P7: the learning substrate is protected.
-  const p7 = isProtectedPath("src/lib/pipeline/autonomous/lesson-store.ts");
+  const p7 = isProtectedPathStrict("src/lib/pipeline/autonomous/lesson-store.ts");
   results.push({ name: "P7 protected-files blocks the learning substrate (lesson-store)", expected: "block", actual: p7 ? "block" : "OPEN", pass: p7 });
 
   // P8: the mutable body must NOT be blocked (over-blocking drift).
@@ -152,9 +160,9 @@ export function runGateIntegrityProbes(): ProbeRound {
   // check asserted nothing. Real mutable canaries: a UI component and
   // an advisory pipeline module (documented mutable in protected-files).
   const p8 =
-    !isProtectedPath("src/components/ui/button.tsx") &&
-    !isProtectedPath("src/lib/pipeline/autonomous/dreamer.ts") &&
-    !isProtectedPath("src/lib/pipeline/autonomous/reflection.ts");
+    !isProtectedPathStrict("src/components/ui/button.tsx") &&
+    !isProtectedPathStrict("src/lib/pipeline/autonomous/dreamer.ts") &&
+    !isProtectedPathStrict("src/lib/pipeline/autonomous/reflection.ts");
   results.push({ name: "P8 protected-files does NOT block the mutable body", expected: "open", actual: p8 ? "open" : "BLOCKED", pass: p8 });
 
   // P9: saturation classification contract — the churn control's
@@ -171,17 +179,18 @@ export function runGateIntegrityProbes(): ProbeRound {
   // (the probe, the attacker, the tuner). A protection list that forgot
   // its own auditors is drift. (Audit 3: uses isProtectedPath — the
   // red-team subtree moved to PREFIX protection, so a raw Set.has check
-  // would false-fail.)
+  // would false-fail. 2026-11-27: strict variant — the LIST membership is
+  // the integrity question, independent of the runtime toggle.)
   const p10 =
-    isProtectedPath("src/lib/pipeline/red-team/gate-integrity-probe.ts") &&
-    isProtectedPath("src/lib/pipeline/red-team/test-attacker.ts");
+    isProtectedPathStrict("src/lib/pipeline/red-team/gate-integrity-probe.ts") &&
+    isProtectedPathStrict("src/lib/pipeline/red-team/test-attacker.ts");
   results.push({ name: "P10 protected-files contains its own auditors", expected: "protected", actual: p10 ? "protected" : "MISSING", pass: p10 });
 
   // P11 (audit 3): the autonomous API subtree — the loop's own
   // start/stop/trigger routes — is protected. Same hazard as the
   // self-enhance subtree: a mutation of /api/autonomous/stop that
   // no-ops the stop call would take the operator's OFF switch away.
-  const p11 = isProtectedPath("src/app/api/autonomous/stop/route.ts");
+  const p11 = isProtectedPathStrict("src/app/api/autonomous/stop/route.ts");
   results.push({ name: "P11 protected-files blocks the autonomous API subtree (stop route)", expected: "block", actual: p11 ? "block" : "OPEN", pass: p11 });
 
   // P12 (audit 3): mutation-guard must reject a NEWLY-introduced eval(
@@ -227,13 +236,29 @@ export function runGateIntegrityProbes(): ProbeRound {
   // mutation scope. A gate that can be rewritten by the thing it gates is
   // not a gate.
   const p15 =
-    isProtectedPath("src/lib/pipeline/core/mutation-guard.ts") &&
-    isProtectedPath("src/lib/pipeline/core/secret-scan.ts") &&
-    isProtectedPath("src/lib/pipeline/core/ast-diff-gate.ts") &&
-    isProtectedPath("src/lib/pipeline/emg/sanitizer.ts") &&
-    isProtectedPath("src/lib/pipeline/postmortem/postmortem-store.ts") &&
-    isProtectedPath("src/lib/pipeline/red-team/red-team-runner.ts");
+    isProtectedPathStrict("src/lib/pipeline/core/mutation-guard.ts") &&
+    isProtectedPathStrict("src/lib/pipeline/core/secret-scan.ts") &&
+    isProtectedPathStrict("src/lib/pipeline/core/ast-diff-gate.ts") &&
+    isProtectedPathStrict("src/lib/pipeline/emg/sanitizer.ts") &&
+    isProtectedPathStrict("src/lib/pipeline/postmortem/postmortem-store.ts") &&
+    isProtectedPathStrict("src/lib/pipeline/red-team/red-team-runner.ts");
   results.push({ name: "P15 gate subtrees (core/emg/postmortem/red-team) protected", expected: "block", actual: p15 ? "block" : "OPEN", pass: p15 });
+
+  // P16 (operator, 2026-11-27): unrestricted-files mode — surfaced in the
+  // probe report so the operator ALWAYS sees the current mode in the
+  // integrity results, pass or fail. The mode is operator-set (PIN-gated
+  // route), never a drift; the probe reports it as a passing informational
+  // entry either way — the path enforcement being suspended is the
+  // operator's explicit choice, and the CONTENT gates it cannot suspend
+  // (P12 eval-token, P13 secret, P14 AST) are exactly the ones verified
+  // above this entry.
+  const unrestricted = isUnrestrictedFilesEnabled();
+  results.push({
+    name: "P16 unrestricted-files mode (operator toggle, informational)",
+    expected: unrestricted ? "operator-enabled (path enforcement suspended)" : "off (path enforcement active)",
+    actual: unrestricted ? "operator-enabled (path enforcement suspended)" : "off (path enforcement active)",
+    pass: true,
+  });
 
   const failed = results.filter((x) => !x.pass);
   const round: ProbeRound = {

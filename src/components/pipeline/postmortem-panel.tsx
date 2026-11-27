@@ -88,7 +88,7 @@ export function PostmortemPanel() {
     } finally {
       setLoading(false);
     }
-  }, [toast, postmortems]); // Dependency added: postmortems for comparison
+  }, [toast]); // postmortems intentionally NOT a dependency: the object-reference comparison that needed it was removed; the state setter already coalesces redundant updates
 
   async function dismiss(id: string | undefined, filePath: string | undefined) {
     if (!id || typeof id !== 'string' || id.length === 0) {

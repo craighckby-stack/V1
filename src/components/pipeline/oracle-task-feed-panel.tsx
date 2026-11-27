@@ -36,6 +36,11 @@ export function OracleTaskFeedPanel() {
   const [error, setError] = useState<string | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const _lastFetchTimeRef = useRef<number>(0);
+  // In-flight guard via ref (not the `isRefreshing` STATE: a state read
+  // inside the useCallback closure is stale — it never blocked, and
+  // listing `isRefreshing` in the deps would churn the callback identity
+  // and re-arm the polling effect on every toggle).
+  const isRefreshingRef = useRef(false);
 
   const fetchTasks = useCallback(async (isInitialLoad: boolean = false) => {
     const _now = Date.now();
@@ -44,12 +49,13 @@ export function OracleTaskFeedPanel() {
     }
     _lastFetchTimeRef.current = _now;
 
-    if (!isInitialLoad && isRefreshing) return;
+    if (!isInitialLoad && isRefreshingRef.current) return;
     
     if (isInitialLoad) {
         setIsLoadingInitial(true);
         setError(null);
     } else {
+        isRefreshingRef.current = true;
         setIsRefreshing(true);
         setError(null);
     }
@@ -91,6 +97,7 @@ export function OracleTaskFeedPanel() {
       const msg = err instanceof Error ? err.message : "Unknown error during task fetch.";
       setError(`Last refresh failed for /api/self-enhance/tasks: ${msg}. Showing cached data.`);
     } finally {
+      isRefreshingRef.current = false;
       setIsRefreshing(false);
       if (isInitialLoad) {
         setIsLoadingInitial(false);
