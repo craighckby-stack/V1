@@ -46,10 +46,19 @@ export interface ParsedSource {
 /**
  * Parses comma- or newline-separated GitHub usernames, orgs, owner/repo slugs,
  * or full GitHub URLs into normalized, deduplicated targets.
+ *
+ * NORMALIZATION ORDER (regression note, operator 2026-11-27): an earlier
+ * revision matched URLs with a character class that excluded ".", so
+ * "https://github.com/vercel/next.js.git" fell through to a raw path-split
+ * fallback that produced garbage targets (owner "https:", repo
+ * "github.com/vercel/next.js") and broke dedup against the plain slug
+ * "vercel/next.js". Normalization now happens BEFORE parsing: strip the
+ * GitHub URL prefix, strip trailing slashes and ".git", THEN split the
+ * remainder into owner[/repo].
  */
 export function parseSources(input: string | null | undefined): ParsedSource[] {
   if (!input) return [];
-  
+
   const tokens = input
     .split(/[\n,]+/)
     .map((s) => s.trim())
@@ -58,51 +67,30 @@ export function parseSources(input: string | null | undefined): ParsedSource[] {
   const seen = new Set<string>();
   const results: ParsedSource[] = [];
 
-  // Regex to match GitHub URLs and capture owner/repo, or just owner/repo slugs.
-  // Handles: https://github.com/owner/repo, github.com/owner/repo, owner/repo, owner
-  // Captures: (owner)/(repo) or just (owner)
-  // This regex is designed to capture owner and optionally repo from standard GitHub URL formats.
-  const githubUrlRegex = /^(?:https?:\/\/(?:www\.)?github\.com\/)?([a-zA-Z0-9_-]+)(?:\/([a-zA-Z0-9_-]+))?$/i;
-
   for (const token of tokens) {
-    let cleanToken = token;
-    let owner: string | undefined;
-    let repo: string | undefined;
+    // 1. Strip an optional GitHub URL prefix (https://github.com/,
+    //    www.github.com/, github.com/) — what remains is owner[/repo...].
+    let cleanToken = token.replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, '');
+    // 2. Strip a trailing slash ("https://github.com/anthropics/" → "anthropics")
+    //    and a trailing ".git" ("vercel/next.js.git" → "vercel/next.js").
+    cleanToken = cleanToken.replace(/\/+$/, '').replace(/\.git$/i, '');
 
-    const match = cleanToken.match(githubUrlRegex);
-
-    if (match) {
-      owner = match[1];
-      repo = match[2];
-    } else {
-      // Strip trailing .git if not matched by URL regex
-      cleanToken = cleanToken.replace(/\.git$/i, '');
-      
-      // Attempt to parse as owner/repo or owner if it contains a slash
-      const parts = cleanToken.split('/').filter(Boolean);
-      if (parts.length >= 2) {
-        owner = parts[0];
-        repo = parts.slice(1).join('/');
-      } else if (parts.length === 1) {
-        owner = parts[0];
-      }
-    }
-    
+    // 3. Split into owner[/repo]. Deeper paths (owner/repo/tree/main)
+    //    keep the first two segments; a bare owner stays an owner target.
+    const parts = cleanToken.split('/').filter(Boolean);
+    const owner = parts[0];
+    const repo = parts.length >= 2 ? parts[1] : undefined;
     if (!owner) continue;
 
-    // Normalize owner and clean token
-    const normalizedOwner = owner.toLowerCase();
-    
     if (repo) {
-      const normalizedRepo = repo.toLowerCase();
-      const key = `${normalizedOwner}/${normalizedRepo}`;
+      const key = `${owner.toLowerCase()}/${repo.toLowerCase()}`;
       if (!seen.has(key)) {
         seen.add(key);
         results.push({ type: 'repo', owner: owner, repo: repo, raw: `${owner}/${repo}` });
       }
     } else {
       // Owner only
-      const key = normalizedOwner;
+      const key = owner.toLowerCase();
       if (!seen.has(key)) {
         seen.add(key);
         results.push({ type: 'owner', owner: owner, raw: owner });
@@ -156,8 +144,13 @@ export function validateDestination(repo: string, branch: string, filePath: stri
   const trimmedBranch = branch.trim();
   const trimmedPath = filePath.trim();
 
-  if (!/^[A-Za-z0-9._-]+[A-Za-z0-9._-]+$/.test(trimmedRepo)) {
-    throw new Error(`Invalid repository format: "${repo}". Repository must look like "owner/repository" (e.g., craighckby-stack/V1").`);
+  // owner/repository — two non-empty segments separated by exactly one
+  // slash (regression note, operator 2026-11-27: an earlier revision lost
+  // the \/ separator between the two character classes, so EVERY
+  // owner/repo slug — including the canonical "craighckby-stack/V1" —
+  // was rejected by the validator it was the example of).
+  if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(trimmedRepo)) {
+    throw new Error(`Invalid repository format: "${repo}". Repository must look like "owner/repository" (e.g., "craighckby-stack/V1").`);
   }
   if (!trimmedBranch || /\s/.test(trimmedBranch)) {
     throw new Error(`Invalid branch name: "${branch}". Branch name cannot be empty or contain spaces.`);

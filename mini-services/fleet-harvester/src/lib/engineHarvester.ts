@@ -109,20 +109,20 @@ export function selectEngineTreePaths(treeNodes: GitTreeNode[], maxPerRepo = 12)
     throw new Error('maxPerRepo must be a non-negative number');
   }
 
-  const scored = treeNodes
-    .filter(node => 
-      node && 
-      node.type === 'blob' && 
-      typeof node.path === 'string' && 
+  const scored = treeNodes.reduce((acc, node) => {
+    if (
+      node &&
+      node.type === 'blob' &&
+      typeof node.path === 'string' &&
       node.path.length > 0
-    )
-    .map(node => ({
-      node,
-      score: scoreEngineFilePath(node.path, node.size),
-    }))
-    .filter(item => item.score >= 40);
-
-  scored.sort((a, b) => {
+    ) {
+      const score = scoreEngineFilePath(node.path, node.size ?? 0);
+      if (score >= 40) {
+        acc.push({ node, score });
+      }
+    }
+    return acc;
+  }, [] as { node: GitTreeNode; score: number }[]).sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
     return (b.node.size ?? 0) - (a.node.size ?? 0);
   });

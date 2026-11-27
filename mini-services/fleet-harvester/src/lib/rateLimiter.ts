@@ -222,8 +222,12 @@ export async function fetchWithTimeout(
     if (err instanceof Error) {
       if (err.name === 'AbortError') {
         if (timedOut) {
-          throw new Error(`Request to ${url} timed out after ${Math.round(timeoutMs / 1000)}s`);
-        } 
+          // Message contract (pinned by tests): must contain "Request timed
+          // out", and the duration is reported in the caller's ms — the old
+          // `${Math.round(timeoutMs / 1000)}s` rendered a 50ms timeout as
+          // "0s", which is both false and useless for diagnosis.
+          throw new Error(`Request timed out after ${timeoutMs}ms: ${url}`);
+        }
         // If AbortError occurred but not due to timeout, check caller signal state
         if (callerSignal && callerSignal.aborted) {
           throw new Error(`Operation cancelled by caller during request to ${url}`);

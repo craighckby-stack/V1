@@ -216,8 +216,18 @@ export function reconcileDualVerdicts(
     throw new Error('Invalid commit: must be an object with sha and message properties');
   }
 
-  if (!strategy || !['consensus', 'specialist'].includes(strategy)) {
-    throw new Error(`Invalid strategy: must be one of "consensus" or "specialist", got "${strategy}"`);
+  // The full AiStrategy domain: 'consensus' | 'specialist' | 'gemini_only'
+  // | 'nvidia_only'. The *_only strategies are the single-LLM modes —
+  // exactly what the headless harvester runs (Z.AI in the gemini slot).
+  // (Regression note, operator 2026-11-27: an earlier revision collapsed
+  // the allowed list to consensus/specialist, so the valid single-LLM
+  // strategies threw at runtime instead of taking the single-verdict
+  // branch built for them.)
+  if (
+    !strategy ||
+    !['consensus', 'specialist', 'gemini_only', 'nvidia_only'].includes(strategy)
+  ) {
+    throw new Error(`Invalid strategy: must be one of "consensus", "specialist", "gemini_only" or "nvidia_only", got "${strategy}"`);
   }
 
   const defaultFootprint = summarizeFootprint(commit.message);
