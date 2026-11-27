@@ -80,6 +80,7 @@ export const TARGET_PATH_POLICY: GatePolicy = {
 
 /** How many files to probe (fetch + scan) for findings per run. */
 const MAX_PROBES = 6;
+const MAX_FINDING_SUMMARY_ITEMS = 8;
 
 export interface TargetRunResult {
   /** false = config/infrastructure failure (not a gate rejection). */
@@ -279,7 +280,7 @@ Rules:
 
   const findingLines = [...chosen.findings]
     .sort((a, b) => TARGET_KIND_PRIORITY[a.kind] - TARGET_KIND_PRIORITY[b.kind])
-    .slice(0, 8)
+    .slice(0, MAX_FINDING_SUMMARY_ITEMS)
     .map((f) => `- [${f.kind}] line ${f.line}: ${f.evidence}`)
     .join("\n");
 
