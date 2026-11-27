@@ -123,12 +123,16 @@ function mapFailureType(
 ): PostmortemFailureType {
   if (secretCount > 0) return "OTHER"; // symptom carries the specifics
   if (debateRejected) return "REVIEW_REJECTED";
-  if (failedGate === "ast-diff") {
+
+  const gate = failedGate || "OTHER";
+
+  if (gate === "ast-diff") {
     if (gateErrors.some((e) => e.includes("AST_SYMBOL_DROPPED"))) return "AST_SYMBOL_DROPPED";
     if (gateErrors.some((e) => e.includes("BRANDING_INJECTION"))) return "BRANDING_INJECTION";
     return "AST_STRUCTURAL_DRIFT";
   }
-  if (failedGate === "syntax") return "COMPILE_ERROR";
+  if (gate === "syntax") return "COMPILE_ERROR";
+  
   return "OTHER";
 }
 
