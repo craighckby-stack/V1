@@ -82,6 +82,7 @@ export const TARGET_PATH_POLICY: GatePolicy = {
 const MAX_PROBES = 6;
 const MAX_FINDING_SUMMARY_ITEMS = 8;
 const KINDS_TO_SHOW_IN_SUMMARY = 3;
+const LLM_TEMPERATURE = 0.2;
 
 export interface TargetRunResult {
   /** false = config/infrastructure failure (not a gate rejection). */
@@ -302,7 +303,7 @@ ${originalCode}
 Output the COMPLETE new content for this file with the improvement applied.`;
 
   say("generating proposal (LLM)...");
-  const llm = await llmComplete({ systemPrompt, userPrompt, temperature: 0.2 });
+  const llm = await llmComplete({ systemPrompt, userPrompt, temperature: LLM_TEMPERATURE });
   if (!llm.ok) {
     await recordTargetRun({ at: new Date().toISOString(), repo, status: "failed", file, reason: `LLM unavailable: ${llm.error ?? "unknown"}` });
     return { ok: false, status: "failed", repo, file, error: `LLM unavailable: ${llm.error ?? "unknown"}`, log };
