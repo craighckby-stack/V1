@@ -19,6 +19,14 @@ import { useCallback, useEffect, useState, useRef } from "react";
 import { ManualPipelineRunner } from "./manual-runner";
 import { AutoPipelineRunner } from "./auto-runner";
 
+/** The operator's decided target (GET /api/target/config public view —
+ *  never a token). Both runner cards pre-fill from it so nobody retypes
+ *  the repo/branch on every run. */
+export interface TargetPreset {
+  repo: string;
+  branch: string | null;
+}
+
 const PROMPT_COLOR = "#e0e0e0";
 const DIM_COLOR = "#777777";
 const GOOD_COLOR = "#22c55e";
@@ -68,8 +76,30 @@ function triggeredByColor(source: string): string {
 export function TargetPanel({ open, onClose }: Props) {
   const [runs, setRuns] = useState<HistoryRun[]>([]);
   const [loading, setLoading] = useState(false);
+  const [preset, setPreset] = useState<TargetPreset | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Decided-target prefill: load the saved target config once per open
+  // (read-only GET, no auth) and hand it to both runner cards. Silent on
+  // failure — an unloaded preset just means the cards stay blank, exactly
+  // as before this existed.
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    fetch("/api/target/config")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { ok?: boolean; config?: { repo?: string; branch?: string | null } } | null) => {
+        if (cancelled || !d?.ok || !d.config?.repo) return;
+        setPreset({ repo: d.config.repo, branch: d.config.branch ?? null });
+      })
+      .catch(() => {
+        /* preset is best-effort */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   const loadHistory = useCallback(async () => {
     // Cancel any ongoing request
@@ -237,13 +267,15 @@ export function TargetPanel({ open, onClose }: Props) {
           lessons (sandbox, not population).
         </div>
 
-        {/* The one-click auto runner (pick → gauntlet → push → feedback) */}
-        <AutoPipelineRunner />
+        {/* The one-click auto runner (pick → gauntlet → push → feedback) —
+            pre-filled with the decided target */}
+        <AutoPipelineRunner preset={preset} />
 
         <div style={{ height: "12px" }} />
 
-        {/* The manual runner (repo/branch/token + file list + code + run button) */}
-        <ManualPipelineRunner />
+        {/* The manual runner (repo/branch/token + file list + code + run button) —
+            pre-filled with the decided target */}
+        <ManualPipelineRunner preset={preset} />
 
         {/* Run history strip */}
         <div style={{ marginTop: "14px" }}>

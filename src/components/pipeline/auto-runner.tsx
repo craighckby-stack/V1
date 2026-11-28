@@ -103,7 +103,14 @@ function PhaseIcon({ status, icon: Icon }: { status: PhaseStatus; icon: typeof C
   return <Icon className="h-3.5 w-3.5 text-slate-600" />;
 }
 
-export function AutoPipelineRunner() {
+export function AutoPipelineRunner({
+  preset,
+}: {
+  /** The operator's decided target (saved via /api/target/config) — applied
+   *  once, and only while the repo field is still empty. A deliberate
+   *  operator edit always beats the stored default. */
+  preset?: { repo: string; branch: string | null } | null;
+}) {
   const { toast } = useToast();
   const setPipelineReport = usePipelineStore((s) => s.setPipelineReport);
   const setPipelineRunning = usePipelineStore((s) => s.setPipelineRunning);
@@ -130,6 +137,18 @@ export function AutoPipelineRunner() {
   // server-side LLM has its own raceWithTimeout; the client only needs
   // to release the UI when the operator walks away.
   const abortRef = useRef<AbortController | null>(null);
+
+  // Decided-target prefill: apply the saved target ONCE (first time the
+  // preset arrives), and only into an empty repo field — never clobber
+  // something the operator already typed.
+  const presetAppliedRef = useRef(false);
+  useEffect(() => {
+    if (presetAppliedRef.current || !preset?.repo) return;
+    presetAppliedRef.current = true;
+    setForm((f) =>
+      f.repo.trim() ? f : { ...f, repo: preset.repo, branch: preset.branch ?? f.branch }
+    );
+  }, [preset]);
 
   // Elapsed-seconds counter for the long gauntlet phase — an honest
   // "not frozen" signal (LLM reasoning + tribunal can take minutes).

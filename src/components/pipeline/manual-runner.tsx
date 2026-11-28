@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Play,
@@ -23,7 +23,15 @@ import { useToast } from "@/hooks/use-toast";
 import { usePipelineStore, PipelineReport } from "@/lib/pipeline-store";
 import { cn } from "@/lib/utils";
 
-export function ManualPipelineRunner() {
+export function ManualPipelineRunner({
+  preset,
+}: {
+  /** The operator's decided target (saved via /api/target/config) — applied
+   *  once, and only while the repo field is still empty. A deliberate
+   *  operator edit always beats the stored default. branch stays "main"
+   *  when the saved config has none (null = repo default). */
+  preset?: { repo: string; branch: string | null } | null;
+}) {
   const { toast } = useToast();
   const setPipelineReport = usePipelineStore((s) => s.setPipelineReport);
   const setPipelineRunning = usePipelineStore((s) => s.setPipelineRunning);
@@ -41,6 +49,18 @@ export function ManualPipelineRunner() {
     prompt: "Define the refactoring goal, target files, and constraints for the pipeline.",
     siphonSourceId: "pattern-optimizer-helper",
   });
+
+  // Decided-target prefill: apply the saved target ONCE (first time the
+  // preset arrives), and only into an empty repo field — never clobber
+  // something the operator already typed.
+  const presetAppliedRef = useRef(false);
+  useEffect(() => {
+    if (presetAppliedRef.current || !preset?.repo) return;
+    presetAppliedRef.current = true;
+    setForm((f) =>
+      f.repo.trim() ? f : { ...f, repo: preset.repo, branch: preset.branch ?? f.branch }
+    );
+  }, [preset]);
   const [selectedPath, setSelectedPath] = useState<string>("");
   const [code, setCode] = useState<string>("");
   const [fetchingFiles, setFetchingFiles] = useState(false);
