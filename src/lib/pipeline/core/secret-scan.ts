@@ -330,7 +330,7 @@ export function scanContent(
     while ((match = regex.exec(content)) !== null) {
       const matchedText = match[0];
       const matchIndex = match.index;
-      const preMatch = content.slice(0, matchIndex);
+      const preMatch = content.substring(0, matchIndex);
       const lineNumber = preMatch.split(/\r?\n/).length;
       const currentLine = lines[lineNumber - 1] || "";
       if (isAlreadyRedactedOrPlaceholder(matchedText, currentLine)) continue;
@@ -355,7 +355,7 @@ export function scanContent(
   while ((em = entropyPattern.exec(content)) !== null) {
     const value = em[1];
     const matchIndex = em.index;
-    const preMatch = content.slice(0, matchIndex);
+    const preMatch = content.substring(0, matchIndex);
     const lineNumber = preMatch.split(/\r?\n/).length;
     const currentLine = lines[lineNumber - 1] || "";
     if (isAlreadyRedactedOrPlaceholder(value, currentLine)) continue;
