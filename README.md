@@ -131,4 +131,4 @@ Branches are pruned to ~50 live `loop-NN` refs (newest kept, merge-back first); 
 
 ## License
 
-MIT. The system rewrites itself; you own what it produces.
+Apache-2.0. The system rewrites itself; you own what it produces.
