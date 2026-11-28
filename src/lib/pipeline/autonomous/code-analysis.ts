@@ -246,10 +246,13 @@ export function detectTruncation(
   let diagnostics: ts.Diagnostic[] = [];
   try {
     const sf = ts.createSourceFile(probeName, code, ts.ScriptTarget.Latest, false, kind);
+    // Safely access parseDiagnostics, assuming it might be undefined if parsing failed internally before diagnostics were populated.
     diagnostics = (sf as unknown as { parseDiagnostics?: ts.Diagnostic[] }).parseDiagnostics ?? [];
-  } catch {
-    // Parser itself choked (shouldn't happen) — don't guess truncation;
-    // let the syntax gate report the real error.
+  } catch (e) {
+    // Parser itself choked. Log the error context instead of silently ignoring it,
+    // as this indicates a fundamental parsing failure, not necessarily truncation.
+    // We cannot throw here as the signature must be maintained, so we record the failure context.
+    console.error(`TypeScript parsing failed for ${probeName}:`, e instanceof Error ? e.message : String(e));
     diagnostics = [];
   }
 
@@ -258,8 +261,14 @@ export function detectTruncation(
     const eofAdjacent = diagnostics.some((d) => {
       const msg = ts.flattenDiagnosticMessageText(d.messageText, "\n");
       if (/unterminated/i.test(msg)) return true;
-      const end = (d.start ?? 0) + (d.length ?? 0);
+      
+      const start = d.start ?? 0;
+      const length = d.length ?? 0;
+      
+      const end = start + length;
       const distanceFromEof = len - end;
+      
+      // Ensure start/length are non-negative and distance is calculated correctly
       return distanceFromEof >= 0 && distanceFromEof <= TRUNCATION_EOF_WINDOW;
     });
     if (eofAdjacent) {
