@@ -83,6 +83,7 @@ const MAX_PROBES = 6;
 const MAX_FINDING_SUMMARY_ITEMS = 8;
 const KINDS_TO_SHOW_IN_SUMMARY = 3;
 const LLM_TEMPERATURE = 0.2;
+const COMMIT_MESSAGE_LINE_LIMIT = 72;
 
 export interface TargetRunResult {
   /** false = config/infrastructure failure (not a gate rejection). */
@@ -502,7 +503,7 @@ function buildCommitMessage(
     ? `Landed directly on ${baseRef} (operator --main mode).`
     : `Landed on an isolated loop-t-NN branch (reviewable, reversible).`;
   return [
-    `target-enhance: ${file} (${kindSummary(findings)})`.slice(0, 72),
+    `target-enhance: ${file} (${kindSummary(findings)})`.slice(0, COMMIT_MESSAGE_LINE_LIMIT),
     "",
     "One gated improvement derived from static analysis.",
     "Gates passed: mutation-guard, structural, ast-diff(strict), syntax,",
