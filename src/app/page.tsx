@@ -440,6 +440,7 @@ export default function Home() {
     setFollowPaused(true);
   };
   const scrollConsoleBy = (dy: number) => {
+    if (!Number.isFinite(dy)) return;
     const el = logRef.current;
     if (!el) return;
     // Unstick BEFORE the scroll (not after, not via the async scroll
