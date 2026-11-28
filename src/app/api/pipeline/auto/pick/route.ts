@@ -18,8 +18,11 @@ import {
   pickBestFileToRefactor,
   DEFAULT_PICK_FETCH_COUNT,
   MAX_PICK_FETCH_COUNT,
+  PICK_SCAR_EXCLUDE_ATTEMPTS,
   type FileScan,
+  type ScarCooldownMap,
 } from "@/lib/pipeline/core/auto-picker";
+import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -35,6 +38,37 @@ export const runtime = "nodejs";
  *
  * Token: client PAT → sealed [CONFIG] push-target PAT → anonymous.
  */
+/**
+ * Unresolved gauntlet scars for this target repo: filePath -> highest
+ * active attempt count. Feeds pickBestFileToRefactor's rotation so the
+ * auto-runner stops re-picking a file the AST/review gates keep rejecting
+ * (attempt #6 of the same file was pure quota burn). Only ACTIVE scars
+ * count — the finish route resolves them on success, which naturally
+ * lifts the cooldown. Fail-open on any DB hiccup: an empty map just means
+ * the picker behaves exactly as before the rotation existed.
+ */
+async function loadScarCooldown(repo: string): Promise<ScarCooldownMap> {
+  try {
+    const scars = await db.postmortem.findMany({
+      where: { targetRepo: repo, status: "active" },
+      select: { filePath: true, attempts: true },
+    });
+    const map: ScarCooldownMap = new Map();
+    for (const s of scars) {
+      const prev = map.get(s.filePath) ?? 0;
+      if (s.attempts > prev) map.set(s.filePath, s.attempts);
+    }
+    // The picker also applies the threshold internally; this trim just
+    // keeps the map honest about what it carries.
+    for (const [p, n] of map) {
+      if (n < PICK_SCAR_EXCLUDE_ATTEMPTS) map.delete(p);
+    }
+    return map;
+  } catch {
+    return new Map();
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const body = (await req.json()) as {
@@ -123,7 +157,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const decision = pickBestFileToRefactor(scans);
+    const decision = pickBestFileToRefactor(scans, { scarCooldown: await loadScarCooldown(repo) });
     if (!decision) {
       return NextResponse.json(
         { ok: false, error: "shortlist scan produced no decision" },

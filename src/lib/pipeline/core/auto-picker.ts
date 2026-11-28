@@ -29,6 +29,15 @@ export const MAX_PICK_FILE_BYTES = 100_000;
 /** How many shortlisted candidates the pick route fetches + scans by default. */
 export const DEFAULT_PICK_FETCH_COUNT = 8;
 export const MAX_PICK_FETCH_COUNT = 12;
+/** A file with >= this many UNRESOLVED gauntlet scars (postmortem attempts)
+ *  is rotated away: one-shot rewrites have failed this many times, so the
+ *  constraints-inheritance loop is demonstrably not converging and another
+ *  attempt is pure LLM-quota burn (observed: App.tsx on GitHistory-Sync hit
+ *  6 consecutive AST_STRUCTURAL_DRIFT rejections — the scar-blind picker
+ *  re-selected it every run because its finding score was highest).
+ *  1-2 attempts still pass through: the inherited constraints get a
+ *  chance to land. Resolved scars (status != active) never count. */
+export const PICK_SCAR_EXCLUDE_ATTEMPTS = 3;
 
 export interface RankedCandidate {
   path: string;
@@ -274,18 +283,59 @@ export interface PickDecision {
   reason: string;
 }
 
+/** Scar cooldown map: filePath -> highest unresolved postmortem attempt
+ *  count for that file (built by the pick route from the Postmortem table;
+ *  this module stays pure — no db import). Optional in
+ *  pickBestFileToRefactor so existing callers and tests are unaffected. */
+export type ScarCooldownMap = Map<string, number>;
+
 /**
  * Pick the file to mutate from the scanned shortlist (which MUST be in
  * rankCandidateFiles order for the fallback to honor path ranking).
  * Highest finding score wins; ties break by input order (i.e. path
  * rank). Pure. Returns null only for an empty shortlist.
+ *
+ * Scar-aware (opts.scarCooldown): candidates whose unresolved gauntlet
+ * scars reached PICK_SCAR_EXCLUDE_ATTEMPTS are excluded from the win —
+ * both from the scored pick AND the no-findings fallback. When the
+ * exclusion leaves nothing, the LEAST-burned candidate wins with
+ * fallback: true and an honest reason (a run is still delivered — the
+ * operator asked for one — but the UI shows why the usual pick was
+ * skipped). Attempt counts 1-2 never exclude: the inherited constraints
+ * get their chance first.
  */
-export function pickBestFileToRefactor(scans: FileScan[]): PickDecision | null {
+export function pickBestFileToRefactor(
+  scans: FileScan[],
+  opts?: { scarCooldown?: ScarCooldownMap }
+): PickDecision | null {
   if (scans.length === 0) return null;
+  const cooldown = opts?.scarCooldown;
+
+  const burned = (s: FileScan): number => cooldown?.get(s.path) ?? 0;
+  const excluded = (s: FileScan): boolean => burned(s) >= PICK_SCAR_EXCLUDE_ATTEMPTS;
+
+  const eligible = cooldown ? scans.filter((s) => !excluded(s)) : scans;
+
+  // Everything on the shortlist is scarred out — deliver the least-burned
+  // candidate with an honest fallback reason rather than refusing.
+  if (cooldown && eligible.length === 0) {
+    const least = [...scans].sort((a, b) => burned(a) - burned(b))[0];
+    return {
+      path: least.path,
+      score: scoreFindings(least.findings),
+      findings: least.findings,
+      summary: summarizeFindings(least.findings),
+      fallback: true,
+      reason:
+        `all ${scans.length} scanned candidates carry unresolved gauntlet scars — ` +
+        `picking the least-burned (${least.path}: ${burned(least)} attempts); ` +
+        `expect the AST/review gates to be hostile`,
+    };
+  }
 
   let best: FileScan | null = null;
   let bestScore = -1;
-  for (const s of scans) {
+  for (const s of eligible) {
     const score = scoreFindings(s.findings);
     if (score > bestScore) {
       best = s;
@@ -294,16 +344,32 @@ export function pickBestFileToRefactor(scans: FileScan[]): PickDecision | null {
   }
 
   if (!best || bestScore <= 0) {
-    const top = scans[0];
+    const top = eligible[0];
     return {
       path: top.path,
       score: 0,
       findings: top.findings,
       summary: summarizeFindings(top.findings),
       fallback: true,
-      reason: `no static findings in ${scans.length} scanned candidates — general refactor on the top-ranked file`,
+      reason:
+        cooldown && top !== scans[0]
+          ? `top-ranked file is scarred out (${burned(top)} attempts) — no static findings in the remaining ${eligible.length} candidates, general refactor on ${top.path}`
+          : `no static findings in ${scans.length} scanned candidates — general refactor on the top-ranked file`,
     };
   }
+
+  // A scarred-out candidate would have won on score — say so, so the UI
+  // explains the rotation instead of silently picking the runner-up.
+  const scarredWinner = cooldown
+    ? scans
+        .filter((s) => excluded(s))
+        .map((s) => ({ s, score: scoreFindings(s.findings) }))
+        .sort((a, b) => b.score - a.score)[0]
+    : undefined;
+  const rotatedAway =
+    scarredWinner && scarredWinner.score > bestScore
+      ? ` (rotated away ${scarredWinner.s.path}: ${scarredWinner.score} pts, ${burned(scarredWinner.s)} unresolved attempts)`
+      : "";
 
   return {
     path: best.path,
@@ -311,6 +377,7 @@ export function pickBestFileToRefactor(scans: FileScan[]): PickDecision | null {
     findings: best.findings,
     summary: summarizeFindings(best.findings),
     fallback: false,
-    reason: `highest finding score (${bestScore}) of ${scans.length} scanned candidates`,
+    reason:
+      `highest finding score (${bestScore}) of ${eligible.length} eligible of ${scans.length} scanned candidates${rotatedAway}`,
   };
 }

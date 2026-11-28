@@ -440,7 +440,10 @@ export function AutoPipelineRunner() {
                       <div className="text-slate-400 font-mono break-all mt-0.5">
                         picked <span className="text-cyan-300">{pickResult.pick.path}</span> · score {pickResult.pick.score} · scanned {pickResult.meta.candidatesFetched}/{pickResult.meta.candidatesRanked} candidates
                         {pickResult.meta.treeTruncated && <span className="text-amber-400"> (tree truncated @ {pickResult.meta.totalTreeFiles})</span>}
-                        {pickResult.pick.fallback && <span className="text-amber-400"> — {pickResult.pick.reason}</span>}
+                        {(pickResult.pick.fallback ||
+                          pickResult.pick.reason.includes("rotated away")) && (
+                          <span className="text-amber-400"> — {pickResult.pick.reason}</span>
+                        )}
                         {pickedFindings.length > 0 && (
                           <span className="ml-1">
                             {pickedFindings.map((f) => `${f.kind}×${f.count}`).join(" · ")}
