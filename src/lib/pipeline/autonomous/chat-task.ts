@@ -271,15 +271,8 @@ function parsePlan(raw: string, userGoal: string): ChatTaskPlan {
  * additionally reject any path containing ".." outright.)
  */
 function normalizePlanPath(p: string): string {
-  let s = p.trim().replace(/\\/g, "/").replace(/\/+/g, "/");
-  while (s.startsWith("./")) s = s.slice(2);
-  const parts = s.split("/");
-  const out: string[] = [];
-  for (const part of parts) {
-    if (part === "..") out.pop();
-    else if (part && part !== ".") out.push(part);
-  }
-  return out.join("/");
+  const resolvedPath = join(PROJECT_ROOT, p).replace(/\\/g, "/");
+  return relative(PROJECT_ROOT, resolvedPath).replace(/\/{2,}/g, "/");
 }
 
 /**
