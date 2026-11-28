@@ -128,6 +128,7 @@ const nvidiaShared = __nvidiaSharedSlot.__nvidiaDirectShared;
 const DEAD_COOLDOWN_MS = 10 * 60 * 1000; // 10 min
 const RECOVERY_PROBE_INTERVAL_MS = 60 * 1000; // 60s
 const MODEL_NOT_FOUND_STATUS = 410;
+const MODEL_NOT_FOUND_ERROR_TEXT_PATTERN = /end of life|no longer available/i;
 
 interface NvidiaConfig {
   apiKey: string;
@@ -207,7 +208,7 @@ function isTransientBody(errText: string): boolean {
 /** Classify an error into a kind. Mirrors gemini-direct.ts. */
 function classifyError(status: number | null, errText: string): NvidiaCallResult["errorKind"] {
   if (status === null) return "network";
-  if (status === MODEL_NOT_FOUND_STATUS || /end of life|no longer available/i.test(errText)) return "model-not-found";
+  if (status === MODEL_NOT_FOUND_STATUS || MODEL_NOT_FOUND_ERROR_TEXT_PATTERN.test(errText)) return "model-not-found";
   if (status === 404) return "model-not-found";
   if (status === 401 || status === 403) return "auth";
   if (status === 429) return "quota";
