@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/core/mutation-guard.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "REVIEW_REJECTED",
+  "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security improvement (null check) is valid but low-value churn given the function signature. The architecture reviewer correctly points out that the claimed performance improvement is unsubstantiated by the diff, and the embedded operational metadata increases cognitive friction unnecessarily. Since the change does not advance system goals and adds noise without significant design benefit, it should be rejected in its current form. Refactor to remove operational comments and verify the actual implementation against the claimed performance gain before re-submission.",
+  "evidence": "Change summary: ## Changes\n- Fixed potential runtime error by guarding against `filePath` being null/undefined before string operations, ensuring robustness.\n- Improved performance by using `filePath.endsWith(base)` logic implicitly via `SCAFFOLDING_BASENAMES.has(base)` after safely extracting the basename, avoiding unnecessary array splitting if the path is empty or invalid.",
+  "constraints": "The previous refactor of src/lib/pipeline/core/mutation-guard.ts was rejected by the debate tribunal (REQUIRES_REWRITE). Address the review feedback before retrying.",
+  "attempts": 1,
+  "parentHash": "f93457179886d009e1195e9c4286c2bb15035fa130214406098d6e98c48177e2",
+  "hash": "bcda2303cdc534c98ac23c4473cc1e4ec38995052cdff905d65b353287191fed",
+  "lastAttemptAt": "2026-11-28T08:45:24.064Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-28T08:45:24.065Z",
+  "updatedAt": "2026-11-28T08:45:24.065Z",
+  "schema": 2
+}

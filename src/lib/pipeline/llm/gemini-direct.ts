@@ -251,12 +251,21 @@ export function geminiHealthSnapshot(): {
   proxyConfigured: boolean;
   disabled: boolean;
 } {
-  return {
+  if (!geminiShared) {
+    // Return a safe, default snapshot if shared state hasn't initialized
+    return {
+      locationBlockedUntilMs: 0,
+      breakers: {},
+      proxyConfigured: !!PROXY_BASE_URL,
+      disabled: process.env.GEMINI_DISABLED === "true",
+    };
+  }
+  return Object.freeze({
     locationBlockedUntilMs: geminiShared.locationBlockedUntil,
     breakers: geminiModelBreakers(),
     proxyConfigured: !!PROXY_BASE_URL,
     disabled: process.env.GEMINI_DISABLED === "true",
-  };
+  });
 }
 
 interface GeminiConfig {

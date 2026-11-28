@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/core/ast-diff-gate.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "REVIEW_REJECTED",
+  "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security improvement is minor and does not outweigh the architectural concern regarding low-value churn. The explicit empty string check is redundant given existing logic and upstream contracts should enforce input validity. No change is better than this low-value defensive hardening.",
+  "evidence": "Change summary: ## Changes\n- Improved input validation in `calculateDriftRatio` by ensuring `originalCode` and `proposedCode` are non-empty strings before proceeding, preventing potential issues with `||` fallback logic on empty inputs.\n- Optimized length calculation by directly using `cleanOrig.length` and `cleanProp.length` since `stripSyntheticDecorations` is expected to return a string, removing redundant checks against original code lengths.\n- Refined length ratio calculation to use `Math.max(origLen, prop",
+  "constraints": "The previous refactor of src/lib/pipeline/core/ast-diff-gate.ts was rejected by the debate tribunal (REQUIRES_REWRITE). Address the review feedback before retrying.",
+  "attempts": 1,
+  "parentHash": "ab988ee9f1d6bc5cfc98e36b9acfa7cbd8fa8e1e0dece1300dbe2859f2604992",
+  "hash": "904e457ad01adce0ae3ec424146d7d010c261470c29a14d7199c002b3d94c461",
+  "lastAttemptAt": "2026-11-28T08:44:21.636Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-28T08:44:21.637Z",
+  "updatedAt": "2026-11-28T08:44:21.637Z",
+  "schema": 2
+}
