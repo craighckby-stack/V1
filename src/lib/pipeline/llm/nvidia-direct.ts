@@ -127,6 +127,7 @@ if (!__nvidiaSharedSlot.__nvidiaDirectShared) {
 const nvidiaShared = __nvidiaSharedSlot.__nvidiaDirectShared;
 const DEAD_COOLDOWN_MS = 10 * 60 * 1000; // 10 min
 const RECOVERY_PROBE_INTERVAL_MS = 60 * 1000; // 60s
+const MODEL_NOT_FOUND_STATUS = 410;
 
 interface NvidiaConfig {
   apiKey: string;
@@ -206,7 +207,6 @@ function isTransientBody(errText: string): boolean {
 /** Classify an error into a kind. Mirrors gemini-direct.ts. */
 function classifyError(status: number | null, errText: string): NvidiaCallResult["errorKind"] {
   if (status === null) return "network";
-  const MODEL_NOT_FOUND_STATUS = 410;
   if (status === MODEL_NOT_FOUND_STATUS || /end of life|no longer available/i.test(errText)) return "model-not-found";
   if (status === 404) return "model-not-found";
   if (status === 401 || status === 403) return "auth";
@@ -279,7 +279,7 @@ async function callNvidiaOnce(
       // to swap the model id (not the key, not the network).
       const friendlyError =
         kind === "model-not-found"
-          ? `NVIDIA ${model} ${res.status} (model ${res.status === 410 ? "end-of-life" : "not found"} — open the NVIDIA panel and pick a current model id from the catalog; cool-down 10min)`
+          ? `NVIDIA ${model} ${res.status} (model ${res.status === MODEL_NOT_FOUND_STATUS ? "end-of-life" : "not found"} — open the NVIDIA panel and pick a current model id from the catalog; cool-down 10min)`
           : `NVIDIA ${model} ${res.status}: ${errText.slice(0, 160)}`;
 
       return {
