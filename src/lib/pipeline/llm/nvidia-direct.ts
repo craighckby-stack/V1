@@ -206,9 +206,8 @@ function isTransientBody(errText: string): boolean {
 /** Classify an error into a kind. Mirrors gemini-direct.ts. */
 function classifyError(status: number | null, errText: string): NvidiaCallResult["errorKind"] {
   if (status === null) return "network";
-  // 410 Gone — the model id is dead (EOL on the free catalog). This is
-  // the failure mode NVIDIA's docs gloss over; surface it clearly.
-  if (status === 410 || /end of life|no longer available/i.test(errText)) return "model-not-found";
+  const MODEL_NOT_FOUND_STATUS = 410;
+  if (status === MODEL_NOT_FOUND_STATUS || /end of life|no longer available/i.test(errText)) return "model-not-found";
   if (status === 404) return "model-not-found";
   if (status === 401 || status === 403) return "auth";
   if (status === 429) return "quota";
