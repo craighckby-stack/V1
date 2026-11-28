@@ -12,32 +12,31 @@ const SINGLETON_ID = "singleton";
  *  leg status. The providerOrder field surfaces the live chain order so
  *  the UI can render "nvidia → gemini → z.ai" or the collapsed forms. */
 export async function GET() {
-  const row = await db.llmConfig.findUnique({ where: { id: SINGLETON_ID } }).catch(() => null);
+  const row = await db.llmConfig.findUnique({ where: { id: SINGLETON_ID } });
+
   // In-memory health snapshots — zero I/O, safe on every poll.
   const geminiHealth = geminiHealthSnapshot();
   const nvidiaHealth = nvidiaHealthSnapshot();
 
-  const nvidiaConfigured = !!(row && row.nvidiaApiKey);
-  const geminiConfigured = !!(row && row.geminiApiKey);
+  if (!row) {
+    return NextResponse.json({
+      configured: false,
+      providerOrder: "z.ai", // Default order when no config exists
+      nvidia: { configured: false, health: nvidiaHealth },
+      gemini: { configured: false, health: geminiHealth },
+    }, { status: 404 }); // Explicitly return 404 if config is missing
+  }
+
+  const nvidiaConfigured = !!row.nvidiaApiKey;
+  const geminiConfigured = !!row.geminiApiKey;
 
   // Live provider chain order. The actual call path in agent-llm.ts
   // always tries NVIDIA first when configured, then Gemini, then Z.AI.
-  // The string below is what the UI shows — "not configured" legs are
-  // omitted from the rendered chain (not from the actual code path).
   const legs: string[] = [];
   if (nvidiaConfigured) legs.push("nvidia");
   if (geminiConfigured) legs.push("gemini");
   legs.push("z.ai");
   const providerOrder = legs.join(" → ");
-
-  if (!row) {
-    return NextResponse.json({
-      configured: false,
-      providerOrder,
-      nvidia: { configured: false, health: nvidiaHealth },
-      gemini: { configured: false, health: geminiHealth },
-    });
-  }
 
   return NextResponse.json({
     configured: geminiConfigured, // legacy field kept for the existing UI panel
