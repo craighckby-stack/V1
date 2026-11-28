@@ -391,14 +391,17 @@ async function recentCorpusDigest(): Promise<string> {
       select: { gateOutcome: true, transformSummary: true, filePath: true },
     });
     if (rows.length === 0) return "(no recorded attempts yet)";
+    
     return rows
       .map(
-        (r) =>
-          `- ${r.filePath} → ${r.gateOutcome}${r.transformSummary ? `: ${r.transformSummary.slice(0, 110)}` : ""}`
+        (r) => 
+          `- ${r.filePath} → ${r.gateOutcome}${r.transformSummary ? `: ${r.transformSummary.substring(0, 110)}` : ""}`
       )
       .join("\n");
-  } catch {
-    return "(corpus unavailable)";
+  } catch (error) {
+    // Provide actionable context instead of swallowing the error
+    console.error("Failed to fetch recent corpus digest from database:", error instanceof Error ? error.message : "Unknown error");
+    return "(corpus unavailable due to database error)";
   }
 }
 
