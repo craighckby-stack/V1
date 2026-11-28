@@ -282,15 +282,13 @@ function analyzeFile(absPath: string): Finding[] {
 /** Cap findings per kind per file to keep the queue balanced. */
 function capPerKind(findings: Finding[]): Finding[] {
   const counts = new Map<string, number>();
-  const out: Finding[] = [];
-  for (const f of findings) {
+  return findings.filter(f => {
     const key = `${f.kind}:${f.filePath}`;
     const n = counts.get(key) ?? 0;
-    if (n >= MAX_TASKS_PER_KIND_PER_FILE) continue;
+    if (n >= MAX_TASKS_PER_KIND_PER_FILE) return false;
     counts.set(key, n + 1);
-    out.push(f);
-  }
-  return out;
+    return true;
+  });
 }
 
 export interface ScanResult {
