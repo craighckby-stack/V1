@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/autonomous/arch-context.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
+  "evidence": "Original: 24467 bytes, Refactored: 24832 bytes. Errors: Verifier produced no output",
+  "constraints": "The previous refactor of src/lib/pipeline/autonomous/arch-context.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "64e6c802b8fcfe9faf37c8f46742a1c4c7fb05d642f179859a51c5a6aa682c63",
+  "hash": "dfd87ed578e29bcbc448e771cf3d3d791de8e83b6954f604e224ea56fe93e751",
+  "lastAttemptAt": "2026-11-28T03:49:10.788Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-28T03:49:10.788Z",
+  "updatedAt": "2026-11-28T03:49:10.788Z",
+  "schema": 2
+}
