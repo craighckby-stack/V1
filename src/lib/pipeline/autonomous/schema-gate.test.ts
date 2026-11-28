@@ -1,10 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import {
-  checkAdditiveSchema,
-  applySchemaMutation,
-  SCHEMA_PROTECTED_MODELS,
-  type SchemaCheckResult,
-} from "./schema-gate";
+import { SCHEMA_PROTECTED_MODELS } from "./schema-gate";
 
 describe("SCHEMA_PROTECTED_MODELS", () => {
   test("must contain 'Postmortem' as a protected model", () => {

@@ -39,6 +39,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/hooks/use-toast";
 import { usePipelineStore, PipelineReport } from "@/lib/pipeline-store";
+import { readJsonOrThrow } from "@/lib/http-json";
 import { cn } from "@/lib/utils";
 
 type PhaseId = "pick" | "gauntlet" | "push" | "feedback";
@@ -224,7 +225,10 @@ export function AutoPipelineRunner({
         }),
         signal,
       });
-      const pickData = (await pickRes.json()) as PickResponse | { ok: false; error: string };
+      const pickData = await readJsonOrThrow<PickResponse | { ok: false; error: string }>(
+        pickRes,
+        "pick"
+      );
       if (!pickRes.ok || !("ok" in pickData) || pickData.ok !== true) {
         const errorMessage = ("error" in pickData && pickData.error) || `Pick failed (HTTP ${pickRes.status})`;
         throw new Error(errorMessage);
@@ -250,7 +254,10 @@ export function AutoPipelineRunner({
         }),
         signal,
       });
-      const runData = (await runRes.json()) as PipelineReport & { error?: string };
+      const runData = await readJsonOrThrow<PipelineReport & { error?: string }>(
+        runRes,
+        "6-stage gauntlet"
+      );
       if (!runRes.ok) throw new Error(runData?.error || `Gauntlet failed (HTTP ${runRes.status})`);
       setReport(runData);
       setPipelineReport(runData);
@@ -271,7 +278,10 @@ export function AutoPipelineRunner({
         }),
         signal,
       });
-      const finishData = (await finishRes.json()) as FinishResponse & { error?: string };
+      const finishData = await readJsonOrThrow<FinishResponse & { error?: string }>(
+        finishRes,
+        "push/feedback"
+      );
       if (!finishRes.ok) throw new Error(finishData?.error || `Finish failed (HTTP ${finishRes.status})`);
       setFinishResult(finishData);
       // push phase: done (green ✓) on success; skipped (gray –) when the

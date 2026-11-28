@@ -1,18 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import {
-  ZaiCortexInfo,
-  llmCooldownMs,
-  llmIsCoolingDown,
-  llmGateInfo,
-  warmZaiCortex,
-  zaiCortexStatus,
-  llmComplete,
-  extractCodeBlock,
-  extractSummaryAndCode,
-  LlmGateInfo,
-  LlmCallOptions,
-  LlmCallResult,
-} from "./agent-llm";
+import type { ZaiCortexInfo } from "./agent-llm";
 
 describe("ZaiCortexInfo Interface Contract", () => {
   test("ZaiCortexInfo must have 'state' as one of the defined literal types", () => {

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import os from "os";
 import {
   unifiedPipelineRunnerInstance,
   PipelineConfig,
@@ -8,6 +9,24 @@ import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+
+/**
+ * Memory floor for starting the gauntlet (operator, 2026-11-28).
+ *
+ * This box runs 3.9GB with no swap, and the autonomous loop's per-cycle
+ * `bun test` children spike ~1.3GB. An auto run whose gauntlet overlapped
+ * such a cycle OOM-killed the whole dev tier mid-request (dmesg
+ * 05:20:52 + 05:23:22 2026-11-28): the run died, no PipelineRun row was
+ * written, and the browser got an HTML error page it couldn't parse.
+ *
+ * Below this floor we refuse to START the multi-minute run and say why —
+ * a clean 503 the client can render beats an OOM suicide that takes the
+ * loop, the server, and the operator's session down with it. This is a
+ * mitigation, not a guarantee: the loop can still spawn a child AFTER the
+ * guard passes, but refusing when memory is already low stops the worst
+ * case (starting directly into a spike).
+ */
+const MIN_GAUNTLET_FREE_BYTES = 750 * 1024 * 1024;
 
 /**
  * POST /api/pipeline/run
@@ -26,6 +45,22 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "targetRepo, filePath, and code are required" },
         { status: 400 }
+      );
+    }
+
+    // Fail-fast memory guard — see the comment above the constant.
+    const freeBytes = os.freemem();
+    if (freeBytes < MIN_GAUNTLET_FREE_BYTES) {
+      const freeMb = Math.round(freeBytes / 1048576);
+      const totalMb = Math.round(os.totalmem() / 1048576);
+      return NextResponse.json(
+        {
+          error:
+            `insufficient free memory to start the gauntlet: ${freeMb}MB free of ${totalMb}MB ` +
+            `(need ~750MB). The autonomous loop's test cycles spike ~1.3GB — ` +
+            "retry when the loop is between cycles (watch the LOOP terminal, not the HUD).",
+        },
+        { status: 503 }
       );
     }
 

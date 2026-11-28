@@ -28,7 +28,7 @@
  */
 
 import * as ts from "typescript";
-import { isProtectedPath } from "../autonomous/protected-files";
+import { isProtectedPath, isProtectedPathStrict } from "../autonomous/protected-files";
 
 export type TargetTaskKind =
   | "todo-comment"
@@ -247,8 +247,14 @@ export function scanTargetContent(relPath: string, text: string): TargetFinding[
  * - Not a test/spec/type-declaration/vendor file.
  * - Not a path that collides with OUR protected control surface
  *   (defense in depth — the mutation guard enforces the same predicate).
+ *
+ * `strict` (pinning tests, integrity probes): verify the protection LISTS
+ * regardless of the operator's UNRESTRICTED FILES toggle — same contract as
+ * isProtectedPathStrict (saturation.test.ts precedent). Production callers
+ * omit it and stay mode-aware, so the operator toggle suspends the collision
+ * guard exactly as designed.
  */
-export function isMutableTargetPath(relPath: string): boolean {
+export function isMutableTargetPath(relPath: string, strict = false): boolean {
   const p = relPath.replace(/\\/g, "/").trim();
   if (!p || p.includes("..") || p.startsWith("/")) return false;
   if (!CODE_EXT_REGEX.test(p)) return false;
@@ -265,7 +271,8 @@ export function isMutableTargetPath(relPath: string): boolean {
   // repo is protected (page.tsx, db.ts, pipeline/core/**, api routes…),
   // target mode refuses it too. Cheap, conservative, and it means the
   // mutation guard can never be the first place a proposal dies.
-  if (isProtectedPath(p)) return false;
+  // strict=true pins the LISTS even while the operator toggle is engaged.
+  if (strict ? isProtectedPathStrict(p) : isProtectedPath(p)) return false;
   return true;
 }
 

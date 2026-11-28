@@ -108,14 +108,18 @@ describe("isMutableTargetPath", () => {
   });
 
   test("rejects protected, generated, and non-source paths", () => {
-    for (const p of immutable) expect(isMutableTargetPath(p)).toBe(false);
+    // strict=true pins the protection LISTS regardless of the operator's
+    // UNRESTRICTED FILES toggle (saturation.test.ts precedent — the pin
+    // verifies the lists, not the runtime enforcement mode).
+    for (const p of immutable) expect(isMutableTargetPath(p, true)).toBe(false);
   });
 
   test("never proposes changes to OUR gate modules even at colliding paths", () => {
     // pipeline/** is not prefix-protected, but core/** is — assert the
-    // exact protection boundary instead of guessing:
-    expect(isMutableTargetPath("src/lib/pipeline/core/gate-runner.ts")).toBe(false);
-    expect(isMutableTargetPath("src/lib/pipeline/target/target-scan.ts")).toBe(true);
+    // exact protection boundary instead of guessing. strict=true: this pin
+    // holds in both restricted and unrestricted modes.
+    expect(isMutableTargetPath("src/lib/pipeline/core/gate-runner.ts", true)).toBe(false);
+    expect(isMutableTargetPath("src/lib/pipeline/target/target-scan.ts", true)).toBe(true);
   });
 });
 

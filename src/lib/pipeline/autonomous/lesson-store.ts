@@ -155,7 +155,13 @@ export async function getLessonsForPrompt(): Promise<LessonRow[]> {
     const rows = await l.findMany({
       where: { active: true },
       orderBy: [{ score: "desc" }, { sourceCount: "desc" }],
-      take: cap, // Optimized: only fetch up to the required limit
+      // cap + 8 headroom (adopted from V2-Loop, 2026-11-28): the filters
+      // below drop advisory and promoted-procedure rows AFTER the fetch, so
+      // `take: cap` could return fewer than cap usable lessons whenever the
+      // top-cap by score is crowded with filtered kinds. The headroom keeps
+      // the prompt's lesson budget full; the final .slice(0, cap) still
+      // bounds the block exactly.
+      take: cap + 8,
     });
     const filtered = (rows as RawLesson[])
       .map(mapRow)
