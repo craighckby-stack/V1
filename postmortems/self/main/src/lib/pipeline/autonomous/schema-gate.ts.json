@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/autonomous/schema-gate.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "OTHER",
+  "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/autonomous/schema-gate.test.ts — \nsrc/lib/pipeline/autonomous/schema-gate.test.ts:\n(pass) SCHEMA_PROTECTED_MODELS > must contain 'Postmortem' as a protected model [0.08ms]\n(pass) SCHEMA_PROTECTED_MODELS > must contain 'LoopGoal' as a",
+  "evidence": "1 test file(s) checked. The refactor broke existing behavior.",
+  "constraints": "The previous refactor of src/lib/pipeline/autonomous/schema-gate.ts broke existing tests. Do not change observable behavior.",
+  "attempts": 1,
+  "parentHash": "e5ed7c3735d3fc94997743b6e6ff21b0f0d63194e132c56a5e9b11e1bd360bbe",
+  "hash": "fd2f3506b548358fd25f083cf851f917357a885114a52c46bbcced919bfd4203",
+  "lastAttemptAt": "2026-11-28T03:52:13.068Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-28T03:52:13.069Z",
+  "updatedAt": "2026-11-28T03:52:13.069Z",
+  "schema": 2
+}

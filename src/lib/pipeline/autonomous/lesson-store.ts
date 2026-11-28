@@ -155,7 +155,7 @@ export async function getLessonsForPrompt(): Promise<LessonRow[]> {
     const rows = await l.findMany({
       where: { active: true },
       orderBy: [{ score: "desc" }, { sourceCount: "desc" }],
-      take: cap + 8, // headroom: promoted + advisory rows get filtered below
+      take: cap, // Optimized: only fetch up to the required limit
     });
     const filtered = (rows as RawLesson[])
       .map(mapRow)
@@ -163,7 +163,9 @@ export async function getLessonsForPrompt(): Promise<LessonRow[]> {
       .filter((r) => !(r.kind === "procedure" && r.lapseCount >= PROMOTE_LAPSE_AT))
       .slice(0, cap);
     return filtered;
-  } catch {
+  } catch (error) {
+    // Provide actionable error context instead of swallowing the error
+    console.error("Failed to retrieve lessons for prompt from database:", error instanceof Error ? error.message : "Unknown error");
     return [];
   }
 }
