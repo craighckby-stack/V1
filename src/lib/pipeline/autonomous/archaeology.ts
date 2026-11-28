@@ -230,6 +230,9 @@ function readGitHistory(): RawCommit[] {
 /** The 3-path detector. Mutates the array in place (same contract as
  *  the python original) and returns it, chronological order. */
 function detect(commits: RawCommit[]): RawCommit[] {
+  if (!Array.isArray(commits)) {
+    throw new Error("Input 'commits' must be an array of RawCommit objects for archaeology detection.");
+  }
   const chrono = [...commits].reverse();
 
   // 1. Revert pairing — strongest signal, runs first.
