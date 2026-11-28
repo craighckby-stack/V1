@@ -446,6 +446,8 @@ function Scramble({ text, start, ms, className }: { text: string; start: boolean
  *  clock skew); when the gate is open it stamps OK, and an unreadable
  *  gate is never reported as open. */
 function scanPostLines(v: Vitals, nowMs: number): PostLine[] {
+  const quotaTimeRemaining = v.quotaEndsAtMs > nowMs ? v.quotaEndsAtMs - nowMs : 0;
+
   return [
     {
       label: "Z.AI CORTEX",
@@ -466,8 +468,8 @@ function scanPostLines(v: Vitals, nowMs: number): PostLine[] {
       value:
         v.quotaState === "??" ? "UNREADABLE"
         : v.quotaState === "open" ? "AVAILABLE — NO 429 GATE ON FILE"
-        : v.quotaEndsAtMs > nowMs
-        ? `THROTTLED L${v.quotaLevel || 1} — QUOTA READY IN ${gateClock(v.quotaEndsAtMs - nowMs)}`
+        : quotaTimeRemaining > 0
+        ? `THROTTLED L${v.quotaLevel || 1} — QUOTA READY IN ${gateClock(quotaTimeRemaining)}`
         : "GATE EXPIRED — NEXT CALL RECHECKS",
       stamp: v.quotaState === "open" ? "OK" : v.quotaState === "??" ? "??" : "WAIT",
       warn: v.quotaState !== "open",
@@ -560,7 +562,7 @@ function scanPostLines(v: Vitals, nowMs: number): PostLine[] {
       //   DISARMED          → "PRESS [START]" — the loop is off.
       value:
         v.livePhase === "ARMED-RUNNING" ? "LIVE — SELF-DRIVEN"
-        : v.livePhase === "ARMED-THROTTLED" ? `ARMED — THROTTLED — QUOTA READY IN ${gateClock(v.quotaEndsAtMs - nowMs)}`
+        : v.livePhase === "ARMED-THROTTLED" ? `ARMED — THROTTLED — QUOTA READY IN ${gateClock(quotaTimeRemaining)}`
         : v.livePhase === "ARMED-RECOVERING" && v.recoveryEndsAtMs > nowMs ? `ARMED — RECOVERING — RESUME IN ${gateClock(v.recoveryEndsAtMs - nowMs)}`
         : v.livePhase === "ARMED-RECOVERING" ? "ARMED — RECOVERING — RESUMING"
         : v.livePhase === "ARMED-PAUSED" ? "ARMED — PAUSED — MANUAL [START] REQUIRED"
