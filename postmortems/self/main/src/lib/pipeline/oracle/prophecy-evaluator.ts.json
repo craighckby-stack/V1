@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/oracle/prophecy-evaluator.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/oracle/prophecy-evaluator.ts(451,19): error TS2345: Argument of type '{ id: string; claim: string; verdict: string; } | undefined' is not assignable to parameter of type '{ id: string; claim: string; verdict: string; }'.\n  Type 'undefined' is not assignable to type '{ id: string; claim: string; verdict: string; }'.; src/lib/pipeline/oracle/prophecy-evaluator.ts(453,32): error TS2339: Property 'value' does not exist on type 'PromiseSettledResult<{ status: string; reason: string; error: string; value?: undefined; } | { status: string; value: { id: string; claim: string; verdict: string; }; reason?: undefined; error?: undefined; }>'.\n  Property 'value' does not exist on type 'PromiseRejectedResult'.",
+  "evidence": "Original: 25217 bytes, Refactored: 24621 bytes. Errors: src/lib/pipeline/oracle/prophecy-evaluator.ts(451,19): error TS2345: Argument of type '{ id: string; claim: string; verdict: string; } | undefined' is not assignable to parameter of type '{ id: string; claim: string; verdict: string; }'.\n  Type 'undefined' is not assignable to type '{ id: string; claim: string; verdict: string; }'.\nsrc/lib/pipeline/oracle/prophecy-evaluator.ts(453,32): error TS2339: Property 'value' does not exist on type 'PromiseSettledResult<{ status: string; reason: string; error: string; value?: undefined; } | { status: string; value: { id: string; claim: string; verdict: string; }; reason?: undefined; error?: undefined; }>'.\n  Property 'value' does not exist on type 'PromiseRejectedResult'.",
+  "constraints": "The previous refactor of src/lib/pipeline/oracle/prophecy-evaluator.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "3574c8146dd927923f1dc4332d199bce1c3cd3d9895bc0394a9c72743775cd55",
+  "hash": "a8008dddbe39e81e8f2d815338093d7ce7a135c80c315a489776e174882e20af",
+  "lastAttemptAt": "2026-11-28T04:01:28.130Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-28T04:01:28.131Z",
+  "updatedAt": "2026-11-28T04:01:28.131Z",
+  "schema": 2
+}

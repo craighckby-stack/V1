@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/postmortem/postmortem-store.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: Syntax error: ')' expected.",
+  "evidence": "Original: 48782 bytes, Refactored: 49415 bytes. Errors: Syntax error: ')' expected.",
+  "constraints": "The previous refactor of src/lib/pipeline/postmortem/postmortem-store.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "a8008dddbe39e81e8f2d815338093d7ce7a135c80c315a489776e174882e20af",
+  "hash": "7ba8b41ef96a9a243bc2be2a49a91a696321e150701054beecba77c6527c42e1",
+  "lastAttemptAt": "2026-11-28T04:01:58.947Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-28T04:01:58.948Z",
+  "updatedAt": "2026-11-28T04:01:58.948Z",
+  "schema": 2
+}

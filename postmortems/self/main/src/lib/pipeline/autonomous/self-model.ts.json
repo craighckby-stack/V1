@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/autonomous/self-model.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/autonomous/self-model.ts(483,91): error TS2339: Property 'reason' does not exist on type 'PromiseSettledResult<{ id: string; filePath: string; createdAt: Date; attempts: number; updatedAt: Date; passes: number; fails: number; zeroDiffs: number; visualPolishAttempts: number; visualPolishPasses: number; lastTouchedAt: Date | null; lastOutcome: string | null; finishedScore: number; streak: number; } | null>'.\n  Property 'reason' does not exist on type 'PromiseFulfilledResult<{ id: string; filePath: string; createdAt: Date; attempts: number; updatedAt: Date; passes: number; fails: number; zeroDiffs: number; visualPolishAttempts: number; visualPolishPasses: number; lastTouchedAt: Date | null; lastOutcome: string | null; finishedScore: number; streak: number; } | null>'.; src/lib/pipeline/autonomous/self-model.ts(483,114): error TS2339: Property 'reason' does not exist on type 'PromiseSettledResult<GetSelfModelFileAggregateType<{ _sum: { attempts: true; passes: true; }; }>>'.\n  Property 'reason' does not exist on type 'PromiseFulfilledResult<GetSelfModelFileAggregateType<{ _sum: { attempts: true; passes: true; }; }>>'.",
+  "evidence": "Original: 53876 bytes, Refactored: 54364 bytes. Errors: src/lib/pipeline/autonomous/self-model.ts(483,91): error TS2339: Property 'reason' does not exist on type 'PromiseSettledResult<{ id: string; filePath: string; createdAt: Date; attempts: number; updatedAt: Date; passes: number; fails: number; zeroDiffs: number; visualPolishAttempts: number; visualPolishPasses: number; lastTouchedAt: Date | null; lastOutcome: string | null; finishedScore: number; streak: number; } | null>'.\n  Property 'reason' does not exist on type 'PromiseFulfilledResult<{ id: string; filePath: string; createdAt: Date; attempts: number; updatedAt: Date; passes: number; fails: number; zeroDiffs: number; visualPolishAttempts: number; visualPolishPasses: number; lastTouchedAt: Date | null; lastOutcome: string | null; finishedScore: number; streak: number; } | null>'.\nsrc/lib/pipeline/autonomous/self-model.ts(483,114): error TS2339: Property 'reason' does not exist on type 'PromiseSettledResult<GetSelfModelFileAggregateType<{ _sum: { attempts: true; passes: true; }; }>>'.\n  Property 'reason' does not exist on type 'PromiseFulfilledResult<GetSelfModelFileAggregateType<{ _sum: { attempts: true; passes: true; }; }>>'.",
+  "constraints": "The previous refactor of src/lib/pipeline/autonomous/self-model.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "c1c43a8e82e488a12845110c109229177446b37f23524b5b2e5bfd98e9cf07fc",
+  "hash": "3574c8146dd927923f1dc4332d199bce1c3cd3d9895bc0394a9c72743775cd55",
+  "lastAttemptAt": "2026-11-28T03:59:38.322Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-28T03:59:38.322Z",
+  "updatedAt": "2026-11-28T03:59:38.322Z",
+  "schema": 2
+}
