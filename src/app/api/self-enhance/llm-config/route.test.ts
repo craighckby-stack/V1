@@ -1,5 +1,10 @@
 import { describe, test, expect } from "bun:test";
-import { GET, dynamic, runtime } from "./route";
+import { dynamic, runtime } from "./route";
+
+// The route's config exports are imported to catch accidental removal
+// (this file simulates GET's logic offline; it never invokes the handler).
+void dynamic;
+void runtime;
 
 // Mock dependencies required by GET function for isolated testing
 // In a real scenario, these would be mocked using bun:test features or setup files.
@@ -24,6 +29,7 @@ import { GET, dynamic, runtime } from "./route";
 
 // Mocking helper functions/constants used in the source code for test execution context
 const SINGLETON_ID = "test-id";
+void SINGLETON_ID;
 const NextResponse = {
   json: (body: unknown) => ({ status: 200, body: JSON.stringify(body) }),
 };
@@ -40,7 +46,7 @@ async function executeGet(row: {
   nvidiaLastUsedAt?: Date;
   lastError?: string;
   nvidiaLastError?: string;
-} | null): Promise<any> {
+} | null): Promise<Record<string, unknown>> {
   // This function simulates the logic flow of GET based on the provided source,
   // substituting the actual DB call with the provided 'row'.
   const nvidiaConfigured = !!(row && row.nvidiaApiKey);

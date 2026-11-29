@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/City-game",
+  "branch": "main",
+  "filePath": "server/llmRouter.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "AST_STRUCTURAL_DRIFT",
+  "symptom": "[auto-gauntlet] Structural drift exceeded safe threshold",
+  "evidence": "AST score: 60/100\nSymbol map: orig=8 proposed=6 retained=6\nMissing symbols: getLlmStatusSnapshot (function), completeWithLlmChain (function)\nViolation [medium] AST_SYMBOL_DROPPED: Dropped 2 original symbol(s): getLlmStatusSnapshot, completeWithLlmChain\nViolation [high] AST_STRUCTURAL_DRIFT: Structural drift exceeds safe threshold (75%)",
+  "constraints": "Keep the structural drift under 65%. The last attempt drifted 75%.\nMake minimal, surgical changes — do not restructure the file.",
+  "attempts": 1,
+  "parentHash": "a3c29b7d9238f1abf89225a6b6514d212659a744e19883146f9cfb9814b134aa",
+  "hash": "c8a5ba7ebccebc524cd11531dc32966d73bbc1a9a386faae110d3e4b9a825136",
+  "lastAttemptAt": "2026-11-29T05:08:37.261Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-29T05:08:37.262Z",
+  "updatedAt": "2026-11-29T05:08:37.262Z",
+  "schema": 2
+}

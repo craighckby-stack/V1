@@ -57,7 +57,10 @@ eslintConfig.push({
   // proxy/firebase/functions/lib (CommonJS require() calls are normal in
   // build artifacts) — excluded for the same reason as build/**.
   // skills/ is vendored SDK example code (not this project's source).
-  ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "examples/**", "skills", "proxy/firebase/functions/lib/**", "proxy/firebase/functions/node_modules/**"],
+  // mini-services/city-game is a separate git repo (City-game) with its own
+  // tsconfig/tooling; dist/ + public/citygame are minified bundles that
+  // blow past eslint's memory when parsed (SIGKILL, 2026-11-29).
+  ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "examples/**", "skills", "proxy/firebase/functions/lib/**", "proxy/firebase/functions/node_modules/**", "mini-services/city-game/**", "public/citygame/**"],
 });
 
 export default eslintConfig;

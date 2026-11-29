@@ -50,3 +50,6 @@ loop-state/
 # .git/info/loop-db-backup/ which is untracked by design)
 db/*.db.pre-push-snapshot
 db/*.db.evidence-*
+
+# Built SkyMetropolis bundle (city-game mini service, committed in its own repo)
+public/citygame/

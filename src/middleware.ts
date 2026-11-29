@@ -155,6 +155,20 @@ export async function middleware(req: NextRequest) {
     }
   }
 
+  // ── 2.6 CITY-GAME PROXY EXEMPTION (2026-11-29) ──────────────────────────
+  // /api/citygame/* is a pure passthrough to the SkyMetropolis game backend
+  // (mini-services/city-game, port 3015) — the AI Mayor's LLM calls and the
+  // in-game rules mutation loop's telemetry sync. None of the loop's own
+  // mutating surface is reachable through it: the proxy forwards to a
+  // separate process whose only write paths are (a) /loop/sync, which
+  // accepts telemetry and returns genome state, and (b) the genome gate
+  // itself — a whitelist + min/max bounds table applied server-side inside
+  // the game process. The x-loop-key gate protects the LOOP's APIs, not
+  // the game sandbox next door.
+  if (req.nextUrl.pathname.startsWith("/api/citygame/")) {
+    return NextResponse.next();
+  }
+
   // ── 3. Auth gate ──────────────────────────────────────────────────────────
   // Read per-request so an env reload (next dev watches .env files) is
   // picked up without touching this module.
