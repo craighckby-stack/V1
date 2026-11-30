@@ -128,6 +128,7 @@ import {
 import { maybeDream, getRatchetDraft } from "./dreamer";
 import { noteAttemptOutcome, maybeMetaTune } from "./meta-tuner";
 import { seedMetaParams } from "./meta-params";
+import { getIdeaTemperature } from "./temperature";
 import { runTestAttacker, ATTACKER_INTERVAL } from "../red-team/test-attacker";
 import { runGateIntegrityProbes, PROBE_INTERVAL } from "../red-team/gate-integrity-probe";
 // Audit 3 (F1): safe-mode was raised by red-team/probes/duress but NEVER
@@ -1949,7 +1950,16 @@ ${systemTail}`;
       const llmResult = await llmComplete({
         systemPrompt: activeSystem,
         userPrompt: activeUser,
-        temperature: 0.2,
+        // Stage-graded temperature (operator, 2026-11-30): this is the IDEA
+        // stage — the one call site where the loop's curiosity lives. The
+        // temperature is a MetaParam (IDEA_TEMPERATURE) the loop's own run-
+        // streak moves: stuck → higher, winning → lower. The gauntlet below
+        // (AST diff, tsc, tests, debate) catches the wilder attempts, so a
+        // rise trades a few rollback scars for novelty — the user's "let it
+        // rise and the rest of the system catches mistakes." Reads through
+        // the meta-params cache, so after the first proposal in a run this
+        // is a free sync lookup. Never throws — falls back to the seed.
+        temperature: await getIdeaTemperature(),
         onRetry: (info) => {
           const backoff = info.isRateLimit ? `${Math.round(info.delayMs / 1000)}s` : `${info.delayMs}ms`;
           this.log(`LLM retry attempt ${info.attempt}/${info.maxAttempts} (${info.isRateLimit ? "429" : "err"} — backing off ${backoff}) for enhance/${relPath}`, "info");

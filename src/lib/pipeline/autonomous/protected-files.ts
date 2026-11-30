@@ -64,6 +64,14 @@ export const PROTECTED_FILES = new Set([
   "src/lib/pipeline/autonomous/lapse-detector.ts", // D1: writes the lapse counts that drive promotion
   "src/lib/pipeline/autonomous/meta-params.ts", // D8: the knob table the tuner writes
   "src/lib/pipeline/autonomous/meta-tuner.ts", // D8: the loop can never rewrite its own tuner
+  // temperature.ts: the stage-graded entropy knob reader for the proposal
+  // LLM call. Same protection class as meta-tuner ("never rewrite your own
+  // tuner"): a loop that could edit this could pin temperature to 0 (never
+  // curious) or to max (always deranged) and defeat the thermostat. The
+  // loop WRITES the IDEA_TEMPERATURE MetaParam row via the run-streak wire
+  // in loop-state.ts; it may not edit the reader that resolves it.
+  // (operator, 2026-11-30 — "hardened shell first, then let it get curious")
+  "src/lib/pipeline/autonomous/temperature.ts",
   // The goal engine — the loop's self-set SYSTEM DIRECTION. Same rule as
   // meta-tuner ("never rewrite your own tuner"): a loop that could edit
   // goal-engine.ts could drop the clamps (retire operator goals freely,

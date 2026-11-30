@@ -390,6 +390,74 @@ async function cmdRecordRun(): Promise<number> {
       update: { value },
     });
     console.log(`[loop-state] record-run: ok=${ok} streak F=${consecutiveFailures}/S=${consecutiveSuccesses} → MetaParam loop.runStreak`);
+
+    // ── STAGNATION THERMOSTAT for IDEA_TEMPERATURE (operator, 2026-11-30) ──
+    // The user's "let the temperature rise on the loop idea so it has more
+    // freedom, and the rest of the system catches mistakes" — applied run-
+    // over-run using the streak we just wrote. This is the WRITE half of the
+    // entropy knob; the READ half is temperature.ts (protected), consumed at
+    // the enhance/refactor proposal call site in self-enhance-loop.ts.
+    //
+    // WHY HERE: the streak is updated one line above; the temperature tune
+    // must be atomic with it (same subprocess, same DB, same heartbeat).
+    // Per-run cadence: temperature is constant WITHIN a run (set by the
+    // previous run's streak) and adapts BETWEEN runs — a run is internally
+    // consistent, and the thermostat moves run-over-run.
+    //
+    // RULE (a thermostat, not a directive):
+    //   consecutiveFailures >= STAGNATION_TRIGGER  →  +step  (stuck → freer)
+    //   consecutiveSuccesses >= 1                  →  -step  (winning → settle, floor at seed)
+    //   else                                        →  hold
+    // The gauntlet (AST diff, tsc, tests, debate) catches the wilder proposals
+    // a rise produces; scars record them; the loop's own results move the
+    // knob back down when it starts landing wins. The loop is never TOLD to be
+    // creative — it is HANDED a knob its own outcomes adjust.
+    //
+    // CLAMPS MUST MIRROR meta-params.ts TUNABLES[IDEA_TEMPERATURE]. Both files
+    // are protected (PROTECTED_FILES), so the loop can't drift them; an
+    // operator change must touch both. Single knob → low drift risk.
+    const IDEA_TEMP_CLAMPS = { seed: 0.4, min: 0.2, max: 1.4, step: 0.15 };
+    const STAGNATION_TRIGGER = 3; // consecutive failed RUNS before escalating
+    try {
+      const curRow = await (db as unknown as {
+        metaParam: { findUnique: (args: { where: { key: string } }) => Promise<{ value: string } | null> };
+      }).metaParam.findUnique({ where: { key: "IDEA_TEMPERATURE" } });
+      let current = IDEA_TEMP_CLAMPS.seed;
+      if (curRow) {
+        const parsed = parseFloat(curRow.value);
+        if (Number.isFinite(parsed)) current = parsed;
+      }
+      let next = current;
+      if (consecutiveFailures >= STAGNATION_TRIGGER) {
+        next = Math.min(current + IDEA_TEMP_CLAMPS.step, IDEA_TEMP_CLAMPS.max);
+      } else if (consecutiveSuccesses >= 1) {
+        // Relax toward seed, floor at seed — never colder than the
+        // conservative baseline that ran 3,000+ cycles.
+        next = Math.max(current - IDEA_TEMP_CLAMPS.step, IDEA_TEMP_CLAMPS.seed);
+      }
+      if (Math.abs(next - current) < 1e-9) {
+        console.log(`[loop-state] thermostat: IDEA_TEMPERATURE holds at ${current.toFixed(2)} (F=${consecutiveFailures}/S=${consecutiveSuccesses})`);
+      } else {
+        await (db as unknown as {
+          metaParam: {
+            upsert: (args: {
+              where: { key: string };
+              create: { key: string; value: string; valueType: string; provenance: string };
+              update: { value: string };
+            }) => Promise<unknown>;
+          };
+        }).metaParam.upsert({
+          where: { key: "IDEA_TEMPERATURE" },
+          create: { key: "IDEA_TEMPERATURE", value: String(next), valueType: "float", provenance: "meta-tuned" },
+          update: { value: String(next) },
+        });
+        const dir = next > current ? "↑" : "↓";
+        console.log(`[loop-state] thermostat: IDEA_TEMPERATURE ${current.toFixed(2)}${dir}${next.toFixed(2)} (F=${consecutiveFailures}/S=${consecutiveSuccesses}) → MetaParam IDEA_TEMPERATURE`);
+      }
+    } catch (thermErr) {
+      // The thermostat must never break the streak wire or the batch.
+      console.error(`[loop-state] thermostat FAILED (non-fatal):`, thermErr instanceof Error ? thermErr.message : thermErr);
+    }
     return 0;
   } catch (err) {
     console.error(`[loop-state] record-run FAILED (non-fatal):`, err instanceof Error ? err.message : err);

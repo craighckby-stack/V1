@@ -134,10 +134,16 @@ let nextDirection: 1 | -1 = 1;
 
 /** The next proposal for the round-robin tunable, or null when every
  *  direction of every tunable clamps out. Uses the value mirror, which
- *  refreshMirror() keeps current at the top of every maybeMetaTune call. */
+ *  refreshMirror() keeps current at the top of every maybeMetaTune call.
+ *
+ *  Stagnation-tuned knobs (tuneBy === "stagnation") are SKIPPED here —
+ *  they are driven by the run-streak thermostat in loop-state.ts, not the
+ *  pass-rate A/B. Skipping here means the two tuners never write the same
+ *  row. IDEA_TEMPERATURE is the first such knob (operator, 2026-11-30). */
 function nextProposal(): { key: string; from: number; to: number; dir: 1 | -1 } | null {
   for (let i = 0; i < TUNABLES.length; i++) {
     const t = TUNABLES[(tunableCursor + i) % TUNABLES.length];
+    if (t.tuneBy && t.tuneBy !== "ab") continue; // stagnation-tuned: not ours to A/B
     const from = valueMirror.get(t.key) ?? t.seed;
     for (const dir of [nextDirection, (-nextDirection as 1 | -1)]) {
       const to = round(t.valueType, from + dir * t.step);
