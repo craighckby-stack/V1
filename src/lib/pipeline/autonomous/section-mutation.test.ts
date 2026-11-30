@@ -1,19 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import {
-  extractSections,
-  pickSection,
-  planSectionMutation,
-  spliceSection,
-  sectionReplacementWithinBudget,
-  replacementLooksLikeWholeFile,
-  WHOLE_FILE_MAX_BYTES,
-  SECTION_MUTATION_MAX_FILE_BYTES,
-  SECTION_MIN_BYTES,
-  SECTION_MAX_BYTES,
-  SECTION_BUDGET_MULTIPLIER,
-  CodeSection,
-  type SectionMutationPlan,
-} from "./section-mutation";
+import { CodeSection } from "./section-mutation";
 
 describe("CodeSection Interface Structure", () => {
   test("CodeSection must have a string 'name' property", () => {

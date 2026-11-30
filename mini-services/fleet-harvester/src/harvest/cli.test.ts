@@ -7,13 +7,13 @@ import { describe, test, expect } from "bun:test";
 const _originalArgv = process.argv;
 const _originalEnv = process.env;
 const _originalExit = process.exit;
-const originalConsoleLog = console.log;
-const originalConsoleError = console.error;
+const _originalConsoleLog = console.log;
+const _originalConsoleError = console.error;
 
 // Mock dependencies used internally (assuming they are imported from "./runner" and "../types/git")
 // We must mock the entire execution flow since main() is async and calls external logic.
-const mockRunHarvest = async (args: any) => ({ ok: true } as any);
-const mockLoopMemoryDirExists = (path: string) => true;
+const _mockRunHarvest = async (_args: unknown) => ({ ok: true });
+const _mockLoopMemoryDirExists = (_path: string) => true;
 
 // Temporarily override imports/dependencies for testing the logic flow in main()
 // In a real setup, we would mock the module itself, but here we simulate the environment setup.

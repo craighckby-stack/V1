@@ -16,13 +16,13 @@ import { maybeReflectAfterFailure, ReflectParams, type ReflectResult } from "./r
 // that the implementation checks against.
 
 // Mocking external dependencies for deterministic testing:
-const mockLlmCooldownMs = () => 0; // Default: not cooling down
-const mockLlmComplete = async ({ systemPrompt, userPrompt, temperature }) => ({
+const _mockLlmCooldownMs = () => 0; // Default: not cooling down
+const _mockLlmComplete = async ({ _systemPrompt, _userPrompt, _temperature }: { _systemPrompt: unknown; _userPrompt: unknown; _temperature: unknown }) => ({
   ok: true,
   content: "I assumed the input was always a string. I missed the validation check.",
   error: undefined,
 });
-const mockStoreReflection = async (type: string, _context: string, filePath: string, text: string) => true;
+const _mockStoreReflection = async (_type: string, _context: string, _filePath: string, _text: string) => true;
 
 // Helper function to simulate the module's execution path with controlled mocks
 async function runTestWithMocks(params: ReflectParams, cooldown: number = 0, llmOk: boolean = true, llmError: string | undefined = undefined, storeSuccess: boolean = true, llmContent: string = "I assumed the input was always a string. I missed the validation check."): Promise<ReflectResult> {

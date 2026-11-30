@@ -1,17 +1,17 @@
 import { describe, test, expect } from "bun:test";
-import { runTargetMutation, TARGET_PATH_POLICY, type TargetRunResult } from "./target-runner";
+import { TARGET_PATH_POLICY, type TargetRunResult } from "./target-runner";
 
 // Mock dependencies required for runTargetMutation to execute the specific path
 // Since the actual implementation details of runTargetMutation are not fully provided,
 // we must mock its dependencies (like recordTargetRun) to isolate the logic path where !chosen is true.
 // We assume runTargetMutation accepts necessary context (repo, log) to reach the target path.
-const mockRecordTargetRun = async (_args: any) => {};
+const mockRecordTargetRun = async (_args: unknown) => {};
 
 // A mock implementation of runTargetMutation that forces the !chosen path for testing
 const mockRunTargetMutation = async (
   _repo: string,
-  _log: any,
-  _pick: any, // Simulating pick being present but probe not found (leading to !chosen)
+  _log: unknown,
+  _pick: unknown, // Simulating pick being present but probe not found (leading to !chosen)
 ): Promise<TargetRunResult> => {
   // Simulate the internal logic path: if (!chosen) { ... }
   // We simulate the internal call to recordTargetRun
