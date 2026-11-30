@@ -313,11 +313,27 @@ async function cmdStatus(dirArg?: string): Promise<number> {
 // not a directive. Best-effort: a MetaParam failure must never break the
 // heartbeat path that called it.
 async function cmdRecordRun(): Promise<number> {
+  // HARDENING FIX (run #19 post-mortem): the first parser only accepted
+  // `--key=value`. The wire passes space-separated argv (`--ok true`), which
+  // silently parsed to NOTHING — flags.ok undefined → ok:false, 0 cycles —
+  // so a fully-green run recorded itself as a failure streak. Parser now
+  // accepts both `--key=value` and `--key value` forms.
   const flags: Record<string, string> = {};
-  for (const a of process.argv.slice(3)) {
-    if (a.startsWith("--")) {
-      const eq = a.indexOf("=");
-      if (eq > 0) flags[a.slice(2, eq)] = a.slice(eq + 1);
+  const argvRest = process.argv.slice(3);
+  for (let i = 0; i < argvRest.length; i++) {
+    const a = argvRest[i];
+    if (!a.startsWith("--")) continue;
+    const eq = a.indexOf("=");
+    if (eq > 0) {
+      flags[a.slice(2, eq)] = a.slice(eq + 1);
+    } else {
+      const next = argvRest[i + 1];
+      if (next !== undefined && !next.startsWith("--")) {
+        flags[a.slice(2)] = next;
+        i++; // consume the value token
+      } else {
+        flags[a.slice(2)] = "";
+      }
     }
   }
   const ok = flags.ok === "true";
