@@ -129,6 +129,7 @@ import { maybeDream, getRatchetDraft } from "./dreamer";
 import { noteAttemptOutcome, maybeMetaTune } from "./meta-tuner";
 import { seedMetaParams } from "./meta-params";
 import { getIdeaTemperature } from "./temperature";
+import { pickProposalFraming, FRAMING_INSTRUCTION, framingLabel, type ProposalFraming } from "./proposal-modes";
 import { runTestAttacker, ATTACKER_INTERVAL } from "../red-team/test-attacker";
 import { runGateIntegrityProbes, PROBE_INTERVAL } from "../red-team/gate-integrity-probe";
 // Audit 3 (F1): safe-mode was raised by red-team/probes/duress but NEVER
@@ -1761,6 +1762,38 @@ Write ${base}.test.ts — a bun:test characterization suite pinning this ${sourc
       const systemTail = enhanceCtx.systemBlocks.join("");
       const userTail = enhanceCtx.userBlocks.join("");
 
+      // ── PROPOSAL FRAMING (operator, 2026-11-30 — the widened menu) ──────
+      // The loop's proposal prompt used to carry ONE frame: "find and fix
+      // real issues." That is a pure improvement directive — the loop had the
+      // means to do other things (add a capability, remove dead weight,
+      // refactor for clarity) but the prompt never offered them. This pick
+      // widens the menu to repair / maintenance / removal / novelty, chosen
+      // per-file by the loop's own signals — NO operator weighting (see
+      // proposal-modes.ts). Only the refactor (non-visual-polish) path picks
+      // a framing; visual-polish keeps its own presentation frame.
+      //
+      // The pick is temperature-coupled (a hotter loop explores framings it
+      // hasn't tried) and self-model-informed (a file marked "finished" by
+      // repeated zero-diffs leans toward novelty/removal — the improvement
+      // frame already exhausted it). All four framings stay non-zero
+      // probability; the loop discovers which land on which files.
+      let framing: ProposalFraming = "repair";
+      if (!isVisualPolish) {
+        let finishedScore = 0;
+        try {
+          const sm = await db.selfModelFile.findUnique({ where: { filePath: relPath } });
+          if (sm?.finishedScore !== undefined && Number.isFinite(sm.finishedScore)) {
+            finishedScore = sm.finishedScore;
+          }
+        } catch {
+          /* fail-soft: finishedScore 0 → uniform-ish menu */
+        }
+        const temp = await getIdeaTemperature();
+        framing = pickProposalFraming(temp, finishedScore);
+        this.log(`Proposal framing for ${relPath}: ${framingLabel(framing)} (temp=${temp.toFixed(2)}, finished=${finishedScore.toFixed(2)})`, "info");
+      }
+      const framingInstruction = FRAMING_INSTRUCTION[framing];
+
       const refactorSystem = `You are a senior code reviewer improving a TypeScript file inside an autonomous self-improvement pipeline. Your changes will be typechecked and pushed to GitHub as the system's live state.
 
 Your job: find and fix REAL issues. Do NOT make cosmetic changes (type annotations, magic numbers, syntax modernization). Those are pointless. Instead, look for:
@@ -1799,7 +1832,7 @@ OUTPUT FORMAT (mandatory):
 \`\`\`
 ${systemTail}`;
 
-      const refactorUser = `File: ${relPath}\n\n\`\`\`typescript\n${originalCode}\n\`\`\`\n${userTail}Find real bugs, error handling gaps, input validation issues, performance problems, security risks, or dead code in this file. Fix them. Where the file's basic robustness is already in place, pursue the SYSTEM DIRECTION goals above instead (design or performance work) rather than adding more defensive checks. If nothing needs fixing, return the file unchanged. Use the architecture context above (if present) to avoid breaking changes that would affect importing modules. Output the summary first, then the code.`;
+      const refactorUser = `File: ${relPath}\n\n\`\`\`typescript\n${originalCode}\n\`\`\`\n${userTail}${framingInstruction} Use the architecture context above (if present) to avoid breaking changes that would affect importing modules. Output the summary first, then the code.`;
 
       // ── VISUAL-POLISH MODE (audit 6 — the user flagged "still not
       //    enhancing its own ui look") ────────────────────────────────
@@ -1940,7 +1973,7 @@ Example:
 \`\`\`
 ${systemTail}`;
           activeSystem = refactorSectionSystem;
-          activeUser = `${sectionHeader}\n${importsBlock}\n${outlineBlock}\n${sectionBlock}${userTail}Find real bugs, error handling gaps, input validation issues, performance problems, security risks, or dead code in THIS section. Fix them. Where the section's basic robustness is already in place, pursue the SYSTEM DIRECTION goals above instead (design or performance work) rather than adding more defensive checks. If nothing needs fixing, return the section unchanged. Use the file outline above to avoid breaking sibling symbols. Output the summary first, then the code.`;
+          activeUser = `${sectionHeader}\n${importsBlock}\n${outlineBlock}\n${sectionBlock}${userTail}${framingInstruction} Use the file outline above to avoid breaking sibling symbols. Output the summary first, then the code.`;
         }
       } else {
         activeSystem = isVisualPolish ? visualPolishSystem : refactorSystem;

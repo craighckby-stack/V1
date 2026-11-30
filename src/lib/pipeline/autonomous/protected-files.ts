@@ -72,6 +72,15 @@ export const PROTECTED_FILES = new Set([
   // in loop-state.ts; it may not edit the reader that resolves it.
   // (operator, 2026-11-30 — "hardened shell first, then let it get curious")
   "src/lib/pipeline/autonomous/temperature.ts",
+  // proposal-modes.ts: the widened goal menu for the proposal LLM call
+  // (repair/maintenance/removal/novelty). Same protection class as
+  // goal-engine ("never rewrite your own menu"): a loop that could edit this
+  // could narrow the menu back to one frame (improvement-only) and defeat the
+  // widening, or weight one framing and stop self-governing. The loop WRITES
+  // nothing here — it READS the menu and picks a framing per file. The menu
+  // itself is operator-built and protected.
+  // (operator, 2026-11-30 — "widen the menu, don't weight it")
+  "src/lib/pipeline/autonomous/proposal-modes.ts",
   // The goal engine — the loop's self-set SYSTEM DIRECTION. Same rule as
   // meta-tuner ("never rewrite your own tuner"): a loop that could edit
   // goal-engine.ts could drop the clamps (retire operator goals freely,
