@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "scripts/loop-db-tier.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/scripts/loop-db-tier.ts:73:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
+  "evidence": "Original: 9001 bytes, Refactored: 9148 bytes. Errors: /home/z/my-project/scripts/loop-db-tier.ts:73:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
+  "constraints": "The previous refactor of scripts/loop-db-tier.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "b12b32ae5eea238b1a3b323933f58f95a57b66456af0002630494b3ad61667a5",
+  "hash": "12a27daff53739f0c4a085376e5a4321947c5806abbc578b76a8ebe26f04c2ec",
+  "lastAttemptAt": "2026-11-30T06:47:16.358Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-30T06:47:16.358Z",
+  "updatedAt": "2026-11-30T06:47:16.358Z",
+  "schema": 2
+}

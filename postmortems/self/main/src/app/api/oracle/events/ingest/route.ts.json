@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/app/api/oracle/events/ingest/route.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/oracle/events/ingest/route.ts:40:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
+  "evidence": "Original: 2610 bytes, Refactored: 2721 bytes. Errors: /home/z/my-project/src/app/api/oracle/events/ingest/route.ts:40:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
+  "constraints": "The previous refactor of src/app/api/oracle/events/ingest/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "30d52422a4fa2944da3ab131fe8480e9d1cf9161ce33ae129e78293e4b4afd9a",
+  "hash": "8e0eaeddf52d70e04596788dfbcf07640b1187c6841cfb198dbc0514f2ece4e3",
+  "lastAttemptAt": "2026-11-30T07:10:07.986Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-30T07:10:07.987Z",
+  "updatedAt": "2026-11-30T07:10:07.987Z",
+  "schema": 2
+}

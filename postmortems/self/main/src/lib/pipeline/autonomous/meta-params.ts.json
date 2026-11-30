@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/autonomous/meta-params.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/lib/pipeline/autonomous/meta-params.ts:175:30 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
+  "evidence": "Original: 9341 bytes, Refactored: 10086 bytes. Errors: /home/z/my-project/src/lib/pipeline/autonomous/meta-params.ts:175:30 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
+  "constraints": "The previous refactor of src/lib/pipeline/autonomous/meta-params.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "d6835ff97a05e7f3fbe16d7ecb852637d81feca1fed9275dd0af1c80158be8b8",
+  "hash": "b12b32ae5eea238b1a3b323933f58f95a57b66456af0002630494b3ad61667a5",
+  "lastAttemptAt": "2026-11-30T06:44:40.300Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-30T06:44:40.300Z",
+  "updatedAt": "2026-11-30T06:44:40.300Z",
+  "schema": 2
+}
