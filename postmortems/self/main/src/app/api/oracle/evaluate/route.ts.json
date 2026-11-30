@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/app/api/oracle/evaluate/route.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: src/app/api/self-enhance/llm-config/route.test.ts(96,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(105,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(115,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.",
+  "evidence": "Original: 1742 bytes, Refactored: 1859 bytes. Errors: src/app/api/self-enhance/llm-config/route.test.ts(96,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.\nsrc/app/api/self-enhance/llm-config/route.test.ts(105,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.\nsrc/app/api/self-enhance/llm-config/route.test.ts(115,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.\nsrc/app/api/self-enhance/llm-config/route.test.ts(134,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.\nsrc/app/api/self-enhance/llm-config/route.test.ts(144,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.",
+  "constraints": "The previous refactor of src/app/api/oracle/evaluate/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "cb76abc548e53a1adc1ef5bcd15e592425c5a4a616ec76dcb83f13d0147fc993",
+  "hash": "a6442042fc4b3dd42e850fc4a65006fb44059d33041c03e4b833f24da5718c7d",
+  "lastAttemptAt": "2026-11-30T07:39:35.465Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-30T07:39:35.466Z",
+  "updatedAt": "2026-11-30T07:39:35.466Z",
+  "schema": 2
+}

@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/app/api/postmortems/route.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 4 → evolved 6), no behavioral signal, 6 changed lines — mutations must change observable behavior, not add guards to code that already works",
+  "evidence": "Original: 1653 bytes, Refactored: 1946 bytes. Errors: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 4 → evolved 6), no behavioral signal, 6 changed lines — mutations must change observable behavior, not add guards to code that already works",
+  "constraints": "The previous refactor of src/app/api/postmortems/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "1c1ef014100c605facba7ee1830a2aa11677c834fd83f046e767798415e168ab",
+  "hash": "e95bd73948e6331680abae8b27d8a9af9d4331a75f8e24859b461b3af71ddd87",
+  "lastAttemptAt": "2026-11-30T07:25:53.705Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-30T07:25:53.706Z",
+  "updatedAt": "2026-11-30T07:25:53.706Z",
+  "schema": 2
+}

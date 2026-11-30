@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/app/api/self-enhance/rescan/route.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 3 net new guard-lexicon line(s) (original 1 → evolved 4), no behavioral signal, 19 changed lines — mutations must change observable behavior, not add guards to code that already works",
+  "evidence": "Original: 711 bytes, Refactored: 1291 bytes. Errors: [mutation-guard/finalAuthority] convergent-move rejected: 3 net new guard-lexicon line(s) (original 1 → evolved 4), no behavioral signal, 19 changed lines — mutations must change observable behavior, not add guards to code that already works",
+  "constraints": "The previous refactor of src/app/api/self-enhance/rescan/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "c63020f814763a56156c8831414ca7abb32248c4a7663bdae9a8705742358922",
+  "hash": "7d68c67cb76efe8574b6326310ccada2bed205a64253ec52a0e1fb5dc945abbd",
+  "lastAttemptAt": "2026-11-30T07:37:28.611Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-30T07:37:28.612Z",
+  "updatedAt": "2026-11-30T07:37:28.612Z",
+  "schema": 2
+}

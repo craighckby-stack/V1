@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/app/api/secret-scan/scan/route.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/secret-scan/scan/route.ts:26:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
+  "evidence": "Original: 2413 bytes, Refactored: 2405 bytes. Errors: /home/z/my-project/src/app/api/secret-scan/scan/route.ts:26:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
+  "constraints": "The previous refactor of src/app/api/secret-scan/scan/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "6805b3085e54c7c39d738a0ef86df412f573c017258dd9845b77f7a84c7bb78f",
+  "hash": "1acdaf14834c4e015147471688959e0860ea3325655f1b9278b0da6591171df2",
+  "lastAttemptAt": "2026-11-30T07:28:35.805Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-30T07:28:35.806Z",
+  "updatedAt": "2026-11-30T07:28:35.806Z",
+  "schema": 2
+}
