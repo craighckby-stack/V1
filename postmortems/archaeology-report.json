@@ -1,21 +1,22 @@
 {
-  "ranAt": "2026-11-27T10:12:16.501Z",
-  "totalCommits": 2365,
-  "wrongCommits": 83,
-  "fixPairs": 76,
-  "lessonsSeeded": 6,
+  "ranAt": "2026-11-30T05:29:03.051Z",
+  "totalCommits": 2396,
+  "wrongCommits": 89,
+  "fixPairs": 82,
+  "lessonsSeeded": 0,
+  "lessonsSkipped": "already seeded (re-run with force to refresh)",
   "fragileFiles": [
     {
       "file": "src/lib/pipeline/autonomous/self-enhance-loop.ts",
-      "wrongCycles": 18,
-      "correctCommits": 73,
+      "wrongCycles": 19,
+      "correctCommits": 72,
       "lastTouched": "2026-11-27"
     },
     {
       "file": "src/app/page.tsx",
-      "wrongCycles": 16,
-      "correctCommits": 68,
-      "lastTouched": "2026-11-27"
+      "wrongCycles": 17,
+      "correctCommits": 69,
+      "lastTouched": "2026-11-29"
     },
     {
       "file": "src/lib/pipeline/autonomous/push-target.ts",
@@ -25,15 +26,15 @@
     },
     {
       "file": "src/lib/pipeline/autonomous/protected-files.ts",
-      "wrongCycles": 8,
-      "correctCommits": 20,
+      "wrongCycles": 9,
+      "correctCommits": 19,
       "lastTouched": "2026-11-27"
     },
     {
       "file": "src/components/pipeline/boot-splash.tsx",
       "wrongCycles": 8,
-      "correctCommits": 21,
-      "lastTouched": "2026-11-21"
+      "correctCommits": 22,
+      "lastTouched": "2026-11-28"
     },
     {
       "file": "prisma/schema.prisma",
@@ -72,28 +73,28 @@
       "lastTouched": "2026-11-24"
     },
     {
+      "file": "src/components/pipeline/manual-runner.tsx",
+      "wrongCycles": 5,
+      "correctCommits": 13,
+      "lastTouched": "2026-11-28"
+    },
+    {
+      "file": "src/components/pipeline/memory-bank.tsx",
+      "wrongCycles": 5,
+      "correctCommits": 58,
+      "lastTouched": "2026-11-27"
+    },
+    {
+      "file": "src/components/pipeline/recent-cycles.tsx",
+      "wrongCycles": 5,
+      "correctCommits": 40,
+      "lastTouched": "2026-11-27"
+    },
+    {
       "file": "src/lib/pipeline/emg/emg-rag.ts",
       "wrongCycles": 5,
       "correctCommits": 28,
       "lastTouched": "2026-11-14"
-    },
-    {
-      "file": "src/lib/pipeline/llm/agent-llm.ts",
-      "wrongCycles": 5,
-      "correctCommits": 25,
-      "lastTouched": "2026-11-17"
-    },
-    {
-      "file": "src/lib/pipeline/oracle/oracle-events.ts",
-      "wrongCycles": 5,
-      "correctCommits": 57,
-      "lastTouched": "2026-11-23"
-    },
-    {
-      "file": "src/lib/pipeline/oracle/oracle-scheduler.ts",
-      "wrongCycles": 5,
-      "correctCommits": 45,
-      "lastTouched": "2026-11-23"
     }
   ],
   "stableFiles": [
@@ -116,6 +117,11 @@
       "file": "src/app/api/health/route.ts",
       "correctCommits": 9,
       "lastTouched": "2026-11-13"
+    },
+    {
+      "file": "src/instrumentation.ts",
+      "correctCommits": 6,
+      "lastTouched": "2026-11-20"
     },
     {
       "file": "src/app/api/self-enhance/stop/route.ts",
@@ -166,37 +172,32 @@
       "file": "test-repo/src/arrays.ts",
       "correctCommits": 3,
       "lastTouched": "2026-10-25"
-    },
-    {
-      "file": "test-repo/src/cart.ts",
-      "correctCommits": 3,
-      "lastTouched": "2026-10-25"
     }
   ],
   "themes": [
     {
       "theme": "task",
-      "count": 41
+      "count": 48
     },
     {
       "theme": "applied",
-      "count": 37
+      "count": 44
     },
     {
       "theme": "pipeline",
-      "count": 35
+      "count": 42
+    },
+    {
+      "theme": "magic",
+      "count": 29
+    },
+    {
+      "theme": "number",
+      "count": 29
     },
     {
       "theme": "operator",
       "count": 25
-    },
-    {
-      "theme": "magic",
-      "count": 22
-    },
-    {
-      "theme": "number",
-      "count": 22
     },
     {
       "theme": "loop",
@@ -208,14 +209,42 @@
     },
     {
       "theme": "auto",
-      "count": 12
+      "count": 14
     },
     {
-      "theme": "empty",
-      "count": 10
+      "theme": "target",
+      "count": 11
     }
   ],
   "wrongList": [
+    {
+      "short": "21b73096",
+      "date": "2026-11-28",
+      "subject": "feat(target): pre-fill both runner cards with the decided target",
+      "reason": "Introduced issue in src/components/pipeline/auto-runner.tsx, fixed by a631f1c7 (\"fix(auto-run): survive OOM — fail-fast memory guard + honest\")",
+      "fixedBy": "a631f1c7"
+    },
+    {
+      "short": "90c5ac59",
+      "date": "2026-11-28",
+      "subject": "test: pin behavior of src/lib/pipeline/autonomous/schema-gate.ts",
+      "reason": "Introduced issue in dev.log.1, fixed by ec3a0465 (\"self-task[magic-number]: src/lib/pipeline/llm/nvidia-direct.\")",
+      "fixedBy": "ec3a0465"
+    },
+    {
+      "short": "d3211cb2",
+      "date": "2026-11-27",
+      "subject": "Self-enhancement: src/components/pipeline/gemini-panel.tsx",
+      "reason": "Introduced issue in dev.log.1, fixed by 6e1cd02e (\"self-task[magic-number]: src/lib/pipeline/target/target-runn\")",
+      "fixedBy": "6e1cd02e"
+    },
+    {
+      "short": "ac34e81d",
+      "date": "2026-11-27",
+      "subject": "Self-enhancement: src/lib/pipeline/target/target-runner.ts",
+      "reason": "Introduced issue in src/lib/pipeline/target/target-runner.ts, fixed by 56c98dfa (\"self-task[magic-number]: src/lib/pipeline/target/target-runn\")",
+      "fixedBy": "56c98dfa"
+    },
     {
       "short": "270b2625",
       "date": "2026-11-26",
@@ -245,6 +274,13 @@
       "fixedBy": "7383dd39"
     },
     {
+      "short": "5d7b368d",
+      "date": "2026-11-26",
+      "subject": "Self-enhancement: src/components/pipeline/auto-runner.tsx",
+      "reason": "Introduced issue in src/components/pipeline/auto-runner.tsx, fixed by 7399466c (\"fix(auto-pick): rotate away from files with unresolved gaunt\")",
+      "fixedBy": "7399466c"
+    },
+    {
       "short": "fd3f8c7f",
       "date": "2026-11-26",
       "subject": "Self-enhancement: src/lib/pipeline/autonomous/dropbox-ingester.ts",
@@ -257,6 +293,13 @@
       "subject": "Self-enhancement: src/lib/pipeline/autonomous/autofork-ingester.ts",
       "reason": "Introduced issue in src/lib/pipeline/autonomous/autofork-ingester.ts, fixed by 62107653 (\"self-task[empty-catch]: src/lib/pipeline/autonomous/autofork\")",
       "fixedBy": "62107653"
+    },
+    {
+      "short": "9d7de84b",
+      "date": "2026-11-26",
+      "subject": "Self-enhancement: src/lib/pipeline/llm/nvidia-direct.ts",
+      "reason": "Introduced issue in src/lib/pipeline/llm/nvidia-direct.ts, fixed by 7b529c23 (\"self-task[magic-number]: src/lib/pipeline/llm/nvidia-direct.\")",
+      "fixedBy": "7b529c23"
     },
     {
       "short": "966608e7",
@@ -383,48 +426,6 @@
       "subject": "feat: curiosity drive — the loop's 'get bored when too confident' behavior (flag-gated, default OFF)",
       "reason": "Introduced issue in src/lib/pipeline/autonomous/self-model.ts, fixed by a2cce41c (\"feat(curiosity+coherence): #9 curiosity-first-fire operator-\")",
       "fixedBy": "a2cce41c"
-    },
-    {
-      "short": "14f6974f",
-      "date": "2026-11-20",
-      "subject": "Self-enhancement: src/app/api/engines/catalog/route.ts",
-      "reason": "Introduced issue in mini-services/fleet-harvester/package.json, fixed by 60c57196 (\"feat(fleet-harvester): step 3 runner + UI log freeze fix + b\")",
-      "fixedBy": "60c57196"
-    },
-    {
-      "short": "bd8a0da1",
-      "date": "2026-11-20",
-      "subject": "chore(archive): sync failed commit log via GitHistory Sync",
-      "reason": "Self-identified failure in subject (\"chore(archive): sync failed commit log via GitHistory Sync\")",
-      "fixedBy": null
-    },
-    {
-      "short": "fac1dec3",
-      "date": "2026-11-19",
-      "subject": "Self-enhancement: src/lib/pipeline/target/target-scan.ts",
-      "reason": "Introduced issue in src/lib/pipeline/target/target-scan.ts, fixed by 504869dd (\"self-task[todo-comment]: src/lib/pipeline/target/target-scan\")",
-      "fixedBy": "504869dd"
-    },
-    {
-      "short": "79f6c558",
-      "date": "2026-11-20",
-      "subject": "Delete memory/commit-history.failed.md",
-      "reason": "Self-identified failure in subject (\"Delete memory/commit-history.failed.md\")",
-      "fixedBy": null
-    },
-    {
-      "short": "382a3e4f",
-      "date": "2026-11-20",
-      "subject": "Delete memory/commit-history.failed.json",
-      "reason": "Self-identified failure in subject (\"Delete memory/commit-history.failed.json\")",
-      "fixedBy": null
-    },
-    {
-      "short": "39a6c693",
-      "date": "2026-11-19",
-      "subject": "chore(archive): sync failed commit log via GitHistory Sync",
-      "reason": "Self-identified failure in subject (\"chore(archive): sync failed commit log via GitHistory Sync\")",
-      "fixedBy": null
     }
   ]
 }
