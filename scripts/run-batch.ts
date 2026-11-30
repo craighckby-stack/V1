@@ -293,6 +293,26 @@ async function main(): Promise<number> {
     return 0;
   }
 
+  // SEED META-PARAMS (operator, 2026-11-30): the batch path calls
+  // loop.runCycle() directly, NOT runContinuous(), so the seedMetaParams()
+  // that lives in runContinuous never fires here. Without this, the
+  // IDEA_TEMPERATURE row (and all 5 existing tunables) never get created in
+  // the working DB — getIdeaTemperature() silently falls back to seed on
+  // every read (functionally OK, but no audit row ships in the loop-state
+  // flush), and the stagnation thermostat has no row to update on the
+  // hold/win path. Seeding here is idempotent (skips rows that exist,
+  // reverts orphaned "trial" rows) and makes the whole MetaParam surface
+  // durable across the batch's fresh DB. Fire-and-forget — a seeding
+  // failure must never block a batch (the seed-fallback keeps the loop
+  // running exactly as before this line existed).
+  try {
+    const { seedMetaParams } = await import("../src/lib/pipeline/autonomous/meta-params");
+    await seedMetaParams();
+    console.log("[batch] meta-params seeded (idempotent) — IDEA_TEMPERATURE + 5 A/B tunables now durable in the working DB");
+  } catch (err) {
+    console.error(`[batch] seedMetaParams failed (non-fatal):`, err instanceof Error ? err.message : err);
+  }
+
   // 3. RUN
   console.log(`[batch] step 3/5: run ${maxCycles} cycles (or ${maxMinutes}min)`);
   const branchesBefore = await countLoopBranches();
