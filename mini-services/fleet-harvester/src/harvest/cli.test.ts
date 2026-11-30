@@ -4,9 +4,9 @@ import { describe, test, expect } from "bun:test";
 // like console.log, console.error, process.exit, and the async function main() which calls runHarvest.
 
 // Mocking environment and process functions for isolation
-const originalArgv = process.argv;
-const originalEnv = process.env;
-const originalExit = process.exit;
+const _originalArgv = process.argv;
+const _originalEnv = process.env;
+const _originalExit = process.exit;
 const originalConsoleLog = console.log;
 const originalConsoleError = console.error;
 
