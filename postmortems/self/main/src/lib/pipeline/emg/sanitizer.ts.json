@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/emg/sanitizer.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/lib/pipeline/emg/sanitizer.ts:195:49 'm' is defined but never used. Allowed unused args must match /^_/u. (@typescript-eslint/no-unused-vars); /home/z/my-project/src/lib/pipeline/emg/sanitizer.ts:202:11 'stringLiterals' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars); /home/z/my-project/src/lib/pipeline/emg/sanitizer.ts:213:13 'iterations' is never reassigned. Use 'const' instead. (prefer-const)",
+  "evidence": "Original: 9386 bytes, Refactored: 10332 bytes. Errors: /home/z/my-project/src/lib/pipeline/emg/sanitizer.ts:195:49 'm' is defined but never used. Allowed unused args must match /^_/u. (@typescript-eslint/no-unused-vars)\n/home/z/my-project/src/lib/pipeline/emg/sanitizer.ts:202:11 'stringLiterals' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)\n/home/z/my-project/src/lib/pipeline/emg/sanitizer.ts:213:13 'iterations' is never reassigned. Use 'const' instead. (prefer-const)",
+  "constraints": "The previous refactor of src/lib/pipeline/emg/sanitizer.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "5df38da8e21cc037c26d706f506df7735d15d899e7163694266107a3262b4980",
+  "hash": "5469646f52814ad97a84bba52175369fa90b5829db993c54dd0b560070a5d41a",
+  "lastAttemptAt": "2026-11-30T06:23:36.050Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-30T06:23:36.051Z",
+  "updatedAt": "2026-11-30T06:23:36.051Z",
+  "schema": 2
+}
