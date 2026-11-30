@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/core/sandbox-test.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/triage] newly-introduced dangerous token: child_process (occurrences 3 → 4) | newly-introduced dangerous token: dynamic import() (occurrences 0 → 1)",
+  "evidence": "Original: 17342 bytes, Refactored: 17837 bytes. Errors: [mutation-guard/triage] newly-introduced dangerous token: child_process (occurrences 3 → 4) | newly-introduced dangerous token: dynamic import() (occurrences 0 → 1)",
+  "constraints": "The previous refactor of src/lib/pipeline/core/sandbox-test.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "a51e19d468635e734dc31770201e74033d27ea9e3040376cbeae1282f3587ed5",
+  "hash": "5df38da8e21cc037c26d706f506df7735d15d899e7163694266107a3262b4980",
+  "lastAttemptAt": "2026-11-30T06:22:14.910Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-30T06:22:14.911Z",
+  "updatedAt": "2026-11-30T06:22:14.911Z",
+  "schema": 2
+}

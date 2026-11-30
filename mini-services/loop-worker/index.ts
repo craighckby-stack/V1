@@ -51,13 +51,20 @@ try {
   const envSrc = readFileSync(join(PROJECT_ROOT, ".env"), "utf-8");
   for (const line of envSrc.split("\n")) {
     const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
-    if (m && process.env[m[1]] === undefined) {
-      process.env[m[1]] = m[2].trim().replace(/^["']|["']$/g, "");
+    if (m) {
+      const key = m[1];
+      const value = m[2].trim().replace(/^["']|["']$/g, "");
+      if (process.env[key] === undefined) {
+        process.env[key] = value;
+      }
     }
   }
 } catch (err) {
-  console.error("[LOOP-WORKER] Failed to load .env file:", err instanceof Error ? err.stack : err);
-  /* no .env — rely on inherited environment */
+  if (err instanceof Error && 'code' in err && err.code === 'ENOENT') {
+    console.warn("[LOOP-WORKER] .env file not found, relying on inherited environment.");
+  } else {
+    console.error("[LOOP-WORKER] Failed to load or parse .env file:", err instanceof Error ? err.stack : String(err));
+  }
 }
 // Activates the oracle-events dual-write bridge (worker → server ingest).
 process.env.LOOP_WORKER = "1";
