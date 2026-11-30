@@ -155,6 +155,25 @@ function writeHeartbeat(partial: Partial<Heartbeat>): void {
   // Atomic write — see the import comment. rename(2) guarantees the
   // heartbeat-check workflow never reads a torn JSON.
   atomicWriteFileSync(HEARTBEAT_PATH, JSON.stringify(beat, null, 2) + "\n");
+
+  // HARDENING WIRE (operator, 2026-11-30): every heartbeat also lands in
+  // MetaParam as `loop.runStreak` — the Lesson→MetaParam link. The loop now
+  // has a loop-readable parameter that changes with every run outcome
+  // (consecutive failure/success streaks). Best-effort: this must never
+  // break the heartbeat itself, so failures here are logged and swallowed.
+  try {
+    const errText = (beat.error ?? "").replace(/\s+/g, " ").slice(0, 300);
+    const wire = spawnSync(
+      "bun",
+      ["scripts/loop-state.ts", "record-run", "--ok", String(beat.ok), "--cycles", `${beat.cyclesAttempted}/${beat.cyclesCompleted}`, "--error", errText],
+      { cwd: PROJECT_ROOT, encoding: "utf8", timeout: 30_000 }
+    );
+    if (wire.status !== 0) {
+      console.error(`[batch] meta-param wire non-zero exit ${wire.status} (non-fatal): ${wire.stdout}${wire.stderr}`);
+    }
+  } catch (err) {
+    console.error(`[batch] meta-param wire failed (non-fatal):`, err instanceof Error ? err.message : err);
+  }
 }
 
 // ── PRE-FLIGHT: typecheck + lint (the extinction defense) ─────────────
@@ -218,7 +237,14 @@ async function main(): Promise<number> {
   // 1. RESTORE
   console.log("[batch] step 1/5: restore learning state from JSON");
   const restore = spawnSync("bun", ["scripts/loop-state.ts", "import", stateDir], {
-    cwd: PROJECT_ROOT, encoding: "utf8", timeout: 60_000,
+    cwd: PROJECT_ROOT, encoding: "utf8",
+    // HARDENING (operator, 2026-11-30): import is a row-by-row upsert with no
+    // batching, and the 2026-11-29 loop-state flush carried ~45k rows (131k
+    // JSON lines). Observed 60s timeout made step 1 the new extinction risk
+    // ("restore failed" heartbeat). 5 min covers the observed size with
+    // headroom; the export-side row caps added the same day shrink future
+    // flushes back to ≤3.5k rows.
+    timeout: 300_000,
   });
   if (restore.status !== 0) {
     console.error(`[batch] RESTORE FAILED (exit ${restore.status}): ${restore.stdout}${restore.stderr}`);
@@ -321,7 +347,10 @@ async function main(): Promise<number> {
   console.log("[batch] step 4/5: export learning state to JSON");
   const branchesAfter = await countLoopBranches();
   const exportRun = spawnSync("bun", ["scripts/loop-state.ts", "export", stateDir], {
-    cwd: PROJECT_ROOT, encoding: "utf8", timeout: 60_000,
+    cwd: PROJECT_ROOT, encoding: "utf8",
+    // Export now caps the big telemetry tables (see loop-state.ts) — 2 min
+    // is generous headroom for a ≤3.5k-row working set.
+    timeout: 120_000,
   });
   if (exportRun.status !== 0) {
     console.error(`[batch] EXPORT FAILED (exit ${exportRun.status}): ${exportRun.stdout}${exportRun.stderr}`);

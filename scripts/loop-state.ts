@@ -128,14 +128,46 @@ async function cmdExport(destArg?: string): Promise<number> {
   for (const table of LEARNING_TABLES) {
     try {
       // Prisma's model accessor is lowercase: Prophecy → db.prophecy
-      const model = (db as unknown as Record<string, { findMany: () => Promise<unknown[]> }>)[
+      const model = (db as unknown as Record<string, { findMany: (args?: Record<string, unknown>) => Promise<unknown[]> }>)[
         table.charAt(0).toLowerCase() + table.slice(1)
       ];
       if (!model) {
         console.error(`[loop-state] no Prisma model for ${table} — skipping`);
         continue;
       }
-      const rows = await model.findMany();
+      // HARDENING PRUNING (operator, 2026-11-30): high-churn telemetry tables
+      // are capped at their most recent rows so the loop-state flush stays
+      // bounded. Observed: Prophecy.json hit 49,570 lines (3,098 rows) in 4
+      // days with zero pruning — the flush would grow unbounded forever.
+      // Pruned rows are NOT lost: every flush is a commit on the loop-state
+      // branch, so git history retains the full ledger permanently. The
+      // import rebuilds the working DB from the JSON each run, so the cap
+      // defines the ACTIVE working set; the branch history is the archive.
+      // Small ledger tables (LoopGoal, Lesson, MemoryEntry, MetaParam) stay
+      // uncapped — they grow slowly and carry identity/parameter state.
+      const EXPORT_ROW_CAPS: Record<string, number> = {
+        Prophecy: 1000,
+        SelfPrediction: 1000,
+        MutationCorpus: 1000,
+        SelfModelFile: 500,
+      };
+      const cap = EXPORT_ROW_CAPS[table];
+      let rows: unknown[];
+      if (cap) {
+        try {
+          rows = await model.findMany({ orderBy: { createdAt: "desc" }, take: cap });
+        } catch {
+          // Table without createdAt — fall back to id ordering.
+          try {
+            rows = await model.findMany({ orderBy: { id: "desc" }, take: cap });
+          } catch {
+            rows = await model.findMany();
+          }
+        }
+        console.log(`[loop-state] ${table}: capped export at ${cap} most recent rows`);
+      } else {
+        rows = await model.findMany();
+      }
       const jsonPath = path.join(dbDir, `${table}.json`);
       atomicWriteFileSync(jsonPath, JSON.stringify(rows, null, 2) + "\n");
       summary[table] = rows.length;
@@ -270,6 +302,87 @@ async function cmdStatus(dirArg?: string): Promise<number> {
   return 0;
 }
 
+// ── RECORD-RUN: heartbeat → MetaParam (the lesson→parameter wire) ────
+// HARDENING WIRE (operator, 2026-11-30): every batch heartbeat now lands in
+// MetaParam as `loop.runStreak` — consecutive failure/success counts plus the
+// last outcome. This is the missing adaptation link: previously the loop
+// recorded failure beautifully (heartbeats, postmortems, prophecies) and
+// adapted NOTHING, because no loop-readable parameter ever changed. The
+// streak value is deliberately simple and factual — how the loop's future
+// cycles USE it (e.g. self-modulated entropy) is the loop's own decision,
+// not a directive. Best-effort: a MetaParam failure must never break the
+// heartbeat path that called it.
+async function cmdRecordRun(): Promise<number> {
+  const flags: Record<string, string> = {};
+  for (const a of process.argv.slice(3)) {
+    if (a.startsWith("--")) {
+      const eq = a.indexOf("=");
+      if (eq > 0) flags[a.slice(2, eq)] = a.slice(eq + 1);
+    }
+  }
+  const ok = flags.ok === "true";
+  const attempted = parseInt(flags.cycles?.split("/")[0] ?? "0", 10) || 0;
+  const completed = parseInt(flags.cycles?.split("/")[1] ?? "0", 10) || 0;
+  const error = (flags.error ?? "").slice(0, 300);
+
+  const db = await getDb();
+  try {
+    const existing = await (db as unknown as {
+      metaParam: { findUnique: (args: { where: { key: string } }) => Promise<{ value: string } | null> };
+    }).metaParam.findUnique({ where: { key: "loop.runStreak" } });
+
+    let consecutiveFailures = 0;
+    let consecutiveSuccesses = 0;
+    if (existing) {
+      try {
+        const parsed = JSON.parse(existing.value) as { consecutiveFailures?: number; consecutiveSuccesses?: number };
+        consecutiveFailures = parsed.consecutiveFailures ?? 0;
+        consecutiveSuccesses = parsed.consecutiveSuccesses ?? 0;
+      } catch {
+        // unparseable prior state — reset the streaks, keep the wire alive
+      }
+    }
+    if (ok) {
+      consecutiveSuccesses += 1;
+      consecutiveFailures = 0;
+    } else {
+      consecutiveFailures += 1;
+      consecutiveSuccesses = 0;
+    }
+
+    const value = JSON.stringify({
+      consecutiveFailures,
+      consecutiveSuccesses,
+      lastOk: ok,
+      lastRunAt: new Date().toISOString(),
+      lastCyclesAttempted: attempted,
+      lastCyclesCompleted: completed,
+      lastError: error || null,
+    });
+
+    await (db as unknown as {
+      metaParam: {
+        upsert: (args: {
+          where: { key: string };
+          create: { key: string; value: string; valueType: string; provenance: string };
+          update: { value: string };
+        }) => Promise<unknown>;
+      };
+    }).metaParam.upsert({
+      where: { key: "loop.runStreak" },
+      create: { key: "loop.runStreak", value, valueType: "string", provenance: "meta-tuned" },
+      update: { value },
+    });
+    console.log(`[loop-state] record-run: ok=${ok} streak F=${consecutiveFailures}/S=${consecutiveSuccesses} → MetaParam loop.runStreak`);
+    return 0;
+  } catch (err) {
+    console.error(`[loop-state] record-run FAILED (non-fatal):`, err instanceof Error ? err.message : err);
+    return 0; // the wire must never break the batch
+  } finally {
+    await db.$disconnect();
+  }
+}
+
 const cmd = process.argv[2];
 const arg = process.argv[3];
 const exit = await (async () => {
@@ -280,8 +393,10 @@ const exit = await (async () => {
       return cmdImport(arg);
     case "status":
       return cmdStatus(arg);
+    case "record-run":
+      return cmdRecordRun();
     default:
-      console.error("usage: bun scripts/loop-state.ts <export|import|status> [state-dir]");
+      console.error("usage: bun scripts/loop-state.ts <export|import|status|record-run> [state-dir]");
       return 64;
   }
 })();
