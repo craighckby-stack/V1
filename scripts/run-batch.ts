@@ -161,6 +161,11 @@ function writeHeartbeat(partial: Partial<Heartbeat>): void {
   // has a loop-readable parameter that changes with every run outcome
   // (consecutive failure/success streaks). Best-effort: this must never
   // break the heartbeat itself, so failures here are logged and swallowed.
+  // AFTER recording, re-export the DB → loop-state/db/: the working DB is
+  // ephemeral (fresh db:push each run), so the ONLY way the streak survives
+  // to the next run is via the loop-state flush. Run #18 proved the ordering
+  // bug: record-run fired after the export step, so MetaParam.json shipped
+  // empty and the streak died with the container.
   try {
     const errText = (beat.error ?? "").replace(/\s+/g, " ").slice(0, 300);
     const wire = spawnSync(
@@ -170,6 +175,14 @@ function writeHeartbeat(partial: Partial<Heartbeat>): void {
     );
     if (wire.status !== 0) {
       console.error(`[batch] meta-param wire non-zero exit ${wire.status} (non-fatal): ${wire.stdout}${wire.stderr}`);
+    }
+    const reExport = spawnSync(
+      "bun",
+      ["scripts/loop-state.ts", "export", stateDir],
+      { cwd: PROJECT_ROOT, encoding: "utf8", timeout: 120_000 }
+    );
+    if (reExport.status !== 0) {
+      console.error(`[batch] post-heartbeat re-export failed (non-fatal): ${reExport.stdout}${reExport.stderr}`);
     }
   } catch (err) {
     console.error(`[batch] meta-param wire failed (non-fatal):`, err instanceof Error ? err.message : err);
