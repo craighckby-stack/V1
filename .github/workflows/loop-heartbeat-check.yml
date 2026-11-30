@@ -78,6 +78,26 @@ jobs:
             exit 0
           fi
 
+          # HARDENING (operator, 2026-11-30): freshness alone is not health.
+          # The 2026-11-29 run (46317446883) completed, wrote a fresh heartbeat
+          # with ok:false (eslint preflight failure), and every daily check
+          # reported "fresh" for hours while the batch was broken. The .ok
+          # field is now part of the verdict: a fresh heartbeat with ok:false
+          # is a FAILURE, not health. Reason text is sanitized to a single
+          # line (tr '\n' ' ') because it is interpolated into a JS string in
+          # the github-script steps below — embedded newlines there are a
+          # syntax error, which was the exact failure class that blocked the
+          # batch itself.
+          HEARTBEAT_OK=$(node -e "console.log(String(JSON.parse(require('fs').readFileSync('loop-state/last-run.json','utf8')).ok))" 2>/dev/null | tr -d '\r' || echo "true")
+          if [ "$HEARTBEAT_OK" = "false" ]; then
+            HEARTBEAT_ERR=$(node -e "const j=JSON.parse(require('fs').readFileSync('loop-state/last-run.json','utf8')); console.log(String(j.error||'no error recorded'))" 2>/dev/null | tr '\n\r\t' '   ' | sed 's/  */ /g' | cut -c1-280 || echo "no error recorded")
+            echo "heartbeat_at=$HEARTBEAT_AT" >> $GITHUB_OUTPUT
+            echo "age_hours=0" >> $GITHUB_OUTPUT
+            echo "stale=true" >> $GITHUB_OUTPUT
+            echo "reason=Last batch run FAILED (ok:false, heartbeat is fresh but unhealthy) — $HEARTBEAT_ERR" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
           # Compute age in hours (requires GNU date — available on ubuntu-latest)
           HEARTBEAT_EPOCH=$(date -u -d "$HEARTBEAT_AT" +%s 2>/dev/null || echo 0)
           NOW_EPOCH=$(date -u +%s)
