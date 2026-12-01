@@ -132,17 +132,17 @@ export function autoProphecyAfterCycle(): void {
  *  null on any git failure (the adjudicator doesn't need it — it matches on
  *  the stashed cycleNumber + filePath). */
 function currentHeadSha(): string | null {
-  if (!PROJECT_ROOT) {
-    return null;
-  }
   try {
-    return execSync("git -C " + PROJECT_ROOT + " rev-parse HEAD", {
+    const result = execSync("git -C " + PROJECT_ROOT + " rev-parse HEAD", {
       encoding: "utf-8",
       timeout: 3000,
       stdio: "pipe",
-    }).trim() || null;
-  } catch {
-    return null; // git command failed, return null
+    });
+    return result.trim() || null;
+  } catch (error) {
+    // Provide actionable context when git command fails
+    console.error(`Failed to execute git rev-parse HEAD in ${PROJECT_ROOT}:`, error);
+    return null;
   }
 }
 
