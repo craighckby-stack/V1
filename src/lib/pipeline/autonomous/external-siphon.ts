@@ -119,8 +119,12 @@ function ensureMirror(system: ExternalSystem): string | null {
     try {
       const entries = readdirSync(mirror);
       if (entries.length > 0) return mirror;
-    } catch {
-      /* fall through to clone */
+    } catch (e) {
+      if (e instanceof Error && 'code' in e && e.code !== 'ENOENT') {
+        // Log specific IO error but fall through to clone if it's not just 'not found'
+        console.error(`[siphon] Error reading warm mirror ${mirror} for ${system.id}:`, e.message);
+      }
+      // Fall through to clone if reading failed or directory was empty
     }
   }
   // Cold mirror: one shallow clone, bounded, no credential prompts.
@@ -136,8 +140,8 @@ function ensureMirror(system: ExternalSystem): string | null {
     return mirror;
   } catch (err) {
     console.error(
-      `[siphon] mirror clone failed for ${system.id} (non-fatal):`,
-      err instanceof Error ? err.message.slice(0, 200) : err
+      `[siphon] mirror clone failed for ${system.id} (non-fatal): Git operation failed. Details:`,
+      err instanceof Error ? err.message.slice(0, 200) : String(err).slice(0, 200)
     );
     return null;
   }
