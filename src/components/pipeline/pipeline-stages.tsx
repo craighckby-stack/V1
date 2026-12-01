@@ -198,6 +198,7 @@ export function PipelineStages() {
   ];
 
   const stages = report ? Object.values(report.stages) : emptyStages;
+  
   const statusCounts = stages.reduce(
     (acc, s) => {
       if (s.status) {
@@ -211,13 +212,13 @@ export function PipelineStages() {
   
   let progressPct = 0;
   if (totalStages > 0) {
-    progressPct = Math.round(
-      ((statusCounts.succeeded ?? 0) +
-        (statusCounts.blocked ?? 0) * 0.5 +
-        (statusCounts.skipped ?? 0)) /
-        totalStages *
-        100
+    // Calculate weighted progress: Succeeded=1.0, Blocked=0.5, Skipped=0.5, Pending/Running=0.0 (implicitly handled by not counting them towards completion)
+    const completedWeight = (
+      (statusCounts.succeeded ?? 0) * 1.0 +
+      (statusCounts.blocked ?? 0) * 0.5 +
+      (statusCounts.skipped ?? 0) * 0.5
     );
+    progressPct = Math.round((completedWeight / totalStages) * 100);
   }
 
 
