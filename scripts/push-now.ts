@@ -9,4 +9,4 @@ async function main() {
   console.log("AFTER:", JSON.stringify(after));
   process.exit(out.pushed ? 0 : 1);
 }
-main().catch(e => { console.error("ERR", e.message); process.exit(3); });
+main().catch(e => { console.error("ERR", e); process.exit(3); });
