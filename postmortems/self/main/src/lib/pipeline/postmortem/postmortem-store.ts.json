@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/postmortem/postmortem-store.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Section replacement truncated: parse error at end of output: Unexpected keyword or identifier.",
@@ -12,8 +12,8 @@
   "parentHash": "0c2f4808536a466fdd0f8e58c6ab9a6eabacbbfc560aee672466918bd7f0c97a",
   "hash": "e870d2acc50f8a6c2eff6259c8989ce4f82a6f96ac08945ebe3070424a2884f7",
   "lastAttemptAt": "2026-12-01T04:48:19.467Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-01T11:05:00.546Z",
   "createdAt": "2026-11-28T04:01:58.948Z",
-  "updatedAt": "2026-12-01T04:48:19.467Z",
+  "updatedAt": "2026-12-01T11:05:00.546Z",
   "schema": 2
 }
