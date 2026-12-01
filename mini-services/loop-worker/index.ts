@@ -457,15 +457,19 @@ async function main() {
         cwd: PROJECT_ROOT,
         stdio: ["ignore", "inherit", "inherit"], // outcome lines land in the worker log
       });
+      if (!child || !child.pid) {
+        throw new Error("Failed to obtain a valid child process handle or PID after spawning.");
+      }
       child.unref();
       console.log(`[LOOP-WORKER] db-tier backup spawned (${why}, pid ${child.pid})`);
     } catch (err) {
       // Best-effort by contract — a failed spawn never kills the worker;
       // the next interval retries.
+      const errorMessage = err instanceof Error ? err.message : String(err);
       console.error(
         "[LOOP-WORKER] db-tier backup spawn failed for reason:",
         why,
-        err instanceof Error ? err.message : String(err)
+        `Error details: ${errorMessage}`
       );
     }
   };
