@@ -210,6 +210,9 @@ function selectStudyFiles(mirror: string): string[] {
 /** Read the selected files with char budgets. Returns numbered excerpts
  *  with their repo-relative paths (the citation targets). */
 function readExcerpts(mirror: string, files: string[]): { text: string; count: number } {
+  if (files.length === 0) {
+    return { text: "", count: 0 };
+  }
   let total = 0;
   const parts: string[] = [];
   let count = 0;
@@ -218,8 +221,10 @@ function readExcerpts(mirror: string, files: string[]): { text: string; count: n
     let content: string;
     try {
       content = readFileSync(f, "utf-8");
-    } catch {
-      continue; // non-UTF8 (binary) — skip honestly
+    } catch (e) {
+      // Log specific error context instead of silently continuing on any read failure
+      console.error(`Error reading file ${f} from mirror ${mirror}:`, e instanceof Error ? e.message : String(e));
+      continue; // non-UTF8 (binary) or IO error — skip
     }
     // Non-printable-heavy file = binary misdetected as text; skip.
     const printable = content.replace(/[^\x09\x0a\x0d\x20-\x7e\u00a0-\uffff]/g, "");
