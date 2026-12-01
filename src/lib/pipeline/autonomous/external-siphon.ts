@@ -89,7 +89,12 @@ const MAX_FILES_READ = 14;
 const MAX_FILE_CHARS = 12_000;
 const MAX_TOTAL_CHARS = 60_000;
 const CLONE_TIMEOUT_MS = 120_000;
-const STUDY_MAX_TOKENS = 1_400;
+// 2400 (was 1400): run 46580997570's study output truncated mid-JSON at
+// 1400 tokens under NVIDIA Bolt — three lessons with long evidence
+// strings exceed that budget, JSON.parse failed, the study recorded
+// nothing (honest fail-soft, but a preventable miss). 2400 fits the
+// full contract; the recovery parser below catches any residual cut.
+const STUDY_MAX_TOKENS = 2_400;
 const MAX_LESSONS_PER_STUDY = 3;
 
 /** Skip if: kill-switch set, offline mode active, or the menu is empty.
@@ -227,7 +232,13 @@ function readExcerpts(mirror: string, files: string[]): { text: string; count: n
 
 /** Parse the study output: strict JSON, fenced-JSON tolerated, clamped
  *  to MAX_LESSONS_PER_STUDY. Returns [] on any parse failure — a
- *  malformed study records nothing (honest zero, not a guess). */
+ *  malformed study records nothing (honest zero, not a guess).
+ *
+ *  TRUNCATION-TOLERANT RECOVERY: when the outer JSON is unparseable
+ *  (a mid-object token cut at maxTokens), the fallback scans for
+ *  individually COMPLETE {"lesson":...} objects and parses each — a
+ *  truncated tail loses at most the last partial lesson instead of
+ *  discarding the whole study. */
 function parseStudyOutput(raw: string): {
   lesson: string;
   evidence: { path: string; why: string }[];
@@ -245,34 +256,101 @@ function parseStudyOutput(raw: string): {
   try {
     parsed = JSON.parse(text.slice(braceStart, braceEnd + 1));
   } catch {
-    return [];
+    // Outer JSON unparseable (truncation) — salvage complete lesson
+    // objects one by one instead of discarding everything.
+    const salvaged = salvageLessonObjects(text.slice(braceStart, braceEnd + 1));
+    return salvaged.slice(0, MAX_LESSONS_PER_STUDY);
   }
   const lessons = (parsed as { lessons?: unknown }).lessons;
   if (!Array.isArray(lessons)) return [];
   return lessons
     .slice(0, MAX_LESSONS_PER_STUDY)
-    .map((l) => {
-      const obj = (l ?? {}) as Record<string, unknown>;
-      const evidence = Array.isArray(obj.evidence)
-        ? obj.evidence
-            .filter((e): e is Record<string, unknown> => !!e && typeof e === "object")
-            .slice(0, 4)
-            .map((e) => ({
-              path: String(e.path ?? "").slice(0, 200),
-              why: String(e.why ?? "").slice(0, 400),
-            }))
-            .filter((e) => e.path && e.why)
-        : [];
-      const hints = Array.isArray(obj.targetHints)
-        ? obj.targetHints.filter((h): h is string => typeof h === "string").slice(0, 4)
-        : [];
-      return {
-        lesson: typeof obj.lesson === "string" ? obj.lesson : "",
-        evidence,
-        targetHints: hints,
-      };
-    })
-    .filter((l) => l.lesson.length > 0);
+    .map(normalizeLesson)
+    .filter((l) => l !== null);
+}
+
+/** Brace-matching scan for complete objects that carry a "lesson" key.
+ *  Skips truncated tails. Bounded scan: stops after MAX_LESSONS_PER_STUDY
+ *  finds or 40k chars (a hostile corpus can't spin this forever). */
+function salvageLessonObjects(text: string): {
+  lesson: string;
+  evidence: { path: string; why: string }[];
+  targetHints: string[];
+}[] {
+  const out: {
+    lesson: string;
+    evidence: { path: string; why: string }[];
+    targetHints: string[];
+  }[] = [];
+  const limit = Math.min(text.length, 40_000);
+  let i = 0;
+  while (i < limit && out.length < MAX_LESSONS_PER_STUDY) {
+    const start = text.indexOf("{", i);
+    if (start === -1 || start >= limit) break;
+    // Find the matching close brace (respect nested braces, strings).
+    let depth = 0;
+    let inStr = false;
+    let esc = false;
+    let end = -1;
+    for (let j = start; j < limit && j < text.length; j++) {
+      const c = text[j];
+      if (esc) { esc = false; continue; }
+      if (c === "\\") { esc = true; continue; }
+      if (c === '"') { inStr = !inStr; continue; }
+      if (inStr) continue;
+      if (c === "{") depth++;
+      else if (c === "}") {
+        depth--;
+        if (depth === 0) { end = j; break; }
+      }
+    }
+    if (end === -1) {
+      // Unbalanced (truncated) — skip past this opening brace.
+      i = start + 1;
+      continue;
+    }
+    const candidate = text.slice(start, end + 1);
+    // Only objects that actually carry a lesson field (skip evidence
+    // sub-objects etc. — they lack "lesson" and parse to null anyway).
+    if (candidate.includes('"lesson"')) {
+      try {
+        const obj = normalizeLesson(JSON.parse(candidate));
+        if (obj) out.push(obj);
+      } catch {
+        /* not a parseable lesson object — skip */
+      }
+    }
+    i = end + 1;
+  }
+  return out;
+}
+
+/** Shape-validate one parsed lesson. null = malformed (dropped). */
+function normalizeLesson(l: unknown): {
+  lesson: string;
+  evidence: { path: string; why: string }[];
+  targetHints: string[];
+} | null {
+  const obj = (l ?? {}) as Record<string, unknown>;
+  if (typeof obj.lesson !== "string" || obj.lesson.trim() === "") return null;
+  const evidence = Array.isArray(obj.evidence)
+    ? obj.evidence
+        .filter((e): e is Record<string, unknown> => !!e && typeof e === "object")
+        .slice(0, 4)
+        .map((e) => ({
+          path: String(e.path ?? "").slice(0, 200),
+          why: String(e.why ?? "").slice(0, 400),
+        }))
+        .filter((e) => e.path && e.why)
+    : [];
+  const hints = Array.isArray(obj.targetHints)
+    ? obj.targetHints.filter((h): h is string => typeof h === "string").slice(0, 4)
+    : [];
+  return {
+    lesson: obj.lesson,
+    evidence,
+    targetHints: hints,
+  };
 }
 
 /** One siphon study. Returns the study summary, or a skip reason, or
@@ -312,6 +390,7 @@ HARD RULES:
 - Every lesson needs at least one citation: the repository-relative file path it was observed in, and why that file evidences the lesson.
 - Only lessons relevant to the studying system's actual concerns: mutation gating, self-modification safety, episodic scheduling, state persistence across runs, lesson/skill retention, worktree or sandbox isolation, rate-limit survival, unattended failure recovery.
 - Quality over quantity: if the corpus yields fewer than three solid lessons, return fewer (or none). Do not invent filler.
+- Keep every field SHORT: lesson <= 2 sentences, each evidence why <= 1 sentence, <= 2 evidence items per lesson. Verbosity risks truncation, which discards your analysis entirely.
 
 OUTPUT (JSON only, no prose outside the JSON):
 {"lessons":[{"lesson":"<one architectural lesson, <=2 sentences>","evidence":[{"path":"<repo-relative path>","why":"<what this file shows>"}],"targetHints":["<module area in the studying loop this may apply to, e.g. 'mutation gating', 'state persistence'>"]}]}`;

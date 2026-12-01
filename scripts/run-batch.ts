@@ -342,6 +342,29 @@ async function main(): Promise<number> {
     console.error(`[batch] llm-config seed failed (non-fatal):`, err instanceof Error ? err.message : err);
   }
 
+  // SEED PUSH TARGET (operator, 2026-12-01): with a live LLM the loop now
+  // produces REAL gauntlet-passing mutations — which then died on the
+  // runner at "No push target configured" (the vault is DB/file tiers;
+  // a fresh CI DB has none). LOOP_PUSH_TOKEN (an operator secret) seals
+  // the push target here via the standard setPushTarget path (token
+  // verified against GitHub /user, then AES-sealed into the vault) so
+  // gauntlet-passing mutations land as loop-NN branches — the proof the
+  // whole design exists to produce. Env wins when present; absent env
+  // (local sandbox) leaves the dashboard-configured target untouched.
+  // The token itself is NEVER logged (setPushTarget prints only the
+  // public outcome).
+  try {
+    const pushToken = (process.env.LOOP_PUSH_TOKEN || "").trim();
+    if (pushToken) {
+      const { setPushTarget } = await import("../src/lib/pipeline/autonomous/push-target");
+      const repo = (process.env.LOOP_PUSH_REPO || "craighckby-stack/V1").trim();
+      const sealed = await setPushTarget({ repo, token: pushToken });
+      console.log(`[batch] push target sealed from LOOP_PUSH_TOKEN env — repo ${sealed.repo} (login ${sealed.login}) — loop-NN branch pushes live`);
+    }
+  } catch (err) {
+    console.error(`[batch] push-target seed failed (non-fatal — mutations will be gauntlet-verified but not pushed):`, err instanceof Error ? err.message : err);
+  }
+
   // SIPHON STUDY (operator, 2026-12-01 — the autonomous External
   // Architecture Learning layer): ONE read-only study per batch, BEFORE
   // the cycles, so lessons recorded this run can ride THIS run's
