@@ -313,9 +313,8 @@ export async function generateProphecy(): Promise<{
 }> {
   // 1. Gather the system's recent history.
   const { context, sha, snapshot } = await gatherHistoryContextAsync();
-  if (!context.trim()) {
-    // Nothing to predict from — don't fabricate. (Shouldn't happen in
-    // practice; even a fresh repo has git log.)
+  if (!context?.trim()) {
+    // Nothing to predict from — don't fabricate.
     return { ok: false, reason: "llm-unavailable", error: "No system history available to predict from" };
   }
 
@@ -329,7 +328,7 @@ export async function generateProphecy(): Promise<{
     maxTokens: 800,
   });
 
-  if (!result.ok || !result.content.trim()) {
+  if (!result.ok || !result.content?.trim()) {
     return {
       ok: false,
       reason: "llm-unavailable",
