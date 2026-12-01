@@ -1,49 +1,4 @@
-/**
- * Unrestricted-files — the operator's "lift ALL path restrictions" toggle.
- *
- * WHY THIS FILE EXISTS
- * ─────────────────────
- * protected-files.ts answers "may the loop mutate THIS file?" with a
- * static list (PROTECTED_FILES ∪ PROTECTED_PREFIXES). The operator asked
- * for a way to lift that entire restriction set at once — "unrestricted
- * all files" — so the loop's scan scope, the task generator, the chat-task
- * plan filter, merge-back, and the mutation guard's finalAuthority PATH
- * layer all treat every file as in-scope.
- *
- * SCOPE — what this toggle does and does NOT do (stated honestly):
- *   LIFTED while enabled: PATH restrictions only — the protected-files
- *   list + prefixes, the mutation guard's scaffolding set (package.json,
- *   prisma/schema.prisma, Caddyfile, tsconfig, ...). Every file is
- *   scannable and every path passes the guard's path layer.
- *   STILL ENFORCED while enabled: every CONTENT gate — HARD_EVIL_TOKENS
- *   (eval/child_process/exfil patterns), secret-scan, AST symbol
- *   retention, structural validation, sandboxed test gate, typecheck,
- *   debate tribunal, commit-message guard. Unrestricted FILES is not
- *   unrestricted CODE: an eval( still never lands.
- *
- * WIPE-PROOF TIER (same contract as the mutation freeze):
- *   .git/info/loop-unrestricted-files.json — never tracked, never
- *   committed, survives process restarts and sandbox rollbacks. Guards
- *   in BOTH the Next.js server and the loop-worker read this file live
- *   (shared filesystem), so a toggle lands instantly in every process
- *   with no restart and no message passing.
- *
- * WRITE AUTHORITY: only the unrestricted control route
- * (POST /api/self-enhance/unrestricted) writes this file — ENABLING the
- * mode requires the operator PIN (removing the protection set is the
- * dangerous direction; restoring protection is the safe direction and
- * needs no PIN, mirroring the freeze route's inverted PIN rule). The
- * LOOP never imports the writer; tests are refused outright (see the
- * test-origin guard) so a test run can never lift or restore the
- * production restriction tier.
- *
- * Fail-RESTRICTED on read: a missing/torn/malformed file reads as
- * RESTRICTED (the system keeps its normal protected behavior — the
- * default state must be the safe state). atomicWriteFileSync makes torn
- * writes impossible in practice; if the file is ever unreadable the
- * operator sees the UNRESTRICTED chip disappear and can re-enable.
- */
-import { mkdirSync, readFileSync } from "fs";
+import { readFileSync } from "fs";
 import { atomicWriteFileSync } from "../core/atomic-file";
 import { join } from "path";
 import { PROJECT_ROOT } from "../core/paths";
@@ -111,8 +66,6 @@ export function markUnrestrictedFiles(
   }
 
   try {
-    const infoDir = join(PROJECT_ROOT, ".git/info");
-    mkdirSync(infoDir, { recursive: true });
     const entry: UnrestrictedFilesState = {
       enabled,
       at: new Date().toISOString(),

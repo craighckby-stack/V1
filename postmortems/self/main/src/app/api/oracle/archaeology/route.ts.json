@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/archaeology/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 3 net new guard-lexicon line(s) (original 8 → evolved 11), no behavioral signal, 27 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "ab5907b9822dc8babc8bb75d5a4d1411ba3332c4338b2824350de37554b92814",
   "hash": "52f6e830515adee5c596ad40c893de7fbdc5e6c6b23d0bce44526110fb9c230b",
   "lastAttemptAt": "2026-12-01T05:07:23.989Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-01T11:30:29.884Z",
   "createdAt": "2026-11-30T06:38:14.725Z",
-  "updatedAt": "2026-12-01T05:07:23.989Z",
+  "updatedAt": "2026-12-01T11:30:29.884Z",
   "schema": 2
 }
