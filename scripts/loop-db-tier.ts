@@ -5,7 +5,7 @@
  * every machine restart — db/custom.db among them. The next dev.sh boot
  * then runs `prisma db push`, which prints "SQLite database custom.db
  * created" and the entire learning history (Prophecy, Postmortem, Lesson,
- * MemoryEntry, MutationCorpus, SelfPrediction, cycles) is gone. This was
+ * MutationCorpus, SelfPrediction, cycles) is gone. This was
  * observed as the "retention defect" (2026-11-23 02:06→03:04→03:11→03:29
  * wipes) and is DOCUMENTED platform behavior — push-target.ts:49 ("the
  * sandbox this system runs in wipes both the DB file and the root state
@@ -96,6 +96,12 @@ function integrityOk(p: string): boolean {
   }
 }
 
+function checkTierIntegrity(): { db: boolean; prev: boolean } {
+  const dbOk = existsSync(TIER_DB) && integrityOk(TIER_DB);
+  const prevOk = existsSync(TIER_PREV) && integrityOk(TIER_PREV);
+  return { db: dbOk, prev: prevOk };
+}
+
 async function cmdBackup(): Promise<number> {
   if (!existsSync(LIVE_DB)) {
     console.error(`[db-tier] live DB missing (${LIVE_DB}) — nothing to back up.`);
@@ -168,27 +174,46 @@ function cmdRestore(): number {
   // aborting the restore — the old code picked ONE source and gave up if
   // it was corrupt, losing the still-good older generation with it.
   const candidates = [TIER_DB, TIER_PREV].filter((c) => existsSync(c));
+  
+  const { db: dbOk, prev: prevOk } = checkTierIntegrity();
+  
+  if (!dbOk && !prevOk && candidates.length > 0) {
+    console.error(
+      `[db-tier] WARNING: All available tier candidates (${TIER_DB}, ${TIER_PREV}) are corrupt (integrity_check failed). Cannot safely restore.`
+    );
+    return 1;
+  }
+
   if (candidates.length === 0) {
     console.error(
       `[db-tier] no tier backup available (${TIER_DB}) — a fresh empty DB will be created by prisma.`
     );
     return 1;
   }
+  
   mkdirSync(path.dirname(LIVE_DB), { recursive: true });
   for (const source of candidates) {
-    copyFileSync(source, LIVE_DB);
-    if (integrityOk(LIVE_DB)) {
-      console.log(`[db-tier] RESTORED ${LIVE_DB} from ${source} (integrity_check passed)`);
-      console.log(`[db-tier] restored state: ${fileStamp(LIVE_DB)} | ${rowCounts(LIVE_DB)}`);
-      return 0;
+    // Only attempt copy if the source is known to be valid or if it's the only option left
+    if (existsSync(source) && integrityOk(source)) {
+        copyFileSync(source, LIVE_DB);
+        if (integrityOk(LIVE_DB)) {
+          console.log(`[db-tier] RESTORED ${LIVE_DB} from ${source} (integrity_check passed)`);
+          console.log(`[db-tier] restored state: ${fileStamp(LIVE_DB)} | ${rowCounts(LIVE_DB)}`);
+          return 0;
+        }
+        // If copy succeeded but integrity failed immediately after, unlink and try next
+        unlinkSync(LIVE_DB);
+    } else if (existsSync(source) && !integrityOk(source)) {
+        console.error(
+          `[db-tier] candidate ${source} failed integrity_check — trying next generation`
+        );
+        // Ensure target is clean before next attempt
+        if (existsSync(LIVE_DB)) unlinkSync(LIVE_DB);
     }
-    console.error(
-      `[db-tier] candidate ${source} failed integrity_check — trying next generation`
-    );
-    unlinkSync(LIVE_DB);
   }
+  
   console.error(
-    `[db-tier] ALL tier candidates failed integrity_check — leaving the hole for prisma (no corrupt restore).`
+    `[db-tier] ALL tier candidates failed integrity_check or were unavailable — leaving the hole for prisma (no corrupt restore).`
   );
   return 1;
 }
