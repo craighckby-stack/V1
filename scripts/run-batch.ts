@@ -313,6 +313,37 @@ async function main(): Promise<number> {
     console.error(`[batch] seedMetaParams failed (non-fatal):`, err instanceof Error ? err.message : err);
   }
 
+  // SIPHON STUDY (operator, 2026-12-01 — the autonomous External
+  // Architecture Learning layer): ONE read-only study per batch, BEFORE
+  // the cycles, so lessons recorded this run can ride THIS run's
+  // proposal prompts. The siphon picks the least-recently-studied
+  // system from the protected external menu, reads its local mirror
+  // (shallow-clone on first encounter), extracts architectural lessons
+  // (concepts, never code) into the ExternalGraft ledger — which both
+  // feeds the proposal context block and widens the framing menu with
+  // the "graft" framing while material exists. Everything in the siphon
+  // is fail-soft (skip reasons, never throws) and read-only until the
+  // loop's own gauntlet turns a lesson into a landed mutation.
+  // Kill-switch: LOOP_SIPHON=0. A siphon failure degrades the batch to
+  // exactly its pre-siphon behavior.
+  try {
+    if (process.env.LOOP_SIPHON === "0") {
+      console.log("[batch] siphon: disabled (LOOP_SIPHON=0)");
+    } else {
+      const { runSiphonStudy } = await import("../src/lib/pipeline/autonomous/external-siphon");
+      const study = await runSiphonStudy();
+      if (study === null) {
+        console.log("[batch] siphon: study failed internally (logged, non-fatal)");
+      } else if (study.skipped) {
+        console.log(`[batch] siphon: no study this run — ${study.reason}`);
+      } else {
+        console.log(`[batch] siphon: studied ${study.label} (${study.systemId}) — ${study.lessonCount} lesson(s) from ${study.filesRead} files [${study.studyId}]`);
+      }
+    }
+  } catch (err) {
+    console.error(`[batch] siphon step failed (non-fatal):`, err instanceof Error ? err.message : err);
+  }
+
   // 3. RUN
   console.log(`[batch] step 3/5: run ${maxCycles} cycles (or ${maxMinutes}min)`);
   const branchesBefore = await countLoopBranches();

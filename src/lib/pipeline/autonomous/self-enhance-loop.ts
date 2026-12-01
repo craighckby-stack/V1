@@ -1777,6 +1777,13 @@ Write ${base}.test.ts — a bun:test characterization suite pinning this ${sourc
       // repeated zero-diffs leans toward novelty/removal — the improvement
       // frame already exhausted it). All four framings stay non-zero
       // probability; the loop discovers which land on which files.
+      //
+      // GRAFT (operator, 2026-12-01 — the autonomous siphon): a FIFTH
+      // equal framing joins the menu ONLY while the siphon's ledger holds
+      // candidate lessons (hasGraftMaterial()). The menu widens itself as
+      // the loop's own studies accumulate material — the widening is
+      // material availability, never operator preference. With an empty
+      // ledger this call is byte-identical to the pre-siphon 4-way pick.
       let framing: ProposalFraming = "repair";
       if (!isVisualPolish) {
         let finishedScore = 0;
@@ -1789,8 +1796,15 @@ Write ${base}.test.ts — a bun:test characterization suite pinning this ${sourc
           /* fail-soft: finishedScore 0 → uniform-ish menu */
         }
         const temp = await getIdeaTemperature();
-        framing = pickProposalFraming(temp, finishedScore);
-        this.log(`Proposal framing for ${relPath}: ${framingLabel(framing)} (temp=${temp.toFixed(2)}, finished=${finishedScore.toFixed(2)})`, "info");
+        let graftAvailable = false;
+        try {
+          const { hasGraftMaterial } = await import("./graft-ledger");
+          graftAvailable = await hasGraftMaterial();
+        } catch {
+          /* fail-soft: no ledger read → pre-siphon 4-way menu */
+        }
+        framing = pickProposalFraming(temp, finishedScore, Math.random, graftAvailable);
+        this.log(`Proposal framing for ${relPath}: ${framingLabel(framing)} (temp=${temp.toFixed(2)}, finished=${finishedScore.toFixed(2)}${graftAvailable ? ", graft=open" : ""})`, "info");
       }
       const framingInstruction = FRAMING_INSTRUCTION[framing];
 

@@ -74,6 +74,7 @@ const LEARNING_TABLES = [
   "SelfModelFile",
   "MetaParam",
   "LoopGoal",
+  "ExternalGraft",
 ] as const;
 
 type TableName = (typeof LEARNING_TABLES)[number];
@@ -90,6 +91,7 @@ const PK_FIELD: Record<TableName, string> = {
   SelfModelFile: "id",
   MetaParam: "key",
   LoopGoal: "id",
+  ExternalGraft: "id",
 };
 
 // Prisma's DateTime serializes as ISO string in JSON. On import we
@@ -150,6 +152,11 @@ async function cmdExport(destArg?: string): Promise<number> {
         SelfPrediction: 1000,
         MutationCorpus: 1000,
         SelfModelFile: 500,
+        // The siphon ledger: one study per run yields ≤3 lessons, so the
+        // natural growth is ~3 rows per 4-hour run. 500 rows ≈ the full
+        // 10-week window's worth of studies — and pruned rows still live
+        // in the branch history (the flush is a commit; nothing is lost).
+        ExternalGraft: 500,
       };
       const cap = EXPORT_ROW_CAPS[table];
       let rows: unknown[];

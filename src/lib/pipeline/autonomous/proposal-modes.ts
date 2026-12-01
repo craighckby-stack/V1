@@ -19,7 +19,7 @@
  * proposes wilder BUG FIXES, still never a novelty. This module widens the
  * menu so the rising temperature has somewhere NEW to go.
  *
- * THE MENU (four framings, all equal — NO operator weighting)
+ * THE MENU (five framings, all equal — NO operator weighting)
  * ─────────
  *   repair      — find and fix a REAL bug, error-handling gap, or validation
  *                 hole (the original refactor intent, named honestly)
@@ -30,6 +30,23 @@
  *   novelty     — ADD a small capability this module is missing that a caller
  *                 or test would plausibly want (a helper, a guard, a diagnostic,
  *                 a documented edge-case handler)
+ *   graft       — adapt a SIPHONED external lesson to this module (the
+ *                 2026-12-01 layer: the autonomous siphon studies other
+ *                 autonomous systems read-only and records architectural
+ *                 lessons; the graft framing is how a lesson becomes a
+ *                 PROPOSAL — still through the same gauntlet as every
+ *                 other mutation)
+ *
+ * THE MENU WIDENS ITSELF (the graft framing's availability rule)
+ * ─────────────────────
+ * The graft framing appears on the menu ONLY while the siphon's ledger
+ * has candidate material (hasGraftMaterial()). No material → the exact
+ * pre-siphon 4-way menu (the verified distribution is unchanged).
+ * Material → 5-way, all equal. That is NOT operator weighting: it is
+ * material availability — an empty pantry can't offer a recipe. The
+ * widening is driven by the loop's OWN studies: the more it reads, the
+ * wider its own menu gets. (And it can never widen further on its own —
+ * the menu is protected.)
  *
  * WHY NO WEIGHTING (the binding constraint)
  * ──────────
@@ -66,8 +83,11 @@
  * (Same rule as goal-engine.ts — "the loop can never rewrite its own tuner.")
  */
 
-/** The four source-mutation framings. Equal-weight; the loop picks. */
-export type ProposalFraming = "repair" | "maintenance" | "removal" | "novelty";
+/** The source-mutation framings. Equal-weight; the loop picks.
+ *  "graft" is availability-gated (see pickProposalFraming) — it is on
+ *  the type for the prompt contract, but only lands while the siphon
+ *  ledger holds candidate lessons. */
+export type ProposalFraming = "repair" | "maintenance" | "removal" | "novelty" | "graft";
 
 /** All framings, in a stable order for round-robin / index use. */
 export const ALL_FRAMINGS: readonly ProposalFraming[] = [
@@ -75,6 +95,7 @@ export const ALL_FRAMINGS: readonly ProposalFraming[] = [
   "maintenance",
   "removal",
   "novelty",
+  "graft",
 ] as const;
 
 /** The one-line JOB INSTRUCTION each framing adds to the user prompt.
@@ -107,6 +128,13 @@ export const FRAMING_INSTRUCTION: Record<ProposalFraming, string> = {
     "Keep it small, focused, and consistent with the file's existing style. Do NOT rewrite " +
     "existing logic — only ADD. If no genuinely useful addition suggests itself, return the " +
     "file unchanged.",
+  graft:
+    "If the EXTERNAL ARCHITECTURAL LESSONS block in the context above contains a lesson that " +
+    "genuinely applies to this file, ADAPT that concept into this file's own idiom: re-derive " +
+    "the mechanism in TypeScript in this file's existing style. Do NOT transcribe code from " +
+    "the lesson — the lesson describes a concept; your job is a native re-implementation. " +
+    "Cite which lesson you adapted in the ## Changes summary. If no lesson applies to this " +
+    "file, return the file unchanged — do not force a fit.",
 };
 
 // ── THE PICKER (no operator weighting) ────────────────────────────────
@@ -119,19 +147,22 @@ export const FRAMING_INSTRUCTION: Record<ProposalFraming, string> = {
  *                    file is under the improvement frame (consecutive
  *                    zero-diffs push it toward 1)
  *    rng          — Math.random by default; injectable for determinism in tests
+ *    graftAvailable — whether the siphon ledger holds candidate lessons
+ *                    (default false = the exact pre-siphon 4-way menu)
  *
  *  Algorithm — softmax over framings weighted by (a) an exploration bonus for
  *  framings the loop is "hot" enough to want and (b) a finishedScore lean
- *  toward novelty/removal. All framings keep a non-zero floor (the menu is
- *  never narrowed). No framing is ever weighted ABOVE another by the
- *  operator — the only asymmetry is finishedScore (loop-observed) and
- *  temperature (loop-tuned), both the loop's own signals.
+ *  toward novelty/removal. All framings on the ACTIVE menu keep a non-zero
+ *  floor (the menu is never narrowed). No framing is ever weighted ABOVE
+ *  another by the operator — the only asymmetry is finishedScore
+ *  (loop-observed) and temperature (loop-tuned), both the loop's own signals.
  *
  *  Concretely:
  *    raw[i] = 1 + tempShelf(temperature) * noveltyBias(framing_i, finishedScore)
  *      where noveltyBias is +1 for novelty/removal when finishedScore is high,
  *      0 otherwise — so a hot loop on an exhausted file leans novelty, but
- *      every framing keeps weight ≥ 1.
+ *      every framing keeps weight ≥ 1. graft stays bias-free (weight exactly
+ *      1): its availability is material-driven, never signal-boosted.
  *    p[i] = exp(raw[i]) / Σ exp(raw)   (softmax; temperature scales the contrast)
  *
  *  The temperature does double duty here: it is BOTH the LLM sampling
@@ -144,10 +175,18 @@ export function pickProposalFraming(
   temperature: number,
   finishedScore: number,
   rng: () => number = Math.random,
+  graftAvailable = false,
 ): ProposalFraming {
+  // The active menu: the four base framings always; graft joins ONLY
+  // while siphon material exists (hasGraftMaterial()). No material →
+  // byte-identical distribution to the pre-siphon menu.
+  const menu = graftAvailable
+    ? ALL_FRAMINGS
+    : ALL_FRAMINGS.filter((f) => f !== "graft");
+
   // A finished file (high finishedScore) leans toward the frames that break
   // out of the improvement rut: novelty (add something) and removal (clear
-  // dead weight). An unfinished file (low finishedScore) keeps all four
+  // dead weight). An unfinished file (low finishedScore) keeps all framings
   // equal — repair/maintenance are still the natural fit but not weighted.
   const finished = Math.max(0, Math.min(1, finishedScore));
   const noveltyBias = (f: ProposalFraming): number =>
@@ -161,7 +200,7 @@ export function pickProposalFraming(
   const t = Math.max(0.2, Math.min(1.4, temperature));
   const shelf = (t - 0.2) / (1.4 - 0.2); // 0..1 across the clamp range
 
-  const raws = ALL_FRAMINGS.map((f) => 1 + shelf * noveltyBias(f));
+  const raws = menu.map((f) => 1 + shelf * noveltyBias(f));
   const maxRaw = Math.max(...raws);
   const exps = raws.map((r) => Math.exp((r - maxRaw) * 1)); // subtract max for stability
   const sum = exps.reduce((a, b) => a + b, 0);
@@ -169,11 +208,11 @@ export function pickProposalFraming(
 
   const roll = rng();
   let acc = 0;
-  for (let i = 0; i < ALL_FRAMINGS.length; i++) {
+  for (let i = 0; i < menu.length; i++) {
     acc += probs[i];
-    if (roll < acc) return ALL_FRAMINGS[i];
+    if (roll < acc) return menu[i];
   }
-  return ALL_FRAMINGS[ALL_FRAMINGS.length - 1]; // float-rounding fallback
+  return menu[menu.length - 1]; // float-rounding fallback
 }
 
 /** Human-readable label for the cycle log (e.g. "framing=repair"). */

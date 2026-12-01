@@ -50,3 +50,9 @@ loop-state/
 # .git/info/loop-db-backup/ which is untracked by design)
 db/*.db.pre-push-snapshot
 db/*.db.evidence-*
+
+# siphon mirrors — read-only local clones of the external-menu systems
+# (external-siphon.ts studies these). Re-derivable at any time (a warm
+# mirror saves a shallow clone; a missing one is re-cloned), so they are
+# never committed to main.
+mirrors/

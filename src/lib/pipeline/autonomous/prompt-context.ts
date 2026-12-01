@@ -72,6 +72,7 @@ import {
 import { buildArchContext } from "./arch-context";
 import { buildProvenanceDigestForPrompt } from "./provenance-digest";
 import { buildMutationPolicyBlock } from "./mutation-policy";
+import { getGraftHints, markInjected as markGraftInjected, type GraftCandidate } from "./graft-ledger";
 
 export interface EnhanceContext {
   /** Ordered system-prompt blocks (fail-soft, empties filtered). The
@@ -240,6 +241,36 @@ export async function buildEnhanceContext(
     }
   }
 
+  // ── 8. GRAFT HINTS (siphoned external lessons — the autonomous
+  //    siphon's read stage, 2026-12-01). Candidate lessons from the
+  //    ExternalGraft ledger ride the proposal prompt so the loop's OWN
+  //    choice (framing or judgment) can turn one into a mutation — which
+  //    then still passes the same gauntlet as every other mutation.
+  //    Least-recently-injected first, so lessons rotate instead of the
+  //    newest monopolizing. Refactor mode only: the graft framing (and
+  //    any external adaptation) is a source-mutation concern; visual-
+  //    polish and schema cycles stay untouched by external material.
+  //    Fail-soft: empty on any error = pre-siphon behavior.
+  let graftBlock = "";
+  if (mode === "refactor") {
+    try {
+      const hints = await getGraftHints(3);
+      if (hints.length > 0) {
+        graftBlock = formatGraftHintsBlock(hints);
+        // Stamp AFTER formatting succeeds — injectedAt is evidence that a
+        // proposal prompt carried the lesson (accumulates for the future
+        // promotion wiring). Fire-and-forget; must never fail the cycle.
+        const graftRowIds = hints.map((h) => h.id).filter((x): x is string => typeof x === "string");
+        if (graftRowIds.length > 0) {
+          await markGraftInjected(graftRowIds);
+        }
+      }
+    } catch (error) {
+      console.error(`Failed to build graft hints block for ${relPath}:`, error);
+      /* the siphon is an amplifier, not a gate */
+    }
+  }
+
   // ── ASSEMBLE THE ORDERED BLOCKS ────────────────────────────────
   // The documented prompt structure (self-enhance-loop.ts comments):
   //   1. operating constraints (promoted procedures, always-on)
@@ -250,6 +281,7 @@ export async function buildEnhanceContext(
   //   5. ancestral (cross-file wisdom)
   //   6. priorArt (fleet corpus) — refactor only
   //   7. lessons (general rules, bounded)
+  //   8. graft hints (siphoned external lessons) — refactor only
   if (operatingBlock) systemBlocks.push(operatingBlock);
   if (postmortemBlock) systemBlocks.push(postmortemBlock);
   if (provenanceBlock) systemBlocks.push(provenanceBlock);
@@ -258,8 +290,30 @@ export async function buildEnhanceContext(
   if (ancestralBlock) systemBlocks.push(ancestralBlock);
   if (priorArtBlock) systemBlocks.push(priorArtBlock);
   if (lessonsBlock) systemBlocks.push(lessonsBlock);
+  if (graftBlock) systemBlocks.push(graftBlock);
 
   if (archContextBlock) userBlocks.push(archContextBlock);
 
   return { systemBlocks, userBlocks, lessonIds };
+}
+
+/** Render siphoned lessons as a proposal-prompt block. Concepts with
+ *  citations, never code — the block reads as analysis, not a patch.
+ *  The instruction frame ("adapting or ignoring is your call") keeps
+ *  the loop's autonomy: hints, not orders. */
+function formatGraftHintsBlock(hints: GraftCandidate[]): string {
+  const lines = hints.map((h, i) => {
+    const cites = h.evidence
+      .slice(0, 2)
+      .map((e) => `${e.path} — ${e.why}`)
+      .join("; ");
+    const hintTargets = h.targetHints.length > 0 ? ` (may apply to: ${h.targetHints.join(", ")})` : "";
+    return `${i + 1}. [${h.systemId}] ${h.lesson}${hintTargets}${cites ? `\n   evidence: ${cites}` : ""}`;
+  });
+  return (
+    `\n--- EXTERNAL ARCHITECTURAL LESSONS (siphoned read-only from other autonomous systems; ` +
+    `source licences recorded in the ledger) ---\n` +
+    `${lines.join("\n")}\n` +
+    `--- END EXTERNAL LESSONS (adapting or ignoring these is your call; never transcribe their code — re-derive concepts in this file's own idiom) ---\n`
+  );
 }

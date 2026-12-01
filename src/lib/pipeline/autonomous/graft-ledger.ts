@@ -1,0 +1,198 @@
+/**
+ * GRAFT-LEDGER — read/append/inject API over the ExternalGraft table.
+ * (operator, 2026-12-01 — the autonomous siphon's memory. The manual
+ * siphon's ledger was docs/CONCEPTS-GRAFTED.md, written by hand; this
+ * is the loop-appendable equivalent, persisted through the loop-state
+ * flush so it survives across runners.)
+ *
+ * CONTRACT
+ * ────────
+ *   recordGrafts(rows)   — append study output (the ONLY write the
+ *                          siphon makes; status "candidate")
+ *   getGraftHints(limit) — the candidate lessons that ride proposal
+ *                          prompts (oldest-injected first, so lessons
+ *                          rotate instead of the newest monopolizing)
+ *   markInjected(ids)    — stamp injectedAt after a proposal prompt
+ *                          carried them (the evidence accumulates for
+ *                          the future promotion wiring)
+ *   hasGraftMaterial()   — true iff ≥1 candidate lesson exists; the
+ *                          proposal menu only widens to the fifth
+ *                          framing ("graft") while this is true
+ *   latestStudyPerSystem() — the rotation signal: the siphon picks the
+ *                          system studied least-recently (fairness is
+ *                          mechanism, not direction — no system is
+ *                          weighted as "more valuable")
+ *
+ * FAIL-SOFT (same contract as temperature.ts): every read resolves to
+ * an empty result on failure — a broken ledger must degrade the loop
+ * to exactly its pre-siphon behavior, never break a cycle.
+ *
+ * This file is in PROTECTED_FILES: the loop can never rewrite its own
+ * graft memory. (The ledger is the siphon's evidence trail — editable
+ * ledger = editable verdicts.)
+ */
+
+import { db } from "@/lib/db";
+import type { ExternalSystem } from "./external-menu";
+
+/** One lesson as the siphon records it (rows) / as proposals read it
+ *  (hint reads carry the DB id for injectedAt stamping). */
+export interface GraftCandidate {
+  /** ExternalGraft row id — present on ledger reads; set by the DB on
+   *  create (the siphon's recordGrafts call omits it). */
+  id?: string;
+  studyId: string;
+  systemId: string;
+  repoUrl: string;
+  licence: string;
+  /** The architectural lesson, concept-form (never code). */
+  lesson: string;
+  /** Citations into the studied repo: [{path, why}]. */
+  evidence: { path: string; why: string }[];
+  /** Loop modules this may apply to (hints, not directives). */
+  targetHints: string[];
+}
+
+/** Append one study's lessons. Fail-soft: returns the number actually
+ *  stored (0 on any failure — logged, never thrown). */
+export async function recordGrafts(candidates: GraftCandidate[]): Promise<number> {
+  if (!Array.isArray(candidates) || candidates.length === 0) return 0;
+  let stored = 0;
+  for (const c of candidates) {
+    try {
+      // Defensive field hygiene: a study prompt could return a malformed
+      // lesson (empty, oversized, or non-string). Clamp + skip empties so
+      // the ledger stays clean for the proposal prompts that read it.
+      const lesson = typeof c.lesson === "string" ? c.lesson.trim() : "";
+      if (!lesson) continue;
+      await db.externalGraft.create({
+        data: {
+          studyId: String(c.studyId ?? "").slice(0, 64),
+          systemId: String(c.systemId ?? "unknown").slice(0, 64),
+          repoUrl: String(c.repoUrl ?? "").slice(0, 300),
+          licence: String(c.licence ?? "unknown").slice(0, 64),
+          lesson: lesson.slice(0, 1200),
+          evidence: JSON.stringify(Array.isArray(c.evidence) ? c.evidence.slice(0, 6) : []),
+          targetHints: JSON.stringify(Array.isArray(c.targetHints) ? c.targetHints.slice(0, 6) : []),
+          status: "candidate",
+        },
+      });
+      stored++;
+    } catch (err) {
+      console.error(`[graft-ledger] failed to store lesson (skipped):`, err instanceof Error ? err.message : err);
+    }
+  }
+  return stored;
+}
+
+/** Candidate lessons for a proposal prompt, least-recently-injected
+ *  first. Empty array on any failure (fail-soft). */
+export async function getGraftHints(limit = 3): Promise<GraftCandidate[]> {
+  try {
+    const rows = await db.externalGraft.findMany({
+      where: { status: "candidate" },
+      orderBy: [{ injectedAt: "asc" }, { createdAt: "asc" }],
+      take: Math.max(1, Math.min(10, limit)),
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      studyId: r.studyId,
+      systemId: r.systemId,
+      repoUrl: r.repoUrl,
+      licence: r.licence,
+      lesson: r.lesson,
+      evidence: safeParseArray(r.evidence),
+      targetHints: safeParseArray(r.targetHints).map(String),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+/** Stamp injectedAt on lessons that just rode a proposal prompt.
+ *  Fire-and-forget: injection stamping must never fail a cycle. */
+export async function markInjected(ids: string[]): Promise<void> {
+  if (!ids.length) return;
+  try {
+    await db.externalGraft.updateMany({
+      where: { id: { in: ids } },
+      data: { injectedAt: new Date() },
+    });
+  } catch {
+    /* best-effort */
+  }
+}
+
+/** Whether candidate material exists — the proposal menu only widens to
+ *  the "graft" framing while this is true (the menu widens itself as
+ *  the loop learns). False on any failure (4-way menu = pre-siphon). */
+export async function hasGraftMaterial(): Promise<boolean> {
+  try {
+    const n = await db.externalGraft.count({ where: { status: "candidate" } });
+    return n > 0;
+  } catch {
+    return false;
+  }
+}
+
+/** Latest study timestamp per system id — the siphon's rotation signal.
+ *  A system never studied sorts first (empty result counts as "never"). */
+export async function latestStudyPerSystem(): Promise<Map<string, Date>> {
+  const out = new Map<string, Date>();
+  try {
+    const rows = await db.externalGraft.findMany({
+      select: { systemId: true, createdAt: true },
+    });
+    for (const r of rows) {
+      const prev = out.get(r.systemId);
+      if (!prev || r.createdAt > prev) out.set(r.systemId, r.createdAt);
+    }
+  } catch {
+    /* empty map = every system looks unstudied (fair rotation) */
+  }
+  return out;
+}
+
+/** Pick the next system to study: least-recently-studied across the
+ *  menu (never-studied first, then oldest study wins). PURE FAIRNESS —
+ *  the mechanism decides coverage, the operator decides the menu, and
+ *  NOTHING decides "this system is better". Ties broken by menu order
+ *  (stable, deterministic). */
+export function pickNextSystemToStudy(
+  menu: readonly ExternalSystem[],
+  lastStudied: Map<string, Date>,
+): ExternalSystem {
+  if (menu.length === 0) {
+    throw new Error("external menu is empty — nothing to study");
+  }
+  let best = menu[0];
+  let bestTs: Date | null = lastStudied.get(best.id) ?? null;
+  for (const s of menu.slice(1)) {
+    const ts = lastStudied.get(s.id) ?? null;
+    // ts === null sorts before any real date (never-studied first).
+    if (ts === null && bestTs !== null) {
+      best = s;
+      bestTs = null;
+    } else if (ts !== null && bestTs !== null && ts < bestTs) {
+      best = s;
+      bestTs = ts;
+    } else if (ts === null && bestTs === null) {
+      // Both never-studied: keep menu order (best stays the earlier one).
+      continue;
+    }
+  }
+  return best;
+}
+
+function safeParseArray(json: string): { path: string; why: string }[] {
+  try {
+    const v = JSON.parse(json);
+    if (!Array.isArray(v)) return [];
+    return v.filter(
+      (x): x is { path: string; why: string } =>
+        x && typeof x === "object" && typeof (x as { path?: unknown }).path === "string"
+    );
+  } catch {
+    return [];
+  }
+}
