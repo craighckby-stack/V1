@@ -397,6 +397,10 @@ async function main() {
   // boot hydration.
   const HEALTH_MONITOR_INTERVAL_MS = 15 * 60 * 1000;
   const runHealthSnapshot = async (why: string) => {
+    if (!loop || !healthMetrics) {
+        console.error("[LOOP-WORKER] Cannot run health snapshot: 'loop' or 'healthMetrics' dependency is missing.");
+        return;
+    }
     try {
       const cycleNumber = loop.getStats().cyclesCompleted;
       const snapshot = await healthMetrics.captureAndPersistHealthSnapshot(
@@ -412,7 +416,7 @@ async function main() {
     } catch (err) {
       // Best-effort by contract — a failed snapshot never kills the worker.
       console.error(
-        "[LOOP-WORKER] health snapshot failed (monitor continues). Error:",
+        `[LOOP-WORKER] health snapshot failed for reason "${why}". Monitor continues. Error:`,
         err
       );
     }
