@@ -313,6 +313,35 @@ async function main(): Promise<number> {
     console.error(`[batch] seedMetaParams failed (non-fatal):`, err instanceof Error ? err.message : err);
   }
 
+  // SEED LLM CONFIG (operator, 2026-12-01): the NVIDIA leg reads its key
+  // from the LlmConfig DB row (nvidia-direct.ts getNvidiaConfig), but a
+  // CI runner starts from a FRESH DB (db:push) and the loop-state import
+  // deliberately excludes LlmConfig — it is a credential row, not
+  // learning state. Without this seed the whole provider chain falls
+  // through to the Z.AI leg, which has no config file on Actions
+  // runners: EVERY LLM call in the batch failed with ".z-ai-config not
+  // found" (observed in every run since 2026-11-30 — 564 LLM-unavailable
+  // errors per run, every cycle enhanced=0, the siphon included). The
+  // NVIDIA_API_KEY secret feeds the free-catalog NIM tier-1 leg here so
+  // the batch, the gauntlet, and the siphon all have a live provider.
+  // Env wins when present (fresh operator intent); absent env leaves
+  // any existing row untouched (the local dashboard remains the source
+  // of truth on the sandbox machine). The key itself is NEVER logged.
+  try {
+    const nvKey = (process.env.NVIDIA_API_KEY || "").trim();
+    if (nvKey) {
+      const { db } = await import("../src/lib/db");
+      await db.llmConfig.upsert({
+        where: { id: "singleton" },
+        create: { id: "singleton", nvidiaApiKey: nvKey },
+        update: { nvidiaApiKey: nvKey },
+      });
+      console.log("[batch] llm-config seeded from NVIDIA_API_KEY env — NVIDIA NIM tier-1 leg live (default model: nvidia/nemotron-3.5-bolt-e4b)");
+    }
+  } catch (err) {
+    console.error(`[batch] llm-config seed failed (non-fatal):`, err instanceof Error ? err.message : err);
+  }
+
   // SIPHON STUDY (operator, 2026-12-01 — the autonomous External
   // Architecture Learning layer): ONE read-only study per batch, BEFORE
   // the cycles, so lessons recorded this run can ride THIS run's
