@@ -136,24 +136,32 @@ export function selectEngineTreePaths(treeNodes: GitTreeNode[], maxPerRepo = 12)
 }
 
 export function inferEngineRole(filePath: string, fullCode: string): EngineRole {
-  const combined = `${filePath}\n${fullCode.slice(0, 4000)}`.toLowerCase();
-  if (/(loop|mutation|tribunal|agent|autonomous|self_mod|self-mod)/.test(combined)) {
-    return 'agent-loop';
-  }
-  if (/(rag|retriev|vector|embed|bm25|rerank|hybrid_search|knowledge_graph|lightrag)/.test(combined)) {
-    return 'rag-retrieval';
-  }
-  if (/(orchestrat|workflow|pipeline|dag|graph|state_machine|scheduler)/.test(combined)) {
-    return 'orchestrator';
-  }
-  if (/(sandbox|container|docker|wasm|isolate|subprocess|executor)/.test(combined)) {
-    return 'execution-sandbox';
-  }
-  if (/(memory|checkpoint|lesson|episodic|store|cache|persist)/.test(combined)) {
-    return 'memory-state';
-  }
-  if (/(router|gateway|proxy|rate_limit|balancer|dispatch)/.test(combined)) {
-    return 'router-gateway';
+  const combined = `${filePath}\n${fullCode.slice(0, 2048)}`.toLowerCase();
+  
+  const roleRegex = new RegExp(
+    /(loop|mutation|tribunal|agent|autonomous|self_mod|self-mod)|(rag|retriev|vector|embed|bm25|rerank|hybrid_search|knowledge_graph|lightrag)|(orchestrat|workflow|pipeline|dag|graph|state_machine|scheduler)|(sandbox|container|docker|wasm|isolate|subprocess|executor)|(memory|checkpoint|lesson|episodic|store|cache|persist)|(router|gateway|proxy|rate_limit|balancer|dispatch)/.source,
+    'i'
+  );
+
+  if (roleRegex.test(combined)) {
+    if (/(loop|mutation|tribunal|agent|autonomous|self_mod|self-mod)/.test(combined)) {
+      return 'agent-loop';
+    }
+    if (/(rag|retriev|vector|embed|bm25|rerank|hybrid_search|knowledge_graph|lightrag)/.test(combined)) {
+      return 'rag-retrieval';
+    }
+    if (/(orchestrat|workflow|pipeline|dag|graph|state_machine|scheduler)/.test(combined)) {
+      return 'orchestrator';
+    }
+    if (/(sandbox|container|docker|wasm|isolate|subprocess|executor)/.test(combined)) {
+      return 'execution-sandbox';
+    }
+    if (/(memory|checkpoint|lesson|episodic|store|cache|persist)/.test(combined)) {
+      return 'memory-state';
+    }
+    if (/(router|gateway|proxy|rate_limit|balancer|dispatch)/.test(combined)) {
+      return 'router-gateway';
+    }
   }
   return 'core-runtime';
 }
