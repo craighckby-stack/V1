@@ -83,10 +83,16 @@ type StageDetails = {
   usedLlm?: boolean;
 };
 
+function getStageStatusDisplay(status: string): { icon: typeof CheckCircle2; color: string } {
+  const icon = STATUS_ICON[status] ?? Circle;
+  const color = STATUS_COLOR[status] ?? "text-slate-500";
+  return { icon, color };
+}
+
 function StageCard({ stage }: { stage: PipelineStageState }) {
-  if (!stage.id) {
-    // Guard clause for malformed state from the store
-    console.error("PipelineStageState received without an ID:", stage);
+  if (!stage.id || !stage.name) {
+    // Guard clause for malformed state from the store (missing ID or Name)
+    console.error("PipelineStageState received without ID or Name:", stage);
     return null;
   }
 
@@ -97,8 +103,7 @@ function StageCard({ stage }: { stage: PipelineStageState }) {
     ring: "ring-slate-500/40",
   };
   const Icon = meta.icon;
-  const StatusIcon = STATUS_ICON[stage.status] ?? Circle;
-  const color = STATUS_COLOR[stage.status] ?? "text-slate-500";
+  const { icon: StatusIcon, color: statusColor } = getStageStatusDisplay(stage.status);
   const isRunning = stage.status === "running";
   const details = stage.details as StageDetails | undefined;
 
@@ -136,7 +141,7 @@ function StageCard({ stage }: { stage: PipelineStageState }) {
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-semibold text-slate-100 truncate">{stage.name}</span>
             <StatusIcon
-              className={cn("h-4 w-4 shrink-0", color, isRunning && "animate-spin")}
+              className={cn("h-4 w-4 shrink-0", statusColor, isRunning && "animate-spin")}
             />
           </div>
           <p className="text-xs text-slate-400 mt-1 leading-snug line-clamp-2">{stage.summary || "No summary available"}</p>
