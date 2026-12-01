@@ -14,7 +14,7 @@ async function tryModel(model: string) {
       thinking: { type: "disabled" },
     });
     
-    // Safely access content without unsafe casting
+    // Safely access content after ensuring r and its structure exist
     const content = r?.choices?.[0]?.message?.content;
     const c = content ?? "(no content)";
     
