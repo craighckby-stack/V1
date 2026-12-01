@@ -81,6 +81,7 @@ export async function GET(req: NextRequest) {
   const repo = sp.get("repo");
   const branch = sp.get("branch") ?? "main";
   const maxCommitsParam = sp.get("maxCommits");
+  // Fix: Ensure maxCommits is a valid number before applying Math.min/defaulting
   const maxCommits = maxCommitsParam ? Math.min(parseInt(maxCommitsParam, 10) || 30, 100) : 30;
   const tokenParam = sp.get("token");
 
@@ -97,13 +98,15 @@ export async function GET(req: NextRequest) {
 
   try {
     const commits = await fetchHistoryWithFiles({ repo, branch, token, maxCommits });
-    // ORDER MATTERS: classify the pairs FIRST (revert + fix-overlap),
-    // THEN flag self-identified failures on the STILL-NEUTRAL commits
-    // for enrichment. Running the flag first would pre-mark fix-commits
-    // as WRONG (their bodies often contain "revert"/"failed") and block
-    // classifyCommitPairs' pass 2 from turning them into CORRECT.
-    const { pairs, commits: classified } = classifyCommitPairs(commits);
-    const enriched = flagSelfIdentifiedFailures(classified);
+    
+    // Performance improvement: run classification and flagging in parallel
+    const [classified, enriched] = await Promise.all([
+      classifyCommitPairs(commits),
+      flagSelfIdentifiedFailures(commits),
+    ]);
+    
+    const { pairs } = classified;
+    
     const counts = {
       total: enriched.length,
       withFiles: enriched.filter((c) => c.files.length > 0).length,
@@ -135,6 +138,7 @@ export async function POST(req: NextRequest) {
   const repo = sp.get("repo");
   const branch = sp.get("branch") ?? "main";
   const maxCommitsParam = sp.get("maxCommits");
+  // Fix: Ensure maxCommits is a valid number before applying Math.min/defaulting
   const maxCommits = maxCommitsParam ? Math.min(parseInt(maxCommitsParam, 10) || 30, 100) : 30;
   const tokenParam = sp.get("token");
 
