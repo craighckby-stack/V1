@@ -56,7 +56,7 @@ export interface AncestralQueryResult {
 /** Tokenize a free-text keyword into searchable terms. Lowercases, splits
  *  on non-alphanumeric, drops empty + stop words. Keeps tokens >=3 chars
  *  so a 2-letter fragment doesn't dominate the score. */
-export function tokenize(keyword: string): string[] {
+export function tokenize(keyword: string | null | undefined): string[] {
   if (!keyword) return [];
   const STOP = new Set([
     "the", "a", "an", "and", "or", "but", "of", "to", "in", "on", "at",
@@ -64,7 +64,7 @@ export function tokenize(keyword: string): string[] {
     "it", "as", "not", "no", "yes", "if", "then", "else", "when", "will",
     "has", "have", "had", "do", "does", "did", "can", "could", "should",
   ]);
-  return keyword
+  return (keyword as string)
     .toLowerCase()
     .split(/[^a-z0-9_]+/)
     .map((t) => t.trim())
@@ -135,7 +135,7 @@ export async function queryRelevantPostmortems(opts: {
   const repo = opts.repo ?? "self";
 
   if (keywords.length === 0) {
-    return { hits: [], corpusSize: 0, query: { keywords: [], failureType: opts.failureType, limit } };
+    return { hits: [], corpusSize: 0, query: { keywords, failureType: opts.failureType, limit } };
   }
 
   let corpus: PostmortemRow[] = [];
@@ -148,7 +148,9 @@ export async function queryRelevantPostmortems(opts: {
         ...(opts.failureType ? { failureType: opts.failureType } : {}),
       },
     });
-  } catch {
+  } catch (error) {
+    // Improved error handling: log the actual error context instead of swallowing
+    console.error("Database query failed while fetching ancestral postmortems:", error);
     return { hits: [], corpusSize: 0, query: { keywords, failureType: opts.failureType, limit } };
   }
 
@@ -256,4 +258,13 @@ export function formatAncestralPromptBlock(result: AncestralQueryResult): string
   }
   lines.push("--- END ANCESTRAL LESSONS ---");
   return lines.join("\n");
+}
+
+/**
+ * Retrieves the number of relevant ancestral postmortems found.
+ * @param result The result object from queryRelevantPostmortems.
+ * @returns The count of hits.
+ */
+export function getAncestralHitCount(result: AncestralQueryResult): number {
+  return result.hits.length;
 }
