@@ -613,9 +613,7 @@ export function BootSplash({ onEnter }: { onEnter: () => void }) {
   }, []);
 
   const commitEnter = useCallback(() => {
-    if (enteredRef.current) return;
     enteredRef.current = true;
-    clearTimers();
     try {
       sessionStorage.setItem("loop-booted", "1");
     } catch {
@@ -675,7 +673,7 @@ export function BootSplash({ onEnter }: { onEnter: () => void }) {
     later(() => {
       onEnterRef.current();
     }, (reducedRef.current ? 120 : 720) + SOUNDCHECK_MS);
-  }, [clearTimers, later]);
+  }, [later]);
 
   const skip = useCallback(() => {
     if (enteredRef.current) return;
