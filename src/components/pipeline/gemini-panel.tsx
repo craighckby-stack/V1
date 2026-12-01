@@ -112,9 +112,6 @@ export function GeminiPanel({ open, onClose }: Props) {
         throw new Error(`Failed to fetch LLM config: HTTP status ${res.status} for endpoint /api/self-enhance/llm-config`);
       }
       const data = await res.json();
-      if (typeof data !== 'object' || data === null) {
-        throw new Error("API response was not a valid JSON object.");
-      }
       const typedData = data as LlmConfigView;
 
       setCfg(typedData);
@@ -124,7 +121,7 @@ export function GeminiPanel({ open, onClose }: Props) {
       }
     } catch (error) {
       // Poll failure is non-fatal — keep the last snapshot on screen, but log the error for debugging.
-      console.error("Error during LLM config polling:", error instanceof Error ? error.message : String(error));
+      console.error("Error during LLM config polling from /api/self-enhance/llm-config:", error instanceof Error ? error.message : String(error));
     }
   }, []);
 
