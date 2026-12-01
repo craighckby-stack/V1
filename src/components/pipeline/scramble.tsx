@@ -10,6 +10,10 @@ import { useEffect, useState } from "react";
 
 const GLYPHS = "█▓▒░■<>/\\|=+*#%";
 
+/** Helper to select a random glyph from the defined set. */
+const getScrambleGlyph = (): string => 
+  GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+
 /** Text that resolves out of CRT noise, left to right. Initial state is
  *  the final text — the scramble begins (and first repaints into noise)
  *  only once `start` flips true, inside the rAF callback. */
@@ -49,7 +53,7 @@ export function Scramble({ text, start, ms, className }: { text: string; start: 
       // Build the scrambled tail efficiently
       // Optimized tail construction: use Array.from for cleaner generation
       const scrambledTail = Array.from({ length: unsolvedLength }, () => 
-        GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+        getScrambleGlyph()
       ).join("");
 
       const newOut = solvedPrefix + scrambledTail;
