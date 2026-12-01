@@ -504,6 +504,10 @@ export function detectConvergentMove(
 ): ConvergentMoveResult {
   const { added, removed } = computeLineDiff(originalCode, evolvedCode);
 
+  // Helper to normalize code into an array of non-empty, trimmed lines after stripping comments
+  const getStrippedAndTrimmedLines = (code: string): string[] =>
+    stripComments(code).split("\n").map((l) => l.trim()).filter((l) => l.length > 0);
+
   // (0) No changes — not convergent, the loop's "No change" path
   //     handles this elsewhere.
   if (added.length === 0 && removed.length === 0) {
@@ -551,20 +555,15 @@ export function detectConvergentMove(
   //     matches, and `//` inside a URL string can't eat the line).
   //     Comments mentioning "export function" likewise no longer
   //     false-trigger the behavioral-signal escape hatch.
-  const stripLineComments = (code: string): string => stripComments(code);
   const guardLineMatches = (lines: string[]): number =>
     lines.filter((l) => CONVERGENT_MOVE_LEXICON.some((re) => re.test(l))).length;
-  const originalGuardCount = guardLineMatches(
-    // The original's "guard lines" = all original lines that match the
-    // lexicon. We approximate by running the lexicon on the full
-    // original code's lines (not just the removed multiset) — this is
-    // more accurate because a guard that was KEPT (not removed) still
-    // counts against the net increase.
-    stripLineComments(originalCode).split("\n").map((l) => l.trim()).filter((l) => l.length > 0)
-  );
-  const evolvedGuardCount = guardLineMatches(
-    stripLineComments(evolvedCode).split("\n").map((l) => l.trim()).filter((l) => l.length > 0)
-  );
+  
+  const originalLines = getStrippedAndTrimmedLines(originalCode);
+  const evolvedLines = getStrippedAndTrimmedLines(evolvedCode);
+  
+  const originalGuardCount = guardLineMatches(originalLines);
+  const evolvedGuardCount = guardLineMatches(evolvedLines);
+  
   const netGuardIncrease = evolvedGuardCount - originalGuardCount;
   if (netGuardIncrease < 2) {
     return {
@@ -581,9 +580,9 @@ export function detectConvergentMove(
   //     the multiset diff). Comments are stripped first (audit 8,
   //     round 2): a comment mentioning "export function" is
   //     documentation, not surface area.
-  const addedCode = stripLineComments(added.join("\n"));
+  const addedCode = added.join("\n");
   for (const re of BEHAVIORAL_SIGNAL_LEXICON) {
-    if (re.test(addedCode)) {
+    if (re.test(stripComments(addedCode))) {
       return {
         convergent: false,
         reason: `adds behavioral signal (matched ${re.source.slice(0, 40)})`,
@@ -601,9 +600,9 @@ export function detectConvergentMove(
   //     the protection: if the removed lines contain behavioral
   //     signals (functions, exports, classes, constructed throws),
   //     the mutation is a real refactor, not a convergent no-op.
-  const removedCode = stripLineComments(removed.join("\n"));
+  const removedCode = removed.join("\n");
   for (const re of BEHAVIORAL_SIGNAL_LEXICON) {
-    if (re.test(removedCode)) {
+    if (re.test(stripComments(removedCode))) {
       return {
         convergent: false,
         reason: `removes behavioral signal (matched ${re.source.slice(0, 40)} — real refactor, not a no-op)`,
