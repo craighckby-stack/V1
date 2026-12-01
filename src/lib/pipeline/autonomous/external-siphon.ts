@@ -291,17 +291,17 @@ function salvageLessonObjects(text: string): {
     evidence: { path: string; why: string }[];
     targetHints: string[];
   }[] = [];
-  const limit = Math.min(text.length, 40_000);
   let i = 0;
-  while (i < limit && out.length < MAX_LESSONS_PER_STUDY) {
+  while (i < text.length && out.length < MAX_LESSONS_PER_STUDY) {
     const start = text.indexOf("{", i);
-    if (start === -1 || start >= limit) break;
+    if (start === -1) break;
+
     // Find the matching close brace (respect nested braces, strings).
     let depth = 0;
     let inStr = false;
     let esc = false;
     let end = -1;
-    for (let j = start; j < limit && j < text.length; j++) {
+    for (let j = start; j < text.length; j++) {
       const c = text[j];
       if (esc) { esc = false; continue; }
       if (c === "\\") { esc = true; continue; }
