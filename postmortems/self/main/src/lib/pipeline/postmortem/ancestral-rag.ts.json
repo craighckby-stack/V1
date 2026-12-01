@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/postmortem/ancestral-rag.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/self-enhance/llm-config/route.test.ts(96,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(105,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(115,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.",
@@ -12,8 +12,8 @@
   "parentHash": "bc8ed92eb01e144fa54b84d058205f7286d79d9bead7ae58372d6d27723e6cca",
   "hash": "63e39dea89f9813c22224232882f785346fd125a1d06c015155d151698dafa0e",
   "lastAttemptAt": "2026-12-01T05:12:19.717Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-01T11:35:00.119Z",
   "createdAt": "2026-11-30T06:42:42.988Z",
-  "updatedAt": "2026-12-01T05:12:19.717Z",
+  "updatedAt": "2026-12-01T11:35:00.119Z",
   "schema": 2
 }

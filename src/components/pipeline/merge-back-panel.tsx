@@ -153,32 +153,38 @@ export function MergeBackPanel({ open, onClose }: Props) {
     setResult(null);
     setError(null);
 
-    fetch(`/api/self-enhance/merge-back?branch=${encodeURIComponent(selected)}`, { cache: "no-store", signal })
-      .then((r) => {
-        if (!r.ok) {
-          // Throw an error with status for better catch handling
-          throw new Error(`API request failed with status ${r.status}`);
+    const fetchPlan = async () => {
+        try {
+            const response = await fetch(`/api/self-enhance/merge-back?branch=${encodeURIComponent(selected)}`, { cache: "no-store", signal });
+
+            if (!response.ok) {
+                throw new Error(`API request failed with status ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            if (data.ok) {
+                setPlan(data.plan);
+            } else {
+                setError(data.error || "Failed to load merge plan from API.");
+            }
+        } catch (e) {
+            if (e instanceof Error && e.name === 'AbortError') {
+                // Request was intentionally cancelled
+                return;
+            }
+            // Ensure we cast e to Error for safe message access if it wasn't already
+            const errorMessage = (e as Error).message || "An unknown error occurred during fetch.";
+            setError(`Error fetching merge plan for branch ${selected}: ${errorMessage}`);
+        } finally {
+            setLoadingPlan(false);
         }
-        return r.json();
-      })
-      .then((j: { ok: boolean; plan: Plan; error?: string }) => {
-        if (j.ok) {
-          setPlan(j.plan);
-        } else {
-          setError(j.error || "Failed to load merge plan from API.");
-        }
-      })
-      .catch((e) => {
-        if (e instanceof Error && e.name === 'AbortError') {
-          // Request was intentionally cancelled, do nothing
-          return;
-        }
-        setError(`Error fetching merge plan for branch ${selected}: ${(e as Error).message}`);
-      })
-      .finally(() => setLoadingPlan(false));
+    };
+
+    fetchPlan();
 
     return () => controller.abort();
-  }, [open, selected]);
+}, [open, selected]);
 
   if (!open) return null;
 
