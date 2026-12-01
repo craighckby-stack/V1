@@ -208,7 +208,8 @@ export function pickProposalFraming(
 
   const raws = menu.map((f) => 1 + shelf * noveltyBias(f));
   const maxRaw = Math.max(...raws);
-  const exps = raws.map((r) => Math.exp((r - maxRaw) * 1)); // subtract max for stability
+  // Use stable softmax calculation: exp(x - max(x))
+  const exps = raws.map((r) => Math.exp(r - maxRaw));
   const sum = exps.reduce((a, b) => a + b, 0);
   const probs = exps.map((e) => e / sum);
 
@@ -218,7 +219,8 @@ export function pickProposalFraming(
     acc += probs[i];
     if (roll < acc) return menu[i];
   }
-  return menu[menu.length - 1]; // float-rounding fallback
+  // Fallback for floating point inaccuracies where roll might be >= 1.0
+  return menu[menu.length - 1];
 }
 
 /** Human-readable label for the cycle log (e.g. "framing=repair"). */
