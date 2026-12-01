@@ -168,13 +168,18 @@ const BROAD_IGNORED_DIRS = /^(node_modules|dist|build|target|vendor|\.git|\.next
 export function isBroadSourcePath(relPath: string): boolean {
   const p = relPath.replace(/\\/g, "/").trim();
   if (!p || p.includes("..") || p.startsWith("/")) return false;
-  const ext = "." + (p.split(".").pop() ?? "").toLowerCase();
-  if (!BROAD_SOURCE_EXTENSIONS.has(ext)) return false;
-  const base = p.split("/").pop() ?? "";
-  if (base.startsWith(".")) return false;
-  if (BROAD_TEST_PATTERN.test(p)) return false;
+
   const segments = p.split("/");
-  for (const seg of segments.slice(0, -1)) {
+  const base = segments.pop() ?? "";
+  
+  if (base.startsWith(".")) return false;
+
+  const ext = "." + (base.includes(".") ? base.split(".").pop()! : "").toLowerCase();
+  if (!BROAD_SOURCE_EXTENSIONS.has(ext)) return false;
+
+  if (BROAD_TEST_PATTERN.test(p)) return false;
+
+  for (const seg of segments) {
     if (BROAD_IGNORED_DIRS.test(seg)) return false;
   }
   return true;
