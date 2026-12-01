@@ -1,3 +1,5 @@
+import { join } from "path";
+
 /**
  * EXTERNAL-MENU — the operator-curated reading list for the autonomous
  * siphon. (operator, 2026-12-01 — the "External Architecture Learning"
@@ -174,11 +176,12 @@ export function mirrorPathFor(system: ExternalSystem): string {
   return join(siphonMirrorRoot(), system.id);
 }
 
-// node:path import at the bottom keeps the menu table (the part a human
-// curates) at the top of the file.
-import { join } from "path";
-
 /** The menu entry for an id, or undefined. */
 export function findExternalSystem(id: string): ExternalSystem | undefined {
   return EXTERNAL_SYSTEMS.find((s) => s.id === id);
+}
+
+/** Checks if a given ID corresponds to a known, curated external system. */
+export function isSystemIdValid(id: string): boolean {
+  return !!findExternalSystem(id);
 }
