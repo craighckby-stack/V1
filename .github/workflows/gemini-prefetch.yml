@@ -58,7 +58,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout code (PAT — needs push rights for cache commits)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           token: ${{ secrets.LOOP_PUSH_TOKEN }}
           fetch-depth: 0
@@ -173,7 +173,7 @@ jobs:
             echo "No cache changes — nothing to commit"
             exit 0
           fi
-          git pull --rebase origin main || true
+          git pull --rebase --autostash origin main || true
           git add cache/gemini gemini-queue.jsonl
           git commit -m "gemini-prefetch: cache update (run ${GITHUB_RUN_ID:-manual})"
           git push origin main

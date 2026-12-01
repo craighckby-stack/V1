@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 1
 
@@ -116,7 +116,7 @@ jobs:
 
       - name: Open issue if stale
         if: steps.check.outputs.stale == 'true'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const reason = '${{ steps.check.outputs.reason }}';
@@ -151,7 +151,7 @@ jobs:
 
       - name: Close issue if fresh
         if: steps.check.outputs.stale == 'false'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const existing = await github.rest.issues.listForRepo({

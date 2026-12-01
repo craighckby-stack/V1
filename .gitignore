@@ -53,6 +53,13 @@ db/*.db.evidence-*
 
 # Built SkyMetropolis bundle (city-game mini service, committed in its own repo)
 public/citygame/
+# city-game lives as its own standalone repo (origin: craighckby-stack/City-game).
+# It was once recorded in V1's index as a .gitmodules-less gitlink, which made
+# every workflow's checkout post-cleanup fail with "No url found for submodule
+# path" (exit 128). The gitlink was removed on 2026-12-01; this ignore keeps
+# the loop's `git add -A` commit step from ever sweeping the game's files into
+# V1 as regular files.
+mini-services/city-game/
 # siphon mirrors — read-only local clones of the external-menu systems
 # (external-siphon.ts studies these). Re-derivable at any time (a warm
 # mirror saves a shallow clone; a missing one is re-cloned), so they are
