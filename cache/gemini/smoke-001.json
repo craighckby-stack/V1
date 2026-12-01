@@ -1,0 +1,8 @@
+{
+  "id": "smoke-001",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "PREFETCH-OK",
+  "fetchedAt": "2026-12-01T08:31:04.611528+00:00",
+  "runId": "46607630901"
+}
