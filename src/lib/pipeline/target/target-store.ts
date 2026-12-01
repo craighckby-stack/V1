@@ -108,6 +108,12 @@ export async function getTargetConfig(): Promise<TargetRepoConfig | null> {
   }
 }
 
+/** Check if target config exists without parsing or validating content. */
+export async function isTargetConfigPresent(): Promise<boolean> {
+  const row = await db.systemFlag.findUnique({ where: { key: CONFIG_KEY } });
+  return !!row && !!row.value;
+}
+
 /** Validate + persist the target config. Throws with an honest message. */
 export async function setTargetConfig(
   repoRaw: string | null | undefined,
