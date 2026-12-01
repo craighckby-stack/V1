@@ -299,18 +299,23 @@ export async function pruneHighAttemptPostmortems(
 export async function pruneResolvedPostmortems(
   maxAgeDays = 30
 ): Promise<{ pruned: number; archived: number; kept: number } | null> {
-  try {
-    if (typeof maxAgeDays !== "number" || maxAgeDays <= 0) {
-      console.warn("[retention] pruneResolvedPostmortems called with invalid maxAgeDays value:", maxAgeDays);
-      return null;
-    }
+  if (typeof maxAgeDays !== "number" || maxAgeDays <= 0) {
+    throw new Error(`pruneResolvedPostmortems requires a positive number for maxAgeDays, received: ${maxAgeDays}`);
+  }
 
+  try {
     const cutoff = new Date(Date.now() - maxAgeDays * 24 * 60 * 60 * 1000);
     const expired = await db.postmortem.findMany({
       where: { status: "resolved", lastAttemptAt: { lt: cutoff } },
       select: { id: true, targetRepo: true, branch: true, filePath: true, lastAttemptAt: true },
       take: 5000,
     });
+
+    if (!expired) {
+      // Handle case where DB returns null/undefined instead of an empty array
+      return { pruned: 0, archived: 0, kept: 0 };
+    }
+
     if (expired.length === 0) return { pruned: 0, archived: 0, kept: 0 };
 
     let pruned = 0;
