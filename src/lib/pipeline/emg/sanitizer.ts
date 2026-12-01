@@ -112,6 +112,10 @@ function isLikelyEnvVarOrPath(s: string): boolean {
   return false;
 }
 
+function isLikelySecretToken(s: string): boolean {
+  return SECRET_PATTERNS.some(pattern => pattern.test(s));
+}
+
 function isLikelyFixtureFile(filePath: string | null | undefined, code: string): boolean {
   // 1. Path-based detection
   if (filePath) {
@@ -209,13 +213,21 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
         if (!literal) continue; // Skip null/undefined literals
 
         const inner = literal.slice(1, -1);
-        const entropy = calculateShannonEntropy(inner);
-
+        
         // Skip redaction for fixture files — deterministic test data.
         if (isFixtureFile) continue;
 
+        // Check if it's a known secret pattern first, regardless of entropy
+        if (isLikelySecretToken(inner)) {
+            // Note: Known secrets are already redacted above, but we count them here if they pass the length filter.
+            // We rely on the initial SECRET_PATTERNS loop for the primary violation/redaction.
+            continue;
+        }
+
         // Skip env var names, file paths, URLs — not secrets even if high-entropy.
         if (isLikelyEnvVarOrPath(inner)) continue;
+
+        const entropy = calculateShannonEntropy(inner);
 
         // General literals: the 4.5 bar (raised from 4.15 — lower values
         // redact legitimate utility strings and corrupt good mutations).
