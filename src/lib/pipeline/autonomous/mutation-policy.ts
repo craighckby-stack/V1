@@ -347,11 +347,20 @@ export async function buildMutationPolicyBlock(): Promise<string> {
   let policy: MutationPolicy;
   try {
     policy = await getMutationPolicy();
-  } catch {
+  } catch (error) {
+    // Provide actionable error context instead of swallowing the error
+    console.error("Failed to retrieve mutation policy from cache:", error instanceof Error ? error.message : "Unknown error");
     return "";
   }
 
   const lines: string[] = [];
+  
+  // Input validation guard: ensure cells arrays exist before accessing them
+  if (!policy.own || !policy.own.cells || !policy.wild || !policy.wild.cells) {
+    console.error("MutationPolicy structure is incomplete: missing own.cells or wild.cells.");
+    return "";
+  }
+
   const ownSpeakable = policy.own.cells.filter((c) => !c.deferred);
 
   if (policy.own.active && ownSpeakable.length > 0) {
