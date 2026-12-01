@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/autonomous/graft-ledger.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/lib/pipeline/autonomous/graft-ledger.ts:91:64 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
+  "evidence": "Original: 7585 bytes, Refactored: 8005 bytes. Errors: /home/z/my-project/src/lib/pipeline/autonomous/graft-ledger.ts:91:64 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
+  "constraints": "The previous refactor of src/lib/pipeline/autonomous/graft-ledger.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "cfed7db1573a96143785fb07e7f5a12eb686e22da71950a43e3fa8a83cacf7af",
+  "hash": "9e77ce7b2d770b16ab7812448876ec3d003007b79a9d8177c1fa07e417a85a4f",
+  "lastAttemptAt": "2026-12-01T10:39:44.623Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-01T10:39:44.624Z",
+  "updatedAt": "2026-12-01T10:39:44.624Z",
+  "schema": 2
+}
