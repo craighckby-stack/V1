@@ -61,7 +61,7 @@ const STOP_WORDS: ReadonlySet<string> = new Set([
   "is", "are", "was", "were", "be", "been", "being", "have", "has", "had",
   "this", "that", "these", "those", "it", "its", "as", "not", "no", "yes",
   "we", "you", "they", "he", "she", "him", "her", "them", "us", "i", "me",
-  "can", "could", "should", "would", "may", "may", "must", "shall", "will",
+  "can", "could", "should", "would", "may", "must", "shall", "will",
   "any", "all", "some", "none", "both", "either", "neither", "each", "every",
   "before", "after", "during", "while", "since", "until", "up", "down", "over",
   "more", "less", "most", "least", "very", "too", "quite", "just", "only",
