@@ -4547,6 +4547,9 @@ ${schemaSystemTail}`;
    *  but already unlocked" — both read as "not locked" and the user
    *  couldn't tell which). */
   unlockFile(relPath: string): { unlocked: boolean; reason?: string } {
+    if (!relPath || typeof relPath !== 'string') {
+      return { unlocked: false, reason: "Invalid or empty relative path provided" };
+    }
     const state = this.saturation.get(relPath);
     if (!state) {
       return { unlocked: false, reason: "file not tracked by saturation" };
