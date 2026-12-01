@@ -208,9 +208,8 @@ function safeRemoveSandbox(root: string): void {
   if (rel.startsWith("..") || isAbsolute(rel)) return; // not ours — refuse
   try {
     rmSync(root, { recursive: true, force: true });
-  } catch {
-    /* best-effort: a stale sandbox dir is garbage-collected by nothing,
-       but it is gitignored and outside src/ — it cannot affect the app. */
+  } catch (error) {
+    console.error(`Failed to remove sandbox directory ${root}:`, error);
   }
 }
 

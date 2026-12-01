@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/boot-splash.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Section replacement truncated: parse error at end of output: ',' expected.",
@@ -12,8 +12,8 @@
   "parentHash": "481d605a20cf33786eec7bdbaae3b6e32a3d73a26be3c41b789251e4c4bff99e",
   "hash": "b4113a1427cb8a44844042ee7834c275a1065ae503ef92995a277b4640e4cd4e",
   "lastAttemptAt": "2026-12-01T05:52:41.637Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-01T11:14:36.990Z",
   "createdAt": "2026-12-01T04:39:41.479Z",
-  "updatedAt": "2026-12-01T05:52:41.637Z",
+  "updatedAt": "2026-12-01T11:14:36.990Z",
   "schema": 2
 }
