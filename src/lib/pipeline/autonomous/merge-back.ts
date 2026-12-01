@@ -146,6 +146,7 @@ export interface MergeBackResult {
   strategy: string;
   committed: boolean;
   commitSha?: string;
+  mergeBaseSha?: string;
   filesChanged: number;
   typecheckPassed: boolean;
   typecheckErrors?: string;
