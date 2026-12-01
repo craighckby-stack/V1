@@ -199,7 +199,7 @@ export function scanEngineAst(fullCode: string, filePath: string): {
   const language = detectEngineLanguage(filePath) || 'Source';
   const role = inferEngineRole(filePath, fullCode);
   const byteSize = new TextEncoder().encode(fullCode).length;
-  const lineCount = fullCode.length === 0 ? 0 : fullCode.split(/\r?\n/).length;
+  const lineCount = fullCode.includes('\n') ? fullCode.split(/\r?\n/).length : (fullCode.length > 0 ? 1 : 0);
 
   const classes: string[] = [];
   const functions: string[] = [];
