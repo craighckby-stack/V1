@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/operator-questions/route.ts:67:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
   "evidence": "Original: 5368 bytes, Refactored: 4907 bytes. Errors: /home/z/my-project/src/app/api/operator-questions/route.ts:67:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
   "constraints": "The previous refactor of src/app/api/operator-questions/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 10,
-  "parentHash": "43d5588e67e829774028418c948b4fca73f70c081154c7c6e4a73c22668c58e7",
-  "hash": "aeabb6e5580271e23509e3888563c40d681b696c70a239cb43416663f4be71c8",
-  "lastAttemptAt": "2026-11-26T11:01:34.956Z",
+  "attempts": 11,
+  "parentHash": "ef263288dba6b96aae9d68d804c832d8682d7b4b667c87594457e2c8c92f4b56",
+  "hash": "9f0c5a8721ac5f801e7fb74c0b735c2525c38a6ccbc8819bb08021570b260228",
+  "lastAttemptAt": "2026-12-01T04:25:02.800Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.358Z",
-  "updatedAt": "2026-11-26T11:01:34.956Z",
+  "updatedAt": "2026-12-01T04:25:02.800Z",
   "schema": 2
 }

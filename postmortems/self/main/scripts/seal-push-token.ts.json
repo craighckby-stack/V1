@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "scripts/seal-push-token.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 3 → evolved 5), no behavioral signal, 14 changed lines — mutations must change observable behavior, not add guards to code that already works",
+  "evidence": "Original: 1336 bytes, Refactored: 1669 bytes. Errors: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 3 → evolved 5), no behavioral signal, 14 changed lines — mutations must change observable behavior, not add guards to code that already works",
+  "constraints": "The previous refactor of scripts/seal-push-token.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "279c0e08b6a75ca3286273b384076c829494cab521093fb8fa15fa9990de9799",
+  "hash": "74a3083c912ee0d9fe4ac3fbdd43889316e55cc844310e07eeb7ab001363e148",
+  "lastAttemptAt": "2026-12-01T04:28:51.291Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-01T04:28:51.292Z",
+  "updatedAt": "2026-12-01T04:28:51.292Z",
+  "schema": 2
+}
