@@ -111,6 +111,10 @@ function skipReason(): string | null {
  *  warm mirror needs no network; a missing mirror gets ONE bounded
  *  shallow clone. Returns null on failure (caller skips this run). */
 function ensureMirror(system: ExternalSystem): string | null {
+  if (!system) {
+    console.error("[siphon] Input system is null or undefined for ensureMirror.");
+    return null;
+  }
   const mirror = mirrorPathFor(system);
   // Warm mirror: use as-is. We do NOT pull/fetch a warm mirror — the
   // study reads what the operator's cache holds (offline capability),
@@ -139,9 +143,10 @@ function ensureMirror(system: ExternalSystem): string | null {
     );
     return mirror;
   } catch (err) {
+    const errorDetail = err instanceof Error ? err.message.slice(0, 200) : String(err).slice(0, 200);
     console.error(
       `[siphon] mirror clone failed for ${system.id} (non-fatal): Git operation failed. Details:`,
-      err instanceof Error ? err.message.slice(0, 200) : String(err).slice(0, 200)
+      errorDetail
     );
     return null;
   }
