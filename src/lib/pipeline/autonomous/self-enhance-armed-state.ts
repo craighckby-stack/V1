@@ -73,17 +73,19 @@ export function markSelfEnhanceArmed(armed: boolean, by: string): void {
   // NODE_ENV=development, not "test" — the env checks above are dead in
   // exactly that mode. `bun test` in BOTH modes rewrites process.argv[1]
   // to the *.test.* entry file; plain scripts never have one.
-  if (
+  const isTestOrigin =
     process.env.BUN_TEST === "1" ||
     process.env.VITEST === "1" ||
     process.env.NODE_ENV === "test" ||
-    /\.test\.[cm]?[jt]sx?$/.test(process.argv[1] ?? "")
-  ) {
+    /\.test\.[cm]?[jt]sx?$/.test(process.argv[1] ?? "");
+
+  if (isTestOrigin) {
     console.error(
       `markSelfEnhanceArmed: refused test-origin write (armed=${armed}, by=${by}) — tests must never write the production armed tier.`
     );
     return;
   }
+
   if (!PROJECT_ROOT || !ARMED_STATE_FILE) {
     console.error(`markSelfEnhanceArmed: Cannot write armed state because PROJECT_ROOT is undefined. Persistence skipped.`);
     return;
