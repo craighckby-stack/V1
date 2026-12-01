@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/core/paths.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 44 to 15 lines (66% deletion). Refactoring must preserve the full file.",
+  "evidence": "Original: 1841 bytes, Refactored: 352 bytes. Errors: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 44 to 15 lines (66% deletion). Refactoring must preserve the full file.",
+  "constraints": "The previous refactor of src/lib/pipeline/core/paths.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "bea8571718e54c2424ddd05568df4aa1d1ec620d61e55c046cead1bdd12c981b",
+  "hash": "8ee1ec526ab9370c2b93742c06b10ff535f9bc8644d9df48f8ce7f9b1633e126",
+  "lastAttemptAt": "2026-12-01T10:54:02.755Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-01T10:54:02.756Z",
+  "updatedAt": "2026-12-01T10:54:02.756Z",
+  "schema": 2
+}

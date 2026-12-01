@@ -62,6 +62,10 @@ export function isLedgerOrMetaFile(path: string): boolean {
   return LEDGER_OR_META_PATTERNS.some((p) => p.test(path));
 }
 
+export function isExcludedFile(path: string): boolean {
+  return isLockfileOrGeneratedFile(path) || isLedgerOrMetaFile(path);
+}
+
 /** A commit whose EVERY file is lockfile/generated OR ledger/meta is
  *  NOT a real source change — skip it in commit-archaeology pairing
  *  (it would otherwise pollute the wrong/correct counts). Returns true
