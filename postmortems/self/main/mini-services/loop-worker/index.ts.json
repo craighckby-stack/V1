@@ -6,14 +6,14 @@
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: mini-services/loop-worker/index.ts(54,5): error TS1108: A 'return' statement can only be used within a function body.",
-  "evidence": "Original: 22363 bytes, Refactored: 22556 bytes. Errors: mini-services/loop-worker/index.ts(54,5): error TS1108: A 'return' statement can only be used within a function body.",
+  "evidence": "Original: 22363 bytes, Refactored: 22564 bytes. Errors: mini-services/loop-worker/index.ts(54,5): error TS1108: A 'return' statement can only be used within a function body.",
   "constraints": "The previous refactor of mini-services/loop-worker/index.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
   "attempts": 2,
   "parentHash": "361fd6e38fdf84255ebf06664ab9e6742567d4442473c616fc82c47f59203d3b",
-  "hash": "a58314b34f30bcc197241758b732ceee34ee224a4fc9dc23720b9d3e81f9824a",
-  "lastAttemptAt": "2026-12-01T16:25:39.839Z",
+  "hash": "e0c73a8a0c89ebc3e29b1c6d1b3a000bb1c9336d1c84b76f3fe975d8ce812818",
+  "lastAttemptAt": "2026-12-01T16:35:39.913Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.543Z",
-  "updatedAt": "2026-12-01T16:25:39.839Z",
+  "updatedAt": "2026-12-01T16:35:39.913Z",
   "schema": 2
 }

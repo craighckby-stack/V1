@@ -15,11 +15,12 @@ async function main() {
   const token = process.env.LOOP_PUSH_TOKEN?.trim();
   let repo = (process.env.LOOP_PUSH_REPO ?? "craighckby-stack/V1").trim();
 
-  // Ensure repo is not empty if provided, otherwise use default
-  if (!repo && process.env.LOOP_PUSH_REPO !== undefined) {
+  // If LOOP_PUSH_REPO was set but resulted in an empty string, it's an error.
+  if (process.env.LOOP_PUSH_REPO !== undefined && !repo) {
     console.error("LOOP_PUSH_REPO env var was provided but resulted in an empty string after trimming.");
     process.exit(2);
   } else if (!repo) {
+    // Use default if no env var was provided or if it was empty initially (handled above if provided)
     repo = "craighckby-stack/V1";
   }
 
