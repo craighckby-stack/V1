@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/core/mutation-guard.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/self-enhance/llm-config/route.test.ts(96,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(105,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(115,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.",
@@ -12,8 +12,8 @@
   "parentHash": "9afb6cb5e92cd137adb73656e533120f06527d7695acd8753d75073a43dcb1ba",
   "hash": "d18f70e199cf77e56b7f16b325fb781a48ce6cb45964eda1326291e4fbdee33d",
   "lastAttemptAt": "2026-12-01T04:50:42.470Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-01T11:07:00.476Z",
   "createdAt": "2026-11-28T08:45:24.065Z",
-  "updatedAt": "2026-12-01T04:50:42.470Z",
+  "updatedAt": "2026-12-01T11:07:00.476Z",
   "schema": 2
 }
