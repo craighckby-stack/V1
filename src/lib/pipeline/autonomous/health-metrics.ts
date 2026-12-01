@@ -318,13 +318,11 @@ export async function getRecentHealthSnapshots(limit = 2): Promise<HealthSnapsho
       ok: true,
     }));
   } catch (err) {
-    // Surface the error so a stale Prisma Client (e.g. created before a
-    // schema push added the codebaseHealth model) is diagnosable instead
-    // of silently returning []. The Next.js dev server caches the Prisma
-    // Client on globalThis; a db:push mid-session requires a dev-server
-    // restart to pick up the regenerated client.
-    console.error("[health-metrics] getRecentHealthSnapshots failed:", err instanceof Error ? err.message : String(err));
-    return [];
+    // Surface the error with context instead of silently returning [].
+    // This allows upstream components to distinguish between 'no snapshots found' (empty array)
+    // and 'database connection/schema issue' (thrown error).
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    throw new Error(`Failed to retrieve recent health snapshots from codebaseHealth table. Check DB connection or schema migration. Details: ${errorMessage}`);
   }
 }
 
