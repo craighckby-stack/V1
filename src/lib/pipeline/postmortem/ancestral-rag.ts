@@ -171,27 +171,22 @@ export async function queryRelevantPostmortems(opts: {
 
     for (const kw of keywords) {
       let termScore = 0;
-      if (constraintsLower.includes(kw)) {
-        termScore += FIELD_WEIGHTS.constraints;
-        if (FIELD_WEIGHTS.constraints > strongestFieldScore) {
-          strongestFieldScore = FIELD_WEIGHTS.constraints;
-          strongestField = "constraints";
+      const checks = [
+        { field: "constraints", lower: constraintsLower, weight: FIELD_WEIGHTS.constraints },
+        { field: "symptom", lower: symptomLower, weight: FIELD_WEIGHTS.symptom },
+        { field: "evidence", lower: evidenceLower, weight: FIELD_WEIGHTS.evidence },
+      ];
+
+      for (const check of checks) {
+        if (check.lower.includes(kw)) {
+          termScore += check.weight;
+          if (check.weight > strongestFieldScore) {
+            strongestFieldScore = check.weight;
+            strongestField = check.field as AncestralHit["strongestField"];
+          }
         }
       }
-      if (symptomLower.includes(kw)) {
-        termScore += FIELD_WEIGHTS.symptom;
-        if (FIELD_WEIGHTS.symptom > strongestFieldScore) {
-          strongestFieldScore = FIELD_WEIGHTS.symptom;
-          strongestField = "symptom";
-        }
-      }
-      if (evidenceLower.includes(kw)) {
-        termScore += FIELD_WEIGHTS.evidence;
-        if (FIELD_WEIGHTS.evidence > strongestFieldScore) {
-          strongestFieldScore = FIELD_WEIGHTS.evidence;
-          strongestField = "evidence";
-        }
-      }
+
       if (termScore > 0) {
         score += termScore;
         matchedTerms.push(kw);

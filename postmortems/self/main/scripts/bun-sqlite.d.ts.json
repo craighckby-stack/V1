@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "scripts/bun-sqlite.d.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 17 to 8 lines (53% deletion). Refactoring must preserve the full file.",
+  "evidence": "Original: 722 bytes, Refactored: 236 bytes. Errors: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 17 to 8 lines (53% deletion). Refactoring must preserve the full file.",
+  "constraints": "The previous refactor of scripts/bun-sqlite.d.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "bd7c824e2e3328cec043c70b8e350d5de4e96f9242a107e4006bd2b2267b9ff7",
+  "hash": "c0065cc5ff01e80336877c4823bfdec6ab7796daafb2de6640ec55379d4eb8fa",
+  "lastAttemptAt": "2026-12-01T20:25:33.157Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-01T20:25:33.157Z",
+  "updatedAt": "2026-12-01T20:25:33.157Z",
+  "schema": 2
+}
