@@ -191,7 +191,7 @@ export function scanEngineAst(fullCode: string, filePath: string): {
   functionNames: string[];
   imports: string[];
 } {
-  if (typeof fullCode !== 'string' || !fullCode) {
+  if (typeof fullCode !== 'string' || !fullCode.trim()) {
     return {
       language: detectEngineLanguage(filePath) || 'Source',
       role: 'core-runtime',
@@ -206,7 +206,7 @@ export function scanEngineAst(fullCode: string, filePath: string): {
   const language = detectEngineLanguage(filePath) || 'Source';
   const role = inferEngineRole(filePath, fullCode);
   const byteSize = new TextEncoder().encode(fullCode).length;
-  const lineCount = fullCode.includes('\n') ? fullCode.split(/\r?\n/).length : (fullCode.length > 0 ? 1 : 0);
+  const lineCount = fullCode.split(/\r?\n/).length;
 
   const classes: string[] = [];
   const functions: string[] = [];
