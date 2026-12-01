@@ -466,7 +466,6 @@ function classifyError(status: number | null, errText: string): GeminiCallResult
   if (status === null) return "network";
   // Location / region block (the HK sandbox case)
   if (/FAILED_PRECONDITION/i.test(errText) && /location/i.test(errText)) return "location-block";
-  if (/location/i.test(errText) && /not supported/i.test(errText)) return "location-block";
   // Auth
   if (status === 401 || status === 403) return "auth";
   // Quota (do NOT retry — agent-llm.ts handles 429 cooldown)
