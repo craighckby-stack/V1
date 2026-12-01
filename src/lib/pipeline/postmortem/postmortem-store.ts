@@ -908,8 +908,7 @@ export function generatePostmortemFromReport(params: {
     const highViolations = astDiffResult.violations.filter((v) => v.severity === "high");
     if (highViolations.some((v) => v.code === "AST_SYMBOL_DROPPED")) {
       failureType = "AST_SYMBOL_DROPPED";
-      symptom = `AST gate rejected: ${highViolations
-        .find((v) => v.code === "AST_SYMBOL_DROPPED")?.message.slice(0, 120)}`;
+      symptom = `AST gate rejected: ${highViolations.find((v) => v.code === "AST_SYMBOL_DROPPED")?.message.slice(0, 120)}`;
     } else if (highViolations.some((v) => v.code === "AST_STRUCTURAL_DRIFT")) {
       failureType = "AST_STRUCTURAL_DRIFT";
       symptom = `Structural drift exceeded safe threshold`;
@@ -1009,10 +1008,6 @@ export function generatePostmortemFromReport(params: {
       constraintLines.push(
         `If the file contains test fixtures (oracle IDs, expected hashes), keep them as-is — they are not secrets.`
       );
-      break;
-    case "HEADER_STRIPPED":
-      constraintLines.push(`Preserve ALL import statements and file headers from the original.`);
-      constraintLines.push(`Do not wipe imports, module declarations, or file-level comments.`);
       break;
     case "ZERO_DIFF_SATURATION":
       constraintLines.push(
