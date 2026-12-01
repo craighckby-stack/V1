@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/app/page.tsx",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/page.tsx:852:21 React Hook \"useRef\" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function. (react-hooks/rules-of-hooks)",
+  "evidence": "Original: 177150 bytes, Refactored: 177166 bytes. Errors: /home/z/my-project/src/app/page.tsx:852:21 React Hook \"useRef\" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function. (react-hooks/rules-of-hooks)",
+  "constraints": "The previous refactor of src/app/page.tsx did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "e1c6159557bc96a91b3dfe22485ebf4663a76b690d965a59b83712071edb00c9",
+  "hash": "6483c47fa6db3804c84ff18c68bea5ae57a9c98155697b491377c50922e485c9",
+  "lastAttemptAt": "2026-12-01T04:38:47.559Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-01T04:38:47.560Z",
+  "updatedAt": "2026-12-01T04:38:47.560Z",
+  "schema": 2
+}

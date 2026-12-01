@@ -444,6 +444,10 @@ async function main() {
   // tier script's VACUUM-INTO slot handling makes overlap safe.
   const TIER_BACKUP_INTERVAL_MS = 10 * 60 * 1000;
   const runTierBackup = (why: string) => {
+    if (!why) {
+        console.error("[LOOP-WORKER] Cannot run db-tier backup: 'why' parameter is empty.");
+        return;
+    }
     try {
       const child = cpSpawn("bun", ["scripts/loop-db-tier.ts", "backup"], {
         cwd: PROJECT_ROOT,
@@ -455,7 +459,8 @@ async function main() {
       // Best-effort by contract — a failed spawn never kills the worker;
       // the next interval retries.
       console.error(
-        "[LOOP-WORKER] db-tier backup spawn failed (cadence continues):",
+        "[LOOP-WORKER] db-tier backup spawn failed for reason:",
+        why,
         err instanceof Error ? err.message : String(err)
       );
     }
