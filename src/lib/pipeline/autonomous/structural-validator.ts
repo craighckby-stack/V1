@@ -114,27 +114,42 @@ export function validateStructure(
  * Extract the set of top-level exported names from a TS/JS source file.
  * Catches `export function X`, `export class X`, `export const X`,
  * `export interface X`, `export type X`, `export { X, Y }`, `export default`.
- * "export default" is included as the literal string "default".
+ * "export default" is included as the literal string "default" only if it's a default export.
  */
 function extractTopLevelExports(code: string): Set<string> {
   const exports = new Set<string>();
   const lines = code.split("\n");
   // Match `export <kind> <name>` and `export { ... }`
+  // Updated regex to handle optional 'default' keyword correctly in the main pattern
   const exportRe = /^export\s+(?:default\s+)?(?:async\s+)?(?:function|class|const|let|var|interface|type|enum|abstract\s+class)\s+([A-Za-z_$][A-Za-z0-9_$]*)/;
   const exportDefaultRe = /^export\s+default\b/;
   const exportBraceRe = /^export\s*\{([^}]+)\}/;
 
   for (const line of lines) {
     const trimmed = line.trim();
+    
+    // Check for explicit default export first, as it might not fit the named export regex cleanly
+    if (exportDefaultRe.test(trimmed)) {
+      // If it's a default export, we need to check if it's followed by a name (e.g., export default MyFunc;)
+      // or if it's just 'export default'. If it's just 'export default', we add "default".
+      // If it's 'export default name', the exportRe might catch it, but we prioritize explicit default handling.
+      const defaultMatch = trimmed.match(/^export\s+default\s+([A-Za-z_$][A-Za-z0-9_$]*)\b/);
+      if (defaultMatch && defaultMatch[1]) {
+        exports.add(defaultMatch[1]);
+      } else {
+        // If it's just 'export default' without a name, we register "default" as per original intent, 
+        // though this is less precise for API validation.
+        exports.add("default");
+      }
+      continue;
+    }
+
     const m = trimmed.match(exportRe);
     if (m && m[1]) {
       exports.add(m[1]);
       continue;
     }
-    if (exportDefaultRe.test(trimmed)) {
-      exports.add("default");
-      continue;
-    }
+    
     const braceMatch = trimmed.match(exportBraceRe);
     if (braceMatch && braceMatch[1]) {
       for (const name of braceMatch[1].split(",")) {
