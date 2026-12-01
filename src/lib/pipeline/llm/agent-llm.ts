@@ -155,11 +155,11 @@ export function llmIsCoolingDown(): boolean {
  *  after this one escalates to level+1; one successful call resets to 0. */
 export interface LlmGateInfo {
   active: boolean;
-  /** Milliseconds until the gate opens (0 when inactive). */
-  remainingMs: number;
-  /** Epoch ms when the gate opens (0 when inactive) — the UI ticks against
+  /** Milliseconds until the gate opens (undefined when inactive). */
+  remainingMs?: number;
+  /** Epoch ms when the gate opens (undefined when inactive) — the UI ticks against
    *  this so the countdown stays accurate between polls. */
-  endsAtMs: number;
+  endsAtMs?: number;
   /** Escalation level of the ACTIVE cooldown (1=2min, 2=5min, 3=15min, 4=30min). */
   level: number;
 }
