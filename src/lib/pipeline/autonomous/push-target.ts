@@ -1244,6 +1244,32 @@ export async function pushCurrentState(opts?: {
   }
   pushInProgress = true;
 
+  // ── CI CHECKOUT HEADER CONFLICT (operator, 2026-12-01, run 46585493099) ──
+  // actions/checkout writes `http.https://github.com/.extraheader` into the
+  // REPO's local git config to authenticate its own fetches. This function
+  // injects the SAME key via GIT_CONFIG_* env — git layers both, the push
+  // carries TWO Authorization headers, and GitHub rejects with
+  // `remote: Duplicate header: "Authorization"`. Five consecutive failures
+  // tripped the duress circuit breaker → SAFE-MODE (correct reflex, wrong
+  // enemy: the loop's own checkout scaffold, not a compromised credential).
+  // Fix: make the loop's auth UNAMBIGUOUS for the duration of the push —
+  // unset the local-config copy before pushing, RESTORE it in the outer
+  // finally below (the workflow's save step relies on the checkout header
+  // for its own loop-state push, so it must survive this function). Declared
+  // at function scope so finally can reach it on every path.
+  const CHECKOUT_HEADER_KEY = "http.https://github.com/.extraheader";
+  let checkoutHeaderSaved: string | null = null;
+  try {
+    checkoutHeaderSaved =
+      execSync(`git config --get ${CHECKOUT_HEADER_KEY}`, {
+        cwd: PROJECT_ROOT,
+        encoding: "utf-8",
+        timeout: 5000,
+      }).trim() || null;
+  } catch {
+    checkoutHeaderSaved = null; // not set (sandbox runs) — nothing to do
+  }
+
   // ── TEST-GATE CRASH RECOVERY — inside the lock (audit 3): the old
   // entry-point position ran BEFORE the pushInProgress check, so two
   // concurrent pushes could both execute the file-restoring recovery.
@@ -1370,6 +1396,21 @@ export async function pushCurrentState(opts?: {
       GIT_CONFIG_KEY_0: "http.https://github.com/.extraheader",
       GIT_CONFIG_VALUE_0: auth,
     };
+
+    // Unset the checkout-injected header BEFORE the push — with it gone,
+    // the env-injected header is the only Authorization git sends. (The
+    // restore runs in the outer finally below.)
+    if (checkoutHeaderSaved) {
+      try {
+        execSync(`git config --unset-all ${CHECKOUT_HEADER_KEY}`, {
+          cwd: PROJECT_ROOT,
+          timeout: 5000,
+          stdio: "pipe",
+        });
+      } catch {
+        /* best-effort — the push below will still surface the conflict honestly */
+      }
+    }
 
     try {
       execSync(`git push origin ${refspec}${forceArg}`, {
@@ -1551,6 +1592,21 @@ export async function pushCurrentState(opts?: {
     return { pushed: false, error: msg.slice(0, 300), repo: target.repo };
   } finally {
     pushInProgress = false;
+    // Restore the checkout-injected header (CI save step relies on it for
+    // its own loop-state push). Best-effort on every path — success,
+    // offline defer, divergence, auth failure, duress trigger.
+    if (checkoutHeaderSaved) {
+      try {
+        execFileSync(
+          "git",
+          ["config", CHECKOUT_HEADER_KEY, checkoutHeaderSaved],
+          { cwd: PROJECT_ROOT, timeout: 5000, stdio: "pipe" }
+        );
+      } catch {
+        /* best-effort restore — a missing header only affects the
+           workflow's own push, which carries its own GH_TOKEN fallback */
+      }
+    }
   }
 }
 

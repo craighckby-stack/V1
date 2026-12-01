@@ -2,8 +2,8 @@ import { describe, test, expect } from "bun:test";
 import {
   performArchitecturalVote,
   SIPHON_SOURCES,
-  type SiphonSource,
-  type ArchitecturalVote,
+  type SiphonSource as _SiphonSource,
+  type ArchitecturalVote as _ArchitecturalVote,
 } from "./siphon";
 
 describe("siphon constants and structure", () => {

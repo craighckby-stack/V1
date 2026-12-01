@@ -45,6 +45,21 @@ export interface Tunable {
   step: number;
   /** Human phrase for logs: what the knob does. */
   purpose: string;
+  /** How this knob is tuned. `"ab"` (default) → the round-robin A/B
+   *  meta-tuner proposes step changes and accepts only if trial beats
+   *  baseline pass-rate by +ACCEPT_MARGIN. `"stagnation"` → the knob is
+   *  driven by the run-streak wire (consecutiveFailures/Successes from
+   *  the heartbeat) instead, because for some knobs "more passes" is NOT
+   *  the right objective. IDEA_TEMPERATURE is the canonical case: raising
+   *  it may LOWER pass-rate (wilder proposals fail the gauntlet more) yet
+   *  produce exactly the novelty the loop needs — so a pass-rate A/B would
+   *  always reject a temperature rise. The stagnation rule nudges it UP
+   *  when the loop is stuck and DOWN when it lands wins, with the gauntlet
+   *  as the safety net (operator, 2026-11-30 — "hardened shell first, then
+   *  let it get curious"). The meta-tuner's nextProposal() skips any
+   *  tunable whose tuneBy !== "ab" so the two tuners never fight over one
+   *  row. */
+  tuneBy?: "ab" | "stagnation";
 }
 
 /** The tunable set. Order matters: round-robin starts at the top. */
@@ -54,6 +69,15 @@ export const TUNABLES: Tunable[] = [
   { key: "PRUNE_SCORE", valueType: "float", seed: 0.35, min: 0.2, max: 0.6, step: 0.05, purpose: "trust score below which a lesson is pruned" },
   { key: "MIN_OBSERVATIONS", valueType: "int", seed: 4, min: 3, max: 10, step: 1, purpose: "verdicts required before pruning is allowed" },
   { key: "SATURATION_THRESHOLD", valueType: "int", seed: 2, min: 2, max: 6, step: 1, purpose: "consecutive no-growth cycles before file lockout" },
+  // IDEA_TEMPERATURE (operator, 2026-11-30): the entropy knob for the
+  // proposal LLM call. Seed 0.4 matches the conservative regime that ran
+  // 3,000+ cycles; min 0.2 = never colder than today; max 1.4 = bold but
+  // not deranged (Gemini supports up to 2.0); step 0.15 = a nudge, not a
+  // shock. tuneBy "stagnation" hands it to the run-streak thermostat in
+  // loop-state.ts cmdRecordRun, NOT the pass-rate A/B meta-tuner — because
+  // a temperature rise that produces novelty at the cost of pass-rate is
+  // the whole point, and a pass-rate A/B would reject exactly that.
+  { key: "IDEA_TEMPERATURE", valueType: "float", seed: 0.4, min: 0.2, max: 1.4, step: 0.15, purpose: "LLM sampling temperature for the enhance/refactor proposal stage — raised when the loop is stuck, relaxed when it wins", tuneBy: "stagnation" },
 ];
 
 export function getTunable(key: string): Tunable | undefined {

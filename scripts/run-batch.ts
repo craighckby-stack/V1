@@ -155,6 +155,38 @@ function writeHeartbeat(partial: Partial<Heartbeat>): void {
   // Atomic write — see the import comment. rename(2) guarantees the
   // heartbeat-check workflow never reads a torn JSON.
   atomicWriteFileSync(HEARTBEAT_PATH, JSON.stringify(beat, null, 2) + "\n");
+
+  // HARDENING WIRE (operator, 2026-11-30): every heartbeat also lands in
+  // MetaParam as `loop.runStreak` — the Lesson→MetaParam link. The loop now
+  // has a loop-readable parameter that changes with every run outcome
+  // (consecutive failure/success streaks). Best-effort: this must never
+  // break the heartbeat itself, so failures here are logged and swallowed.
+  // AFTER recording, re-export the DB → loop-state/db/: the working DB is
+  // ephemeral (fresh db:push each run), so the ONLY way the streak survives
+  // to the next run is via the loop-state flush. Run #18 proved the ordering
+  // bug: record-run fired after the export step, so MetaParam.json shipped
+  // empty and the streak died with the container.
+  try {
+    const errText = (beat.error ?? "").replace(/\s+/g, " ").slice(0, 300);
+    const wire = spawnSync(
+      "bun",
+      ["scripts/loop-state.ts", "record-run", "--ok", String(beat.ok), "--cycles", `${beat.cyclesAttempted}/${beat.cyclesCompleted}`, "--error", errText],
+      { cwd: PROJECT_ROOT, encoding: "utf8", timeout: 30_000 }
+    );
+    if (wire.status !== 0) {
+      console.error(`[batch] meta-param wire non-zero exit ${wire.status} (non-fatal): ${wire.stdout}${wire.stderr}`);
+    }
+    const reExport = spawnSync(
+      "bun",
+      ["scripts/loop-state.ts", "export", stateDir],
+      { cwd: PROJECT_ROOT, encoding: "utf8", timeout: 120_000 }
+    );
+    if (reExport.status !== 0) {
+      console.error(`[batch] post-heartbeat re-export failed (non-fatal): ${reExport.stdout}${reExport.stderr}`);
+    }
+  } catch (err) {
+    console.error(`[batch] meta-param wire failed (non-fatal):`, err instanceof Error ? err.message : err);
+  }
 }
 
 // ── PRE-FLIGHT: typecheck + lint (the extinction defense) ─────────────
@@ -218,7 +250,14 @@ async function main(): Promise<number> {
   // 1. RESTORE
   console.log("[batch] step 1/5: restore learning state from JSON");
   const restore = spawnSync("bun", ["scripts/loop-state.ts", "import", stateDir], {
-    cwd: PROJECT_ROOT, encoding: "utf8", timeout: 60_000,
+    cwd: PROJECT_ROOT, encoding: "utf8",
+    // HARDENING (operator, 2026-11-30): import is a row-by-row upsert with no
+    // batching, and the 2026-11-29 loop-state flush carried ~45k rows (131k
+    // JSON lines). Observed 60s timeout made step 1 the new extinction risk
+    // ("restore failed" heartbeat). 5 min covers the observed size with
+    // headroom; the export-side row caps added the same day shrink future
+    // flushes back to ≤3.5k rows.
+    timeout: 300_000,
   });
   if (restore.status !== 0) {
     console.error(`[batch] RESTORE FAILED (exit ${restore.status}): ${restore.stdout}${restore.stderr}`);
@@ -252,6 +291,109 @@ async function main(): Promise<number> {
     console.log("[batch] dry-run complete — pre-flight passed, no cycles run");
     writeHeartbeat({ ok: true, frozen: false, preflight: pf, durationMs: Date.now() - t0, error: "dry-run" });
     return 0;
+  }
+
+  // SEED META-PARAMS (operator, 2026-11-30): the batch path calls
+  // loop.runCycle() directly, NOT runContinuous(), so the seedMetaParams()
+  // that lives in runContinuous never fires here. Without this, the
+  // IDEA_TEMPERATURE row (and all 5 existing tunables) never get created in
+  // the working DB — getIdeaTemperature() silently falls back to seed on
+  // every read (functionally OK, but no audit row ships in the loop-state
+  // flush), and the stagnation thermostat has no row to update on the
+  // hold/win path. Seeding here is idempotent (skips rows that exist,
+  // reverts orphaned "trial" rows) and makes the whole MetaParam surface
+  // durable across the batch's fresh DB. Fire-and-forget — a seeding
+  // failure must never block a batch (the seed-fallback keeps the loop
+  // running exactly as before this line existed).
+  try {
+    const { seedMetaParams } = await import("../src/lib/pipeline/autonomous/meta-params");
+    await seedMetaParams();
+    console.log("[batch] meta-params seeded (idempotent) — IDEA_TEMPERATURE + 5 A/B tunables now durable in the working DB");
+  } catch (err) {
+    console.error(`[batch] seedMetaParams failed (non-fatal):`, err instanceof Error ? err.message : err);
+  }
+
+  // SEED LLM CONFIG (operator, 2026-12-01): the NVIDIA leg reads its key
+  // from the LlmConfig DB row (nvidia-direct.ts getNvidiaConfig), but a
+  // CI runner starts from a FRESH DB (db:push) and the loop-state import
+  // deliberately excludes LlmConfig — it is a credential row, not
+  // learning state. Without this seed the whole provider chain falls
+  // through to the Z.AI leg, which has no config file on Actions
+  // runners: EVERY LLM call in the batch failed with ".z-ai-config not
+  // found" (observed in every run since 2026-11-30 — 564 LLM-unavailable
+  // errors per run, every cycle enhanced=0, the siphon included). The
+  // NVIDIA_API_KEY secret feeds the free-catalog NIM tier-1 leg here so
+  // the batch, the gauntlet, and the siphon all have a live provider.
+  // Env wins when present (fresh operator intent); absent env leaves
+  // any existing row untouched (the local dashboard remains the source
+  // of truth on the sandbox machine). The key itself is NEVER logged.
+  try {
+    const nvKey = (process.env.NVIDIA_API_KEY || "").trim();
+    if (nvKey) {
+      const { db } = await import("../src/lib/db");
+      await db.llmConfig.upsert({
+        where: { id: "singleton" },
+        create: { id: "singleton", nvidiaApiKey: nvKey },
+        update: { nvidiaApiKey: nvKey },
+      });
+      console.log("[batch] llm-config seeded from NVIDIA_API_KEY env — NVIDIA NIM tier-1 leg live (default model: nvidia/nemotron-3.5-bolt-e4b)");
+    }
+  } catch (err) {
+    console.error(`[batch] llm-config seed failed (non-fatal):`, err instanceof Error ? err.message : err);
+  }
+
+  // SEED PUSH TARGET (operator, 2026-12-01): with a live LLM the loop now
+  // produces REAL gauntlet-passing mutations — which then died on the
+  // runner at "No push target configured" (the vault is DB/file tiers;
+  // a fresh CI DB has none). LOOP_PUSH_TOKEN (an operator secret) seals
+  // the push target here via the standard setPushTarget path (token
+  // verified against GitHub /user, then AES-sealed into the vault) so
+  // gauntlet-passing mutations land as loop-NN branches — the proof the
+  // whole design exists to produce. Env wins when present; absent env
+  // (local sandbox) leaves the dashboard-configured target untouched.
+  // The token itself is NEVER logged (setPushTarget prints only the
+  // public outcome).
+  try {
+    const pushToken = (process.env.LOOP_PUSH_TOKEN || "").trim();
+    if (pushToken) {
+      const { setPushTarget } = await import("../src/lib/pipeline/autonomous/push-target");
+      const repo = (process.env.LOOP_PUSH_REPO || "craighckby-stack/V1").trim();
+      const sealed = await setPushTarget({ repo, token: pushToken });
+      console.log(`[batch] push target sealed from LOOP_PUSH_TOKEN env — repo ${sealed.repo} (login ${sealed.login}) — loop-NN branch pushes live`);
+    }
+  } catch (err) {
+    console.error(`[batch] push-target seed failed (non-fatal — mutations will be gauntlet-verified but not pushed):`, err instanceof Error ? err.message : err);
+  }
+
+  // SIPHON STUDY (operator, 2026-12-01 — the autonomous External
+  // Architecture Learning layer): ONE read-only study per batch, BEFORE
+  // the cycles, so lessons recorded this run can ride THIS run's
+  // proposal prompts. The siphon picks the least-recently-studied
+  // system from the protected external menu, reads its local mirror
+  // (shallow-clone on first encounter), extracts architectural lessons
+  // (concepts, never code) into the ExternalGraft ledger — which both
+  // feeds the proposal context block and widens the framing menu with
+  // the "graft" framing while material exists. Everything in the siphon
+  // is fail-soft (skip reasons, never throws) and read-only until the
+  // loop's own gauntlet turns a lesson into a landed mutation.
+  // Kill-switch: LOOP_SIPHON=0. A siphon failure degrades the batch to
+  // exactly its pre-siphon behavior.
+  try {
+    if (process.env.LOOP_SIPHON === "0") {
+      console.log("[batch] siphon: disabled (LOOP_SIPHON=0)");
+    } else {
+      const { runSiphonStudy } = await import("../src/lib/pipeline/autonomous/external-siphon");
+      const study = await runSiphonStudy();
+      if (study === null) {
+        console.log("[batch] siphon: study failed internally (logged, non-fatal)");
+      } else if (study.skipped) {
+        console.log(`[batch] siphon: no study this run — ${study.reason}`);
+      } else {
+        console.log(`[batch] siphon: studied ${study.label} (${study.systemId}) — ${study.lessonCount} lesson(s) from ${study.filesRead} files [${study.studyId}]`);
+      }
+    }
+  } catch (err) {
+    console.error(`[batch] siphon step failed (non-fatal):`, err instanceof Error ? err.message : err);
   }
 
   // 3. RUN
@@ -321,7 +463,10 @@ async function main(): Promise<number> {
   console.log("[batch] step 4/5: export learning state to JSON");
   const branchesAfter = await countLoopBranches();
   const exportRun = spawnSync("bun", ["scripts/loop-state.ts", "export", stateDir], {
-    cwd: PROJECT_ROOT, encoding: "utf8", timeout: 60_000,
+    cwd: PROJECT_ROOT, encoding: "utf8",
+    // Export now caps the big telemetry tables (see loop-state.ts) — 2 min
+    // is generous headroom for a ≤3.5k-row working set.
+    timeout: 120_000,
   });
   if (exportRun.status !== 0) {
     console.error(`[batch] EXPORT FAILED (exit ${exportRun.status}): ${exportRun.stdout}${exportRun.stderr}`);

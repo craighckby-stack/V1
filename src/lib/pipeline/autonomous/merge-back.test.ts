@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { analyzeMergeBack, executeMergeBack, type MergeBackPlan, type MergeBackResult } from "./merge-back";
+import { analyzeMergeBack as _analyzeMergeBack, executeMergeBack as _executeMergeBack, type MergeBackPlan as _MergeBackPlan, type MergeBackResult } from "./merge-back";
 
 // Mock dependencies required for the pinned logic path
 // Since we only see the 'if (isMutationFrozen())' block, we must mock the environment

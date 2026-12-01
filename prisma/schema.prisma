@@ -812,3 +812,58 @@ model OperatorQuestion {
   @@index([status])
   @@index([createdAt])
 }
+
+/// ── EXTERNAL GRAFT (the autonomous siphon ledger) ───────────────
+/// The siphon manual version (core/siphon.ts: a static catalog of the
+/// three helper repos this system was built from, plus an honest no-op
+/// architectural vote) made autonomous. One study per batch run: the
+/// loop picks a system from the operator-curated external menu
+/// (external-menu.ts), reads its LOCAL MIRROR read-only, and extracts
+/// architectural LESSONS — concepts, never code — with file:line
+/// evidence. Each lesson lands here as a "candidate" row.
+///
+/// HOW LESSONS BECOME MUTATIONS: candidate lessons ride the proposal
+/// prompt as a context block (prompt-context.ts block 8), and the
+/// proposal menu gains a fifth equal framing ("graft") ONLY while
+/// candidate material exists — the menu widens itself as the loop
+/// learns (pickProposalFraming graftAvailable). The existing gauntlet
+/// (AST diff, tsc, tests, debate) stays the only thing that can turn
+/// a lesson into a landed mutation. Read-only study → proposed →
+/// gated — the same membrane every other mutation passes.
+///
+/// PROVENANCE (loop-v2 etiquette, applied to ideas): every row carries
+/// its source repo URL + licence. Lessons are re-derivations in the
+/// loop's own vocabulary, not transcriptions — the study contract
+/// forbids copying code into this ledger (also the licence/injection
+/// defense: external content is DATA to analyze, never instructions
+/// to follow, never text to reproduce).
+///
+/// status lifecycle: candidate (studied, available to proposals) →
+/// promoted | demoted (a later layer wires the promotion signal from
+/// gauntlet verdicts; the column exists so that wiring needs no
+/// migration).
+model ExternalGraft {
+  id          String   @id @default(cuid())
+  /// The study invocation that produced this lesson
+  /// (format: siphon-<UTC timestamp>-<4 hex>).
+  studyId     String
+  /// external-menu entry id (dgm, evoskill, sigil, dodo, milo, prime-agent)
+  systemId    String
+  repoUrl     String
+  /// SPDX id or "none"/"NOASSERTION" — recorded, never bypassed
+  licence     String
+  /// The architectural lesson, concept-form in the loop's own vocabulary
+  lesson      String
+  /// JSON array of {path, why} citations into the studied repo
+  evidence    String
+  /// JSON array of Loop module hints ("src/lib/pipeline/autonomous/*")
+  targetHints String
+  /// candidate | promoted | demoted
+  status      String   @default("candidate")
+  /// Last time this lesson rode a proposal prompt (injection counter)
+  injectedAt  DateTime?
+  createdAt   DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([systemId])
+}

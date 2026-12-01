@@ -46,7 +46,7 @@ async function executeGet(row: {
   nvidiaLastUsedAt?: Date;
   lastError?: string;
   nvidiaLastError?: string;
-} | null): Promise<Record<string, unknown>> {
+} | null): Promise<{ status: number; body: string }> {
   // This function simulates the logic flow of GET based on the provided source,
   // substituting the actual DB call with the provided 'row'.
   const nvidiaConfigured = !!(row && row.nvidiaApiKey);

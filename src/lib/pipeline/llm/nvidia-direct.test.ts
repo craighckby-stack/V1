@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import type { NvidiaCallResult } from "./nvidia-direct";
+import { type NvidiaCallResult } from "./nvidia-direct";
 
 describe("NvidiaCallResult Interface Contract", () => {
   // Since NvidiaCallResult is a type-only interface, we cannot test its runtime behavior directly.

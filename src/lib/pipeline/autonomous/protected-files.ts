@@ -64,6 +64,47 @@ export const PROTECTED_FILES = new Set([
   "src/lib/pipeline/autonomous/lapse-detector.ts", // D1: writes the lapse counts that drive promotion
   "src/lib/pipeline/autonomous/meta-params.ts", // D8: the knob table the tuner writes
   "src/lib/pipeline/autonomous/meta-tuner.ts", // D8: the loop can never rewrite its own tuner
+  // temperature.ts: the stage-graded entropy knob reader for the proposal
+  // LLM call. Same protection class as meta-tuner ("never rewrite your own
+  // tuner"): a loop that could edit this could pin temperature to 0 (never
+  // curious) or to max (always deranged) and defeat the thermostat. The
+  // loop WRITES the IDEA_TEMPERATURE MetaParam row via the run-streak wire
+  // in loop-state.ts; it may not edit the reader that resolves it.
+  // (operator, 2026-11-30 — "hardened shell first, then let it get curious")
+  "src/lib/pipeline/autonomous/temperature.ts",
+  // proposal-modes.ts: the widened goal menu for the proposal LLM call
+  // (repair/maintenance/removal/novelty). Same protection class as
+  // goal-engine ("never rewrite your own menu"): a loop that could edit this
+  // could narrow the menu back to one frame (improvement-only) and defeat the
+  // widening, or weight one framing and stop self-governing. The loop WRITES
+  // nothing here — it READS the menu and picks a framing per file. The menu
+  // itself is operator-built and protected.
+  // (operator, 2026-11-30 — "widen the menu, don't weight it")
+  "src/lib/pipeline/autonomous/proposal-modes.ts",
+  // external-menu.ts: the siphon's reading list (2026-12-01 — the
+  // autonomous External Architecture Learning layer). Same class as
+  // proposal-modes ("never rewrite your own menu"): a loop that could
+  // edit its reading list could point the siphon anywhere — at nothing,
+  // at itself (self-review laundering), or at a worse system — and
+  // could widen the mirror/clone budgets into an exfiltration or
+  // denial-of-wallet vector. The operator curates WHICH systems exist;
+  // the loop owns WHICH to study next (fairness rotation) and WHAT to
+  // take from them (nothing here is a directive).
+  "src/lib/pipeline/autonomous/external-menu.ts",
+  // external-siphon.ts: the study stage. A loop that could rewrite its
+  // own study stage could weaken the concept-only contract (copy code
+  // verbatim — licence + injection exposure), widen its budgets past
+  // their bounds, or write directly into mirrors. Read-only until
+  // gated is a property of THIS file; it protects itself by being
+  // immutable to the thing it studies.
+  "src/lib/pipeline/autonomous/external-siphon.ts",
+  // graft-ledger.ts: the siphon's evidence trail (ExternalGraft API).
+  // An editable ledger = editable verdicts: the loop could delete
+  // lessons that implicate its choices, mint lessons "from" systems it
+  // never read, or flip statuses to force its own proposals onto the
+  // menu. The loop APPENDS through this API; the module itself stays
+  // operator-owned.
+  "src/lib/pipeline/autonomous/graft-ledger.ts",
   // The goal engine — the loop's self-set SYSTEM DIRECTION. Same rule as
   // meta-tuner ("never rewrite your own tuner"): a loop that could edit
   // goal-engine.ts could drop the clamps (retire operator goals freely,

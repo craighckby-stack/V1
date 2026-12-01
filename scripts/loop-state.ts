@@ -74,6 +74,7 @@ const LEARNING_TABLES = [
   "SelfModelFile",
   "MetaParam",
   "LoopGoal",
+  "ExternalGraft",
 ] as const;
 
 type TableName = (typeof LEARNING_TABLES)[number];
@@ -90,6 +91,7 @@ const PK_FIELD: Record<TableName, string> = {
   SelfModelFile: "id",
   MetaParam: "key",
   LoopGoal: "id",
+  ExternalGraft: "id",
 };
 
 // Prisma's DateTime serializes as ISO string in JSON. On import we
@@ -128,14 +130,51 @@ async function cmdExport(destArg?: string): Promise<number> {
   for (const table of LEARNING_TABLES) {
     try {
       // Prisma's model accessor is lowercase: Prophecy → db.prophecy
-      const model = (db as unknown as Record<string, { findMany: () => Promise<unknown[]> }>)[
+      const model = (db as unknown as Record<string, { findMany: (args?: Record<string, unknown>) => Promise<unknown[]> }>)[
         table.charAt(0).toLowerCase() + table.slice(1)
       ];
       if (!model) {
         console.error(`[loop-state] no Prisma model for ${table} — skipping`);
         continue;
       }
-      const rows = await model.findMany();
+      // HARDENING PRUNING (operator, 2026-11-30): high-churn telemetry tables
+      // are capped at their most recent rows so the loop-state flush stays
+      // bounded. Observed: Prophecy.json hit 49,570 lines (3,098 rows) in 4
+      // days with zero pruning — the flush would grow unbounded forever.
+      // Pruned rows are NOT lost: every flush is a commit on the loop-state
+      // branch, so git history retains the full ledger permanently. The
+      // import rebuilds the working DB from the JSON each run, so the cap
+      // defines the ACTIVE working set; the branch history is the archive.
+      // Small ledger tables (LoopGoal, Lesson, MemoryEntry, MetaParam) stay
+      // uncapped — they grow slowly and carry identity/parameter state.
+      const EXPORT_ROW_CAPS: Record<string, number> = {
+        Prophecy: 1000,
+        SelfPrediction: 1000,
+        MutationCorpus: 1000,
+        SelfModelFile: 500,
+        // The siphon ledger: one study per run yields ≤3 lessons, so the
+        // natural growth is ~3 rows per 4-hour run. 500 rows ≈ the full
+        // 10-week window's worth of studies — and pruned rows still live
+        // in the branch history (the flush is a commit; nothing is lost).
+        ExternalGraft: 500,
+      };
+      const cap = EXPORT_ROW_CAPS[table];
+      let rows: unknown[];
+      if (cap) {
+        try {
+          rows = await model.findMany({ orderBy: { createdAt: "desc" }, take: cap });
+        } catch {
+          // Table without createdAt — fall back to id ordering.
+          try {
+            rows = await model.findMany({ orderBy: { id: "desc" }, take: cap });
+          } catch {
+            rows = await model.findMany();
+          }
+        }
+        console.log(`[loop-state] ${table}: capped export at ${cap} most recent rows`);
+      } else {
+        rows = await model.findMany();
+      }
       const jsonPath = path.join(dbDir, `${table}.json`);
       atomicWriteFileSync(jsonPath, JSON.stringify(rows, null, 2) + "\n");
       summary[table] = rows.length;
@@ -270,6 +309,171 @@ async function cmdStatus(dirArg?: string): Promise<number> {
   return 0;
 }
 
+// ── RECORD-RUN: heartbeat → MetaParam (the lesson→parameter wire) ────
+// HARDENING WIRE (operator, 2026-11-30): every batch heartbeat now lands in
+// MetaParam as `loop.runStreak` — consecutive failure/success counts plus the
+// last outcome. This is the missing adaptation link: previously the loop
+// recorded failure beautifully (heartbeats, postmortems, prophecies) and
+// adapted NOTHING, because no loop-readable parameter ever changed. The
+// streak value is deliberately simple and factual — how the loop's future
+// cycles USE it (e.g. self-modulated entropy) is the loop's own decision,
+// not a directive. Best-effort: a MetaParam failure must never break the
+// heartbeat path that called it.
+async function cmdRecordRun(): Promise<number> {
+  // HARDENING FIX (run #19 post-mortem): the first parser only accepted
+  // `--key=value`. The wire passes space-separated argv (`--ok true`), which
+  // silently parsed to NOTHING — flags.ok undefined → ok:false, 0 cycles —
+  // so a fully-green run recorded itself as a failure streak. Parser now
+  // accepts both `--key=value` and `--key value` forms.
+  const flags: Record<string, string> = {};
+  const argvRest = process.argv.slice(3);
+  for (let i = 0; i < argvRest.length; i++) {
+    const a = argvRest[i];
+    if (!a.startsWith("--")) continue;
+    const eq = a.indexOf("=");
+    if (eq > 0) {
+      flags[a.slice(2, eq)] = a.slice(eq + 1);
+    } else {
+      const next = argvRest[i + 1];
+      if (next !== undefined && !next.startsWith("--")) {
+        flags[a.slice(2)] = next;
+        i++; // consume the value token
+      } else {
+        flags[a.slice(2)] = "";
+      }
+    }
+  }
+  const ok = flags.ok === "true";
+  const attempted = parseInt(flags.cycles?.split("/")[0] ?? "0", 10) || 0;
+  const completed = parseInt(flags.cycles?.split("/")[1] ?? "0", 10) || 0;
+  const error = (flags.error ?? "").slice(0, 300);
+
+  const db = await getDb();
+  try {
+    const existing = await (db as unknown as {
+      metaParam: { findUnique: (args: { where: { key: string } }) => Promise<{ value: string } | null> };
+    }).metaParam.findUnique({ where: { key: "loop.runStreak" } });
+
+    let consecutiveFailures = 0;
+    let consecutiveSuccesses = 0;
+    if (existing) {
+      try {
+        const parsed = JSON.parse(existing.value) as { consecutiveFailures?: number; consecutiveSuccesses?: number };
+        consecutiveFailures = parsed.consecutiveFailures ?? 0;
+        consecutiveSuccesses = parsed.consecutiveSuccesses ?? 0;
+      } catch {
+        // unparseable prior state — reset the streaks, keep the wire alive
+      }
+    }
+    if (ok) {
+      consecutiveSuccesses += 1;
+      consecutiveFailures = 0;
+    } else {
+      consecutiveFailures += 1;
+      consecutiveSuccesses = 0;
+    }
+
+    const value = JSON.stringify({
+      consecutiveFailures,
+      consecutiveSuccesses,
+      lastOk: ok,
+      lastRunAt: new Date().toISOString(),
+      lastCyclesAttempted: attempted,
+      lastCyclesCompleted: completed,
+      lastError: error || null,
+    });
+
+    await (db as unknown as {
+      metaParam: {
+        upsert: (args: {
+          where: { key: string };
+          create: { key: string; value: string; valueType: string; provenance: string };
+          update: { value: string };
+        }) => Promise<unknown>;
+      };
+    }).metaParam.upsert({
+      where: { key: "loop.runStreak" },
+      create: { key: "loop.runStreak", value, valueType: "string", provenance: "meta-tuned" },
+      update: { value },
+    });
+    console.log(`[loop-state] record-run: ok=${ok} streak F=${consecutiveFailures}/S=${consecutiveSuccesses} → MetaParam loop.runStreak`);
+
+    // ── STAGNATION THERMOSTAT for IDEA_TEMPERATURE (operator, 2026-11-30) ──
+    // The user's "let the temperature rise on the loop idea so it has more
+    // freedom, and the rest of the system catches mistakes" — applied run-
+    // over-run using the streak we just wrote. This is the WRITE half of the
+    // entropy knob; the READ half is temperature.ts (protected), consumed at
+    // the enhance/refactor proposal call site in self-enhance-loop.ts.
+    //
+    // WHY HERE: the streak is updated one line above; the temperature tune
+    // must be atomic with it (same subprocess, same DB, same heartbeat).
+    // Per-run cadence: temperature is constant WITHIN a run (set by the
+    // previous run's streak) and adapts BETWEEN runs — a run is internally
+    // consistent, and the thermostat moves run-over-run.
+    //
+    // RULE (a thermostat, not a directive):
+    //   consecutiveFailures >= STAGNATION_TRIGGER  →  +step  (stuck → freer)
+    //   consecutiveSuccesses >= 1                  →  -step  (winning → settle, floor at seed)
+    //   else                                        →  hold
+    // The gauntlet (AST diff, tsc, tests, debate) catches the wilder proposals
+    // a rise produces; scars record them; the loop's own results move the
+    // knob back down when it starts landing wins. The loop is never TOLD to be
+    // creative — it is HANDED a knob its own outcomes adjust.
+    //
+    // CLAMPS MUST MIRROR meta-params.ts TUNABLES[IDEA_TEMPERATURE]. Both files
+    // are protected (PROTECTED_FILES), so the loop can't drift them; an
+    // operator change must touch both. Single knob → low drift risk.
+    const IDEA_TEMP_CLAMPS = { seed: 0.4, min: 0.2, max: 1.4, step: 0.15 };
+    const STAGNATION_TRIGGER = 3; // consecutive failed RUNS before escalating
+    try {
+      const curRow = await (db as unknown as {
+        metaParam: { findUnique: (args: { where: { key: string } }) => Promise<{ value: string } | null> };
+      }).metaParam.findUnique({ where: { key: "IDEA_TEMPERATURE" } });
+      let current = IDEA_TEMP_CLAMPS.seed;
+      if (curRow) {
+        const parsed = parseFloat(curRow.value);
+        if (Number.isFinite(parsed)) current = parsed;
+      }
+      let next = current;
+      if (consecutiveFailures >= STAGNATION_TRIGGER) {
+        next = Math.min(current + IDEA_TEMP_CLAMPS.step, IDEA_TEMP_CLAMPS.max);
+      } else if (consecutiveSuccesses >= 1) {
+        // Relax toward seed, floor at seed — never colder than the
+        // conservative baseline that ran 3,000+ cycles.
+        next = Math.max(current - IDEA_TEMP_CLAMPS.step, IDEA_TEMP_CLAMPS.seed);
+      }
+      if (Math.abs(next - current) < 1e-9) {
+        console.log(`[loop-state] thermostat: IDEA_TEMPERATURE holds at ${current.toFixed(2)} (F=${consecutiveFailures}/S=${consecutiveSuccesses})`);
+      } else {
+        await (db as unknown as {
+          metaParam: {
+            upsert: (args: {
+              where: { key: string };
+              create: { key: string; value: string; valueType: string; provenance: string };
+              update: { value: string };
+            }) => Promise<unknown>;
+          };
+        }).metaParam.upsert({
+          where: { key: "IDEA_TEMPERATURE" },
+          create: { key: "IDEA_TEMPERATURE", value: String(next), valueType: "float", provenance: "meta-tuned" },
+          update: { value: String(next) },
+        });
+        const dir = next > current ? "↑" : "↓";
+        console.log(`[loop-state] thermostat: IDEA_TEMPERATURE ${current.toFixed(2)}${dir}${next.toFixed(2)} (F=${consecutiveFailures}/S=${consecutiveSuccesses}) → MetaParam IDEA_TEMPERATURE`);
+      }
+    } catch (thermErr) {
+      // The thermostat must never break the streak wire or the batch.
+      console.error(`[loop-state] thermostat FAILED (non-fatal):`, thermErr instanceof Error ? thermErr.message : thermErr);
+    }
+    return 0;
+  } catch (err) {
+    console.error(`[loop-state] record-run FAILED (non-fatal):`, err instanceof Error ? err.message : err);
+    return 0; // the wire must never break the batch
+  } finally {
+    await db.$disconnect();
+  }
+}
+
 const cmd = process.argv[2];
 const arg = process.argv[3];
 const exit = await (async () => {
@@ -280,8 +484,10 @@ const exit = await (async () => {
       return cmdImport(arg);
     case "status":
       return cmdStatus(arg);
+    case "record-run":
+      return cmdRecordRun();
     default:
-      console.error("usage: bun scripts/loop-state.ts <export|import|status> [state-dir]");
+      console.error("usage: bun scripts/loop-state.ts <export|import|status|record-run> [state-dir]");
       return 64;
   }
 })();

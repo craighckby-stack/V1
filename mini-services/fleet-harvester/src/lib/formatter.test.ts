@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import type { LoopSynthesisSummary } from "./formatter";
+import { type LoopSynthesisSummary } from "./formatter";
 
 describe("LoopSynthesisSummary Interface Contract", () => {
   test("LoopSynthesisSummary must contain totalCommits as a number", () => {

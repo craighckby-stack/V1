@@ -53,3 +53,8 @@ db/*.db.evidence-*
 
 # Built SkyMetropolis bundle (city-game mini service, committed in its own repo)
 public/citygame/
+# siphon mirrors — read-only local clones of the external-menu systems
+# (external-siphon.ts studies these). Re-derivable at any time (a warm
+# mirror saves a shallow clone; a missing one is re-cloned), so they are
+# never committed to main.
+mirrors/

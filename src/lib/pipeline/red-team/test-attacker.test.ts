@@ -1,12 +1,12 @@
 import { describe, test, expect } from "bun:test";
-import { runTestAttacker, ATTACKER_INTERVAL, type AttackerRound } from "./test-attacker";
+import { runTestAttacker as _runTestAttacker, ATTACKER_INTERVAL, type AttackerRound } from "./test-attacker";
 
 // Mock dependencies to isolate the pure logic of runTestAttacker
-const mockLlmCooldownMs = () => 1; // Simulate gate closed
-const mockListPinnedTests = (): string[] => []; // Simulate no pins
-const mockSourceForTest = (testPath: string): string | null => null;
-const mockPostmortemStore = {
-  recordFailure: async (_args: any) => {},
+const _mockLlmCooldownMs = () => 1; // Simulate gate closed
+const _mockListPinnedTests = (): string[] => []; // Simulate no pins
+const _mockSourceForTest = (_testPath: string): string | null => null;
+const _mockPostmortemStore = {
+  recordFailure: async (_args: unknown) => {},
 };
 
 // Mock the entire module's dependencies for testing runTestAttacker's control flow

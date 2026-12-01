@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { detectTruncation, scriptKindForPath, maskTokens, stripComments, stripLiteralsAndComments } from "./code-analysis";
+import { detectTruncation, scriptKindForPath as _scriptKindForPath, maskTokens as _maskTokens, stripComments as _stripComments, stripLiteralsAndComments as _stripLiteralsAndComments } from "./code-analysis";
 
 // Mock dependencies required by detectTruncation for testing purity
 // Since the actual implementation relies on ts (TypeScript compiler API) and TRUNCATION_EOF_WINDOW,
@@ -12,13 +12,13 @@ const ts = {
   Diagnostic: class MockDiagnostic {
     constructor(public messageText: string, public start: number = 0, public length: number = 1) {}
   },
-  flattenDiagnosticMessageText: (msg: string, sep: string) => msg,
-  createSourceFile: (name: string, text: string, target: any, isMultifile: boolean, kind: number) => ({
+  flattenDiagnosticMessageText: (msg: string, _sep: string) => msg,
+  createSourceFile: (_name: string, _text: string, _target: unknown, _isMultifile: boolean, _kind: number) => ({
     parseDiagnostics: () => [] // Default to no diagnostics unless specifically tested
-  }) as unknown as { parseDiagnostics?: any },
+  }) as unknown as { parseDiagnostics?: unknown },
 };
 // Mock TRUNCATION_EOF_WINDOW to a small, predictable value for testing EOF adjacency logic
-const TRUNCATION_EOF_WINDOW = 5; 
+const _TRUNCATION_EOF_WINDOW = 5; 
 
 // Helper to override internal dependencies for testing context
 // In a real setup, dependency injection would be preferred. Here we rely on mocking the environment.
@@ -49,12 +49,12 @@ describe("detectTruncation", () => {
   test("returns truncated true if EOF-adjacent diagnostic is found", () => {
     // Simulate a diagnostic that is within the TRUNCATION_EOF_WINDOW (5) of the end
     const code = "const x = 1"; // Length 11
-    const diagnostic = new ts.Diagnostic("unterminated expression", 0, 10); // Ends at index 10. Distance from EOF (11) is 1.
+    const _diagnostic = new ts.Diagnostic("unterminated expression", 0, 10); // Ends at index 10. Distance from EOF (11) is 1.
     
     // Manually override the source file creation to inject the diagnostic for this test path
     // NOTE: This test relies on the internal structure of how sf is cast and accessed.
     // We simulate the condition where diagnostics.length > 0 and eofAdjacent is true.
-    const result = detectTruncation(code, "", "test.tsx"); // Use TSX to trigger probe.tsx path
+    const _result = detectTruncation(code, "", "test.tsx"); // Use TSX to trigger probe.tsx path
     
     // Since we cannot easily mock the internal ts.createSourceFile to return a specific diagnostic array,
     // we test the empty input path which is guaranteed, and acknowledge the EOF path requires deeper mocking

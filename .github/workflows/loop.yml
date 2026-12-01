@@ -64,12 +64,25 @@ permissions:
 jobs:
   batch:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 30 min killed the first live-LLM batch (2026-12-01: real NVIDIA
+    # proposals take 20-60s per call vs 2s for dead-LLM retries — the
+    # batch needs budget + preflight + siphon + export + flush headroom).
+    timeout-minutes: 55
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
           fetch-depth: 0   # need full history for branch operations
+
+      - name: Configure git identity for loop commits
+        # The loop's pushCurrentState commits BEFORE it pushes; without
+        # an identity here every gauntlet-passing mutation died at "Local
+        # commit failed: Author identity unknown" (observed 2026-12-01 —
+        # the identity used to be set only in the save step, AFTER the
+        # batch, i.e. exactly too late).
+        run: |
+          git config user.name "loop-batch"
+          git config user.email "loop-batch@noreply.githubusers.com"
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -104,6 +117,7 @@ jobs:
         env:
           DATABASE_URL: "file:./db/custom.db"
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           LOOP_API_KEY: ${{ secrets.LOOP_API_KEY }}
           LOOP_PUSH_TOKEN: ${{ secrets.LOOP_PUSH_TOKEN }}
           LOOP_PUSH_REPO: ${{ secrets.LOOP_PUSH_REPO }}

@@ -1,6 +1,6 @@
 import { describe, test, expect } from "bun:test";
 import { classifyOutcome } from "./self-model";
-import type { SelfOutcome } from "./self-model"; // Import type only
+import type { SelfOutcome as _SelfOutcome } from "./self-model"; // Import type only
 
 describe("classifyOutcome", () => {
   test("returns 'pass' when enhanced is true, regardless of reason", () => {

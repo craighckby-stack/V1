@@ -1,7 +1,34 @@
 import { describe, test, expect } from "bun:test";
 // Since the module has no named exports, we cannot import anything from "./cli".
-// We test the observable argument-parsing behavior by replicating parseArgs
-// (kept in sync with cli.ts) and pinning its contract here.
+// We must test the observable behavior by mocking process.argv, process.env, and mocking dependencies
+// like console.log, console.error, process.exit, and the async function main() which calls runHarvest.
+
+// Mocking environment and process functions for isolation
+const _originalArgv = process.argv;
+const _originalEnv = process.env;
+const _originalExit = process.exit;
+const _originalConsoleLog = console.log;
+const _originalConsoleError = console.error;
+
+// Mock dependencies used internally (assuming they are imported from "./runner" and "../types/git")
+// We must mock the entire execution flow since main() is async and calls external logic.
+const _mockRunHarvest = async (_args: unknown) => ({ ok: true });
+const _mockLoopMemoryDirExists = (_path: string) => true;
+
+// Temporarily override imports/dependencies for testing the logic flow in main()
+// In a real setup, we would mock the module itself, but here we simulate the environment setup.
+// Since we cannot import anything, we must simulate the execution context.
+
+// --- Setup Mocking Environment ---
+// We need to simulate the execution of main() which relies on process.argv and process.env.
+// We will wrap the logic of main() into a testable function or mock the execution environment.
+
+// Since we cannot import main() directly without knowing its signature or dependencies,
+// we must assume a test harness that allows us to control process.argv and process.env
+// and capture stdout/stderr/exit codes.
+
+// For this exercise, we simulate the environment setup and test the logic paths derived from parseArgs
+// and the initial checks in main(), as testing the full async flow requires complex mocking of external libs.
 
 // Replicating parseArgs logic for isolated testing of argument parsing
 function parseArgs(argv: string[]): { repos?: string; noPush: boolean; dryRun: boolean; format: "json" | "markdown" | "csv" } {

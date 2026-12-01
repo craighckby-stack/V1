@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { emgRagInstance, type VectorEntry, type EmgQueryResult } from "./emg-rag";
+import { emgRagInstance as _emgRagInstance, type VectorEntry, type EmgQueryResult as _EmgQueryResult } from "./emg-rag";
 
 describe("VectorEntry Interface Contract", () => {
   // Since VectorEntry is an interface, we test its structural contract by creating an object

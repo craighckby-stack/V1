@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import type { CodeSection } from "./section-mutation";
+import { CodeSection } from "./section-mutation";
 
 describe("CodeSection Interface Structure", () => {
   test("CodeSection must have a string 'name' property", () => {
