@@ -13,9 +13,17 @@
 # closes, without turning the observation into a blur.
 #
 # SECRETS (configure in repo Settings → Secrets and variables → Actions):
-#   LLM_API_KEY       — the Z.AI / Gemini / NVIDIA key the loop uses
+#   NVIDIA_API_KEY    — the NVIDIA key the loop's proposals run on
+#   GEMINI_API_KEY    — the Gemini key the prefetch worker uses (loop.yml
+#                       itself calls Gemini through the same cascade; the
+#                       runner egress is not geo-blocked)
 #   LOOP_API_KEY      — the mutating-API key (x-loop-key header)
-#   LOOP_PUSH_TOKEN   — the GitHub PAT for pushing loop-NN branches
+#   LOOP_PUSH_TOKEN   — the GitHub PAT for ALL loop pushes (loop-NN
+#                       branches AND the loop-state save). Pushes with the
+#                       default GITHUB_TOKEN authenticate as
+#                       github-actions[bot] and never trigger downstream
+#                       workflows — the PAT is the operator identity and
+#                       unblocks future push-triggered CI (2026-12-01).
 #   LOOP_PUSH_REPO    — "owner/name" of the target repo
 #   LOOP_UNLOCK_PIN   — the operator unlock PIN (optional; defaults to 691)
 #
@@ -116,7 +124,6 @@ jobs:
         run: bun scripts/run-batch.ts --cycles=${{ github.event.inputs.cycles || '15' }} --minutes=${{ github.event.inputs.minutes || '20' }}
         env:
           DATABASE_URL: "file:./db/custom.db"
-          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           LOOP_API_KEY: ${{ secrets.LOOP_API_KEY }}
           LOOP_PUSH_TOKEN: ${{ secrets.LOOP_PUSH_TOKEN }}
@@ -124,6 +131,16 @@ jobs:
           LOOP_UNLOCK_PIN: ${{ secrets.LOOP_UNLOCK_PIN }}
 
       - name: Save learning state to loop-state branch
+        # PUSH AUTH (2026-12-01): the PAT, not the default GITHUB_TOKEN.
+        # A GITHUB_TOKEN push can never trigger another workflow and lands
+        # as github-actions[bot]; with the PAT the loop-state push is the
+        # operator identity and downstream push-triggered workflows are
+        # possible. Same env-injected pattern as push-target.ts's loop-NN
+        # pushes (GIT_CONFIG_* — the token is never on the command line
+        # and never persisted to git config). The checkout-injected
+        # extraheader is unset first so exactly ONE Authorization header
+        # is sent (the duplicate-header rejection that hit the loop-NN
+        # push path on run 46585493099 applies here identically).
         run: |
           git config user.name "loop-batch"
           git config user.email "loop-batch@noreply.githubusers.com"
@@ -136,10 +153,15 @@ jobs:
           cp -r /tmp/loop-state-save loop-state
           git add loop-state/
           git commit -m "loop-state: $(date -u +%Y-%m-%dT%H:%M:%SZ) — run ${{ github.run_id }}"
-          git push origin loop-state-tmp:loop-state --force
+          git config --unset-all http.https://github.com/.extraheader 2>/dev/null || true
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$LOOP_PUSH_TOKEN" | base64 -w0)"
+          git push origin "loop-state-tmp:loop-state" --force
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
           rm -rf /tmp/loop-state-save
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LOOP_PUSH_TOKEN: ${{ secrets.LOOP_PUSH_TOKEN }}
 
       - name: Summary
         if: always()

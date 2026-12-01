@@ -1254,8 +1254,10 @@ export async function pushCurrentState(opts?: {
   // enemy: the loop's own checkout scaffold, not a compromised credential).
   // Fix: make the loop's auth UNAMBIGUOUS for the duration of the push —
   // unset the local-config copy before pushing, RESTORE it in the outer
-  // finally below (the workflow's save step relies on the checkout header
-  // for its own loop-state push, so it must survive this function). Declared
+  // finally below. (The restore is defense-in-depth since 2026-12-01:
+  // the workflow's loop-state save step now pushes with the PAT via its
+  // own GIT_CONFIG_* env injection, but any other checkout-credential
+  // consumer must still see the header it was set up with.) Declared
   // at function scope so finally can reach it on every path.
   const CHECKOUT_HEADER_KEY = "http.https://github.com/.extraheader";
   let checkoutHeaderSaved: string | null = null;

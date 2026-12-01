@@ -27,10 +27,13 @@
 # SECRETS  GEMINI_API_KEY    — the Gemini API key (never in files)
 #          LOOP_PUSH_TOKEN   — PAT used by checkout for the result push
 #
-# LOOP-SIDE INTEGRATION SEAM (follow-up, not wired yet)
-#   src/lib/pipeline/llm/gemini-direct.ts `geminiComplete()` can check
-#   cache/gemini/ before a direct call. The GA loop's checkout already
-#   contains cache/gemini/ because it checks out main.
+# LOOP-SIDE INTEGRATION SEAM (wired 2026-12-01)
+#   src/lib/pipeline/llm/gemini-direct.ts geminiComplete() now checks
+#   cache/gemini/ FIRST (auto-<sha256-16> ids) and serves a committed
+#   answer before any direct call; on location-block it appends the
+#   deduped request to gemini-queue.jsonl so the next run of THIS
+#   workflow closes the loop. The GA loop's checkout already contains
+#   cache/gemini/ because it checks out main.
 #
 # SCHEDULE: offset 2h from the loop-batch cron (0,4,8,...) so fresh
 # answers land between batches, not during them.

@@ -51,6 +51,9 @@
  */
 
 import { db } from "@/lib/db";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "fs";
+import { join } from "path";
+import { createHash } from "crypto";
 
 const SINGLETON_ID = "singleton";
 
@@ -354,6 +357,105 @@ function isTransientBody(errText: string): boolean {
   return /overloaded|temporarily|try again|rate limit/i.test(errText);
 }
 
+// ── PREFETCH CACHE SEAM (operator, 2026-12-01) ────────────────────────
+// The gemini-prefetch workflow (.github/workflows/gemini-prefetch.yml)
+// consumes gemini-queue.jsonl from a NOT geo-blocked GitHub runner and
+// commits answers to cache/gemini/<id>.json on main. This seam closes
+// the loop on the sandbox side:
+//
+//   READ  — every geminiComplete() first checks cache/gemini/
+//           auto-<hash>.json (hash = sha256(system+user), stable across
+//           restarts). A hit serves the prefetched answer with zero
+//           Google quota and zero geo-block exposure: the answer was
+//           already fetched by GitHub's egress and committed. This is
+//           the offline capability: with a warm cache, the loop gets
+//           Gemini answers in a network-isolated sandbox.
+//   WRITE — when a direct call is known-doomed (location-block), the
+//           request is appended to gemini-queue.jsonl (deduped by hash,
+//           bounded count and size) so the next prefetch run — offset
+//           2h from the loop-batch cron — fetches the answer, commits
+//           it to main, and every later call with the same prompt
+//           serves from cache. Reach: on GA the queue rides the runner
+//           checkout (and the cache is already fresh from main); in the
+//           sandbox the queue file sits in the working tree for the
+//           operator/next push to carry. Either way the siphon-style
+//           contract holds: fail-soft, bounded, honest provenance.
+//
+// Ids are prefixed "auto-" to separate loop-generated entries from
+// operator-seeded queue entries (e.g. smoke-001). To pre-seed an answer
+// by hand, run the same hash (sha256(system + "\u0000" + user), first
+// 16 hex chars) and name the cache file auto-<hash>.json.
+
+const PREFETCH_CACHE_DIR = join(process.cwd(), "cache", "gemini");
+const PREFETCH_QUEUE_FILE = join(process.cwd(), "gemini-queue.jsonl");
+const PREFETCH_QUEUE_MAX_PENDING = 50;
+const PREFETCH_MAX_PROMPT_CHARS = 120_000;
+
+/** Stable cache id for a (system, user) prompt pair. */
+function prefetchCacheId(systemPrompt: string, userPrompt: string): string {
+  return createHash("sha256")
+    .update(systemPrompt)
+    .update("\u0000")
+    .update(userPrompt)
+    .digest("hex")
+    .slice(0, 16);
+}
+
+/** The prefetched answer for this prompt pair, or null (miss/malformed).
+ *  Never throws — a cache read failure must not break the direct call. */
+function readPrefetchCache(id: string): string | null {
+  try {
+    const p = join(PREFETCH_CACHE_DIR, `auto-${id}.json`);
+    if (!existsSync(p)) return null;
+    const parsed = JSON.parse(readFileSync(p, "utf-8")) as {
+      ok?: boolean;
+      text?: string;
+    };
+    if (parsed?.ok && typeof parsed.text === "string" && parsed.text.length > 0) {
+      return parsed.text;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** Queue a doomed (location-blocked) request for the prefetch worker.
+ *  Deduped by id (never re-queues a request already queued or already
+ *  answered), bounded by pending count and prompt size. Returns true
+ *  when an entry was added. Never throws. */
+function enqueuePrefetch(systemPrompt: string, userPrompt: string, id: string): boolean {
+  try {
+    // Already answered → nothing to queue.
+    if (readPrefetchCache(id) !== null) return false;
+    const combined = `${systemPrompt}\n\n${userPrompt}`;
+    if (combined.length > PREFETCH_MAX_PROMPT_CHARS) return false;
+    let pending = 0;
+    if (existsSync(PREFETCH_QUEUE_FILE)) {
+      const lines = readFileSync(PREFETCH_QUEUE_FILE, "utf-8")
+        .split("\n")
+        .filter((l) => l.trim().length > 0);
+      // Already queued → the worker will pick it up; don't duplicate.
+      if (lines.some((l) => l.includes(`"id":"auto-${id}"`))) return false;
+      pending = lines.length;
+    }
+    // Quota hygiene: a bounded queue can never balloon the repo.
+    if (pending >= PREFETCH_QUEUE_MAX_PENDING) return false;
+    mkdirSync(PREFETCH_CACHE_DIR, { recursive: true });
+    const entry = JSON.stringify({
+      id: `auto-${id}`,
+      prompt: combined,
+      model: "gemini-2.5-flash",
+      attempts: 0,
+      created: new Date().toISOString(),
+    });
+    appendFileSync(PREFETCH_QUEUE_FILE, entry + "\n", "utf-8");
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Classify an error into a kind. Used by callers to decide whether to
  * fall through to the z-ai chain (any error), retry (transient), or
@@ -598,7 +700,23 @@ export async function geminiComplete(opts: {
   maxTokens?: number;
 }): Promise<GeminiCallResult> {
   const started = performance.now();
-  // ── GEMINI_DISABLED: zero-overhead Z.AI-only mode ──────────────────
+  // ── PREFETCH CACHE: serve a committed answer before anything else ──
+  // Checked even when GEMINI_DISABLED=true: the cache is a committed
+  // file, not a Google call — serving it costs no quota, makes no
+  // network request, and is exactly the offline capability the prefetch
+  // pipeline exists to provide.
+  const prefetchId = prefetchCacheId(opts.systemPrompt, opts.userPrompt);
+  const prefetched = readPrefetchCache(prefetchId);
+  if (prefetched !== null) {
+    return {
+      ok: true,
+      content: prefetched,
+      latencyMs: Math.round(performance.now() - started),
+      model: `prefetch-cache:auto-${prefetchId}`,
+      retries: 0,
+    };
+  }
+  // ── GEMINI_DISABLED: zero-overhead Z.AI-only mode ──────────────
   // When GEMINI_DISABLED=true is in the env, skip the Gemini leg ENTIRELY
   // — no DB read, no probe, no failed call. This is the "I don't want to
   // deploy a proxy and Z.AI's quota is enough" option: the two-leg chain
@@ -640,6 +758,9 @@ export async function geminiComplete(opts: {
   // first breaker-clear model so a tripped primary doesn't make the
   // probe itself fail spuriously.
   if (geminiShared.locationBlockedUntil > Date.now()) {
+    // Known-doomed call → queue it for the prefetch worker (deduped —
+    // a hot loop in cooldown adds exactly one queue line per prompt).
+    enqueuePrefetch(opts.systemPrompt, opts.userPrompt, prefetchId);
     const dueForProbe = Date.now() - geminiShared.lastProbeAt > RECOVERY_PROBE_INTERVAL_MS;
     if (dueForProbe) {
       geminiShared.lastProbeAt = Date.now();
@@ -748,6 +869,10 @@ export async function geminiComplete(opts: {
       // global cooldown and return immediately. No point trying other
       // models; they'll all be blocked.
       if (result.errorKind === "location-block") {
+        // Freshly discovered block → queue for the prefetch worker
+        // before arming the cooldown (deduped, bounded — see the seam
+        // comment at the top of this file).
+        enqueuePrefetch(opts.systemPrompt, opts.userPrompt, prefetchId);
         await db.llmConfig
           .update({
             where: { id: SINGLETON_ID },
