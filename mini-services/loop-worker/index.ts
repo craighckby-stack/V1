@@ -412,8 +412,8 @@ async function main() {
     } catch (err) {
       // Best-effort by contract — a failed snapshot never kills the worker.
       console.error(
-        "[LOOP-WORKER] health snapshot failed (monitor continues):",
-        err instanceof Error ? err.message : String(err)
+        "[LOOP-WORKER] health snapshot failed (monitor continues). Error:",
+        err
       );
     }
   };
