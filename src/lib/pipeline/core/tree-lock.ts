@@ -114,10 +114,9 @@ function readLockFile(): LockFileContent | null {
  *  break happened (the caller may retry the acquire immediately). */
 function breakStaleLock(): boolean {
   const content = readLockFile();
+  
   if (!content) {
-    // Missing → nothing to break (acquire will just succeed). Empty/
-    // corrupt (crash between create and write, or torn pre-atomic write)
-    // → break so the lock doesn't wedge every future writer.
+    // Missing or corrupt/empty file -> break it.
     try {
       rmSync(LOCK_PATH, { force: true });
       return true;
@@ -125,8 +124,10 @@ function breakStaleLock(): boolean {
       return false;
     }
   }
+  
   const dead = !pidAlive(content.pid);
   const ancient = Date.now() - content.acquiredAt > LOCK_STALE_MS;
+  
   if (dead || ancient) {
     try {
       rmSync(LOCK_PATH, { force: true });
@@ -233,8 +234,10 @@ export async function withTreeLock<T>(fn: () => Promise<T> | T): Promise<T> {
       if (breakStaleLock()) continue;
       if (Date.now() > deadline) {
         const holder = readLockFile();
+        const holderName = holder?.holder ?? "unknown";
+        const holderPid = holder?.pid ?? "?";
         throw new Error(
-          `tree lock busy: ${holder?.holder ?? "unknown"} (pid ${holder?.pid ?? "?"}) has held the ` +
+          `tree lock busy: ${holderName} (pid ${holderPid}) has held the ` +
           `cross-process tree lock past the ${Math.round(LOCK_WAIT_TIMEOUT_MS / 60000)}min wait limit — ` +
           `if that process is wedged, restart it; a crashed holder's lock self-clears`
         );
