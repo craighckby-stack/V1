@@ -12,7 +12,6 @@ export function HeaderBar() {
   }));
   
   const status = loopState?.status ?? "idle";
-  // Removed intermediate 'stats' variable as it's only used for totalRuns, which can be accessed via loopState?.stats
   
   const statusColor: Record<string, string> = {
     idle: "bg-slate-500/15 text-slate-300 border-slate-500/40",
