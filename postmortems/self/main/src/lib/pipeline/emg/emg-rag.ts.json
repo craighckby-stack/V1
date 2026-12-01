@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/emg/emg-rag.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/self-enhance/llm-config/route.test.ts(96,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(105,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(115,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.",
@@ -12,8 +12,8 @@
   "parentHash": "266d3dff928e4fc8dad3e3419b101ad97a8b17b6bb101f6b1c3e34751a704044",
   "hash": "2ea538c4645563f81675f1201c057c3cb3fd4cc5cf5b0e990de5adb65c0612fb",
   "lastAttemptAt": "2026-12-01T04:51:36.752Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-01T11:08:09.762Z",
   "createdAt": "2026-11-30T06:22:02.989Z",
-  "updatedAt": "2026-12-01T04:51:36.752Z",
+  "updatedAt": "2026-12-01T11:08:09.762Z",
   "schema": 2
 }

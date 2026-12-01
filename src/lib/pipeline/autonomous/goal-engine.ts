@@ -259,8 +259,11 @@ export async function renderGoalsTopicLine(): Promise<string> {
     const rendered = await buildRendered();
     blockCache = { ...rendered, at: Date.now() };
     return rendered.topicLine;
-  } catch {
-    return OPERATOR_SEED_GOALS.map((g) => g.text).join("; ");
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'message' in error) {
+      return `Error rendering goals topic line: ${String(error.message)}. Falling back to seed goals.`;
+    }
+    return `Unknown error rendering goals topic line. Falling back to seed goals.`;
   }
 }
 
