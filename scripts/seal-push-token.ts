@@ -13,7 +13,16 @@ import { setPushTarget, getPushTargetPublic } from "@/lib/pipeline/autonomous/pu
 
 async function main() {
   const token = process.env.LOOP_PUSH_TOKEN?.trim();
-  const repo = (process.env.LOOP_PUSH_REPO ?? "craighckby-stack/V1").trim();
+  let repo = (process.env.LOOP_PUSH_REPO ?? "craighckby-stack/V1").trim();
+
+  // Ensure repo is not empty if provided, otherwise use default
+  if (!repo && process.env.LOOP_PUSH_REPO !== undefined) {
+    console.error("LOOP_PUSH_REPO env var was provided but resulted in an empty string after trimming.");
+    process.exit(2);
+  } else if (!repo) {
+    repo = "craighckby-stack/V1";
+  }
+
   if (!token) {
     console.error("LOOP_PUSH_TOKEN env var is required (never pass the token as argv)");
     process.exit(2);
