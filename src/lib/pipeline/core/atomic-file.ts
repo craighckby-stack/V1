@@ -20,6 +20,9 @@ import { dirname } from "path";
  *  the same directory, then rename over the target. Creates parent
  *  directories (same contract the previous inline mkdirSync calls had). */
 export function atomicWriteFileSync(filePath: string, data: string, mode?: number): void {
+  if (!filePath) {
+    throw new Error("atomicWriteFileSync requires a non-empty filePath.");
+  }
   mkdirSync(dirname(filePath), { recursive: true });
   const tmp = `${filePath}.tmp.${process.pid}`;
   writeFileSync(tmp, data, mode !== undefined ? { encoding: "utf-8", mode } : "utf-8");
