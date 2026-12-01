@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/self-enhance/llm-config/route.test.ts(96,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(105,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(115,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.",
   "evidence": "Original: 1156 bytes, Refactored: 1321 bytes. Errors: src/app/api/self-enhance/llm-config/route.test.ts(96,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.\nsrc/app/api/self-enhance/llm-config/route.test.ts(105,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.\nsrc/app/api/self-enhance/llm-config/route.test.ts(115,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.\nsrc/app/api/self-enhance/llm-config/route.test.ts(134,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.\nsrc/app/api/self-enhance/llm-config/route.test.ts(144,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.",
   "constraints": "The previous refactor of src/app/api/duress/status/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 1,
-  "parentHash": "7d68c67cb76efe8574b6326310ccada2bed205a64253ec52a0e1fb5dc945abbd",
-  "hash": "60c782fc48dd2fa2f1f012e2334d0cf83c1d9332fb731224c0196a295d5af9cc",
-  "lastAttemptAt": "2026-11-30T07:38:20.598Z",
+  "attempts": 2,
+  "parentHash": "47281d29648e988661fce371067a1c2b91790eb4bf151f9f51f2dad40bc279c8",
+  "hash": "bd6fcb936953034c1cafd0febcff4b576bc333d662990e331b706d2460d8cb8f",
+  "lastAttemptAt": "2026-12-01T06:18:31.546Z",
   "resolvedAt": null,
   "createdAt": "2026-11-30T07:38:20.598Z",
-  "updatedAt": "2026-11-30T07:38:20.598Z",
+  "updatedAt": "2026-12-01T06:18:31.546Z",
   "schema": 2
 }
