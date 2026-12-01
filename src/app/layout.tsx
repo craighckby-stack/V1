@@ -1,10 +1,4 @@
 import type { Metadata } from "next";
-// Self-hosted Geist via the `geist` package instead of next/font/google —
-// next/font/google fetches from fonts.googleapis.com at build time, which
-// fails the build entirely when the network is unreachable ("Failed to
-// fetch Geist"). The geist package serves the same fonts locally with the
-// SAME CSS variable names (--font-geist-sans / --font-geist-mono), so this
-// is a drop-in replacement.
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
