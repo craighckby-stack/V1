@@ -101,11 +101,12 @@ export function noteAttemptOutcome(cycleNumber: number, llmUsed: boolean, enhanc
 function windowPassRate(endCycle: number, len: number, minAttempts: number): number | null {
   let attempted = 0;
   let passed = 0;
-  for (let c = endCycle - len + 1; c <= endCycle; c++) {
+  const startCycle = endCycle - len + 1;
+  for (let c = startCycle; c <= endCycle; c++) {
     if (c < 1) continue;
     const idx = c % RING;
     const s = slots[idx];
-    if (!s || s.cycle !== c) continue; // stale/missing generation → zeros
+    if (!s || s.cycle !== c) continue;
     attempted += s.attempted;
     passed += s.passed;
   }
