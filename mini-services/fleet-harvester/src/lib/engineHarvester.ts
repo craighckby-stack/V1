@@ -55,7 +55,9 @@ export function scoreEngineFilePath(filePath: string, size?: number): number {
 
   const numericSize = (typeof size === 'number' && size >= 0) ? size : undefined;
 
-  if (numericSize !== undefined && (numericSize <= 40 || numericSize > MAX_ENGINE_FILE_BYTES)) {
+  // Removed overly restrictive initial size check (<= 40) as it conflicts with later scoring logic.
+  // Only check against MAX_ENGINE_FILE_BYTES if size is provided.
+  if (numericSize !== undefined && numericSize > MAX_ENGINE_FILE_BYTES) {
     return 0;
   }
 
@@ -63,7 +65,9 @@ export function scoreEngineFilePath(filePath: string, size?: number): number {
     return 0;
   }
 
-  const fileName = clean.split('/').pop() || clean;
+  const pathParts = clean.split('/');
+  const fileName = pathParts.pop() || pathParts.join('/'); // Robustly get filename or full path if no slashes
+
   if (/^(index|__init__|mod|main|types|constants|config|settings)\.[a-z]+$/i.test(fileName)) {
     // Allow main/index only if inside an explicit engine/core/loop folder
     if (!/(engine|loop|kernel|runtime|agent|orchestrat|rag|retriev|pipeline|sandbox|memory)/i.test(clean)) {
@@ -92,7 +96,7 @@ export function scoreEngineFilePath(filePath: string, size?: number): number {
   }
 
   // Slightly prefer shallower canonical modules over deeply nested leaves
-  const depth = clean.split('/').length;
+  const depth = pathParts.length; // Use calculated pathParts length for depth
   score -= Math.max(0, depth - 3) * 3;
 
   return score;
