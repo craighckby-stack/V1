@@ -211,6 +211,10 @@ export async function fetchHistoryWithFiles(opts: {
 export function classifyCommitPairs(
   commits: ArchaeologyCommit[]
 ): { pairs: ArchaeologyPair[]; commits: ArchaeologyCommit[] } {
+  if (!Array.isArray(commits)) {
+    throw new Error("classifyCommitPairs received non-array input for commits. Expected ArchaeologyCommit[].");
+  }
+
   // Work on a copy so the caller's list isn't mutated.
   const work = commits.map((c) => ({ ...c }));
   // Chronological order (oldest first) — the pairing walks backward from
