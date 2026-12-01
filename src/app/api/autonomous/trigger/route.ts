@@ -29,8 +29,9 @@ export async function POST() {
     const result = await autonomousLoopRuntime.triggerManual();
     return NextResponse.json(result);
   } catch (err) {
+    const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during autonomous cycle trigger.";
     return NextResponse.json(
-      { error: (err as Error).message },
+      { error: errorMessage },
       { status: 500 }
     );
   }
