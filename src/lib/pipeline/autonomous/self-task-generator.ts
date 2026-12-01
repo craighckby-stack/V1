@@ -401,14 +401,18 @@ export interface QueueCounts {
 
 /** Queue counts by status. */
 export async function getQueueStats(): Promise<QueueCounts> {
-  const grouped = await db.selfTask.groupBy({ by: ["status"], _count: true });
+  const [grouped, scanTime] = await Promise.all([
+    db.selfTask.groupBy({ by: ["status"], _count: true }),
+    Promise.resolve(lastScanAt),
+  ]);
+
   const stats: QueueCounts = {
     pending: 0,
     in_progress: 0,
     done: 0,
     failed: 0,
     skipped: 0,
-    lastScanAt: lastScanAt?.toISOString() ?? null,
+    lastScanAt: scanTime?.toISOString() ?? null,
   };
   for (const g of grouped) {
     stats[g.status] = typeof g._count === "number" ? g._count : 0;
