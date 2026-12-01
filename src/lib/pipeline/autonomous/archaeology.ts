@@ -185,7 +185,7 @@ function readGitHistory(): RawCommit[] {
 
   // Pass 2 → files-by-hash map.
   const filesByHash = new Map<string, string[]>();
-  for (const raw of (filesRes.stdout ?? "").split("\x1e")) {
+  for (const raw of (filesRes.stdout as string).split("\x1e")) {
     const lines = raw.split("\n").map((l) => l.trim()).filter((l) => l.length > 0);
     if (lines.length === 0) continue;
     const hash = lines[0];
@@ -197,7 +197,7 @@ function readGitHistory(): RawCommit[] {
 
   // Pass 1 → commit records.
   const commits: RawCommit[] = [];
-  for (const raw of (metaRes.stdout ?? "").split("\x1e")) {
+  for (const raw of (metaRes.stdout as string).split("\x1e")) {
     if (!raw.trim()) continue;
     const fields = raw.replace(/^\n/, "").split("\x1f");
     if (fields.length < 3) continue;
