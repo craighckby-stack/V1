@@ -39,6 +39,10 @@ export class LifecycleKernel {
     return this.state;
   }
 
+  public isReadyOrRunning(): boolean {
+    return this.state === "ready" || this.state === "running";
+  }
+
   public onStateChange(listener: (state: LifecycleState) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
