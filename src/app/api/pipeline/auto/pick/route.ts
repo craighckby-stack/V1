@@ -69,6 +69,21 @@ async function loadScarCooldown(repo: string): Promise<ScarCooldownMap> {
   }
 }
 
+/**
+ * Safely extracts and normalizes the target repository name from the request body.
+ * @param body The parsed request body.
+ * @returns The normalized repository string or null if extraction fails.
+ */
+function getRepoIdentifier(body: { repo?: string; branch?: string; token?: string; maxFetch?: number }): string | null {
+  if (typeof body.repo === "string" && body.repo.trim().length > 0) {
+    const normalized = normalizeTargetRepo(body.repo.trim());
+    if (validTargetRepoFormat(normalized)) {
+      return normalized;
+    }
+  }
+  return null;
+}
+
 export async function POST(req: Request) {
   try {
     const body = (await req.json()) as {
@@ -78,10 +93,10 @@ export async function POST(req: Request) {
       maxFetch?: number;
     };
 
-    const repo = normalizeTargetRepo(typeof body.repo === "string" ? body.repo : "");
-    if (!validTargetRepoFormat(repo)) {
+    const repo = getRepoIdentifier(body);
+    if (!repo) {
       return NextResponse.json(
-        { ok: false, error: `Invalid repo "${body.repo ?? ""}" — expected owner/name` },
+        { ok: false, error: 'Missing or invalid target repository format in request body.' },
         { status: 400 }
       );
     }
