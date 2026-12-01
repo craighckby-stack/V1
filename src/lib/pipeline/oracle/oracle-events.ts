@@ -18,15 +18,15 @@
  *      ensures exactly ONE buffer per Node process, no matter how
  *      many times the module is re-instantiated.
  *
- *   2. BOUNDED: a fixed-size ring (200 entries). Old events are
+   2. BOUNDED: a fixed-size ring (200 entries). Old events are
  *      dropped. This is a *display* buffer, not a record — the DB
  *      (Prophecy rows) is the record. Nothing is lost that matters.
  *
- *   3. DEDUP-FRIENDLY: each event carries a unique key (timestamp +
+   3. DEDUP-FRIENDLY: each event carries a unique key (timestamp +
  *      sequence). The page.tsx poller uses the same dedup approach it
  *      uses for loop logs: once a key is seen, it's never re-added.
  *
- *   4. NO PERSISTENCE: events survive within a server process's
+   4. NO PERSISTENCE: events survive within a server process's
  *      lifetime only. A restart clears them — acceptable, because the
  *      prophecies themselves live in the DB and re-appear via the
  *      /api/oracle/prophecies poll.
@@ -110,10 +110,10 @@ export function emitOracleEvent(
   // Add the event to the buffer
   s.buffer.push(event);
   
-  // Evict old events if needed - use atomic operation to prevent race conditions
+  // Evict old events if needed - maintain buffer size
   if (s.buffer.length > MAX_EVENTS) {
-    // Remove the oldest events to maintain the buffer size
-    s.buffer = s.buffer.slice(s.buffer.length - MAX_EVENTS);
+    // Remove the oldest event (at index 0)
+    s.buffer.shift();
   }
   
   s.seq += 1;
@@ -206,10 +206,15 @@ export function readOracleEvents(afterSeq?: number): {
 
   let startIndex = 0;
   if (afterSeq !== undefined) {
-    // Calculate start index directly instead of linear scan
     // The oldest event in buffer has sequence: currentSeq - bufferLength + 1
-    // The newest event has sequence: currentSeq
+    // We want the first event whose sequence is > afterSeq.
+    // The required index is calculated based on how many events older than afterSeq exist.
     const oldestSeq = currentSeq - bufferLength + 1;
+    
+    // If afterSeq is less than the oldest sequence, we start at 0.
+    // Otherwise, we start at the index corresponding to afterSeq + 1.
+    // Index = (Sequence - OldestSequence)
+    // Index for (afterSeq + 1) = (afterSeq + 1) - oldestSeq
     startIndex = Math.max(0, afterSeq - oldestSeq + 1);
     
     // Clamp startIndex to buffer bounds
@@ -218,7 +223,7 @@ export function readOracleEvents(afterSeq?: number): {
   
   const events = s.buffer.slice(startIndex);
 
-  // Update lastReadAt when events are returned (even if empty)
+  // Update lastReadAt when events are returned (even if empty, though here we only return if afterSeq < currentSeq)
   s.lastReadAt = Date.now();
   
   return {
