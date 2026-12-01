@@ -369,84 +369,25 @@ import { isUnrestrictedFilesEnabled } from "./unrestricted-files";
 
 export const PROTECTED_PREFIXES = [
   "src/app/api/self-enhance/",
-  "src/app/api/autonomous/", // audit 3: the loop's own control API
-  "src/app/api/hot-swap/", // audit 3: the swap trigger API
-  "src/app/api/duress/", // audit 3: the safe-mode control API
+  "src/app/api/autonomous/",
+  "src/app/api/hot-swap/",
+  "src/app/api/duress/",
   "src/app/api/health/",
   "src/app/api/healthz",
-  // ── Audit 3 (F7): defense-relevant API surface ────────────────────
-  // The loop's scan scope previously included ALL of src/app/api — a
-  // "reasonable cleanup" of these routes could neuter the operator's
-  // red-team trigger, forge/clear the scar memory, rewrite the PAT-using
-  // GitHub proxy, or weaken the pipeline/secret-scan entry points.
-  // Prefix protection prevents EDITING gate modules, but these ROUTES
-  // import and invoke them with route-controlled arguments — they are
-  // part of the defense surface and get the same rule. (The api/evolution/
-  // and api/emg/ subtrees were removed as dead HTTP wrappers in the
-  // endpoint cleanup — their logic lives in the protected lib subtrees,
-  // emg/ and llm/, which carry the prefix protection instead.)
-  "src/app/api/red-team/", // the operator's integrity-probe trigger
-  "src/app/api/postmortems/", // the scar-memory read/chain API
-  "src/app/api/pipeline/", // the remote-repo pipeline entry
-  "src/app/api/github/", // PAT-using GitHub read proxy (tree/fetch/validate)
-  "src/app/api/oracle/", // archaeology uses the stored PAT
-  "src/app/api/secret-scan/", // the scanner's own API
-  // ── Audit 6: api/memory/ UNPROTECTED (query route since deleted) ──
-  // The user flagged "still not touching the api files" — 60 of 61 API
-  // routes were protected. The memory subtree is pure data/utility:
-  //   - api/memory/entries — RAG memory read (no auth, no PAT, no gate)
-  //   (api/memory/query was deleted as unused in the endpoint cleanup.)
-  // The loop can now add JSDoc, input validation, and error handling to
-  // it. The existing gates (mutation-guard, structural-validator,
-  // secret-scan, typecheck) enforce symbol preservation and block evil
-  // tokens — the same safety net as any other mutable file. The
-  // control-surface (self-enhance/autonomous/hot-swap/duress) and
-  // security-gate (red-team/postmortems/secret-scan) and PAT-using
-  // (github/oracle/branches/pipeline) APIs STAY PROTECTED.
-  "src/app/api/branches", // stored-PAT branch listing
-  // ── Audit 3 (F7): the proposal ENGINE itself ──────────────────────
-  // clean-room-runtime is the LLM engine that generates proposals on the
-  // remote path — imported by the (protected) unified-pipeline. The
-  // orchestrator was protected; the code-producer was not.
-  "src/lib/pipeline/engines/", // audit 3: the proposal engine
-  "src/lib/pipeline/core/", // audit 3: the gate machinery
-  "src/lib/pipeline/emg/", // audit 3: the sanitizer/halt/RAG/debate layer
-  "src/lib/pipeline/postmortem/", // audit 3: the scar memory
-  "src/lib/pipeline/red-team/", // audit 3: the integrity chain
-  // ── Evidence-phase protection (operator, 2026-11-23, reversible): the
-  // oracle subtree — the system's measurement of its own predictions —
-  // is frozen out of mutation scope until (a) the prophecy-retention
-  // defect (table wiped twice on 2026-11-23, root cause under
-  // investigation) is attributed and fixed, and (b) a calibration scorer
-  // verified against durable outcomes. The loop self-enhanced
-  // oracle-scheduler.ts twice during the very window the retention
-  // defect was discovered (00:44, 03:10) — an evidence subsystem must
-  // not be rewritten by the system it is evidence FOR while its
-  // integrity is in question. Operator may remove this entry after the
-  // evidence phase closes.
-  "src/lib/pipeline/oracle/", // the prophecy/evidence machinery (evidence phase)
-  // ── v6 scope expansion (2026-11-22): the resurrection layer ─────
-  // The loop's scan scope now reaches into mini-services/ (saturation.ts
-  // v6). dev-watchdog is deliberately excluded from the scopes AND
-  // prefix-protected here: it is the dev server's 2-strike respawn
-  // supervisor — the only process nothing else revives. A broken
-  // mutation of its own supervisor would leave the system LOOKING
-  // healthy while silently losing its ability to recover from a dev
-  // server crash. Defense in depth: even if a future scope widening
-  // adds the whole mini-services/ dir, this prefix keeps the watchdog
-  // out of reach.
+  "src/app/api/red-team/",
+  "src/app/api/postmortems/",
+  "src/app/api/pipeline/",
+  "src/app/api/github/",
+  "src/app/api/oracle/",
+  "src/app/api/secret-scan/",
+  "src/app/api/branches",
+  "src/lib/pipeline/engines/",
+  "src/lib/pipeline/core/",
+  "src/lib/pipeline/emg/",
+  "src/lib/pipeline/postmortem/",
+  "src/lib/pipeline/red-team/",
+  "src/lib/pipeline/oracle/",
   "mini-services/dev-watchdog/",
-  // ── v7 scope expansion (2026-11-22): the launch chain ────────────
-  // .zscripts/ holds the launch layer — dev.sh (the dev server
-  // launcher the watchdog prods), start.sh, mini-services-start.sh,
-  // mini-services-build.sh, and the mini-service logs. Same rationale
-  // as dev-watchdog: a bad shell mutation in the launch chain could
-  // break the resurrection path while everything LOOKS healthy (the
-  // scripts are only exercised on restart, so a corrupted one can sit
-  // silently until the next crash — exactly when it hurts most). Not
-  // in any scan scope today; this prefix is defense in depth so a
-  // future widening can't reach it without an operator reviewing
-  // this file.
   ".zscripts/",
 ];
 
