@@ -137,11 +137,9 @@ function readSeeds(): SeedEntry[] {
   } catch (error) {
     if (error instanceof SyntaxError) {
       console.error(`[autofork-ingester] Failed to parse JSON from seeds file ${SEEDS_PATH}. Check file syntax:`, error.message);
-    } else if (error instanceof Error) {
-      // Distinguish FS errors (e.g., permissions) from other runtime errors
-      console.error(`[autofork-ingester] Failed to read seeds file ${SEEDS_PATH}. Check file existence or permissions:`, error.message);
     } else {
-      console.error(`[autofork-ingester] An unknown error occurred while reading seeds file ${SEEDS_PATH}:`, String(error));
+      // Catch all other FS or runtime errors, providing context
+      console.error(`[autofork-ingester] Failed to read seeds file ${SEEDS_PATH}. Check file existence or permissions:`, String(error));
     }
     return [];
   }
