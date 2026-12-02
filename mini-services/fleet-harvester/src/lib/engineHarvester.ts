@@ -138,33 +138,25 @@ export function selectEngineTreePaths(treeNodes: GitTreeNode[], maxPerRepo = 12)
 }
 
 export function inferEngineRole(filePath: string, fullCode: string): EngineRole {
-  const combined = `${filePath}\n${fullCode.slice(0, 2048)}`.toLowerCase();
-  
-  const roleRegex = new RegExp(
-    /(loop|mutation|tribunal|agent|autonomous|self_mod|self-mod)|(rag|retriev|vector|embed|bm25|rerank|hybrid_search|knowledge_graph|lightrag)|(orchestrat|workflow|pipeline|dag|graph|state_machine|scheduler)|(sandbox|container|docker|wasm|isolate|subprocess|executor)|(memory|checkpoint|lesson|episodic|store|cache|persist)|(router|gateway|proxy|rate_limit|balancer|dispatch)/.source,
-    'i'
-  );
+  // Use a larger, but still bounded, snippet to reduce truncation risk without significant performance hit.
+  const codeSnippet = fullCode.slice(0, 4096);
+  const combined = `${filePath}\n${codeSnippet}`.toLowerCase();
 
-  if (roleRegex.test(combined)) {
-    if (/(loop|mutation|tribunal|agent|autonomous|self_mod|self-mod)/.test(combined)) {
-      return 'agent-loop';
-    }
-    if (/(rag|retriev|vector|embed|bm25|rerank|hybrid_search|knowledge_graph|lightrag)/.test(combined)) {
-      return 'rag-retrieval';
-    }
-    if (/(orchestrat|workflow|pipeline|dag|graph|state_machine|scheduler)/.test(combined)) {
-      return 'orchestrator';
-    }
-    if (/(sandbox|container|docker|wasm|isolate|subprocess|executor)/.test(combined)) {
-      return 'execution-sandbox';
-    }
-    if (/(memory|checkpoint|lesson|episodic|store|cache|persist)/.test(combined)) {
-      return 'memory-state';
-    }
-    if (/(router|gateway|proxy|rate_limit|balancer|dispatch)/.test(combined)) {
-      return 'router-gateway';
+  const roleMap: { pattern: RegExp; role: EngineRole }[] = [
+    { pattern: /(loop|mutation|tribunal|agent|autonomous|self_mod|self-mod)/i, role: 'agent-loop' },
+    { pattern: /(rag|retriev|vector|embed|bm25|rerank|hybrid_search|knowledge_graph|lightrag)/i, role: 'rag-retrieval' },
+    { pattern: /(orchestrat|workflow|pipeline|dag|graph|state_machine|scheduler)/i, role: 'orchestrator' },
+    { pattern: /(sandbox|container|docker|wasm|isolate|subprocess|executor)/i, role: 'execution-sandbox' },
+    { pattern: /(memory|checkpoint|lesson|episodic|store|cache|persist)/i, role: 'memory-state' },
+    { pattern: /(router|gateway|proxy|rate_limit|balancer|dispatch)/i, role: 'router-gateway' },
+  ];
+
+  for (const { pattern, role } of roleMap) {
+    if (pattern.test(combined)) {
+      return role;
     }
   }
+
   return 'core-runtime';
 }
 
