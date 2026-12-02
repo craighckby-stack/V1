@@ -58,31 +58,22 @@ export function PostmortemPanel() {
     try {
       const res = await fetch("/api/postmortems");
       if (!res.ok) {
-        // Throw with context including status for better error reporting
         throw new Error(`Failed to fetch postmortems: ${res.status} ${res.statusText}`);
       }
       const data = await res.json();
       
-      // Robust check for expected structure
-      if (data && Array.isArray(data.postmortems)) {
-        // Performance/Bug Fix: Removed flawed object reference comparison (item !== postmortems[index]).
-        // Relying on the state setter to handle redundant updates is safer than an incorrect deep/shallow check without a utility.
-        setPostmortems(data.postmortems);
-      } else {
-        // Improved error context for invalid structure
-        console.error("API response structure invalid: expected { postmortems: [...] }", data);
-        toast({
-          title: "Data Error",
-          description: `Invalid postmortem data received from server. Expected an array under 'postmortems'.`,
-          variant: "destructive",
-        });
+      // Validate response structure
+      if (!data || !Array.isArray(data.postmortems)) {
+        throw new Error("Invalid API response: expected { postmortems: [...] }");
       }
+      
+      setPostmortems(data.postmortems);
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown network or parsing error during fetch.";
+      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
       console.error("Error refreshing postmortems:", errorMessage);
       toast({
         title: "Error",
-        description: `Could not load postmortem data. ${errorMessage}`,
+        description: `Could not load postmortem data: ${errorMessage}`,
         variant: "destructive",
       });
     } finally {
