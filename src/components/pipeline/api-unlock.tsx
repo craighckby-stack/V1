@@ -29,6 +29,11 @@ import { useCallback, useEffect, useState } from "react";
 const STORAGE_KEY = "loopApiKey";
 const UNAUTHORIZED_EVENT = "loop-api-unauthorized";
 
+/**
+ * Helper to retrieve the storage key consistently.
+ */
+const getStorageKey = (): string => STORAGE_KEY;
+
 export function ApiUnlock() {
   const [locked, setLocked] = useState(false);
   // null until mounted (avoids SSR/hydration mismatch), then whether a
@@ -59,7 +64,7 @@ export function ApiUnlock() {
     if (typeof window !== "undefined") {
       queueMicrotask(() => {
         try {
-          setHasKey(window.localStorage.getItem(STORAGE_KEY) !== null);
+          setHasKey(window.localStorage.getItem(getStorageKey()) !== null);
         } catch {
           // Handle potential localStorage access errors (e.g., private browsing mode)
           setHasKey(false);
@@ -99,9 +104,9 @@ export function ApiUnlock() {
       }
     };
 
-    checkHealthz().catch(() => {
+    checkHealthz().catch((error) => {
       // Ensure we handle any uncaught promise rejections
-      if (!cancelled) {
+      if (!cancelled && error instanceof Error && error.name !== "AbortError") {
         setMutationGateConfigured(null);
       }
     });
@@ -139,7 +144,7 @@ export function ApiUnlock() {
     }
     if (typeof window !== "undefined") {
       try {
-        window.localStorage.setItem(STORAGE_KEY, key);
+        window.localStorage.setItem(getStorageKey(), key);
       } catch (error) {
         // Handle potential localStorage errors (e.g., quota exceeded)
         console.error("Failed to store API key:", error);
