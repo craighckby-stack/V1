@@ -48,7 +48,6 @@ export async function POST(req: Request) {
   } catch (error) {
     // Handle JSON parsing errors explicitly. Default flags (dryRun=false, landOnMain=false) are already set.
     console.error("Failed to parse request body for target run:", error instanceof Error ? error.message : "Unknown error during JSON parsing");
-    // No need to set body = {} as we only use dryRun/landOnMain derived from it.
   }
 
   // The operator is present and driving — refresh the dead-man's clock.
