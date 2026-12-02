@@ -10,6 +10,23 @@ import { getStoredTarget } from "../src/lib/pipeline/autonomous/push-target";
 import { execSync } from "node:child_process";
 import { PROJECT_ROOT } from "../src/lib/pipeline/core/paths";
 
+function getGitCommandOutput(err: unknown): { stdout: string; stderr: string } {
+  if (err instanceof Error) {
+    return {
+      stdout: err.message || "",
+      stderr: err.message || "",
+    };
+  }
+  if (typeof err === 'object' && err !== null) {
+    const errorObj = err as { stderr?: string; stdout?: string };
+    return {
+      stdout: errorObj.stdout || "",
+      stderr: errorObj.stderr || "",
+    };
+  }
+  return { stdout: "", stderr: String(err) };
+}
+
 async function validateGitRepoState() {
   try {
     // Check if there are uncommitted changes
@@ -25,7 +42,8 @@ async function validateGitRepoState() {
     return true;
   } catch (err) {
     // Handle execution errors during git status check gracefully
-    console.error("[push-main] Error checking git repository state:", err instanceof Error ? err.message : String(err));
+    const { stderr } = getGitCommandOutput(err);
+    console.error(`[push-main] Error checking git repository state: ${stderr}`);
     return false;
   }
 }
@@ -62,23 +80,7 @@ async function main() {
     console.log("[push-main] PUSH OK:", String(out).slice(0, 300));
     process.exit(0);
   } catch (err) {
-    let stderr = "";
-    let stdout = "";
-
-    // Safely extract output from execSync errors when stdio is 'pipe'
-    if (err instanceof Error) {
-      stderr = err.message; // Fallback to message if specific properties aren't guaranteed
-      stdout = err.message; // Fallback for stdout if not explicitly available
-    } else if (typeof err === 'object' && err !== null) {
-      // Check for common Node.js execSync error structures (though not strictly typed)
-      if (typeof (err as { stderr?: string, stdout?: string }).stderr === 'string') {
-        stderr = (err as { stderr: string }).stderr;
-      }
-      if (typeof (err as { stderr?: string, stdout?: string }).stdout === 'string') {
-        stdout = (err as { stdout: string }).stdout;
-      }
-    }
-    
+    const { stdout, stderr } = getGitCommandOutput(err);
     const combinedErrorOutput = `${stdout}\n${stderr}`;
     
     console.error(`[push-main] PUSH FAILED: git push origin main failed. Check git output for details.`);
