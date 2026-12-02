@@ -10,14 +10,17 @@ export async function GET(req: Request) {
     const statusRaw = url.searchParams.get("status");
     const status = statusRaw && statusRaw.trim() !== "" ? statusRaw.trim() : undefined;
 
-    const limitRaw = Number(url.searchParams.get("limit") ?? 30);
-    const limit = Number.isFinite(limitRaw) ? Math.min(100, Math.max(1, Math.round(limitRaw))) : 30;
+    const limitRaw = url.searchParams.get("limit");
+    const limit = limitRaw !== null && !isNaN(Number(limitRaw))
+      ? Math.min(100, Math.max(1, Math.round(Number(limitRaw))))
+      : 30;
 
     const [tasks, queue] = await Promise.all([listTasks(status, limit), getQueueStats()]);
     return NextResponse.json({ tasks, queue });
   } catch (err) {
+    const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during task retrieval.";
     return NextResponse.json(
-      { tasks: [], queue: null, error: (err as Error).message },
+      { tasks: [], queue: null, error: `Failed to retrieve tasks or queue stats: ${errorMessage}` },
       { status: 500 }
     );
   }
