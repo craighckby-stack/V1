@@ -253,26 +253,28 @@ async function callZaiBatch(
     ),
   );
 
-  if (!completion?.choices?.[0]?.message?.content) {
-    // Handle case where completion succeeded but content is missing (e.g., empty response body)
-    return { verdicts: [], modelUsed: "unknown", parseError: "LLM returned a successful response but no content was present." };
+  const choice = completion?.choices?.[0];
+  if (!choice?.message?.content) {
+    // Handle case where completion succeeded but content is missing or structure is incomplete
+    return { verdicts: [], modelUsed: "unknown", parseError: "LLM returned a successful response but no content was present in the expected structure." };
   }
 
-  const rawText = (completion.choices[0].message.content ?? "").trim();
+  const rawText = (choice.message.content ?? "").trim();
   // The SDK may expose completion.model; fall back to a named constant.
   const FALLBACK_MODEL_ID = "zai-web-dev";
   const modelUsed =
     (completion as { model?: string })?.model || FALLBACK_MODEL_ID;
   const parsed = extractJsonArray(rawText);
   const verdicts = sanitizeVerdicts(parsed, modelUsed);
+  
   // Surface JSON parse failures distinctly from "0 verdicts". If the LLM
-  // returned non-empty text but we parsed 0 verdicts, that's a parse
-  // failure (or the LLM returned garbage) — the caller can log it as a
-  // soft error instead of silently logging "0 commits".
+  // returned non-empty text but we parsed 0 verdicts, that indicates
+  // the LLM returned non-compliant content, which is a parse failure context.
   const parseError =
     rawText.length > 0 && verdicts.length === 0 && commits.length > 0
-      ? `LLM returned ${rawText.length}b of non-JSON content (first 80: ${rawText.slice(0, 80).replace(/\s+/g, " ")})`
+      ? `LLM returned ${rawText.length}b of non-JSON content (first 80 chars: ${rawText.slice(0, 80).replace(/\s+/g, " ")})`
       : undefined;
+      
   return { verdicts, modelUsed, parseError };
 }
 
