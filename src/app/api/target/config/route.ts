@@ -23,19 +23,28 @@ import { getRepoDefaultBranch } from "@/lib/pipeline/target/target-github";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+function validateRepoFormat(repo: string): boolean {
+  // Validate repo format (should be in owner/name format)
+  return repo.includes("/");
+}
+
 export async function GET() {
   const [config, lastRun] = await Promise.all([getTargetConfig(), getTargetLastRun()]);
   return NextResponse.json({ ok: true, config, lastRun });
 }
 
 export async function POST(req: Request) {
-  let body: { repo?: string; branch?: string };
+  let body: { repo?: string; branch?: string } | undefined;
   let repoContext: string = 'unknown';
 
   try {
-    body = (await req.json()) as { repo?: string; branch?: string };
+    body = await req.json();
     
-    if (!body?.repo || typeof body.repo !== "string") {
+    if (!body || typeof body !== 'object') {
+        return NextResponse.json({ ok: false, error: "Request body must be a valid JSON object." }, { status: 400 });
+    }
+    
+    if (!body.repo || typeof body.repo !== "string") {
       repoContext = 'unknown';
       return NextResponse.json({ ok: false, error: "repo is required (owner/name)" }, { status: 400 });
     }
@@ -43,7 +52,7 @@ export async function POST(req: Request) {
     repoContext = body.repo;
 
     // Validate repo format (should be in owner/name format)
-    if (!body.repo.includes("/")) {
+    if (!validateRepoFormat(body.repo)) {
       return NextResponse.json({ 
         ok: false, 
         error: "repo must be in 'owner/name' format" 
