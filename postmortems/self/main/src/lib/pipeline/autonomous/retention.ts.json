@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/retention.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/autonomous/retention.ts(424,26): error TS4104: The type 'readonly [\"done\", \"failed\", \"skipped\"]' is 'readonly' and cannot be assigned to the mutable type 'string[]'.; src/lib/pipeline/autonomous/retention.ts(434,19): error TS4104: The type 'readonly [\"done\", \"failed\", \"skipped\"]' is 'readonly' and cannot be assigned to the mutable type 'string[]'.",
@@ -12,8 +12,8 @@
   "parentHash": "507ac6972c77082b2a41ce394cca9c59fb558bc7505d660d154052122342cc72",
   "hash": "7097bee8e5561fda2e00b0d79c3c295870fb816b9cbf209aaf0d4f17ff5b5005",
   "lastAttemptAt": "2026-12-02T03:35:37.626Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T04:29:15.485Z",
   "createdAt": "2026-11-23T03:29:46.257Z",
-  "updatedAt": "2026-12-02T03:35:37.626Z",
+  "updatedAt": "2026-12-02T04:29:15.485Z",
   "schema": 2
 }
