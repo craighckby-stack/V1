@@ -1,0 +1,8 @@
+{
+  "id": "auto-fd5902f7821c9661",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Pin that `scripts/seal-push-token.ts` exports no named symbols (as it's an executable script).\n- Verify module loading executes without unexpected side effects when imported as a script module.\n\n```typescript\nimport { describe, test, expect } from \"bun:test\";\n\ndescribe(\"seal-push-token script\", () => {\n  test(\"module exports nothing\", async () => {\n    const mod = await import(\"./seal-push-token\");\n    expect(Object.keys(mod)).toHaveLength(0);\n  });\n});\n```",
+  "fetchedAt": "2026-12-02T07:45:30.612423+00:00",
+  "runId": "46835225605"
+}

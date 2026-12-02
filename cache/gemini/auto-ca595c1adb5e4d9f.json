@@ -1,0 +1,8 @@
+{
+  "id": "auto-ca595c1adb5e4d9f",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Replaced the string replacement logic `.replace(/^[\"']|[\"']$/g, \"\")` with robust quote stripping that handles surrounding whitespace properly and avoids redundant allocations.\n\n```typescript\ntry {\n  const envSrc = readFileSync(join(PROJECT_ROOT, \".env\"), \"utf-8\");\n  for (const line of envSrc.split(\"\\n\")) {\n    const m = line.match(/^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.*)\\s*$/);\n    if (m) {\n      const key = m[1];\n      let value = m[2].trim();\n      if ((value.startsWith('\"') && value.endsWith('\"')) || (value.startsWith(\"'\") && value.endsWith(\"'\"))) {\n        value = value.slice(1, -1);\n      }\n      if (process.env[key] === undefined) {\n        process.env[key] = value;\n      }\n    }\n  }\n} catch (err) {\n  if (err instanceof Error && 'code' in err && err.code === 'ENOENT') {\n    console.warn(\"[LOOP-WORKER] .env file not found, relying on inherited environment.\");\n  } else {\n    console.error(\"[LOOP-WORKER] Failed to load or parse .env file:\", err instanceof Error ? err.stack : String(err));\n  }\n}\n```",
+  "fetchedAt": "2026-12-02T07:45:20.811268+00:00",
+  "runId": "46835225605"
+}

@@ -1,0 +1,8 @@
+{
+  "id": "auto-9cced658323df2ff",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Improved diagnostic logging in `runHealthSnapshot` by explicitly logging error stack traces when available.\n- Streamlined exception handling to ensure consistent warning severity for snapshot capture issues.\n\n```typescript\nconst runHealthSnapshot = async (why: string) => {\n    if (!loop || !healthMetrics) {\n        console.error(\"[LOOP-WORKER] Cannot run health snapshot: 'loop' or 'healthMetrics' dependency is missing.\");\n        return;\n    }\n    try {\n      const cycleNumber = loop.getStats().cyclesCompleted;\n      const snapshot = await healthMetrics.captureAndPersistHealthSnapshot(\n        cycleNumber,\n        { mode: \"async\" }\n      );\n      if (!snapshot.ok) {\n        console.warn(\n          `[LOOP-WORKER] health snapshot (${why}) captured with errors:`,\n          snapshot.error ?? \"unknown\"\n        );\n      }\n    } catch (err) {\n      // Best-effort by contract \u2014 a failed snapshot never kills the worker.\n      console.error(\n        `[LOOP-WORKER] health snapshot failed for reason \"${why}\". Monitor continues. Error:`,\n        err instanceof Error ? err.stack ?? err.message : err\n      );\n    }\n  };\n```",
+  "fetchedAt": "2026-12-02T07:45:33.563251+00:00",
+  "runId": "46835225605"
+}
