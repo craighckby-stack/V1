@@ -113,9 +113,8 @@ const SCROLL_CONTAINER_STYLE: React.CSSProperties = {
  * as "no sort key" and leave the line in its original position.
  */
 function parseTs(ts: string | undefined | null): number {
-  if (!ts) return NaN;
-  const s = String(ts).trim();
-  if (s.length === 0) return NaN;
+  if (typeof ts !== 'string' || ts.trim().length === 0) return NaN;
+  const s = ts.trim();
 
   const now = new Date();
   const year = now.getUTCFullYear();
@@ -242,6 +241,14 @@ export function orderLogRuns(lines: ConsoleLine[]): ConsoleLine[] {
   
   return result;
 }
+
+/**
+ * Returns the count of lines after ordering.
+ */
+export function getLineCount(lines: ConsoleLine[]): number {
+    return orderLogRuns(lines).length;
+}
+
 
 export function ConsoleStream({ lines, logRef, onScroll }: ConsoleStreamProps) {
   // Order runs of log lines by event time (oldest→newest) so the two
