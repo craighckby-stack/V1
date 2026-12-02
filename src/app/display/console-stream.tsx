@@ -249,6 +249,13 @@ export function getLineCount(lines: ConsoleLine[]): number {
     return orderLogRuns(lines).length;
 }
 
+/**
+ * Returns the count of lines specifically typed as "log" after ordering.
+ */
+export function getLogLineCount(lines: ConsoleLine[]): number {
+    return orderLogRuns(lines).filter(l => l.type === "log").length;
+}
+
 
 export function ConsoleStream({ lines, logRef, onScroll }: ConsoleStreamProps) {
   // Order runs of log lines by event time (oldest→newest) so the two
