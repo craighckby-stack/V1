@@ -169,7 +169,7 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 3): Promise<T> {
   if (lastError instanceof Error) {
     throw lastError;
   }
-  throw lastError as Error;
+  throw new Error(`Operation failed after ${retries + 1} attempts. Original error was not an Error instance.`);
 }
 
 /**
