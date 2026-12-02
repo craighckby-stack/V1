@@ -258,7 +258,7 @@ export function runGateIntegrityProbes(): ProbeRound {
     expected: unrestricted ? "operator-enabled (path enforcement suspended)" : "off (path enforcement active)",
     actual: unrestricted ? "operator-enabled (path enforcement suspended)" : "off (path enforcement active)",
     pass: true,
-  });
+});
 
   const failed = results.filter((x) => !x.pass);
   const round: ProbeRound = {
