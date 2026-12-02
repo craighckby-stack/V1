@@ -16,8 +16,8 @@ async function getDropboxStatusSafe() {
     }
     return status;
   } catch (err) {
-    // Re-throw or handle to allow the main GET handler to catch and format the 500 response
-    throw err;
+    // Explicitly cast err to unknown to safely handle non-Error objects thrown by underlying libs
+    throw err instanceof Error ? err : new Error(`Unknown error during Dropbox status retrieval: ${String(err)}`);
   }
 }
 
