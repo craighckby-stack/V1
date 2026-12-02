@@ -43,8 +43,6 @@ export interface ConsoleLine {
   text: string;
   ts?: string;
   logType?: "info" | "success" | "warn" | "error";
-  /** Helper to check if the timestamp string is parsable into a valid epoch. */
-  hasValidTimestamp?: () => boolean;
 }
 
 interface ConsoleStreamProps {
@@ -62,7 +60,7 @@ interface ConsoleStreamProps {
 // The loop can change these; page.tsx has its own copies for the control
 // surface (they're intentionally decoupled so the display layer can
 // evolve independently).
-const COLOR_MAP: Record<NonNullable<ConsoleLine["logType"]>, string> = {
+const COLOR_MAP: Record<"info" | "success" | "warn" | "error", string> = {
   info: "#e0e0e0",
   success: "#e0e0e0",
   warn: "#e0e0e0",
