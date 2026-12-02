@@ -430,58 +430,52 @@ export function nextTargetBranchNumber(branches: string[]): number {
 type DiffOp = { op: " " | "-" | "+"; text: string };
 
 function lcsDiff(a: string[], b: string[]): DiffOp[] {
-  // Handle empty input arrays to avoid incorrect diff output
   if (a.length === 0 && b.length === 0) return [];
   if (a.length === 0) return b.map((t) => ({ op: "+" as const, text: t }));
   if (b.length === 0) return a.map((t) => ({ op: "-" as const, text: t }));
 
-  // Check if the required DP table size (M+1)*(N+1) exceeds a safe allocation limit (e.g., 10M elements for Int32Array).
   const m = a.length;
   const n = b.length;
-  const MAX_DP_TABLE_SIZE = 10_000_000;
-  if ((m + 1) * (n + 1) > MAX_DP_TABLE_SIZE) {
-    return [
-      ...a.map((t) => ({ op: "-" as const, text: t })),
-      ...b.map((t) => ({ op: "+" as const, text: t })),
-    ];
-  }
   
-  // dp[i][j] = LCS length of a[i..], b[j..]
+  // dp[i][j] = LCS length of a[0..i-1] and b[0..j-1]
+  // We use (m+1) x (n+1) size for 1-based indexing convenience in DP logic
   const dp = new Int32Array((m + 1) * (n + 1));
   
-  for (let i = m - 1; i >= 0; i--) {
-    for (let j = n - 1; j >= 0; j--) {
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
       const idx = i * (n + 1) + j;
-      const idx_diag = (i + 1) * (n + 1) + j + 1;
-      const idx_down = (i + 1) * (n + 1) + j;
-      const idx_right = i * (n + 1) + j + 1;
-      
-      dp[idx] =
-        a[i] === b[j]
-          ? dp[idx_diag] + 1
-          : Math.max(dp[idx_down], dp[idx_right]);
+      if (a[i - 1] === b[j - 1]) {
+        dp[idx] = dp[(i - 1) * (n + 1) + (j - 1)] + 1;
+      } else {
+        const idx_down = i * (n + 1) + (j - 1);
+        const idx_right = (i - 1) * (n + 1) + j;
+        dp[idx] = Math.max(dp[idx_down], dp[idx_right]);
+      }
     }
   }
   
   const ops: DiffOp[] = [];
-  let i = 0;
-  let j = 0;
-  while (i < m && j < n) {
-    if (a[i] === b[j]) {
-      ops.push({ op: " ", text: a[i] });
-      i++;
-      j++;
-    } else if (dp[(i + 1) * (n + 1) + j] >= dp[i * (n + 1) + j + 1]) {
-      ops.push({ op: "-", text: a[i] });
-      i++;
-    } else {
-      ops.push({ op: "+", text: b[j] });
-      j++;
+  let i = m;
+  let j = n;
+  
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && a[i - 1] === b[j - 1]) {
+      ops.push({ op: " ", text: a[i - 1] });
+      i--;
+      j--;
+    } else if (j > 0 && (i === 0 || dp[i * (n + 1) + (j - 1)] >= dp[(i - 1) * (n + 1) + j])) {
+      // Move left (insertion into a, or deletion from b perspective)
+      ops.push({ op: "+" as const, text: b[j - 1] });
+      j--;
+    } else if (i > 0 && (j === 0 || dp[i * (n + 1) + (j - 1)] < dp[(i - 1) * (n + 1) + j])) {
+      // Move up (deletion from a, or insertion into b perspective)
+      ops.push({ op: "-" as const, text: a[i - 1] });
+      i--;
     }
   }
-  while (i < m) ops.push({ op: "-", text: a[i++] });
-  while (j < n) ops.push({ op: "+", text: b[j++] });
-  return ops;
+  
+  // The traceback builds the diff in reverse order
+  return ops.reverse();
 }
 
 const CONTEXT = 3;

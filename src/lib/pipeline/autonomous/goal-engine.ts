@@ -260,10 +260,18 @@ export async function renderGoalsTopicLine(): Promise<string> {
     blockCache = { ...rendered, at: Date.now() };
     return rendered.topicLine;
   } catch (error) {
-    if (typeof error === 'object' && error !== null && 'message' in error) {
-      return `Error rendering goals topic line: ${String(error.message)}. Falling back to seed goals.`;
-    }
-    return `Unknown error rendering goals topic line. Falling back to seed goals.`;
+    // Audit 2026-12-02: this catch used to return the error text itself
+    // ("Error rendering goals topic line: ... Falling back to seed
+    // goals.") — the claim in the string was FALSE and the error message
+    // was injected verbatim into the debate tribunal's topic on every
+    // gate call while the DB was down (and wasn't one-lined, so a
+    // multi-line error could break the prompt's line framing). Real
+    // fallback now: the seed topic line, same contract as the bullets.
+    console.warn(
+      "[goal-engine] renderGoalsTopicLine failed — falling back to seed topic line:",
+      error instanceof Error ? error.message : String(error)
+    );
+    return OPERATOR_SEED_GOALS.map((g) => g.text).join("; ");
   }
 }
 
@@ -281,6 +289,11 @@ export interface GoalReviewEvidence {
   /** Cumulative totals, for scale. */
   totalEnhanced: number;
   totalReverted: number;
+  /** Operator directive (audit 2026-12-02): when the operator answers
+   *  a goal-review question with "try a different approach", their note
+   *  is passed here and injected into the review prompt so the next
+   *  review weighs HUMAN direction, not just the cycle evidence. */
+  operatorDirective?: string;
 }
 
 export interface GoalReviewOutcome {
@@ -295,6 +308,17 @@ export interface GoalReviewOutcome {
 
 let lastReviewCycle = 0;
 let reviewPending = false;
+
+/** Operator-forced review request (audit 2026-12-02): the loop calls
+ *  this when the operator answers a question with "try a different
+ *  approach" — it schedules a full goal review on the NEXT cycle,
+ *  regardless of the 30-cycle interval, so the operator's answer is
+ *  acted on rather than archived. One-way ratchet: a pending review
+ *  can't be un-requested from here (callers pass a reason for the log). */
+export function requestGoalReview(reason: string): void {
+  reviewPending = true;
+  console.warn(`[goal-engine] goal review requested (next cycle): ${reason}`);
+}
 
 const REVIEW_SYSTEM = `You are the Goal Reviewer inside an autonomous self-improvement loop for a live Next.js + TypeScript codebase (a dashboard polling many APIs on timers, a background loop worker, a WebSocket state stream).
 
@@ -470,7 +494,7 @@ export async function reviewGoalsNow(
 Current active goals:
 ${goalsBlock}
 
-This cycle's outcome: ${evidence.enhancedThisCycle}/${evidence.filesThisCycle} files enhanced, ${evidence.deferredThisCycle} deferred${evidence.topReasons.length > 0 ? `\nOutcome reasons: ${evidence.topReasons.join("; ").slice(0, 400)}` : ""}
+This cycle's outcome: ${evidence.enhancedThisCycle}/${evidence.filesThisCycle} files enhanced, ${evidence.deferredThisCycle} deferred${evidence.topReasons.length > 0 ? `\nOutcome reasons: ${evidence.topReasons.join("; ").slice(0, 400)}` : ""}${evidence.operatorDirective ? `\n\nOPERATOR DIRECTIVE (the human operator explicitly asked for this — weigh it above the cycle evidence): ${evidence.operatorDirective.slice(0, 400)}` : ""}
 
 Most recent mutation attempts (newest first):
 ${corpus}
@@ -494,9 +518,17 @@ Review the goals against this evidence. Respond as strict JSON per your instruct
     return { ran: false, error: "goal review returned unparseable JSON (no change applied)" };
   }
 
-  // The review RAN — only now commit the cadence stamp and clear pending.
-  lastReviewCycle = evidence.cycle;
-  reviewPending = false;
+  // NOTE (audit 2026-12-02): the cadence stamp used to be committed HERE
+  // — after parse success but BEFORE the apply-phase DB writes below. A
+  // throw inside those writes (db.loopGoal.update/create) left the review
+  // stamped as "done" with reviewPending=false → no retry for 30 cycles
+  // and a possibly half-applied review (retire landed, mint never ran).
+  // The stamp now commits only after the apply phase completes (see the
+  // end of this function); an apply-phase throw exits before the stamp,
+  // reviewPending stays true, and the next cycle retries the review.
+  // Re-applying is safe: the retire re-resolves against ACTIVE goals
+  // (a landed retire no longer matches → skipped) and the mint dedups
+  // on the unique text constraint.
 
   const commentary = sanitizeText(parsed.commentary, 400);
   const skipped: string[] = [];
@@ -589,5 +621,10 @@ Review the goals against this evidence. Respond as strict JSON per your instruct
   for (const s of skipped) {
     log?.(`🎯 review clamp: ${s}`, "info");
   }
+  // The review RAN and the apply phase COMPLETED — only now commit the
+  // cadence stamp and clear pending (moved here from post-parse; see
+  // the audit note above the apply phase).
+  lastReviewCycle = evidence.cycle;
+  reviewPending = false;
   return outcome;
 }
