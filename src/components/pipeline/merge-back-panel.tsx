@@ -243,7 +243,7 @@ export function MergeBackPanel({ open, onClose }: Props) {
         }
       }
     } catch (e) {
-      // Ensure error message is always a string and provides context, avoiding access to non-existent 'error' property on ExecResult
+      // Ensure error message is always a string and provides context
       const errorMessage = e instanceof Error ? e.message : `An unknown error occurred during merge execution for branch ${selected}.`;
       setError(errorMessage);
     } finally {
