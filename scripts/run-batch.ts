@@ -73,15 +73,20 @@ const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 
 // ── ENV: load .env if present (local runs; Actions uses secrets → env) ─
 try {
-  const envSrc = readFileSync(join(PROJECT_ROOT, ".env"), "utf-8");
+  const envPath = join(PROJECT_ROOT, ".env");
+  const envSrc = readFileSync(envPath, "utf-8");
   for (const line of envSrc.split("\n")) {
     const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
     if (m && process.env[m[1]] === undefined) {
       process.env[m[1]] = m[2].trim().replace(/^["']|["']$/g, "");
     }
   }
-} catch {
-  /* no .env — rely on inherited environment (GitHub Actions secrets) */
+} catch (error) {
+  if ((error as NodeJS.ErrnoException)?.code === 'ENOENT') {
+    console.warn(`No .env file found at ${join(PROJECT_ROOT, ".env")} — relying on inherited environment`);
+  } else {
+    console.error(`Failed to read .env file: ${error instanceof Error ? error.message : String(error)}`);
+  }
 }
 
 // The oracle scheduler is timer+DB work that belongs to a long-lived
