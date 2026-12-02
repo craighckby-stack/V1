@@ -163,8 +163,21 @@ export function emitOracleEvent(
           signal: controller.signal,
         }
       )
-      .then(() => {
+      .then((res) => {
         clearTimeout(timeoutId);
+        // Audit 2026-12-02: the .then ignored res.ok — with a WRONG token
+        // every event resolved with a 401 and was dropped with zero
+        // logging (the UI oracle stream went silently dead; the one-shot
+        // warn below only covered the UNSET token case). Non-OK responses
+        // now log — rate-limited to once per process so a persistently
+        // broken bridge can't flood the worker log.
+        if (!res.ok && !bridgeDropWarnedOnce) {
+          bridgeDropWarnedOnce = true;
+          console.warn(
+            `[oracle-events] worker→server event bridge is DROPPING events: ingest responded HTTP ${res.status} ` +
+            `(source: ${source}, type: ${type}). Check LOOP_WORKER_TOKEN on both server and worker — a mismatch fails closed at the ingest route.`
+          );
+        }
       })
       .catch((error) => {
         // Log the error for debugging but don't block the main flow
@@ -182,6 +195,10 @@ export function emitOracleEvent(
  *  rather than on every emitted event (the bridge is hot on every oracle
  *  event; a per-event warning would be its own noise flood). */
 let bridgeTokenWarnedOnce = false;
+
+/** One-shot guard for the non-OK-response warning (wrong token, server
+ *  down-with-500, etc.). Same noise-flood rationale as above. */
+let bridgeDropWarnedOnce = false;
 
 /** Read events, optionally only those after a given sequence number.
  *  Returns the events and the current high-water sequence — the caller

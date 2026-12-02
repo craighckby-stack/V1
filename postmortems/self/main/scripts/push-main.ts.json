@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/push-main.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: scripts/push-main.ts(37,31): error TS2339: Property 'stderr' does not exist on type 'Error'.; scripts/push-main.ts(37,44): error TS2339: Property 'stderr' does not exist on type 'Error'.; scripts/push-main.ts(37,68): error TS2339: Property 'stdout' does not exist on type 'Error'.",
@@ -12,8 +12,8 @@
   "parentHash": "3229b4276486c12d12a35aa47ddcf7b04511f5bf8341b7017ee34875c5996997",
   "hash": "ac4433f161cbf9d1d1e8d71f52c19636d41b470d5f8ded12fba938216736fda8",
   "lastAttemptAt": "2026-12-02T10:38:47.319Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T12:25:47.790Z",
   "createdAt": "2026-11-26T06:45:07.601Z",
-  "updatedAt": "2026-12-02T10:38:47.319Z",
+  "updatedAt": "2026-12-02T12:25:47.790Z",
   "schema": 2
 }

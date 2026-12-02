@@ -35,7 +35,7 @@ import { runChildAsync } from "../core/async-spawn";
 // substrate — a torn write (process dies mid-writeFileSync) leaves an
 // unbootable schema that the restore path can't cover (restore only
 // handles CAUGHT failures). tmp+rename makes the swap invisible.
-import { readFileSync, writeFileSync } from "fs";
+import { readFileSync } from "fs";
 import { atomicWriteFileSync } from "../core/atomic-file";
 import { PROJECT_ROOT } from "../core/paths";
 import { sha16 } from "../core/hash";
@@ -244,7 +244,10 @@ export async function applySchemaMutation(proposed: string): Promise<{ ok: boole
     const concurrentEdit = diskNow.length > 0 && diskNow !== proposed;
     if (!concurrentEdit) {
       try {
-        writeFileSync(SCHEMA_PATH, original, "utf-8");
+        // Atomic (audit 2026-12-02): the restore has the same torn-write
+        // exposure as the proposal write — a half-restored schema is
+        // worse than the failed proposal it's undoing.
+        atomicWriteFileSync(SCHEMA_PATH, original);
       } catch {
         /* original file restore is the critical part; push below is best-effort */
       }

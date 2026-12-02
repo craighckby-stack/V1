@@ -125,6 +125,7 @@ import {
   pruneCodebaseHealth,
   pruneOperatorQuestions,
   reapStaleSelfTasks,
+  pruneAutonomousCycles,
 } from "./retention";
 // ── Compounding-intelligence v2 (D1-D8). The integrity-chain modules
 // (lapse-detector, meta-params, meta-tuner, mutation-corpus,
