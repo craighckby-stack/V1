@@ -448,20 +448,21 @@ export function planSectionMutation(
   // Outline: cap the entries, but ALWAYS include the target (marked) —
   // even when the cap would cut it — so the LLM sees where its section
   // lives relative to the file's other symbols.
+  const isTarget = (entry: OutlineEntry) =>
+    entry.text.includes(`${section.name} (`) ||
+    (section.kind === "class" && entry.text.endsWith(`${section.name} (${section.bytes}b)`));
+
+  const targetEntry = outlineEntries.find(isTarget);
+  const nonTargetEntries = outlineEntries.filter(entry => !isTarget(entry));
+
   const shown: string[] = [];
-  let shownCount = 0;
-  for (const entry of outlineEntries) {
-    const isTarget =
-      entry.text.includes(`${section.name} (`) ||
-      (section.kind === "class" && entry.text.endsWith(`${section.name} (${section.bytes}b)`));
-    if (isTarget) {
-      shown.push(`L${entry.line} ${entry.text}  ← TARGET (mutate ONLY this)`);
-      continue;
-    }
-    if (shownCount >= MAX_OUTLINE_ENTRIES) continue;
-    shown.push(`L${entry.line} ${entry.text}`);
-    shownCount++;
+  if (targetEntry) {
+    shown.push(`L${targetEntry.line} ${targetEntry.text}  ← TARGET (mutate ONLY this)`);
   }
+
+  const entriesToShow = nonTargetEntries.slice(0, MAX_OUTLINE_ENTRIES);
+  shown.push(...entriesToShow.map(entry => `L${entry.line} ${entry.text}`));
+
   const omitted = outlineEntries.length - shown.length;
   if (omitted > 0) shown.push(`(+${omitted} more outline entries omitted — file is large)`);
   const outline = shown.join("\n");
