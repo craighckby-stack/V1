@@ -42,7 +42,6 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    // Explicitly check for true to avoid truthiness pitfalls if input is non-boolean but truthy
     dryRun = body?.dryRun === true;
     landOnMain = body?.landOnMain === true;
   } catch (error) {
