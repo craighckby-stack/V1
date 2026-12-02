@@ -55,6 +55,7 @@ export function OracleTaskFeedPanel() {
 
   const fetchTasks = useCallback(async (isInitialLoad: boolean = false) => {
     const _now = Date.now();
+    // Only throttle subsequent polls, not the initial load
     if (!isInitialLoad && _now - _lastFetchTimeRef.current < 1000) {
       return;
     }
@@ -80,7 +81,7 @@ export function OracleTaskFeedPanel() {
       const data = await response.json();
       
       // Validate API response structure
-      if (!data || typeof data !== 'object' || !Array.isArray((data as { tasks?: unknown }).tasks)) {
+      if (typeof data !== 'object' || data === null || !Array.isArray((data as { tasks?: unknown }).tasks)) {
         throw new Error("API response validation failed: Expected an object containing a 'tasks' array.");
       }
       
@@ -106,7 +107,8 @@ export function OracleTaskFeedPanel() {
       setTasks(oracleTasks);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Unknown error during task fetch.";
-      setError(`Last refresh failed for /api/self-enhance/tasks: ${msg}. Showing cached data.`);
+      // Provide actionable error context
+      setError(`Failed to refresh tasks from /api/self-enhance/tasks: ${msg}. Displaying cached data.`);
     } finally {
       isRefreshingRef.current = false;
       setIsRefreshing(false);
