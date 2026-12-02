@@ -160,7 +160,7 @@ export function SelfModelPanel({ open, onClose }: Props) {
         }
         const data = (await res.json()) as SelfModelStatus;
         // Optimization: Skip state update if data hasn't changed (assuming status comparison is cheap/sufficient)
-        if (active && JSON.stringify(data) !== JSON.stringify(status)) {
+        if (active && status !== data && JSON.stringify(data) !== JSON.stringify(status)) {
           setStatus(data);
           setError(null);
         }

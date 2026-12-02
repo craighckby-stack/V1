@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/auto-runner.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/components/pipeline/auto-runner.tsx(234,34): error TS2339: Property 'error' does not exist on type 'PickResponse'.",
@@ -12,8 +12,8 @@
   "parentHash": "08ef1ed73b1e21f9efcf5864be766f7941fa9ce77b636df2411c1953a626569e",
   "hash": "1ddef6343437c0ef4e5caacdf1214332ac5ed6330e8b9795029e60c5e7fe3297",
   "lastAttemptAt": "2026-12-02T13:01:38.627Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T14:57:06.432Z",
   "createdAt": "2026-11-26T06:45:07.481Z",
-  "updatedAt": "2026-12-02T13:01:38.627Z",
+  "updatedAt": "2026-12-02T14:57:06.432Z",
   "schema": 2
 }
