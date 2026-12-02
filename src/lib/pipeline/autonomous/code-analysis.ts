@@ -256,28 +256,10 @@ export function detectTruncation(
     diagnostics = [];
   }
 
-  if (diagnostics.length > 0) {
-    const len = code.length;
-    const eofAdjacent = diagnostics.some((d) => {
-      const msg = ts.flattenDiagnosticMessageText(d.messageText, "\n");
-      if (/unterminated/i.test(msg)) return true;
-      
-      const start = d.start ?? 0;
-      const length = d.length ?? 0;
-      
-      const end = start + length;
-      const distanceFromEof = len - end;
-      
-      // Ensure start/length are non-negative and distance is calculated correctly
-      return distanceFromEof >= 0 && distanceFromEof <= TRUNCATION_EOF_WINDOW;
-    });
-    if (eofAdjacent) {
-      const first = diagnostics[0];
-      const msg = ts.flattenDiagnosticMessageText(first.messageText, "\n");
-      return { truncated: true, reason: `parse error at end of output: ${msg.slice(0, 120)}` };
-    }
-    // Errors exist but are NOT EOF-adjacent → ordinary broken code, not
-    // truncation. Fall through to the length check, then report clean.
+  const eofAdjacentDiagnostic = findEofAdjacentDiagnostic(diagnostics, code.length);
+  if (eofAdjacentDiagnostic) {
+    const msg = ts.flattenDiagnosticMessageText(eofAdjacentDiagnostic.messageText, "\n");
+    return { truncated: true, reason: `parse error at end of output: ${msg.slice(0, 120)}` };
   }
 
   // Length heuristic (kept from the original implementation): drastically
@@ -293,4 +275,23 @@ export function detectTruncation(
   }
 
   return { truncated: false };
+}
+
+function findEofAdjacentDiagnostic(
+  diagnostics: ts.Diagnostic[],
+  codeLength: number
+): ts.Diagnostic | undefined {
+  return diagnostics.find((d) => {
+    const msg = ts.flattenDiagnosticMessageText(d.messageText, "\n");
+    if (/unterminated/i.test(msg)) return true;
+    
+    const start = d.start ?? 0;
+    const length = d.length ?? 0;
+    
+    const end = start + length;
+    const distanceFromEof = codeLength - end;
+    
+    // Ensure start/length are non-negative and distance is calculated correctly
+    return distanceFromEof >= 0 && distanceFromEof <= TRUNCATION_EOF_WINDOW;
+  });
 }
