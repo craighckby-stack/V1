@@ -73,15 +73,29 @@ export function ManualPipelineRunner({
   const [pushError, setPushError] = useState<string | null>(null);
 
   async function validateToken() {
+    if (!form || !form.token) {
+        toast({
+            title: "Validation Error",
+            description: "Token input is missing or incomplete.",
+            variant: "destructive",
+        });
+        return;
+    }
     setValidatingToken(true);
     try {
       const res = await fetch("/api/github/validate-token", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: form.token || undefined }),
+        body: JSON.stringify({ token: form.token }),
       });
+
+      if (!res.ok) {
+        const errorBody = await res.text();
+        throw new Error(`API validation failed with status ${res.status}: ${errorBody.substring(0, 100)}`);
+      }
+
       const data = await res.json();
-      if (res.ok && data.valid) {
+      if (data.valid) {
         setGithubUser({ username: data.username, avatarUrl: data.avatarUrl, name: data.name });
         toast({
           title: "Token valid",
@@ -91,12 +105,12 @@ export function ManualPipelineRunner({
         setGithubUser(null);
         toast({
           title: "Token invalid",
-          description: data?.error ?? "Validation failed",
+          description: data?.error ?? "Validation failed: Token rejected by service.",
           variant: "destructive",
         });
       }
     } catch (e) {
-      toast({ title: "Validate failed", description: (e as Error).message, variant: "destructive" });
+      toast({ title: "Token Validation Failed", description: (e as Error).message, variant: "destructive" });
     } finally {
       setValidatingToken(false);
     }
