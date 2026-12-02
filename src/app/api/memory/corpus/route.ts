@@ -7,15 +7,6 @@ export const runtime = "nodejs";
 const MAX_MATCHED_TERMS = 5;
 const MAX_SAMPLE_HITS = 3;
 
-/**
- * Demo keyword used when the caller supplies none. The `memory` console
- * command fetches this route bare (no keyword) and renders the sample
- * prior-art search — the demo term must produce a meaningful sample against
- * whatever era the corpus is in (agent-loop engine roles are the archive's
- * dominant vocabulary). (Regression note, operator 2026-11-27: a loop
- * self-enhancement made `keyword` REQUIRED, which 400'd the bare console
- * fetch and broke the `memory` command — the parameter is optional again.)
- */
 const DEFAULT_DEMO_KEYWORD = "orchestrator agent loop";
 
 /**
