@@ -69,7 +69,7 @@ export function PostmortemPanel() {
       
       setPostmortems(data.postmortems);
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred during fetch.";
       console.error("Error refreshing postmortems:", errorMessage);
       toast({
         title: "Error",
@@ -82,7 +82,7 @@ export function PostmortemPanel() {
   }, [toast]);
 
   async function dismiss(id: string | undefined, filePath: string | undefined) {
-    if (!id || typeof id !== 'string' || id.length === 0) {
+    if (typeof id !== 'string' || id.length === 0) {
       toast({
         title: "Validation Error",
         description: "Postmortem ID is missing or invalid, cannot dismiss.",
@@ -90,7 +90,7 @@ export function PostmortemPanel() {
       });
       return;
     }
-    if (!filePath || typeof filePath !== 'string' || filePath.length === 0) {
+    if (typeof filePath !== 'string' || filePath.length === 0) {
       toast({
         title: "Validation Error",
         description: "File path is missing or invalid, cannot dismiss.",
