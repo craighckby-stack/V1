@@ -195,14 +195,20 @@ function cmdRestore(): number {
   for (const source of candidates) {
     // Only attempt copy if the source is known to be valid or if it's the only option left
     if (existsSync(source) && integrityOk(source)) {
-        copyFileSync(source, LIVE_DB);
-        if (integrityOk(LIVE_DB)) {
-          console.log(`[db-tier] RESTORED ${LIVE_DB} from ${source} (integrity_check passed)`);
-          console.log(`[db-tier] restored state: ${fileStamp(LIVE_DB)} | ${rowCounts(LIVE_DB)}`);
-          return 0;
+        try {
+            copyFileSync(source, LIVE_DB);
+            if (integrityOk(LIVE_DB)) {
+              console.log(`[db-tier] RESTORED ${LIVE_DB} from ${source} (integrity_check passed)`);
+              console.log(`[db-tier] restored state: ${fileStamp(LIVE_DB)} | ${rowCounts(LIVE_DB)}`);
+              return 0;
+            }
+            // If copy succeeded but integrity failed immediately after, unlink and try next
+            unlinkSync(LIVE_DB);
+        } catch (e) {
+            // Handle copy failure (e.g., permissions, disk full)
+            console.error(`[db-tier] Failed to copy ${source} to ${LIVE_DB}: ${e}`);
+            if (existsSync(LIVE_DB)) unlinkSync(LIVE_DB); // Clean up partial write
         }
-        // If copy succeeded but integrity failed immediately after, unlink and try next
-        unlinkSync(LIVE_DB);
     } else if (existsSync(source) && !integrityOk(source)) {
         console.error(
           `[db-tier] candidate ${source} failed integrity_check — trying next generation`
