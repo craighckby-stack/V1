@@ -87,6 +87,12 @@ function isTouchStateValid(parsed: unknown): boolean {
   );
 }
 
+/** Validates if a string is a valid ISO 8601 timestamp that can be parsed by Date.parse. */
+function isTouchStateAtISOString(at: string): boolean {
+  const timestamp = Date.parse(at);
+  return !isNaN(timestamp);
+}
+
 /** Record an operator touch. `by` should match the caller's gesture
  *  ("operator-start" | "operator-stop" | "config-patch"). Never throws —
  *  a persistence failure must not fail a start/stop that already
@@ -156,9 +162,8 @@ export function readOperatorTouch(): OperatorTouchState | null {
     const state = parsed as OperatorTouchState;
 
     // Validate timestamp format before returning
-    const timestamp = Date.parse(state.at);
-    if (isNaN(timestamp)) {
-      console.error(`Invalid timestamp in operator touch file at ${OPERATOR_TOUCH_FILE}: '${state.at}' is not a valid ISO date`);
+    if (!isTouchStateAtISOString(state.at)) {
+      console.error(`Invalid timestamp format in operator touch file at ${OPERATOR_TOUCH_FILE}: '${state.at}' is not a valid ISO date string`);
       return null;
     }
 
@@ -195,7 +200,7 @@ export function isDeadMansTripped(
   const state = readOperatorTouch();
   if (!state) return true; // never touched, unreadable, or malformed → tripped
 
-  // Since readOperatorTouch validated the timestamp, we can use it directly
+  // Since readOperatorTouch validated the timestamp format, we can use Date.parse safely.
   const lastTouchTime = Date.parse(state.at);
 
   // If readOperatorTouch returned a state, lastTouchTime should not be NaN due to internal validation.
