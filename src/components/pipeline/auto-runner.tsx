@@ -95,13 +95,20 @@ interface FinishResponse {
 }
 
 function PhaseIcon({ status, icon: Icon }: { status: PhaseStatus; icon: typeof Crosshair }) {
-  if (status === "running") return <Loader2 className="h-3.5 w-3.5 animate-spin text-cyan-300" />;
-  if (status === "done") return <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />;
-  if (status === "failed") return <XCircle className="h-3.5 w-3.5 text-rose-400" />;
-  if (status === "skipped") return <MinusCircle className="h-3.5 w-3.5 text-slate-500" />;
-  // Pending: show the phase's own icon (Crosshair/Cpu/GitBranch/History)
-  // so each row has visual identity before it starts running.
-  return <Icon className="h-3.5 w-3.5 text-slate-600" />;
+  switch (status) {
+    case "running":
+      return <Loader2 className="h-3.5 w-3.5 animate-spin text-cyan-300" />;
+    case "done":
+      return <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />;
+    case "failed":
+      return <XCircle className="h-3.5 w-3.5 text-rose-400" />;
+    case "skipped":
+      return <MinusCircle className="h-3.5 w-3.5 text-slate-500" />;
+    default:
+      // Pending: show the phase's own icon (Crosshair/Cpu/GitBranch/History)
+      // so each row has visual identity before it starts running.
+      return <Icon className="h-3.5 w-3.5 text-slate-600" />;
+  }
 }
 
 export function AutoPipelineRunner({
