@@ -36,22 +36,14 @@ export async function POST(req: Request) {
     );
   }
 
-  // Additional validation for empty string code
-  if (body.code.trim() === "") {
-    return NextResponse.json(
-      { error: "code cannot be an empty string." },
-      { status: 400 }
-    );
-  }
-
   try {
     const result = sanitizeAndGovern(body.code);
     
-    // Construct response directly, ensuring violations is an array as required by the output structure
+    // Construct response directly
     return NextResponse.json({
       clean: result.clean,
       sanitizedCode: result.sanitizedCode,
-      violations: Array.from(result.violations || []), // Guard against null/undefined violations
+      violations: result.violations,
       errorClass: result.errorClass,
       highEntropyTokensFound: result.highEntropyTokensFound,
     });
