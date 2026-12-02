@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/gemini-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The architecture change (cleaner try/catch) is minor and beneficial, but the security finding regarding the direct transmission of a user-provided API key is critical. Security takes precedence over design clarity. The key must never be sent from the client to the backend for configuration unless the backend is explicitly designed to handle and secure it, and even then, client-side transmission of secrets is a major anti-pattern. This requires a fundamental architectural fix (e.g., using a backend proxy/service account) before the code can be approved. The current refactor does not address this.",
@@ -12,8 +12,8 @@
   "parentHash": "a4c1b338b82635943a0a243f2b18cb3d8524163b87d7c5fe8f5a11c8ac163986",
   "hash": "73490a96e30562735b228237af6d4fe3037b8ce89fb8982d0580411339554953",
   "lastAttemptAt": "2026-12-02T04:42:45.852Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T12:59:22.375Z",
   "createdAt": "2026-11-26T06:45:07.498Z",
-  "updatedAt": "2026-12-02T04:42:45.852Z",
+  "updatedAt": "2026-12-02T12:59:22.375Z",
   "schema": 2
 }

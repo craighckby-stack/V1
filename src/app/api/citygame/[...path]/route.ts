@@ -27,10 +27,10 @@ async function proxy(
     const ct = req.headers.get("content-type");
     if (ct) headers.set("content-type", ct);
 
-    const body =
-      req.method === "GET" || req.method === "HEAD"
-        ? undefined
-        : await req.text();
+    let body: string | undefined = undefined;
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      body = await req.text();
+    }
 
     const upstream = await fetch(targetUrl, {
       method: req.method,
