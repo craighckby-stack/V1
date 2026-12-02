@@ -411,7 +411,7 @@ async function fetchVitals(): Promise<Vitals> {
 function Scramble({ text, start, ms, className }: { text: string; start: boolean; ms: number; className?: string }) {
   const [out, setOut] = useState(text);
   useEffect(() => {
-    if (!start) return;
+    if (!start || ms <= 0) return;
     const total = text.length;
     const t0 = performance.now();
     let raf = 0;
@@ -428,7 +428,7 @@ function Scramble({ text, start, ms, className }: { text: string; start: boolean
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [start, text, ms]);
+  }, [start, text, ms, GLYPHS]);
   return <span className={className}>{out}</span>;
 }
 
