@@ -30,26 +30,24 @@ export function computeGitHubCooldown(input: GitHubRateInput): CooldownDecision 
   }
   const now = input.nowMs ?? Date.now();
 
+  const resetHeaderValue = input.resetHeader?.trim();
+  const retryAfterHeaderValue = input.retryAfterHeader?.trim();
+
+  const isResetHeaderValid = resetHeaderValue && resetHeaderValue !== '';
+  const resetEpochSec = isResetHeaderValid ? Number(resetHeaderValue) : NaN;
+  const retryAfterSec = retryAfterHeaderValue && retryAfterHeaderValue !== '' ? Number(retryAfterHeaderValue) : NaN;
+
   const isRateLimitExhausted =
-    input.resetHeader && input.resetHeader.trim() !== ''
-      ? Number(input.resetHeader) > 0
-      : false;
+    isResetHeaderValid && !Number.isNaN(resetEpochSec) && resetEpochSec > 0;
 
   const remaining =
     input.remainingHeader && input.remainingHeader.trim() !== ''
-      ? Number(input.remainingHeader)
-      : NaN; // Use NaN instead of null for numeric checks later
-
-  const resetEpochSec =
-    input.resetHeader && input.resetHeader.trim() !== '' ? Number(input.resetHeader) : NaN;
-
-  const retryAfterSec =
-    input.retryAfterHeader && input.retryAfterHeader.trim() !== ''
-      ? Number(input.retryAfterHeader)
+      ? Number(input.remainingHeader.trim())
       : NaN;
 
   let waitMsFromReset = NaN;
   if (isRateLimitExhausted) {
+    // Calculate waitMsFromReset only when exhaustion is confirmed and resetEpochSec is valid
     waitMsFromReset = Math.max(1000, resetEpochSec * 1000 - now + 500);
   }
   const canWaitFromReset = !Number.isNaN(waitMsFromReset) && waitMsFromReset <= MAX_AUTO_WAIT_MS;
