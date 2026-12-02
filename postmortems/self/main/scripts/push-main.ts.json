@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/push-main.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/scripts/push-main.ts:64:24 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any); /home/z/my-project/scripts/push-main.ts:65:24 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
@@ -12,8 +12,8 @@
   "parentHash": "4e010c2e7aa746546d3d208441059987012748c772441cf4a703094f6e769187",
   "hash": "a1fcae7a4847669205ad6648696b18028d4bcc1ebb972617f0546379317fc965",
   "lastAttemptAt": "2026-12-02T15:57:54.226Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T16:11:46.398Z",
   "createdAt": "2026-11-26T06:45:07.601Z",
-  "updatedAt": "2026-12-02T15:57:54.226Z",
+  "updatedAt": "2026-12-02T16:11:46.398Z",
   "schema": 2
 }

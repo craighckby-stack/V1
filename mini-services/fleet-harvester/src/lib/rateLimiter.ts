@@ -257,3 +257,50 @@ export async function fetchWithTimeout(
     }
   }
 }
+
+/**
+ * Helper to detect if a response status indicates a GitHub rate limit error.
+ * Useful for callers to check before calling computeGitHubCooldown.
+ */
+export function isGitHubRateLimitError(status?: number): boolean {
+  return status === 403 || status === 429;
+}
+
+/**
+ * Safely parse GitHub rate limit headers into a structured format.
+ * Returns null if any header is missing or invalid.
+ */
+export function parseRateLimitHeaders(
+  remainingHeader: string | null,
+  resetHeader: string | null,
+  retryAfterHeader: string | null
+): {
+  remaining: number | null;
+  resetEpochSec: number | null;
+  retryAfterSec: number | null;
+} | null {
+  const remaining = remainingHeader?.trim() 
+    ? Number(remainingHeader.trim()) 
+    : null;
+  const resetEpochSec = resetHeader?.trim() 
+    ? Number(resetHeader.trim()) 
+    : null;
+  const retryAfterSec = retryAfterHeader?.trim() 
+    ? Number(retryAfterHeader.trim()) 
+    : null;
+
+  // Check for NaN values which indicate parsing failed
+  if (
+    (remaining !== null && isNaN(remaining)) ||
+    (resetEpochSec !== null && isNaN(resetEpochSec)) ||
+    (retryAfterSec !== null && isNaN(retryAfterSec))
+  ) {
+    return null;
+  }
+
+  return {
+    remaining,
+    resetEpochSec,
+    retryAfterSec,
+  };
+}
