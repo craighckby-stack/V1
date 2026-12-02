@@ -46,7 +46,7 @@ async function getDropboxStatusSafe() {
  *     candidateLessons, bySystem: [{ system, lessons }] }
  * Read-only.
  */
-export async function GET() {
+export async function GET() : Promise<NextResponse<unknown>> {
   try {
     const status = await getDropboxStatusSafe();
     return NextResponse.json(status);
