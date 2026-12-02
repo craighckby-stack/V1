@@ -264,44 +264,31 @@ function snapshotLoop(): LoopSnapshot | null {
 
 /** Stop the current loop's timer so no cycle starts while we're swapping. */
 function pauseLoop(): void {
-  try {
-    const g = globalThis as unknown as {
-      __autonomousLoopRuntime?: { stop?: () => void };
-      __oracleScheduler?: { timer?: ReturnType<typeof setInterval> | null };
-      __oracleSchedulerTimer?: ReturnType<typeof setInterval> | null;
-    };
-    // Stop the autonomous loop runtime's timer — it drives the high-level
-    // cycle scheduler that still runs in this server process. Bumping
-    // runId via stop() makes any in-flight runCycle exit at its next
-    // checkpoint.
-    //
-    // NOTE: the self-enhance loop's stop() used to be called here too,
-    // but that loop moved to a dedicated Bun worker (mini-services/
-    // loop-worker). The worker's lifecycle is its own concern; the
-    // server's hot-swap no longer touches it. (Calling sel.stop() here
-    // would have no effect — __selfEnhanceLoop is undefined in the
-    // server's globalThis since the split.)
-    const rt = g.__autonomousLoopRuntime;
-    if (rt) {
-      try { rt.stop?.(); } catch { /* already stopped */ }
+  const g = globalThis as unknown as {
+    __autonomousLoopRuntime?: { stop?: () => void };
+    __oracleScheduler?: { timer?: ReturnType<typeof setInterval> | null };
+    __oracleSchedulerTimer?: ReturnType<typeof setInterval> | null;
+  };
+
+  // Stop the autonomous loop runtime's timer
+  const rt = g.__autonomousLoopRuntime;
+  if (rt) {
+    try {
+      rt.stop?.();
+    } catch (e) {
+      // Log only if the error is unexpected, otherwise assume 'already stopped'
+      console.warn("Error stopping autonomous loop runtime:", e);
     }
-    // Stop the oracle scheduler's timer — its closure holds the OLD
-    // module's tick code. Without this, the old timer kept firing after
-    // the swap AND the next module re-import booted a SECOND timer
-    // (the pin clear orphaned the state the boot guard checks), doubling
-    // the DB-poll rate on every swap. The dedicated
-    // __oracleSchedulerTimer slot + boot-time clear in oracle-scheduler.ts
-    // is the self-healing backstop; this is the immediate stop.
-    if (g.__oracleSchedulerTimer) {
-      clearInterval(g.__oracleSchedulerTimer);
-      g.__oracleSchedulerTimer = null;
-    }
-    if (g.__oracleScheduler?.timer) {
-      clearInterval(g.__oracleScheduler.timer);
-      g.__oracleScheduler.timer = null;
-    }
-  } catch {
-    /* no instance */
+  }
+
+  // Stop the oracle scheduler's timer
+  if (g.__oracleSchedulerTimer) {
+    clearInterval(g.__oracleSchedulerTimer);
+    g.__oracleSchedulerTimer = null;
+  }
+  if (g.__oracleScheduler?.timer) {
+    clearInterval(g.__oracleScheduler.timer);
+    g.__oracleScheduler.timer = null;
   }
 }
 
