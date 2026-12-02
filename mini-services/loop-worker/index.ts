@@ -324,10 +324,10 @@ async function main() {
 
         // Mirror of POST /api/self-enhance/unlock  body: { filePath }
         //
-        // PINLESS BY DESIGN (operator, 2026-11-26): the two-tier PIN
-        // gate (operator 691 / master 4444 / persisted master mode)
-        // was retired — it was self-documented as "a speed bump, not
-        // a security boundary", and the real boundary (protected-files
+        // PINLESS BY DESIGN (operator, 2026-11-26): the retired two-tier
+        // PIN scheme (a separate operator PIN + master PIN + persisted
+        // master mode) was removed — it was self-documented as "a speed
+        // bump, not a security boundary", and the real boundary (protected-files
         // + the gate chain, which no PIN ever bypassed) is unchanged.
         // Unlocking a saturated file is low-stakes: every subsequent
         // write still passes mutation-guard → structural → AST diff →

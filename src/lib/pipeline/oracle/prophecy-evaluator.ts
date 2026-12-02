@@ -277,12 +277,19 @@ async function retroactiveSelfProphecyVerdict(
         select: { cycleNumber: true, gateOutcome: true, originalSha: true },
       });
     }
-    // Fallback (legacy "next attempt" prophecies): any recorded
-    // attempt on the file after the prophecy was made.
-    if (!attempt) {
+    // Fallback (legacy "next attempt" prophecies): the FIRST recorded
+    // attempt on the file after the prophecy was made — that's what
+    // "next attempt" meant. AUDIT FIX: this used orderBy desc (the
+    // LATEST attempt), so a legacy prophecy could be settled FULFILLED
+    // by an unrelated later win or FAILED by an unrelated later loss —
+    // calibration poisoning. sameAttempt prophecies whose exact corpus
+    // row is missing get NO fallback at all: their prediction is precise
+    // (cycle N); settling them from a different attempt fabricates a
+    // verdict — the deadline path judges them honestly instead.
+    if (!attempt && meta.sameAttempt !== true) {
       attempt = await db.mutationCorpus.findFirst({
         where: { filePath: meta.filePath, createdAt: { gte: prophecy.createdAt } },
-        orderBy: { createdAt: "desc" },
+        orderBy: { createdAt: "asc" },
         select: { cycleNumber: true, gateOutcome: true, originalSha: true },
       });
     }

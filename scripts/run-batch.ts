@@ -135,15 +135,29 @@ interface Heartbeat {
   ok: boolean;
   cyclesAttempted: number;
   cyclesCompleted: number;
-  branchesBefore: number;
-  branchesAfter: number;
+  // AUDIT FIX: optional — when the branch-count API fails, the honest
+  // value is "unknown" (key omitted), not a fabricated 0.
+  branchesBefore?: number;
+  branchesAfter?: number;
   frozen: boolean;
   preflight: { typecheck: boolean; lint: boolean; reason?: string };
   error?: string;
   durationMs: number;
 }
 
-function writeHeartbeat(partial: Partial<Heartbeat>): void {
+function writeHeartbeat(
+  partial: Partial<Heartbeat>,
+  // AUDIT FIX (regression guard): when THIS run's restore failed, the DB
+  // is fresh-empty or partially imported. The re-export below would then
+  // overwrite the GOOD restored loop-state/db/*.json with empty/partial
+  // arrays, and (since the workflow save step is now if:always()) the
+  // save step would force-push that emptied state over the branch — the
+  // exact "failure poisons state" genre this file's fixes exist to
+  // close, one layer up. Skip the re-export on the restore-failure path:
+  // the branch keeps its last-good db/*.json plus an honest ok:false
+  // last-run.json the heartbeat-check can finally see.
+  opts?: { skipReexport?: boolean },
+): void {
   mkdirSync(STATE_ABS, { recursive: true });
   const beat: Heartbeat = {
     at: new Date().toISOString(),
@@ -181,13 +195,19 @@ function writeHeartbeat(partial: Partial<Heartbeat>): void {
     if (wire.status !== 0) {
       console.error(`[batch] meta-param wire non-zero exit ${wire.status} (non-fatal): ${wire.stdout}${wire.stderr}`);
     }
-    const reExport = spawnSync(
-      "bun",
-      ["scripts/loop-state.ts", "export", stateDir],
-      { cwd: PROJECT_ROOT, encoding: "utf8", timeout: 120_000 }
-    );
-    if (reExport.status !== 0) {
-      console.error(`[batch] post-heartbeat re-export failed (non-fatal): ${reExport.stdout}${reExport.stderr}`);
+    if (opts?.skipReexport) {
+      console.error(
+        "[batch] post-heartbeat re-export SKIPPED — this run's restore failed; exporting the fresh/partial DB would overwrite the restored loop-state JSON with empty tables",
+      );
+    } else {
+      const reExport = spawnSync(
+        "bun",
+        ["scripts/loop-state.ts", "export", stateDir],
+        { cwd: PROJECT_ROOT, encoding: "utf8", timeout: 120_000 }
+      );
+      if (reExport.status !== 0) {
+        console.error(`[batch] post-heartbeat re-export failed (non-fatal): ${reExport.stdout}${reExport.stderr}`);
+      }
     }
   } catch (err) {
     console.error(`[batch] meta-param wire failed (non-fatal):`, err instanceof Error ? err.message : err);
@@ -270,7 +290,9 @@ async function main(): Promise<number> {
   });
   if (restore.status !== 0) {
     console.error(`[batch] RESTORE FAILED (exit ${restore.status}): ${restore.stdout}${restore.stderr}`);
-    writeHeartbeat({ ok: false, error: `restore failed: ${restore.status}`, durationMs: Date.now() - t0, preflight: { typecheck: false, lint: false } });
+    // skipReexport: the DB here is fresh-empty — exporting it would
+    // wipe the restored JSON the save step is about to push (R1 guard).
+    writeHeartbeat({ ok: false, error: `restore failed: ${restore.status}`, durationMs: Date.now() - t0, preflight: { typecheck: false, lint: false } }, { skipReexport: true });
     return 1;
   }
   console.log(restore.stdout);

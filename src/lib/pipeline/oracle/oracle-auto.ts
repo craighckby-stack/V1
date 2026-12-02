@@ -310,12 +310,23 @@ export async function adjudicateSelfProphecies(
         `${filePath} at cycle ${currentCycleNumber} returned ` +
         `${enhanced ? "enhanced=true" : "enhanced=false"}. ` +
         `Self-prophecy made at cycle ${meta.cycleNumber} with confidence ${p.confidence.toFixed(2)}.`;
-      await judgeProphecy(p.id, verdict, evaluation);
-      emitOracleEvent(
-        `Oracle self-prophecy ${verdict.toUpperCase()}: "${p.claim.slice(0, 80)}" (confidence ${(p.confidence * 100).toFixed(0)}%)`,
-        verdict === "fulfilled" ? "success" : "warn",
-        "auto-adjudicator",
-      );
+      // AUDIT FIX: the return value was ignored — on a DB error the row
+      // stayed pending while the console announced it settled. Emit the
+      // verdict event only when the persistence actually happened.
+      const settled = await judgeProphecy(p.id, verdict, evaluation);
+      if (settled) {
+        emitOracleEvent(
+          `Oracle self-prophecy ${verdict.toUpperCase()}: "${p.claim.slice(0, 80)}" (confidence ${(p.confidence * 100).toFixed(0)}%)`,
+          verdict === "fulfilled" ? "success" : "warn",
+          "auto-adjudicator",
+        );
+      } else {
+        emitOracleEvent(
+          `Oracle self-prophecy NOT settled (judgeProphecy returned null — DB error or row no longer pending): "${p.claim.slice(0, 80)}"`,
+          "error",
+          "auto-adjudicator",
+        );
+      }
     }
   } catch (e) {
     // fail-soft: ignore DB errors, do not halt the cycle.

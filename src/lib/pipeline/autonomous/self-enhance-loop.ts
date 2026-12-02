@@ -4284,8 +4284,16 @@ ${schemaSystemTail}`;
               this.log(`TEST-ATTACKER: ${round.attacked} pin(s) examined — pins held`, "info");
             }
           })
-          .catch(() => {
-            /* best-effort */
+          .catch((err) => {
+            // AUDIT FIX: a crashed attacker round used to vanish (empty
+            // catch) while its twin — the gate-integrity probe — logs
+            // "suite CRASHED (integrity unverified)". Mirror that: a
+            // crashed round means the pins were NOT re-verified, which
+            // is exactly what the watch list exists to record.
+            this.log(
+              `TEST-ATTACKER: round CRASHED — pins unverified this interval: ${err instanceof Error ? err.message : String(err)}`,
+              "warn",
+            );
           });
       }
 

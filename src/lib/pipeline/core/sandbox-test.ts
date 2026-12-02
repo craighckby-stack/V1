@@ -52,6 +52,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -89,6 +90,27 @@ const MAX_DB_COPY_BYTES = 32 * 1024 * 1024;
  * mandatory piece is missing (caller fails closed on null). */
 function buildSandbox(): { root: string; dbOverride?: string } | null {
   mkdirSync(SANDBOX_PARENT, { recursive: true });
+  // AUDIT FIX: a SIGKILL between mkdtempSync and the run's finally-cleanup
+  // strands a full src/ copy (~100MB) under .loop-sandbox/ that nothing
+  // ever sweeps — "wiped per run" was only true for the happy path.
+  // Before creating a fresh dir, sweep stale siblings older than 1h
+  // (a verify run takes minutes, not an hour — anything older is a
+  // stranded corpse, never a live run's workspace).
+  try {
+    for (const d of readdirSync(SANDBOX_PARENT)) {
+      if (!d.startsWith("verify-")) continue;
+      const corpse = join(SANDBOX_PARENT, d);
+      try {
+        if (Date.now() - statSync(corpse).mtimeMs > 60 * 60 * 1000) {
+          rmSync(corpse, { recursive: true, force: true });
+        }
+      } catch {
+        /* in use or vanished mid-sweep — leave it */
+      }
+    }
+  } catch {
+    /* parent unreadable — sweep is best-effort */
+  }
   const root = mkdtempSync(join(SANDBOX_PARENT, "verify-"));
 
   try {

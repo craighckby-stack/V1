@@ -22,12 +22,16 @@
  * focused instruction: investigate why the file stalled and either
  * fix the blocker or honestly no-op.
  *
- * The feedback loop is now closed:
- *   prophecy (predicted pass) → deadline passes → FAILED verdict
- *     → oracle-task-feed queues a SelfTask on the same file
- *       → task-executor runs the LLM with the prophecy as context
- *         → either a real fix lands, or an honest no-op is recorded
- *           (and the next prophecy on that file has fresh evidence)
+ * HONESTY (audit 2026-12-02): the header below used to claim "the
+ * feedback loop is now closed" and "Called from prophecy-evaluator.ts
+ * at the FAILED-by-deadline branch". NEITHER is true: repo-wide grep
+ * shows NO production caller — prophecy-evaluator deliberately retired
+ * the spawn (see its FAILED-by-deadline branch note: "the noise channel
+ * is retired"), and this module was never updated. The executor branch
+ * (task-executor "oracle-failed-prophecy"), the TASK_KINDS entry, and
+ * the oracle-task-feed pipeline panel all still describe a live loop
+ * that cannot receive. Re-wire the evaluator branch or delete the four
+ * surfaces — operator choice. Until then, treat this as dead-wired.
  *
  * DEDUP: the SelfTask unique constraint is [kind, filePath, line]. The
  * line is a stable hash of the prophecy ID (positive 32-bit int), so
@@ -157,8 +161,10 @@ export type TaskFeedResult =
  *  Returns a TaskFeedResult — see the type for the full contract.
  *  Fail-soft: a DB error loses the task, never the caller's verdict.
  *
- *  Called from prophecy-evaluator.ts at the FAILED-by-deadline branch.
- *  Never throws. */
+ *  NOT currently called from prophecy-evaluator.ts (the spawn was
+ *  retired; see the header). Only its test file calls it. Kept intact
+ *  so re-wiring is a one-line import — and so the contract below stays
+ *  enforceable when it returns. Never throws. */
 export async function queueTaskForFailedProphecy(
   prophecy: Prophecy | undefined | null
 ): Promise<TaskFeedResult> {

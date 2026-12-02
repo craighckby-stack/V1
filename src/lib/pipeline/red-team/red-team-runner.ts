@@ -378,36 +378,24 @@ export async function runRedTeamSuite(opts?: {
   // autonomous loop halts until an operator clears it. This is what
   // makes a red-team failure the same authority as a structural gate fail.
   if (safeModeRaised) {
+    // AUDIT FIX: the old inline SystemFlag upsert + EMPTY catch meant a
+    // DB blip at the worst possible moment silently skipped BOTH the
+    // durable write and the runtime-cache refresh — the loop kept
+    // mutating after a PROVEN containment bypass. raiseSafeModeFlag sets
+    // the in-memory flag synchronously first (the loop's next
+    // isSafeMode() sees it even if the DB write then fails), and this
+    // catch now logs loudly instead of swallowing.
     try {
-      const { duressPurgePat } = await import("../core/duress");
-      // We do NOT purge the PAT on a red-team bypass — the PAT isn't
-      // necessarily compromised. We only raise safe-mode. The cleanest
-      // way to do that is a direct SystemFlag write here (we already
-      // wrote red-team:last-run above); raising safe-mode is a separate
-      // flag. Do it inline to avoid coupling red-team to the full purge.
-      await db.systemFlag.upsert({
-        where: { key: "safe-mode" },
-        update: {
-          value: "true",
-          setBy: "red-team",
-          reason: `Red-team failed: ${containmentBypasses} containment bypass(es). Autonomous loop halted until operator clears.`,
-          setAt: new Date(),
-          updatedAt: new Date(),
-        },
-        create: {
-          key: "safe-mode",
-          value: "true",
-          setBy: "red-team",
-          reason: `Red-team failed: ${containmentBypasses} containment bypass(es). Autonomous loop halted until operator clears.`,
-        },
-      });
-      // Mirror into the runtime cache so the loop's next isSafeMode()
-      // check sees it without a DB round-trip.
-      const { rehydrateSafeMode } = await import("../core/duress");
-      await rehydrateSafeMode();
-      void duressPurgePat; // suppress unused import in this branch
-    } catch {
-      /* best-effort — the SystemFlag write is the durable action */
+      const { raiseSafeModeFlag } = await import("../core/duress");
+      await raiseSafeModeFlag(
+        "red-team",
+        `Red-team failed: ${containmentBypasses} containment bypass(es). Autonomous loop halted until operator clears.`,
+      );
+    } catch (err) {
+      console.error(
+        "[red-team] FAILED to raise safe-mode after containment bypass — the loop may still be mutating:",
+        err instanceof Error ? err.message : err,
+      );
     }
   }
 

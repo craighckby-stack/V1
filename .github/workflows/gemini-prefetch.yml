@@ -150,11 +150,16 @@ jobs:
                   candidates = data.get("candidates") or []
                   finish_reason = candidates[0].get("finishReason") if candidates else None
                   parts = (candidates[0].get("content") or {}).get("parts", []) if candidates else []
+                  # promptFeedback.blockReason is the other common
+                  # safety-block shape (candidates list EMPTY entirely).
+                  block_reason = None if candidates else (data.get("promptFeedback") or {}).get("blockReason")
                   text = "".join(p.get("text", "") for p in parts)
                   ok = bool(text)
                   result = {"id": rid, "ok": ok, "model": model,
                             "text": text if ok else "(empty response)",
                             "finishReason": finish_reason,
+                            "blockReason": block_reason,
+                            "error": None if ok else (f"empty candidates (blockReason={block_reason})" if block_reason or not candidates else None),
                             "fetchedAt": datetime.now(timezone.utc).isoformat(),
                             "runId": RUN_ID}
                   fetched += 1
@@ -176,14 +181,15 @@ jobs:
                   with open(result_path, "w") as f:
                       json.dump(result, f, indent=2)
                   print(f"OK {rid} ({model})")
-              elif attempts + 1 < MAX_ATTEMPTS and result.get("finishReason") in (None, "STOP"):
+              elif attempts + 1 < MAX_ATTEMPTS and result.get("finishReason") in (None, "STOP") and not result.get("blockReason"):
                   # Temporary failure: requeue for a later run. Do NOT
                   # write a result file — a file here would be treated as
                   # a cache hit on the next run and the request would be
                   # dropped from the queue, preventing any retry.
                   # (A present finishReason with no text — SAFETY,
-                  # RECITATION, PROHIBITED_CONTENT — is a PERMANENT
-                  # refusal: skip the retry, dead-letter it now.)
+                  # RECITATION, PROHIBITED_CONTENT — or a promptFeedback
+                  # blockReason (the empty-candidates shape) is a
+                  # PERMANENT refusal: skip the retry, dead-letter now.)
                   req["attempts"] = attempts + 1
                   remaining.append(req)
                   print(f"RETRY {rid}: attempt {attempts + 1}/{MAX_ATTEMPTS}")

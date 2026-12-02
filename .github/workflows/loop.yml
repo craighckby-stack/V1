@@ -25,11 +25,15 @@
 #                       workflows — the PAT is the operator identity and
 #                       unblocks future push-triggered CI (2026-12-01).
 #   LOOP_PUSH_REPO    — "owner/name" of the target repo
-#   LOOP_UNLOCK_PIN   — the operator unlock PIN (optional; defaults to 691)
+#   LOOP_UNLOCK_PIN   — the operator unlock PIN (required for unfreeze;
+#                       unset = the freeze/unrestricted routes fail closed
+#                       with 503 — there is NO default PIN)
 #
-# The first run will find the system FROZEN and write a heartbeat saying
-# so. To start the 10-week run: unfreeze the system (operator PIN via
-# the dashboard or the /api/self-enhance/freeze route), then re-trigger.
+# FREEZE NOTE: the batch checks the SANDBOX-LOCAL freeze flag only — a
+# fresh CI runner starts UNFROZEN (the remote/panic freeze mechanism is
+# documented but NOT built; stopping the CI batch requires disabling the
+# workflow in the Actions UI). The "first run finds the system FROZEN"
+# claim below is historical.
 #
 # EXTINCTION DEFENSE: this file + scripts/run-batch.ts + scripts/loop-state.ts
 # are all in the protected-files registry — the loop can never mutate its
