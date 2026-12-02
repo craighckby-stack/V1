@@ -13,31 +13,33 @@ import { setPushTarget, getPushTargetPublic } from "@/lib/pipeline/autonomous/pu
 
 async function main() {
   const token = process.env.LOOP_PUSH_TOKEN?.trim();
-  let repo = (process.env.LOOP_PUSH_REPO ?? "craighckby-stack/V1").trim();
-
-  // If LOOP_PUSH_REPO was set but resulted in an empty string, it's an error.
-  if (process.env.LOOP_PUSH_REPO !== undefined && !repo) {
-    console.error("LOOP_PUSH_REPO env var was provided but resulted in an empty string after trimming.");
-    process.exit(2);
-  } else if (!repo) {
-    // Use default if no env var was provided or if it was empty initially (handled above if provided)
-    repo = "craighckby-stack/V1";
-  }
+  const envRepo = process.env.LOOP_PUSH_REPO?.trim();
+  
+  // Determine repo: use envRepo if present and non-empty, otherwise use default.
+  const repo = envRepo || "craighckby-stack/V1";
 
   if (!token) {
     console.error("LOOP_PUSH_TOKEN env var is required (never pass the token as argv)");
     process.exit(2);
   }
+
   const before = await getPushTargetPublic();
   console.log("BEFORE:", JSON.stringify(before));
-  const result = await setPushTarget({ repo, token, createIfMissing: false });
-  console.log("SEALED:", JSON.stringify(result)); // { repo, login, created } — no token
-  const after = await getPushTargetPublic();
-  console.log("AFTER:", JSON.stringify(after));
-  process.exit(0);
+  
+  try {
+    const result = await setPushTarget({ repo, token, createIfMissing: false });
+    console.log("SEALED:", JSON.stringify(result)); // { repo, login, created } — no token
+    const after = await getPushTargetPublic();
+    console.log("AFTER:", JSON.stringify(after));
+    process.exit(0);
+  } catch (e) {
+    // Provide actionable error context if setting the push target fails
+    console.error(`Failed to seal push token for repository ${repo}. Error:`, e instanceof Error ? e.message : String(e));
+    process.exit(3);
+  }
 }
 
 main().catch((e) => {
-  console.error("ERR", e instanceof Error ? e.message : String(e));
+  console.error("ERR during initialization or final execution:", e instanceof Error ? e.message : String(e));
   process.exit(3);
 });
