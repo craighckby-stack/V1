@@ -167,7 +167,8 @@ function readGitHistory(): RawCommit[] {
     { cwd: PROJECT_ROOT, timeout: 15000, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 }
   );
   if (metaRes.error || metaRes.status !== 0) {
-    throw new Error(`git log (meta) failed: ${metaRes.error?.message ?? metaRes.stderr?.slice(0, 200)}`);
+    const stderrContent = metaRes.stderr ? metaRes.stderr.slice(0, 200) : "No stderr output provided.";
+    throw new Error(`git log (meta) failed: ${metaRes.error?.message ?? stderrContent}`);
   }
 
   // Pass 2 → files-by-hash map. The separator goes BEFORE the hash
@@ -180,12 +181,14 @@ function readGitHistory(): RawCommit[] {
     { cwd: PROJECT_ROOT, timeout: 15000, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 }
   );
   if (filesRes.error || filesRes.status !== 0) {
-    throw new Error(`git log (files) failed: ${filesRes.error?.message ?? filesRes.stderr?.slice(0, 200)}`);
+    const stderrContent = filesRes.stderr ? filesRes.stderr.slice(0, 200) : "No stderr output provided.";
+    throw new Error(`git log (files) failed: ${filesRes.error?.message ?? stderrContent}`);
   }
 
   // Pass 2 → files-by-hash map.
   const filesByHash = new Map<string, string[]>();
-  for (const raw of (filesRes.stdout as string).split("\x1e")) {
+  if (!metaRes.stdout) return []; // Guard against empty stdout from metaRes
+  for (const raw of (metaRes.stdout as string).split("\x1e")) {
     const lines = raw.split("\n").map((l) => l.trim()).filter((l) => l.length > 0);
     if (lines.length === 0) continue;
     const hash = lines[0];
@@ -197,6 +200,7 @@ function readGitHistory(): RawCommit[] {
 
   // Pass 1 → commit records.
   const commits: RawCommit[] = [];
+  if (!metaRes.stdout) return []; // Guard against empty stdout from metaRes
   for (const raw of (metaRes.stdout as string).split("\x1e")) {
     if (!raw.trim()) continue;
     const fields = raw.replace(/^\n/, "").split("\x1f");
