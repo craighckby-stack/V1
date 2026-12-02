@@ -205,11 +205,11 @@ function buildSandbox(): { root: string; dbOverride?: string } | null {
  * A path-handling bug must never turn this into `rm -rf` on the project. */
 function safeRemoveSandbox(root: string): void {
   const rel = relative(SANDBOX_PARENT, root);
-  if (rel.startsWith("..") || isAbsolute(rel)) return; // not ours — refuse
+  if (rel.startsWith("..")) return; // not ours — refuse
   try {
     rmSync(root, { recursive: true, force: true });
   } catch (error) {
-    console.error(`Failed to remove sandbox directory ${root}:`, error);
+    console.error(`Cleanup failed: Could not remove sandbox directory ${root}. Check permissions or if it is in use. Error:`, error);
   }
 }
 
