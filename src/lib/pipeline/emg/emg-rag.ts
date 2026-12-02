@@ -57,13 +57,13 @@ const MEMORY_PRUNE_KEEP = 1000;
 
 const STOP_WORDS: ReadonlySet<string> = new Set([
   "a", "an", "the", "and", "or", "but", "if", "then", "else", "for", "while", "do",
-  "of", "in", "on", "at", "to", "from", "by", "with", "without", "into", "out",
-  "is", "are", "was", "were", "be", "been", "being", "have", "has", "had",
-  "this", "that", "these", "those", "it", "its", "as", "not", "no", "yes",
-  "we", "you", "they", "he", "she", "him", "her", "them", "us", "i", "me",
-  "can", "could", "should", "would", "may", "must", "shall", "will",
+  "of", "in", "on", "at", "to", "from", "by", "with", "into", "out",
+  "is", "are", "was", "were", "be", "have", "has", "had",
+  "this", "that", "it", "as", "not", "no", "we", "you", "they", "he", "she",
+  "him", "her", "them", "us", "i", "me",
+  "can", "could", "should", "would", "may", "must", "will",
   "any", "all", "some", "none", "both", "either", "neither", "each", "every",
-  "before", "after", "during", "while", "since", "until", "up", "down", "over",
+  "before", "after", "during", "since", "until", "up", "down", "over",
   "more", "less", "most", "least", "very", "too", "quite", "just", "only",
 ]);
 
