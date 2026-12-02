@@ -185,10 +185,10 @@ export function pickProposalFraming(
   const probs = calculateSoftmax(raws);
 
   const roll = rng();
-  let acc = 0;
+  let cumulativeProb = 0;
   for (let i = 0; i < menu.length; i++) {
-    acc += probs[i];
-    if (roll < acc) return menu[i];
+    cumulativeProb += probs[i];
+    if (roll < cumulativeProb) return menu[i];
   }
   // Fallback for floating point inaccuracies where roll might be >= 1.0
   return menu[menu.length - 1];
