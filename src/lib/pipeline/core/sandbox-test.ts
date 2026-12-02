@@ -299,8 +299,6 @@ function runChild(
       stderrChunks.push(Buffer.from(`\n[stdin error] ${err.message}`));
       finish(null);
     });
-    child.stdout?.on("error", () => {});
-    child.stderr?.on("error", () => {});
     child.stdout?.on("data", (d: Buffer) => { stdoutChunks.push(d); });
     child.stderr?.on("data", (d: Buffer) => { stderrChunks.push(d); });
     
