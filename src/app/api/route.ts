@@ -39,12 +39,9 @@ function getApiMap() {
 }
 
 /**
- * GET /api — service index.
+ * GET /api — service index map.
  *
- * The old body here was a "Hello, world!" placeholder with no dynamic/
- * runtime flags — dead scaffold. This index describes the actual API
- * surface so an operator (or monitoring probe) hitting /api directly gets
- * an honest map of the system instead of a greeting.
+ * Returns a map of all available API endpoints for system introspection.
  */
 export async function GET() {
   return NextResponse.json(getApiMap());
