@@ -77,27 +77,21 @@ export function parseSources(input: string | null | undefined): ParsedSource[] {
   for (const token of tokens) {
     // 1. Strip an optional GitHub URL prefix (https://github.com/,
     //    www.github.com/, github.com/) — what remains is owner[/repo...].
-    // Combined regex for efficiency
     let cleanToken = token.replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, '');
     
-    // 2. Strip a trailing slash ("https://github.com/anthropics/" → "anthropics")
-    //    and a trailing ".git" ("vercel/next.js.git" → "vercel/next.js").
+    // 2. Strip a trailing slash and a trailing ".git".
     cleanToken = cleanToken.replace(/\/+$/, '').replace(/\.git$/i, '');
 
     if (!cleanToken) continue;
 
-    // 3. Split into owner[/repo]. Deeper paths (owner/repo/tree/main)
-    //    keep the first two segments; a bare owner stays an owner target.
+    // 3. Split into owner[/repo]. Deeper paths keep the first two segments; a bare owner stays an owner target.
     const parts = cleanToken.split('/').filter(Boolean);
     const owner = parts[0];
     const repo = parts.length >= 2 ? parts[1] : undefined;
     
     if (!owner) continue;
 
-    let isRepoTarget = false;
-    if (repo && isRepoSlug(`${owner}/${repo}`)) {
-      isRepoTarget = true;
-    }
+    const isRepoTarget = !!repo && isRepoSlug(`${owner}/${repo}`);
 
     if (isRepoTarget) {
       const key = `${owner.toLowerCase()}/${repo!.toLowerCase()}`;
@@ -128,17 +122,13 @@ export function appendPresetToSources(existing: string | null | undefined, addit
   
   const existingString = existing ?? '';
   
-  if (!existingString && additions.length === 0) {
-    return '';
-  }
-  
   if (additions.length === 0) return existingString;
   
   const current = parseSources(existingString);
   const existingKeys = new Set(current.map((c) => c.raw.toLowerCase()));
   const merged: string[] = [...current.map((c) => c.raw)];
 
-  // Parse all additions once, joining them with a separator that parseSources handles
+  // Parse all additions once
   const parsedAdditions = parseSources(additions.join(', '));
 
   for (const item of parsedAdditions) {
@@ -162,10 +152,6 @@ export function validateDestination(repo: string, branch: string, filePath: stri
   const trimmedPath = filePath.trim();
 
   // owner/repository — two non-empty segments separated by exactly one
-  // slash (regression note, operator 2026-11-27: an earlier revision lost
-  // the \/ separator between the two character classes, so EVERY
-  // owner/repo slug — including the canonical "craighckby-stack/V1" —
-  // was rejected by the validator it was the example of).
   if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(trimmedRepo)) {
     throw new Error(`Invalid repository format: "${repo}". Repository must look like "owner/repository" (e.g., "craighckby-stack/V1").`);
   }
