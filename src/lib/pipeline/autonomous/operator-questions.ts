@@ -94,9 +94,10 @@ export async function canPoseQuestion(
       };
     }
     return { can: true, reason: `${cyclesSince} cycles since last question` };
-  } catch {
-    // DB unavailable — don't pose (safer than spamming).
-    return { can: false, reason: "DB unavailable" };
+  } catch (error) {
+    // DB unavailable — don't pose (safer than spamming). Provide context in the reason.
+    const errorMessage = error instanceof Error ? error.message : "Unknown database error";
+    return { can: false, reason: `DB unavailable: ${errorMessage}` };
   }
 }
 
@@ -120,11 +121,9 @@ export async function poseQuestion(
   const cleanRationale = rationale?.trim().slice(0, MAX_RATIONALE) || null;
 
   // Double-check the rate limit (defense in depth).
-  const { can, reason } = await canPoseQuestion(currentCycle);
+  const { can } = await canPoseQuestion(currentCycle);
   if (!can) {
-    // Silent on rate-limit (the caller should have checked). Log reason
-    // via the returned null — the caller can decide whether to log.
-    void reason;
+    // Silent on rate-limit (the caller should have checked).
     return null;
   }
 
@@ -182,7 +181,7 @@ export async function recordAnswer(
   note?: string,
 ): Promise<{ text: string; status: string } | null> {
   try {
-    // Only pending questions can be answered.
+    // Check existence and status first to fail fast.
     const existing = await db.operatorQuestion.findUnique({
       where: { id: questionId },
     });
