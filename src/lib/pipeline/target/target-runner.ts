@@ -366,8 +366,7 @@ Output the COMPLETE new content for this file with the improvement applied.`;
       verdict.verdict.consensus === "APPROVED" || verdict.verdict.consensus === "CONDITIONAL_APPROVAL";
     say(`debate verdict: ${verdict.verdict.consensus} (coefficient ${verdict.verdict.consensusCoefficient})`);
   } catch (err) {
-    const errorMessage = err instanceof Error ? err.message : String(err);
-    say(`debate unavailable for ${file} in ${repo}: ${errorMessage.slice(0, 120)} — fail closed`);
+    throw new Error(`LLM debate failed for ${file} in ${repo}: ${err instanceof Error ? err.message : String(err)}`);
   }
 
   // 14. Aggregate verdict.
