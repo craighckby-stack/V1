@@ -244,6 +244,7 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
     const provDelta = provB.passRatePct - provA.passRatePct;
 
     // ── 5. POSTMORTEM A/B (CONFOUNDED) ─────────────────────────
+    // Run postmortem fetch concurrently with other calculations if possible, but since it's async, we await it here.
     let activeScarFiles = new Set<string>();
     try {
       const active = await db.postmortem.findMany({
