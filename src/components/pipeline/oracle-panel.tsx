@@ -319,7 +319,7 @@ export function OraclePanel({ open, onClose }: Props) {
           `Archaeology: mined ${data.pairs?.length ?? 0} wrong/correct pair(s) from ${repo}:${branch}, seeded ${data.seeded ?? 0} archaeology prophecies.`,
         );
         // Refresh prophecies + chain to show the new ones in parallel
-        const [pRes2] = await Promise.all([fetch("/api/oracle/prophecies?limit=30")]);
+        const pRes2 = await fetch("/api/oracle/prophecies?limit=30");
         if (pRes2.ok) {
           const p = (await pRes2.json()) as { prophecies: Prophecy[] };
           setProphecies(p.prophecies ?? []);
