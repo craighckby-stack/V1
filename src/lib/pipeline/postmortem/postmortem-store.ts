@@ -82,6 +82,9 @@ interface PostmortemChainContent {
 }
 
 function canonicalPostmortemContent(c: PostmortemChainContent): string {
+  if (!c) {
+    throw new Error("Cannot generate canonical content: PostmortemChainContent input 'c' must not be null or undefined.");
+  }
   // Fixed key order — do NOT reorder these without a schema bump.
   return JSON.stringify({
     targetRepo: c.targetRepo,
