@@ -79,7 +79,6 @@ interface OracleStatus {
   }>;
   brierScore: number;
   judgedCount: number;
-  error?: string;
 }
 
 function verdictColor(status: string): string {
