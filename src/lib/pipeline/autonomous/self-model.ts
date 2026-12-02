@@ -926,7 +926,10 @@ export async function shouldProactivelySkip(
       confidence: pred.confidence,
       attempts: file.attempts,
     };
-  } catch {
+  } catch (error) {
+    // Log the specific error context instead of swallowing it silently.
+    // Assuming 'error' object exists, even if generic in catch block.
+    console.error(`Error determining proactive skip for file ${filePath}:`, error);
     return {
       skip: false,
       reason: "self-model unavailable — spending the call (honest fallback)",
