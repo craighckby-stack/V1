@@ -342,6 +342,10 @@ export function buildUnredactedEngineRecord(params: {
     throw new Error(`Failed to scan AST for file ${params.filePath} in repo ${params.repo}. AST object is null or undefined.`);
   }
   
+  if (!ast.classNames || !ast.functionNames) {
+    throw new Error(`AST for file ${params.filePath} is missing required properties (classNames or functionNames) necessary for commit linking.`);
+  }
+
   const relatedCommitShas = linkCommitsToEngine(
     params.filePath,
     ast.classNames,
