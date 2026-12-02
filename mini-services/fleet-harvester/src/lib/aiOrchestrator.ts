@@ -80,13 +80,10 @@ interface ClassifyCommitInput {
  */
 function buildSystemInstruction(): string {
   return (
-    "You are an automated git commit history classifier. Determine whether " +
-    "each commit represents a healthy/successful change (\"successful\") " +
-    "or a broken/reverted/WIP/failing change (\"failed\"). " +
+    "You are an automated git commit history classifier. Determine for each commit if it is a healthy/successful change (\"successful\") or a broken/reverted/WIP/failing change (\"failed\"). " +
     "Provide concise reasons and short engineering footprint labels for each commit. " +
-    "You MUST return a single, valid JSON object matching the following schema: " +
-    "{\"verdicts\":[{\"sha\":\"...\",\"classification\":\"successful|failed\"," +
-    "\"confidence\":\"high|medium|low\",\"footprint\":\"...\",\"reason\":\"...\"}]}"
+    "You MUST return a single, valid JSON object conforming to the structure: " +
+    "{\"verdicts\":[{\"sha\":\"...\",\"classification\":\"successful|failed\",\"confidence\":\"high|medium|low\",\"footprint\":\"...\",\"reason\":\"...\"}]}"
   );
 }
 
