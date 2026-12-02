@@ -179,15 +179,6 @@ export async function ingestAutoFork(
   clientTokenOrRepo?: string,
   repoOverride?: string,
 ): Promise<AutoForkResult> {
-  // Two calling conventions:
-  //   ingestAutoFork(token)                 — scan the next enabled seed
-  //   ingestAutoFork(token, "deepseek-ai/deepseek-harness") — scan a specific repo
-  // The curiosity drive calls the first; the operator's `autofork scan <repo>`
-  // calls the second.
-  if (repoOverride && clientTokenOrRepo) {
-    // Ambiguous call: operator specified a repo AND a token. Prioritize repo context.
-    // We use the token if provided, but the repo context is primary for this path.
-  }
   const clientToken = clientTokenOrRepo;
   const targetRepo = repoOverride;
   const result: AutoForkResult = {
