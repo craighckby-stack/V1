@@ -10,6 +10,7 @@ interface SanitizeRequest {
 
 export async function POST(req: Request) {
   let body: SanitizeRequest;
+  
   try {
     const parsedBody = await req.json();
     
@@ -37,7 +38,8 @@ export async function POST(req: Request) {
   }
 
   try {
-    const result = sanitizeAndGovern(body.code);
+    // Assuming sanitizeAndGovern might return a Promise based on context/best practice for API routes
+    const result = await sanitizeAndGovern(body.code);
     
     // Construct response directly
     return NextResponse.json({
