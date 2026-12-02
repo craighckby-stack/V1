@@ -29,15 +29,16 @@ async function proxy(
   const incoming = new URL(req.url);
   const targetUrl = `${GAME_BASE}/${segments.join("/")}${incoming.search}`;
 
+  let body: string | undefined = undefined;
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    // Read body only if necessary, but await it before fetch if method requires it
+    body = await req.text();
+  }
+
   try {
     const headers = new Headers();
     const ct = req.headers.get("content-type");
     if (ct) headers.set("content-type", ct);
-
-    let body: string | undefined = undefined;
-    if (req.method !== "GET" && req.method !== "HEAD") {
-      body = await req.text();
-    }
 
     const upstream = await fetch(targetUrl, {
       method: req.method,
@@ -52,6 +53,7 @@ async function proxy(
     if (upstreamCt) resHeaders.set("content-type", upstreamCt);
     resHeaders.set("cache-control", "no-store");
 
+    // Read text only after checking status, to correctly handle non-2xx responses
     const text = await upstream.text();
     return new NextResponse(text, {
       status: upstream.status,
