@@ -79,7 +79,7 @@ interface Plan {
    *  executing would REGRESS main's newer files (disabled). Optional for
    *  backward compat with older plan payloads. */
   alreadyMerged?: boolean;
-  /** when alreadyMerged: src files that differ only because MAIN is
+  /** when alreadyMerged is true: src files that differ only because MAIN is
    *  newer (shown for transparency, never staged). */
   mainNewerFiles?: PlanFile[];
   /** when the branch genuinely forked: "modified" files BOTH sides
