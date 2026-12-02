@@ -71,8 +71,8 @@ Respond in STRICT JSON only, no prose:
 {
   "verdict": "fulfilled" | "failed" | "retired",
   "verdictConfidence": <number 0.0-1.0>,
-  "evidence": "<2-5 sentences: the specific events from the evidence window that informed your verdict>",
-  "reasoning": "<2-4 sentences: how those events match (or don't match) the prophecy's falsifiabilityCriterion>"
+  "evidence": "<1-3 concise sentences: the specific, relevant events from the evidence window that informed your verdict>",
+  "reasoning": "<1-2 concise sentences: how those events strictly match (or don't match) the prophecy's falsifiabilityCriterion>"
 }`;
 
 /** Gather the evidence window for a prophecy: everything that happened
