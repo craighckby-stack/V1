@@ -281,12 +281,21 @@ function findEofAdjacentDiagnostic(
   diagnostics: ts.Diagnostic[],
   codeLength: number
 ): ts.Diagnostic | undefined {
+  if (codeLength < 0) {
+    return undefined;
+  }
+
   return diagnostics.find((d) => {
     const msg = ts.flattenDiagnosticMessageText(d.messageText, "\n");
     if (/unterminated/i.test(msg)) return true;
     
     const start = d.start ?? 0;
     const length = d.length ?? 0;
+    
+    // Validate diagnostic position data
+    if (start < 0 || length < 0) {
+      return false;
+    }
     
     const end = start + length;
     const distanceFromEof = codeLength - end;
