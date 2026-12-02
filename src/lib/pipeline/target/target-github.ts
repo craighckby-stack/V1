@@ -33,12 +33,15 @@ function ghHeaders(token: string | null, accept = "application/vnd.github.v3+jso
 
 /** Truncate + sanitize a GitHub error body into a safe message. */
 function ghError(status: number, body: unknown, fallback: string): string {
-  const msg = (typeof body === "object" && body !== null && typeof (body as { message?: unknown }).message === "string")
-    ? (body as { message: string }).message
-    : fallback;
-  
-  const safeMsg = String(msg);
-  return `GitHub API ${status}: ${safeMsg.slice(0, MAX_ERROR_MESSAGE_LENGTH)}`;
+  let msg: string | undefined;
+  if (typeof body === "object" && body !== null && "message" in body && typeof (body as { message: unknown }).message === "string") {
+    msg = (body as { message: string }).message;
+  } else {
+    msg = undefined;
+  }
+
+  const safeMsg = msg !== undefined ? msg : fallback;
+  return `GitHub API ${status}: ${String(safeMsg).slice(0, MAX_ERROR_MESSAGE_LENGTH)}`;
 }
 
 export interface TargetTreeFile {
