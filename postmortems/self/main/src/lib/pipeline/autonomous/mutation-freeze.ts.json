@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/mutation-freeze.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): Both reviewers endorse the fix for correctness, but the Architecture Reviewer correctly identified this as low-value churn on already robust code. Since the change does not advance any active system goals (latency, back-pressure, efficiency, file limits) and is merely a minor output formatting correction on guarded code, the preferred action is to avoid this churn. Therefore, the change is not approved for merging in its current form; it should be deferred unless the bug causes demonstrable downstream failure.",
@@ -12,8 +12,8 @@
   "parentHash": "4fc5aac79a3eea81e114bb2b97c7926edd2521d9f73da39e4f5936af81fbd794",
   "hash": "ad5de162ddc5c11bf4109249f32375bc21da7807bafbd8b2307b294ef8ad2a95",
   "lastAttemptAt": "2026-12-01T11:33:13.504Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T04:19:56.829Z",
   "createdAt": "2026-11-30T06:40:11.797Z",
-  "updatedAt": "2026-12-01T11:33:13.504Z",
+  "updatedAt": "2026-12-02T04:19:56.829Z",
   "schema": 2
 }

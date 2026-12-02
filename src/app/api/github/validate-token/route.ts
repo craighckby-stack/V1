@@ -53,8 +53,9 @@ export async function POST(req: Request) {
       scopes,
     });
   } catch (err) {
+    console.error("Error validating GitHub token:", err);
     return NextResponse.json(
-      { valid: false, error: (err as Error).message },
+      { valid: false, error: "Internal server error during token validation." },
       { status: 500 }
     );
   }
