@@ -224,7 +224,12 @@ export async function ingestAutoFork(
   let branch = seed.branch ?? "";
   if (!branch) {
     // Run default branch fetch.
-    branch = (await getRepoDefaultBranch(seed.repo, token)) ?? "main";
+    const defaultBranch = await getRepoDefaultBranch(seed.repo, token);
+    if (!defaultBranch) {
+        result.errors.push(`${seed.repo}: failed to retrieve default branch. Cannot proceed with tree fetch.`);
+        return result;
+    }
+    branch = defaultBranch;
   }
 
   // Fetch the tree. Auto-fork uses a LARGER cap (2000) + skipMetaDirs
@@ -302,6 +307,7 @@ export async function ingestAutoFork(
 
     // Update the manifest with the blob sha.
     const treeFile = treeRes.tree.files.find((f) => f.path === candidate.path);
+    // Use fileRes.file.blobSha as fallback if treeFile is missing or sha is somehow missing, ensuring we record *something* from the successful fetch.
     const blobSha = treeFile?.sha ?? fileRes.file.blobSha;
     
     manifest[fileKey] = {
