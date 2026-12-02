@@ -339,7 +339,7 @@ export async function getAutoForkStatus(): Promise<{
   candidateLessons: number;
   bySystem: Array<{ system: string; lessons: number }>;
 }> {
-  const allSeeds = readSeeds();
+  const allSeeds = readSeeds() || [];
   const enabledSeeds = allSeeds.filter((s) => s.enabled !== false);
 
   const manifest = readManifest();
@@ -354,21 +354,14 @@ export async function getAutoForkStatus(): Promise<{
       select: { system: true, active: true },
     });
 
-    // Calculate metrics from the fetched lessons in one pass using reduce
-    const { lessons: activeLessons, bySystem } = lessons.reduce(
-      (acc, l) => {
-        const sys = l.system ?? "unknown";
-        acc.bySystem.set(sys, (acc.bySystem.get(sys) ?? 0) + 1);
-        if (l.active) {
-          acc.lessons++;
-        }
-        return acc;
-      },
-      { lessons: 0, bySystem: new Map<string, number>() }
-    );
-    candidateLessons = activeLessons;
-    bySystemMap.clear();
-    bySystem.forEach((count, system) => bySystemMap.set(system, count));
+    // Process lessons directly without intermediate reduce
+    for (const lesson of lessons) {
+      const sys = lesson.system ?? "unknown";
+      bySystemMap.set(sys, (bySystemMap.get(sys) ?? 0) + 1);
+      if (lesson.active) {
+        candidateLessons++;
+      }
+    }
 
   } catch (error) {
     console.error("Failed to fetch autofork lessons from DB during status check. Context: DB connection or query failed.", error);
