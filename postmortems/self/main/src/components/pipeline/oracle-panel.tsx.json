@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/oracle-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 21 → evolved 23), no behavioral signal, 25 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "e852ead60258acfaba4ba455eeaabd6fb5b41dc726699773d183fbfb0c27fa62",
   "hash": "e06b0439483bf6092ccb7eb9b200a8610052212633eb1ff00942e8c5c89c40b3",
   "lastAttemptAt": "2026-11-26T10:23:33.665Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T03:32:46.076Z",
   "createdAt": "2026-11-26T06:45:07.480Z",
-  "updatedAt": "2026-11-26T10:23:33.665Z",
+  "updatedAt": "2026-12-02T03:32:46.076Z",
   "schema": 2
 }

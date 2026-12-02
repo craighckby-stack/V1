@@ -86,12 +86,14 @@ function parseModels(text: string): Map<string, { start: number; end: number; bo
       let depth = 1;
       let j = i + 1;
       while (j < lines.length && depth > 0) {
-        if (/^\s*\{/.test(lines[j])) depth++;
-        if (/^\s*\}/.test(lines[j])) depth--;
+        const line = lines[j];
+        if (line.includes("{")) depth++;
+        if (line.includes("}")) depth--;
         if (depth === 0) break;
         j++;
       }
-      models.set(name, { start, end: j, body: lines.slice(start, j + 1).join("\n") });
+      const bodyLines = lines.slice(start, j + 1);
+      models.set(name, { start, end: j, body: bodyLines.join("\n") });
       i = j + 1;
     } else {
       i++;
