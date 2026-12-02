@@ -10,12 +10,39 @@ import { getStoredTarget } from "../src/lib/pipeline/autonomous/push-target";
 import { execSync } from "node:child_process";
 import { PROJECT_ROOT } from "../src/lib/pipeline/core/paths";
 
+async function validateGitRepoState() {
+  try {
+    // Check if there are uncommitted changes
+    const status = execSync("git status --porcelain", {
+      cwd: PROJECT_ROOT,
+      stdio: "pipe",
+    });
+    if (status.length > 0) {
+      const changes = String(status).trim();
+      console.error(`[push-main] Error: Working directory is not clean. Found uncommitted changes:\n${changes}`);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("[push-main] Error checking git repository state:", err);
+    return false;
+  }
+}
+
 async function main() {
   const target = await getStoredTarget();
   if (!target?.token) {
     console.error("[push-main] No stored push target with token — configure one first (dashboard target config).");
     process.exit(1);
   }
+
+  // Validate git state before proceeding
+  const isClean = await validateGitRepoState();
+  if (!isClean) {
+    console.error("[push-main] Aborting push due to uncommitted changes.");
+    process.exit(1);
+  }
+
   console.log(`[push-main] pushing main → ${target.repo}`);
   const auth = `Authorization: Basic ${Buffer.from(`x-access-token:${target.token}`).toString("base64")}`;
   const pushEnv = {
