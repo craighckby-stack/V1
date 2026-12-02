@@ -43,6 +43,8 @@ export interface ConsoleLine {
   text: string;
   ts?: string;
   logType?: "info" | "success" | "warn" | "error";
+  /** Helper to check if the timestamp string is parsable into a valid epoch. */
+  hasValidTimestamp?: () => boolean;
 }
 
 interface ConsoleStreamProps {
@@ -106,8 +108,8 @@ const SCROLL_CONTAINER_STYLE: React.CSSProperties = {
 /**
  * Parse a log timestamp into a comparable epoch-ms value. Handles:
  *   - full ISO-8601 with date + Z/offset (oracle events)
- *   - 12-hour AM/PM time-only (loop status logs; server is UTC, so the
- *     date is inferred as "today UTC")
+ *   - 12-hour AM/PM time-only (loop status logs; server is
+ *     UTC, so the date is inferred as "today UTC")
  *   - 24-hour time-only (defensive fallback)
  * Returns NaN when the string cannot be parsed — callers treat NaN
  * as "no sort key" and leave the line in its original position.
@@ -211,8 +213,8 @@ export function orderLogRuns(lines: ConsoleLine[]): ConsoleLine[] {
       const isNaB = Number.isNaN(kb);
 
       if (isNaA && isNaB) return 0;
-      if (isNaA) return 1;
-      if (isNaB) return -1;
+      if (isNaA) return 1; // Unparsable goes later
+      if (isNaB) return -1; // Unparsable goes later
       
       return ka - kb;
     });
