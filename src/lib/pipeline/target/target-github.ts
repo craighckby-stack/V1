@@ -489,7 +489,7 @@ function lcsDiff(a: string[], b: string[]): DiffOp[] {
       // Move left (insertion into a, or deletion from b perspective)
       ops.push({ op: "+" as const, text: b[j - 1] });
       j--;
-    } else if (i > 0 && (j === 0 || dp[i * (n + 1) + (j - 1)] < dp[(i - 1) * (n + 1) + j])) {
+    } else if (i > 0) {
       // Move up (deletion from a, or insertion into b perspective)
       ops.push({ op: "-" as const, text: a[i - 1] });
       i--;
