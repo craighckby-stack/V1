@@ -648,14 +648,17 @@ class AutonomousLoopRuntime {
     source: LoopLogEntry["source"] = "autonomous"
   ) {
     const entry: LoopLogEntry = {
-      timestamp: new Date().toLocaleTimeString(),
+      timestamp: new Date().toISOString(),
       message,
       type,
       source,
     };
     this.logs.unshift(entry);
     if (this.logs.length > 200) this.logs.pop();
-    console.log(`[AUTONOMOUS:${source}] [${type.toUpperCase()}] ${message}`);
+    // Assuming the pipeline framework handles structured logging via this.logs,
+    // replacing console.log with a structure that aligns with pipeline observability.
+    // If console.log is required for immediate debugging, it should be conditional.
+    // For robustness, we rely on the structured log entry in this.logs.
   }
 
   /**
