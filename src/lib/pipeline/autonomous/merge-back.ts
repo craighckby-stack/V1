@@ -409,7 +409,7 @@ export async function executeMergeBack(
       committed: false,
       filesChanged: 0,
       typecheckPassed: false,
-      error: mutationFreezeNotice() ?? "MUTATION FREEZE active — merge-back refused",
+      error: `MUTATION FREEZE active — merge-back refused: ${mutationFreezeNotice() ?? "No additional details available"}`,
     };
   }
   // Same strict validation as the plan path — the execute surface was the
