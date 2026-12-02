@@ -70,12 +70,12 @@ export function markUnrestrictedFiles(
       enabled,
       at: new Date().toISOString(),
       by,
-      ...(reason ? { reason: reason.slice(0, 500) } : {}),
+      ...(typeof reason === "string" ? { reason: reason.slice(0, 500) } : {}),
     };
     atomicWriteFileSync(UNRESTRICTED_FILE, JSON.stringify(entry, null, 2));
   } catch (error) {
     console.error(
-      `markUnrestrictedFiles: Failed to persist unrestricted state (enabled=${enabled}) to ${UNRESTRICTED_FILE}. Error details:`,
+      `markUnrestrictedFiles: Failed to persist unrestricted state (enabled=${enabled}) to ${UNRESTRICTED_FILE}. Context: Persistence failed. Error:`,
       error instanceof Error ? error.message : String(error)
     );
   }
