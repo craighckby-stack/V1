@@ -263,11 +263,24 @@ export function DefensePanel({ open, onClose }: Props) {
           `RUN ${s.verdict}: ${s.totalAttempts} attempts, ${s.bypassesAllowed} bypasses, ${s.blockedAttempts} blocked, ${s.errored} errored` +
           (s.safeModeRaised ? " [SAFE-MODE RAISED]" : "")
         );
-        // Refresh status to pick up the persisted last-run.
-        try {
-          const rRes = await fetch("/api/red-team/status");
-          if (rRes.ok) setRtStatus((await rRes.json()) as RedTeamStatus);
-        } catch { /* best-effort */ }
+        // Refresh status concurrently with message setting, then await status update.
+        const statusFetchPromise = (async () => {
+          try {
+            const rRes = await fetch("/api/red-team/status");
+            if (rRes.ok) {
+              return (await rRes.json()) as RedTeamStatus;
+            }
+            return undefined; // Indicate failure without throwing
+          } catch (e) {
+            // Log contextually instead of swallowing
+            console.error("Failed to fetch red-team status after run:", e);
+            return undefined;
+          }
+        })();
+        const status = await statusFetchPromise;
+        if (status) {
+          setRtStatus(status);
+        }
       } else {
         setMsg(`RUN FAILED: ${data.error ?? "unknown"}`);
       }
