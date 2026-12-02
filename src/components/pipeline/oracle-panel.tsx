@@ -194,7 +194,6 @@ export function OraclePanel({ open, onClose }: Props) {
         const errorBody = await res.json().catch(() => ({ failures: [{ reason: "Unknown API error", error: `HTTP status ${res.status}` }] }));
         const f = errorBody.failures?.[0];
         setError(f ? `${f.reason}: ${f.error}` : `Generation failed with status ${res.status}`);
-        setLoading(false);
         return;
       }
 
