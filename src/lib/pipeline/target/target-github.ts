@@ -254,9 +254,18 @@ export async function ensureTargetBranch(
   if (!repo || typeof repo !== 'string') {
     return { ok: false, error: "Invalid input: repository name must be a non-empty string." };
   }
+  if (!branch || typeof branch !== 'string') {
+    return { ok: false, error: "Invalid input: branch name must be a non-empty string." };
+  }
   if (!baseRef || typeof baseRef !== 'string') {
     return { ok: false, error: "Invalid input: base reference must be a non-empty string." };
   }
+  
+  // Basic branch name validation
+  if (branch.includes('..') || branch.includes('@{') || branch.length > 255) {
+    return { ok: false, error: "Invalid branch name: contains invalid characters or is too long" };
+  }
+  
   try {
     const headers = ghHeaders(token, "application/vnd.github.v3+json");
     
@@ -292,7 +301,13 @@ export async function ensureTargetBranch(
       headers: { ...headers, "Content-Type": "application/json" },
       body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: baseSha }),
     });
+    
     if (createRes.ok) return { ok: true };
+    
+    // Handle race condition: if branch already exists, that's actually success
+    if (createRes.status === 422 && createRes.headers.get('X-GitHub-Request-Id')?.includes('already_exists')) {
+      return { ok: true };
+    }
     
     const body = await createRes.json().catch(() => null);
     return { ok: false, error: ghError(createRes.status, body, `could not create branch ${branch}`) };
