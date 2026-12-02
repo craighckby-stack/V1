@@ -8,12 +8,12 @@
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/core/tree-lock.test.ts — \nsrc/lib/pipeline/core/tree-lock.test.ts:\n(pass) tree-lock module behavior > initial state should show no lock held in-process [0.27ms]\n(pass) tree-lock module behavior > treeLockInfo returns correct ",
   "evidence": "1 test file(s) checked. The refactor broke existing behavior.",
   "constraints": "The previous refactor of src/lib/pipeline/core/tree-lock.ts broke existing tests. Do not change observable behavior.",
-  "attempts": 3,
-  "parentHash": "e2ce52a5342c60fb8087de7a2a6424e8cd28918324371009d06a80c6815c076f",
-  "hash": "22e46d83c311acbf98f78bb491d210a1d6ca54ccac675f4f9e0d1bb724a36dec",
-  "lastAttemptAt": "2026-12-02T03:51:25.073Z",
+  "attempts": 4,
+  "parentHash": "99c68c0161fd20998e2f00e30278c7ed6821f3c32f6919973be7d7c54f0b3bf7",
+  "hash": "061e310abadd60bd20ed90e0377b87481942effc8f51cd03d9547d7fcd9ccdef",
+  "lastAttemptAt": "2026-12-02T10:35:15.084Z",
   "resolvedAt": null,
   "createdAt": "2026-11-30T06:25:44.532Z",
-  "updatedAt": "2026-12-02T03:51:25.073Z",
+  "updatedAt": "2026-12-02T10:35:15.084Z",
   "schema": 2
 }

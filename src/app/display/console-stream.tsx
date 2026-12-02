@@ -80,16 +80,7 @@ const DIM_COLOR = "#777777";
 const LINE_STYLE_BASE: React.CSSProperties = {
   color: TEXT_COLOR,
   whiteSpace: "pre-wrap",
-  // Long quoted file paths ("...oracle-events.ts w") would
-  // otherwise break mid-token with no break opportunity and
-  // leave ugly orphan fragments on the next line. Letting
-  // the browser break anywhere only when a word would
-  // overflow keeps normal prose intact while paths wrap
-  // cleanly at any character.
   overflowWrap: "anywhere",
-  // contain: content lets the browser skip re-laying-out OTHER
-  // lines when one line's content changes — the cost of a reflow
-  // is bounded to the changed line instead of the whole scrollback.
   contain: "content",
 };
 const LINE_STYLE_COMMAND: React.CSSProperties = {
