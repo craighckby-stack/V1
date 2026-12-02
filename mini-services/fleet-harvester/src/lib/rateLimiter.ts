@@ -21,28 +21,35 @@ const MAX_AUTO_WAIT_MS = 120_000;
  */
 export function computeGitHubCooldown(input: GitHubRateInput): CooldownDecision {
   if (!input) {
-    throw new Error("GitHubRateInput must be provided to computeGitHubCooldown.");
+    // Changed from throwing to returning a safe default/error state consistent with CooldownDecision
+    return {
+      waitMs: 0,
+      shouldRetry: false,
+      fatalError: "GitHubRateInput must be provided to computeGitHubCooldown.",
+    };
   }
   const now = input.nowMs ?? Date.now();
-  
+
+  const isRateLimitExhausted =
+    input.resetHeader && input.resetHeader.trim() !== ''
+      ? Number(input.resetHeader) > 0
+      : false;
+
   const remaining =
     input.remainingHeader && input.remainingHeader.trim() !== ''
       ? Number(input.remainingHeader)
       : NaN; // Use NaN instead of null for numeric checks later
-  
+
   const resetEpochSec =
     input.resetHeader && input.resetHeader.trim() !== '' ? Number(input.resetHeader) : NaN;
-  
+
   const retryAfterSec =
     input.retryAfterHeader && input.retryAfterHeader.trim() !== ''
       ? Number(input.retryAfterHeader)
       : NaN;
 
-  // Check for rate limit exhaustion based on reset time, applicable to 403/429 or proactive pacing
-  const isExhausted = !Number.isNaN(resetEpochSec) && resetEpochSec > 0;
-  
   let waitMsFromReset = NaN;
-  if (isExhausted) {
+  if (isRateLimitExhausted) {
     waitMsFromReset = Math.max(1000, resetEpochSec * 1000 - now + 500);
   }
   const canWaitFromReset = !Number.isNaN(waitMsFromReset) && waitMsFromReset <= MAX_AUTO_WAIT_MS;
@@ -65,7 +72,7 @@ export function computeGitHubCooldown(input: GitHubRateInput): CooldownDecision 
       };
     }
 
-    if (isExhausted && remaining === 0) {
+    if (isRateLimitExhausted && remaining === 0) {
       if (canWaitFromReset) {
         return {
           waitMs: waitMsFromReset,
@@ -101,7 +108,7 @@ export function computeGitHubCooldown(input: GitHubRateInput): CooldownDecision 
   // Proactive pacing based on remaining quota
   if (!Number.isNaN(remaining)) {
     // Check for exhaustion based on reset time (only if not handled above, e.g., status wasn't 403/429)
-    if (isExhausted && remaining === 0 && canWaitFromReset) {
+    if (isRateLimitExhausted && remaining === 0 && canWaitFromReset) {
       return {
         waitMs: waitMsFromReset,
         shouldRetry: true,
@@ -132,14 +139,14 @@ export function computeAiBatchCooldownMs(attempt = 0, retryAfterSec?: number | n
   if (attempt === 0) {
     return 1200; // Decent 1.2s cooldown between consecutive LLM batches
   }
-  
+
   if (retryAfterSec !== undefined && retryAfterSec !== null) {
     if (retryAfterSec <= 0) {
       throw new Error(`retryAfterSec must be a positive number, got ${retryAfterSec}. This typically indicates an invalid response from the API.`);
     }
     return Math.min(30_000, Math.ceil(retryAfterSec * 1000) + 300);
   }
-  
+
   return Math.min(20_000, 2500 * Math.pow(2, attempt - 1));
 }
 
@@ -148,11 +155,11 @@ export async function sleepWithAbort(ms: number, signal?: AbortSignal): Promise<
     throw new Error(`Sleep duration must be non-negative, got ${ms}ms`);
   }
   if (ms <= 0) return;
-  
+
   if (signal?.aborted) {
     throw new Error('Operation cancelled.');
   }
-  
+
   try {
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => {
