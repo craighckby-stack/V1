@@ -320,6 +320,9 @@ export function finalAuthority(opts: {
   originalCode: string;
   operatorApproved?: boolean;
 }): FinalAuthorityResult {
+  if (!opts || typeof opts.filePath !== 'string' || typeof opts.evolvedCode !== 'string' || typeof opts.originalCode !== 'string') {
+    return { allowed: false, reasons: ["Invalid input: opts or required string properties (filePath, evolvedCode, originalCode) are missing or not strings."] };
+  }
   const reasons: string[] = [];
 
   // 1. Protected path — the loop can NEVER mutate its own scaffolding
