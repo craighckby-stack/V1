@@ -202,6 +202,9 @@ export async function fetchTargetFile(
   ref: string,
   token: string | null
 ): Promise<{ ok: true; file: FetchedTargetFile } | { ok: false; status: number; error: string }> {
+  if (!repo || !path || !ref) {
+    return { ok: false, status: 400, error: "Missing required parameters: repo, path, and ref must be provided." };
+  }
   try {
     const url = `${GH_API}/repos/${repo}/contents/${path
       .split("/")
@@ -213,7 +216,7 @@ export async function fetchTargetFile(
       return {
         ok: false,
         status: res.status,
-        error: ghError(res.status, body, "could not fetch file"),
+        error: ghError(res.status, body, `Failed to fetch file ${path} from repo ${repo} at ref ${ref}`),
       };
     }
     const data = (await res.json()) as {
@@ -223,7 +226,7 @@ export async function fetchTargetFile(
       size?: number;
     };
     if (data.encoding !== "base64" || typeof data.content !== "string") {
-      return { ok: false, status: res.status, error: "unexpected Contents API encoding" };
+      return { ok: false, status: res.status, error: `Unexpected Contents API encoding or missing content for file ${path}` };
     }
     const content = Buffer.from(data.content, "base64").toString("utf-8");
     return {
@@ -231,7 +234,8 @@ export async function fetchTargetFile(
       file: { content, blobSha: data.sha ?? "", size: data.size ?? content.length },
     };
   } catch (err) {
-    return { ok: false, status: 0, error: `Fetch failed: ${(err as Error).message}` };
+    const errorMessage = err instanceof Error ? err.message : "Unknown error during fetch operation.";
+    return { ok: false, status: 0, error: `Critical fetch failure for ${path} in ${repo}: ${errorMessage}` };
   }
 }
 
