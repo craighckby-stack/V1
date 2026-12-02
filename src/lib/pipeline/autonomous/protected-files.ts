@@ -367,29 +367,31 @@ export const PROTECTED_FILES = new Set([
 import { PROJECT_ROOT } from "../core/paths";
 import { isUnrestrictedFilesEnabled } from "./unrestricted-files";
 
-export const PROTECTED_PREFIXES = [
-  "src/app/api/self-enhance/",
-  "src/app/api/autonomous/",
-  "src/app/api/hot-swap/",
-  "src/app/api/duress/",
-  "src/app/api/health/",
-  "src/app/api/healthz",
-  "src/app/api/red-team/",
-  "src/app/api/postmortems/",
-  "src/app/api/pipeline/",
-  "src/app/api/github/",
-  "src/app/api/oracle/",
-  "src/app/api/secret-scan/",
-  "src/app/api/branches",
-  "src/lib/pipeline/engines/",
-  "src/lib/pipeline/core/",
-  "src/lib/pipeline/emg/",
-  "src/lib/pipeline/postmortem/",
-  "src/lib/pipeline/red-team/",
-  "src/lib/pipeline/oracle/",
-  "mini-services/dev-watchdog/",
-  ".zscripts/",
-];
+export const PROTECTED_PREFIXES = isUnrestrictedFilesEnabled()
+  ? []
+  : [
+    "src/app/api/self-enhance/",
+    "src/app/api/autonomous/",
+    "src/app/api/hot-swap/",
+    "src/app/api/duress/",
+    "src/app/api/health/",
+    "src/app/api/healthz",
+    "src/app/api/red-team/",
+    "src/app/api/postmortems/",
+    "src/app/api/pipeline/",
+    "src/app/api/github/",
+    "src/app/api/oracle/",
+    "src/app/api/secret-scan/",
+    "src/app/api/branches",
+    "src/lib/pipeline/engines/",
+    "src/lib/pipeline/core/",
+    "src/lib/pipeline/emg/",
+    "src/lib/pipeline/postmortem/",
+    "src/lib/pipeline/red-team/",
+    "src/lib/pipeline/oracle/",
+    "mini-services/dev-watchdog/",
+    ".zscripts/",
+  ];
 
 /** Normalize a possibly-sloppy relative path to the canonical POSIX form
  *  isProtectedPath expects: collapse duplicate separators, strip a leading
