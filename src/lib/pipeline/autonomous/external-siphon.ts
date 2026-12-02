@@ -97,6 +97,48 @@ const CLONE_TIMEOUT_MS = 120_000;
 const STUDY_MAX_TOKENS = 2_400;
 const MAX_LESSONS_PER_STUDY = 3;
 
+// Schema-enforced sampling for the NVIDIA leg (guided_json is forwarded
+// to NVIDIA only; Gemini/Z.AI keep the prompt-only path). Rationale:
+// run 46580997570 truncated mid-JSON and the 2026-12-02 batch runs each
+// skipped with "unparseable" — prompt-only adherence is ~70% per the
+// agent-llm chain notes, so roughly one study in three dies at the
+// parser. guided_json makes valid output a token-sampling guarantee
+// (~3/3 in the tribunal's production use), not a hope.
+const STUDY_GUIDED_JSON = {
+  type: "object",
+  properties: {
+    lessons: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          lesson: { type: "string" },
+          evidence: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                path: { type: "string" },
+                why: { type: "string" },
+              },
+              required: ["path", "why"],
+              additionalProperties: false,
+            },
+          },
+          targetHints: {
+            type: "array",
+            items: { type: "string" },
+          },
+        },
+        required: ["lesson", "evidence", "targetHints"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["lessons"],
+  additionalProperties: false,
+} as const;
+
 /** Skip if: kill-switch set, offline mode active, or the menu is empty.
  *  Each skip reason is returned honestly — the batch log shows WHY no
  *  study happened, never a silent nothing. */
@@ -416,6 +458,7 @@ OUTPUT (JSON only, no prose outside the JSON):
       userPrompt: studyUser,
       temperature: temp,
       maxTokens: STUDY_MAX_TOKENS,
+      guidedJson: STUDY_GUIDED_JSON,
     });
 
     if (!result.ok) {
@@ -427,7 +470,15 @@ OUTPUT (JSON only, no prose outside the JSON):
 
     const lessons = parseStudyOutput(result.content);
     if (lessons.length === 0) {
-      return { skipped: true, reason: `study output unparseable for ${system.id} (recorded nothing)` };
+      // An unparseable study is invisible without a peek at what the
+      // model actually said — the skip reason itself carries the
+      // evidence: which provider leg produced it, how big it was, and
+      // a bounded head snippet (JSON-escaped, one line, log-safe).
+      const head = JSON.stringify(result.content.slice(0, 240)).slice(1, -1);
+      return {
+        skipped: true,
+        reason: `study output unparseable for ${system.id} (0 lessons; model=${result.modelUsed ?? "?"} chars=${result.content.length}) head="${head}"`,
+      };
     }
 
     // 4. RECORD (the only write the siphon makes)
