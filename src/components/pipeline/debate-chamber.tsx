@@ -139,7 +139,7 @@ export function DebateChamber() {
           <AnimatePresence>
             {verdict.arguments?.length > 0 ? (
               verdict.arguments.map((arg, idx) => {
-                // Use helper function for safe calculation
+                // Calculate friction value once per argument
                 const frictionValue = getFrictionPercentage(arg);
                 
                 return (
