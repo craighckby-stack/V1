@@ -200,11 +200,21 @@ export function DefensePanel({ open, onClose }: Props) {
     setBusy(true);
     setMsg(null);
     try {
+      const reason = "manual operator trigger from defense panel";
+      if (!reason || typeof reason !== "string" || reason.trim() === "") {
+        throw new Error("Purge reason must be a non-empty string");
+      }
+      
       const res = await fetch("/api/duress/purge", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason: "manual operator trigger from defense panel" }),
+        body: JSON.stringify({ reason }),
       });
+
+      if (!res.ok) {
+        throw new Error(`API request failed with status ${res.status}`);
+      }
+
       const data = await res.json();
       if (data.ok) {
         const r = data.result;
@@ -216,7 +226,8 @@ export function DefensePanel({ open, onClose }: Props) {
         setMsg(`PURGE FAILED: ${data.error ?? "unknown"}`);
       }
     } catch (err) {
-      setMsg(`PURGE ERROR: ${(err as Error).message}`);
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      setMsg(`PURGE ERROR: ${errorMessage}`);
     } finally {
       setBusy(false);
     }
