@@ -97,44 +97,91 @@ export async function listTargetTree(
   maxTreeFiles?: number,
   skipMetaDirs?: boolean,
 ): Promise<{ ok: true; tree: TargetTreeInfo } | { ok: false; error: string }> {
-  const cap = maxTreeFiles ?? MAX_TREE_FILES;
-  try {
-    const res = await fetch(
-      `${GH_API}/repos/${repo}/git/trees/${encodeURIComponent(ref)}?recursive=1`,
-      { headers: ghHeaders(token) }
-    );
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      return { ok: false, error: ghError(res.status, body, "could not list tree") };
-    }
-    const data = (await res.json()) as {
-      tree?: Array<{ path?: string; type?: string; size?: number; sha?: string }>;
-      truncated?: boolean;
-    };
-    const files: TargetTreeFile[] = [];
-    for (const entry of data.tree ?? []) {
-      if (entry.type !== "blob" || !entry.path || !entry.sha) continue;
-      // Skip meta/docs directories before the cap — so 2000+ .agents/
-      // notes/ markdown files don't fill the tree before any source
-      // file appears. The cap is spent on actual source files.
-      if (skipMetaDirs) {
-        const segments = entry.path.split("/");
-        if (segments.some((s) => META_DIRS_TO_SKIP.has(s))) continue;
-      }
-      files.push({ path: entry.path, size: entry.size ?? 0, sha: entry.sha });
-      if (files.length >= cap) break;
-    }
-    return {
-      ok: true,
-      tree: {
-        files,
-        defaultBranch: "",
-        truncated: Boolean(data.truncated) || (data.tree?.length ?? 0) >= cap,
-      },
-    };
-  } catch (err) {
-    return { ok: false, error: `Tree listing failed: ${(err as Error).message}` };
+  // Input validation
+  if (!repo || typeof repo !== 'string') {
+    return { ok: false, error: 'Invalid repository parameter' };
   }
+  if (!ref || typeof ref !== 'string') {
+    return { ok: false, error: 'Invalid ref parameter' };
+  }
+
+  const cap = maxTreeFiles ?? MAX_TREE_FILES;
+  let retryCount = 0;
+  const maxRetries = 3;
+
+  while (retryCount <= maxRetries) {
+    try {
+      const res = await fetch(
+        `${GH_API}/repos/${repo}/git/trees/${encodeURIComponent(ref)}?recursive=1`,
+        { headers: ghHeaders(token) }
+      );
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        
+        // Handle rate limiting specifically
+        if (res.status === 403 && body?.message?.includes('rate limit')) {
+          retryCount++;
+          if (retryCount > maxRetries) {
+            return { ok: false, error: 'GitHub API rate limit exceeded' };
+          }
+          // Exponential backoff
+          await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, retryCount)));
+          continue;
+        }
+        
+        return { ok: false, error: ghError(res.status, body, "could not list tree") };
+      }
+
+      const data = (await res.json()) as {
+        tree?: Array<{ path?: string; type?: string; size?: number; sha?: string }>;
+        truncated?: boolean;
+      };
+
+      const files: TargetTreeFile[] = [];
+      for (const entry of data.tree ?? []) {
+        if (entry.type !== "blob" || !entry.path || !entry.sha) continue;
+        
+        if (skipMetaDirs) {
+          const segments = entry.path.split("/");
+          if (segments.some((s) => META_DIRS_TO_SKIP.has(s))) continue;
+        }
+        
+        files.push({ path: entry.path, size: entry.size ?? 0, sha: entry.sha });
+        if (files.length >= cap) break;
+      }
+
+      return {
+        ok: true,
+        tree: {
+          files,
+          defaultBranch: "",
+          truncated: Boolean(data.truncated) || (data.tree?.length ?? 0) >= cap,
+        },
+      };
+    } catch (err) {
+      if (retryCount < maxRetries) {
+        retryCount++;
+        // Exponential backoff for network errors
+        await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, retryCount)));
+        continue;
+      }
+      
+      const error = err as Error;
+      let errorMessage = 'Tree listing failed';
+      if (error.message.includes('fetch')) {
+        errorMessage += ': Network error - unable to reach GitHub API';
+      } else if (error.message.includes('JSON')) {
+        errorMessage += ': Invalid response from GitHub API';
+      } else {
+        errorMessage += `: ${error.message}`;
+      }
+      
+      return { ok: false, error: errorMessage };
+    }
+  }
+
+  return { ok: false, error: 'Tree listing failed after maximum retries' };
 }
 
 export interface FetchedTargetFile {
