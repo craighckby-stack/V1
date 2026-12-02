@@ -389,7 +389,7 @@ export const PROTECTED_PREFIXES = [
   "src/lib/pipeline/oracle/",
   "mini-services/dev-watchdog/",
   ".zscripts/",
-];
+].filter(p => p && typeof p === 'string');
 
 /** Normalize a possibly-sloppy relative path to the canonical POSIX form
  *  isProtectedPath expects: collapse duplicate separators, strip a leading
