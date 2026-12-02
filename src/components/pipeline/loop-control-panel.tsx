@@ -194,7 +194,10 @@ export function LoopControlPanel() {
     try {
       const res = await fetch("/api/autonomous/trigger", { method: "POST" });
       const data = await res.json();
-      if (!res.ok) throw new Error(data?.error ?? "Failed to trigger cycle");
+      if (!res.ok) {
+        const errorMessage = data?.error ?? `API returned status ${res.status}`;
+        throw new Error(`Failed to trigger cycle: ${errorMessage}`);
+      }
       toast({
         title: "Cycle triggered",
         description: `One-shot run started. Cycle ID: ${data.cycleId ?? "—"}`,

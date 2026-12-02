@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/section-mutation.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/autonomous/section-mutation.ts(345,25): error TS18048: 'stmt.name' is possibly 'undefined'.",
@@ -12,8 +12,8 @@
   "parentHash": "473f62897e1f3b5f64053476cab2dd792333a6f13dea0db953e2c7f72bd7563d",
   "hash": "378228ef827a0fea3feaad6d4f29e777142e71c40df1428e18c908f64ddfea77",
   "lastAttemptAt": "2026-12-02T12:27:40.766Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T13:03:14.506Z",
   "createdAt": "2026-11-26T06:45:07.391Z",
-  "updatedAt": "2026-12-02T12:27:40.766Z",
+  "updatedAt": "2026-12-02T13:03:14.506Z",
   "schema": 2
 }
