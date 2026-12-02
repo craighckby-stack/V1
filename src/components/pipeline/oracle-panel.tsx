@@ -241,10 +241,18 @@ export function OraclePanel({ open, onClose }: Props) {
     setActionMsg(null);
     try {
       const res = await fetch("/api/oracle/evaluate", { method: "POST" });
+      
+      if (!res.ok) {
+        // Attempt to read error body if available, otherwise use status text
+        const errorBody = await res.text();
+        setError(`Evaluation failed: API returned status ${res.status}. Details: ${errorBody.substring(0, 100)}`);
+        return;
+      }
+      
       const data = await res.json();
       
-      if (!data || !data.ok) {
-        setError(data?.error ?? "Evaluation failed: API returned non-OK status or invalid response.");
+      if (!data || typeof data.judgedCount === 'undefined' || typeof data.skippedCount === 'undefined') {
+        setError("Evaluation response was incomplete or malformed: missing judgedCount or skippedCount.");
         return;
       }
 
@@ -263,7 +271,7 @@ export function OraclePanel({ open, onClose }: Props) {
         const statusData = await sRes.json();
         setStatus(statusData as OracleStatus);
       } else {
-        setError(`Failed to fetch oracle status: ${sRes.statusText} (Status: ${sRes.status})`);
+        setError(`Failed to fetch oracle status: ${sRes.status} ${sRes.statusText}`);
       }
 
       // Handle prophecies fetch
@@ -271,10 +279,15 @@ export function OraclePanel({ open, onClose }: Props) {
         const pData = await pRes.json();
         setProphecies(pData.prophecies ?? []);
       } else {
-        setError(`Failed to fetch prophecies: ${pRes.statusText} (Status: ${pRes.status})`);
+        setError(`Failed to fetch prophecies: ${pRes.status} ${pRes.statusText}`);
       }
     } catch (e) {
-      setError((e as Error).message || "An unknown error occurred during oracle evaluation.");
+      // Use specific error handling for network/parsing issues
+      if (e instanceof Error) {
+        setError(`Network or parsing error during oracle evaluation: ${e.message}`);
+      } else {
+        setError("An unknown, non-Error object was caught during oracle evaluation.");
+      }
     } finally {
       setLoading(false);
     }
