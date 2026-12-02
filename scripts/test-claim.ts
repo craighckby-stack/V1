@@ -38,7 +38,13 @@ async function main() {
   }
 }
 main().catch((e) => {
-  const errorInfo = e instanceof Error ? e : new Error(`Non-Error object caught: ${String(e)}`);
+  let errorInfo: Error;
+  if (e instanceof Error) {
+    errorInfo = e;
+  } else {
+    // Handle non-Error objects gracefully without assuming they have stack/name properties
+    errorInfo = new Error(`Non-Error object caught: ${String(e)}`);
+  }
 
   console.error(
     `Error during task claim peek: Failed to retrieve next task state. Type: ${errorInfo.name}. Context: ${errorInfo.message}`
