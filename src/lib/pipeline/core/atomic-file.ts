@@ -23,6 +23,9 @@ export function atomicWriteFileSync(filePath: string, data: string, mode?: numbe
   if (!filePath) {
     throw new Error("atomicWriteFileSync requires a non-empty filePath.");
   }
+  if (!process || typeof process.pid === 'undefined') {
+    throw new Error("atomicWriteFileSync requires a defined process.pid for atomic temporary file naming.");
+  }
   mkdirSync(dirname(filePath), { recursive: true });
   const tmp = `${filePath}.tmp.${process.pid}`;
   writeFileSync(tmp, data, mode !== undefined ? { encoding: "utf-8", mode } : "utf-8");
