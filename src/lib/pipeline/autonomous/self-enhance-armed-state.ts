@@ -161,8 +161,11 @@ export function readSelfEnhanceArmedState(): SelfEnhanceArmedState | null {
     return null;
   } catch (error) {
     // Catches both readFileSync errors (I/O, including file not found) and JSON.parse errors (malformed content)
+    const isFileNotFound = error instanceof Error && 
+      (error.message.includes('ENOENT') || error.message.includes('file not found'));
+    
     console.error(
-      "readSelfEnhanceArmedState: Failed to read or parse armed state file at",
+      `readSelfEnhanceArmedState: ${isFileNotFound ? 'Armed state file not found' : 'Failed to read or parse armed state file'} at`,
       ARMED_STATE_FILE,
       "Error:",
       error instanceof Error ? error.message : String(error)
