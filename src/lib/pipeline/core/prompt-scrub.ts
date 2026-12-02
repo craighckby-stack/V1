@@ -32,7 +32,7 @@
  * @returns True if at least one marker is non-empty, false otherwise.
  */
 function areMarkersEmpty(markers: string[]): boolean {
-  return markers.some(m => !!m);
+  return !markers.some(m => !!m);
 }
 
 /**
@@ -47,8 +47,9 @@ function areMarkersEmpty(markers: string[]): boolean {
  */
 export function scrubSectionMarkers(content: string, ...markers: string[]): string {
   if (!content) return content;
+  if (!markers || !Array.isArray(markers)) return content;
 
-  if (!areMarkersEmpty(markers)) {
+  if (areMarkersEmpty(markers)) {
     return content;
   }
 
