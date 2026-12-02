@@ -166,7 +166,8 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 3): Promise<T> {
   if (lastError instanceof Error) {
     throw lastError;
   }
-  throw new Error(`Operation failed after ${retries + 1} attempts. Original error was not an Error instance.`);
+  // If lastError is not an Error instance, wrap it with context for better debugging
+  throw new Error(`Operation failed after ${retries + 1} attempts. Original error was not an Error instance: ${String(lastError)}`);
 }
 
 /**
