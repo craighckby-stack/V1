@@ -234,10 +234,10 @@ export function BranchesPanel({ open, onClose }: Props) {
             >
               repo: <span style={{ color: PROMPT_COLOR }}>{data.repo}</span>
               {" | "}live branches:{" "}
-              <span style={{ color: OK_COLOR }}>{data.total}</span>
+              <span style={{ color: OK_COLOR }}>{typeof data.total === 'number' ? data.total : 'N/A'}</span>
               {" | "}highest live:{" "}
               <span style={{ color: PROMPT_COLOR }}>
-                loop-{String(data.maxLoopNumber).padStart(2, "0")}
+                loop-{String(Number(data.maxLoopNumber) || 0).padStart(2, "0")}
               </span>
               {" | "}next slot (reclaimed):{" "}
               <span style={{ color: OK_COLOR }}>
