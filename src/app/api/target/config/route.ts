@@ -28,6 +28,11 @@ function validateRepoFormat(repo: string): boolean {
   return repo.includes("/");
 }
 
+export async function isTargetConfigured(): Promise<boolean> {
+  const config = await getTargetConfig();
+  return !!config;
+}
+
 export async function GET() {
   const [config, lastRun] = await Promise.all([getTargetConfig(), getTargetLastRun()]);
   return NextResponse.json({ ok: true, config, lastRun });
