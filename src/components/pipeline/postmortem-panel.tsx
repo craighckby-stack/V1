@@ -79,7 +79,7 @@ export function PostmortemPanel() {
     } finally {
       setLoading(false);
     }
-  }, [toast]); // postmortems intentionally NOT a dependency: the object-reference comparison that needed it was removed; the state setter already coalesces redundant updates
+  }, [toast]);
 
   async function dismiss(id: string | undefined, filePath: string | undefined) {
     if (!id || typeof id !== 'string' || id.length === 0) {
@@ -114,7 +114,7 @@ export function PostmortemPanel() {
         description: `Constraints for ${filePath} removed.`,
       });
     } catch (e) {
-      // Use the specific error message from the thrown error, or a generic one if it's not an Error object
+      // Ensure we handle non-Error objects gracefully while prioritizing Error message
       const errorMessage = e instanceof Error ? e.message : "An unknown error occurred during dismissal.";
       toast({
         title: "Dismiss failed",
