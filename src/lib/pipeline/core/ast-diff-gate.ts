@@ -191,7 +191,6 @@ function extractSymbolsFromTs(sourceFile: ts.SourceFile): AstSymbol[] {
 
 function extractSymbolsRegex(code: string, filePath?: string): AstSymbol[] {
   const symbols: AstSymbol[] = [];
-  const lines = code.split("\n");
   const ext = (filePath ?? "").toLowerCase().split(".").pop() as string;
 
   const topLevelPatterns: Array<[RegExp, AstSymbol["type"]]> = [
@@ -235,16 +234,15 @@ function extractSymbolsRegex(code: string, filePath?: string): AstSymbol[] {
 
   const skipNames = new Set(["if", "for", "while", "switch", "catch", "return", "new", "throw", "assert", "sizeof"]);
 
+  const lines = code.split("\n");
+
   for (let idx = 0; idx < lines.length; idx++) {
-    const line = lines[idx]!;
+    const line = lines[idx];
     let matched = false;
 
     for (const [pat, type] of topLevelPatterns) {
       const m = line.match(pat);
       if (m && m[1]) {
-        if (type === "function" && ext === "go" && /^func\s+\(/.test(line)) {
-          continue;
-        }
         symbols.push({
           name: m[1],
           type,
@@ -260,9 +258,10 @@ function extractSymbolsRegex(code: string, filePath?: string): AstSymbol[] {
     for (const [pat, type] of methodPatterns) {
       const m = line.match(pat);
       if (m && m[1]) {
-        if (skipNames.has(m[1])) continue;
+        const symbolName = m[1];
+        if (skipNames.has(symbolName)) continue;
         symbols.push({
-          name: m[1],
+          name: symbolName,
           type,
           line: idx + 1,
           exported: false,
