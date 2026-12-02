@@ -130,11 +130,7 @@ export function LogStream() {
         {/* Responsive height: max-h-[80vh] ensures it doesn't overflow on large screens, but allows flexibility on mobile */}
         <ScrollArea className="h-[400px] sm:h-[70vh] px-4 md:px-6 pb-4">
           <AnimatePresence initial={false}>
-            {processedLogs.length === 0 ? (
-              <div className="text-slate-500 italic py-12 text-center text-sm">
-                No telemetry yet. Start the loop or trigger a cycle to see live logs.
-              </div>
-            ) : (
+            {processedLogs.length > 0 ? (
               processedLogs.map((entry) => {
                 // Robust key generation: prioritize stable ID, fallback to composite key
                 const key = entry.id || `${entry.timestamp || 'no-ts'}-${entry.source}`;
@@ -145,6 +141,10 @@ export function LogStream() {
                   />
                 );
               })
+            ) : (
+              <div className="text-slate-500 italic py-12 text-center text-sm">
+                No telemetry yet. Start the loop or trigger a cycle to see live logs.
+              </div>
             )}
           </AnimatePresence>
         </ScrollArea>
