@@ -75,6 +75,17 @@ const LESSON_COUNT_DISPLAY = 6;
 /** Maximum length for the operator's last commit message summary. */
 const MAX_OPERATOR_MSG_LENGTH = 100;
 
+/** Safely parses the lessonIdsInjected string into a string array. */
+function parseLessonIds(jsonString: string | undefined): string[] | null {
+    if (!jsonString) return null;
+    try {
+        const ids = JSON.parse(jsonString);
+        return Array.isArray(ids) ? ids : null;
+    } catch {
+        return null;
+    }
+}
+
 /** Build the provenance digest block for the enhance prompt. Returns
  *  "" on any error or when there's no provenance data (a fresh file the
  *  loop has never touched + no git history → no block, no cost). The
@@ -141,26 +152,14 @@ export async function buildProvenanceDigestForPrompt(filePath: string): Promise<
       }
 
       // ── 3. KNOWLEDGE TRAIL ──────────────────────────────────
-      const lastWithLessons = attempts.find((a) => {
-        try {
-          const ids = JSON.parse(a.lessonIdsInjected);
-          return Array.isArray(ids) && ids.length > 0;
-        } catch {
-          return false;
-        }
-      });
+      const lastWithLessons = attempts.find((a) => parseLessonIds(a.lessonIdsInjected) !== null);
 
       if (lastWithLessons) {
-        try {
-          const ids = JSON.parse(lastWithLessons.lessonIdsInjected) as string[];
-          if (Array.isArray(ids) && ids.length > 0) {
-            lines.push(
-              `Knowledge applied: ${ids.length} lesson(s) injected on cycle ${lastWithLessons.cycleNumber} (${ids.map((id) => id.slice(-LESSON_COUNT_DISPLAY)).join(", ")}).`,
-            );
-          }
-        } catch {
-          // Malformed lessonIdsInjected — skip the trail line without logging a warning,
-          // as this is expected transient data corruption, not a critical failure.
+        const ids = parseLessonIds(lastWithLessons.lessonIdsInjected)!;
+        if (ids && ids.length > 0) {
+          lines.push(
+            `Knowledge applied: ${ids.length} lesson(s) injected on cycle ${lastWithLessons.cycleNumber} (${ids.map((id) => id.slice(-LESSON_COUNT_DISPLAY)).join(", ")}).`,
+          );
         }
       }
     } else {
