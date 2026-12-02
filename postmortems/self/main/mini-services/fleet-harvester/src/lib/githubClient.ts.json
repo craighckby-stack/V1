@@ -8,12 +8,12 @@
   "symptom": "Test gate failed: test failed (sandboxed): mini-services/fleet-harvester/src/lib/githubClient.test.ts — The following filters did not match any test files:\n mini-services/fleet-harvester/src/lib/githubClient.test.ts\n530 files were searched [22.00ms]\n\nnote: Tests need \".test\", \"_test_\", \".spec\" or \"_spec",
   "evidence": "1 test file(s) checked. The refactor broke existing behavior.",
   "constraints": "The previous refactor of mini-services/fleet-harvester/src/lib/githubClient.ts broke existing tests. Do not change observable behavior.",
-  "attempts": 8,
-  "parentHash": "64e626a63c7e90c4f8a9e0bf71832493916119b2177a7ea12430b67e36c3f8fb",
-  "hash": "2a501377cbe1a0559f25c46a5cc9306f47a9755e6d7ace58622ebb4aaaa0cdc5",
-  "lastAttemptAt": "2026-12-02T14:52:50.307Z",
+  "attempts": 9,
+  "parentHash": "b0988a5a35cbc83d6d1be8d1c99b8028f73f57631f73a487c75c9893f0684d69",
+  "hash": "a06a3054d520c0c50d7f607d38baa970e9b3f78e61f771167587b000ab38a6ef",
+  "lastAttemptAt": "2026-12-02T16:10:26.543Z",
   "resolvedAt": null,
   "createdAt": "2026-11-26T06:45:07.374Z",
-  "updatedAt": "2026-12-02T14:52:50.307Z",
+  "updatedAt": "2026-12-02T16:10:26.543Z",
   "schema": 2
 }

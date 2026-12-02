@@ -3,17 +3,18 @@ async function main() {
   try {
     const row = await db.llmConfig.findUnique({ where: { id: "singleton" } });
     
-    if (row) {
-      // Input validation/safety check: Ensure essential fields exist before logging/using them
-      if (row.geminiModel && typeof row.geminiApiKey === 'string' && row.geminiApiKey.length > 0 && !!row.lastError) {
-        console.log("configured:", true);
-        // Narrowed payload to essential configuration details
-        console.log("model:", row.geminiModel, "hasKey:", !!row.geminiApiKey, "lastError:", row.lastError ?? "N/A");
-      } else {
-        console.warn("LLM configuration record found, but essential fields (geminiModel, geminiApiKey, lastError) are missing or invalid for 'singleton'.");
-      }
-    } else {
+    if (!row) {
       console.warn("LLM configuration record with id 'singleton' not found in the database.");
+      return;
+    }
+
+    // Input validation/safety check: Ensure essential fields exist before logging/using them
+    if (row.geminiModel && typeof row.geminiApiKey === 'string' && row.geminiApiKey.length > 0 && row.lastError) {
+      console.log("configured:", true);
+      // Narrowed payload to essential configuration details
+      console.log("model:", row.geminiModel, "hasKey:", !!row.geminiApiKey, "lastError:", row.lastError ?? "N/A");
+    } else {
+      console.warn("LLM configuration record found, but essential fields (geminiModel, geminiApiKey, lastError) are missing or invalid for 'singleton'.");
     }
   } catch (e: unknown) {
     let errorMessage: string;
