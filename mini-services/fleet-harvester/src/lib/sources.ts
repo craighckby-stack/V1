@@ -91,10 +91,16 @@ export function parseSources(input: string | null | undefined): ParsedSource[] {
     const parts = cleanToken.split('/').filter(Boolean);
     const owner = parts[0];
     const repo = parts.length >= 2 ? parts[1] : undefined;
+    
     if (!owner) continue;
 
+    let isRepoTarget = false;
     if (repo && isRepoSlug(`${owner}/${repo}`)) {
-      const key = `${owner.toLowerCase()}/${repo.toLowerCase()}`;
+      isRepoTarget = true;
+    }
+
+    if (isRepoTarget) {
+      const key = `${owner.toLowerCase()}/${repo!.toLowerCase()}`;
       if (!seen.has(key)) {
         seen.add(key);
         results.push({ type: 'repo', owner: owner, repo: repo, raw: `${owner}/${repo}` });
