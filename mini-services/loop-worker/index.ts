@@ -457,9 +457,6 @@ async function main() {
         cwd: PROJECT_ROOT,
         stdio: ["ignore", "inherit", "inherit"], // outcome lines land in the worker log
       });
-      if (!child || !child.pid) {
-        throw new Error("Failed to obtain a valid child process handle or PID after spawning.");
-      }
       
       // Set a timeout to prevent indefinite hanging
       const timeout = setTimeout(() => {
