@@ -18,24 +18,11 @@ interface CoherenceGateResponse {
 }
 
 /**
- * POST /api/evolution/coherence-gate
- *
- * Lightweight length-ratio coherence check used by the front-end to decide
- * whether a candidate refactoring should be queued for the full pipeline.
- * Passes when |propLen - origLen| / origLen < 0.7.
+ * Validates the structure and content of the coherence gate request body.
+ * @param body The parsed request body.
+ * @returns NextResponse.json with 400 status if validation fails, otherwise null.
  */
-export async function POST(req: Request) {
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    // Provide actionable error context on JSON parsing failure.
-    return NextResponse.json(
-        { error: "Failed to parse request body. Ensure the request content type is application/json and the body is valid JSON." },
-        { status: 400 }
-    );
-  }
-
+function validateCoherenceRequest(body: unknown): NextResponse | null {
   if (typeof body !== 'object' || body === null) {
     return NextResponse.json(
         { error: "Request body must be a valid JSON object." },
@@ -58,11 +45,39 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
+  return null;
+}
+
+
+/**
+ * POST /api/evolution/coherence-gate
+ *
+ * Lightweight length-ratio coherence check used by the front-end to decide
+ * whether a candidate refactoring should be queued for the full pipeline.
+ * Passes when |propLen - origLen| / origLen < 0.7.
+ */
+export async function POST(req: Request) {
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    // Provide actionable error context on JSON parsing failure.
+    return NextResponse.json(
+        { error: "Failed to parse request body. Ensure the request content type is application/json and the body is valid JSON." },
+        { status: 400 }
+    );
+  }
+
+  const validationError = validateCoherenceRequest(body);
+  if (validationError) {
+    return validationError;
+  }
+
+  const typedBody = body as CoherenceGateRequest;
 
   const origLen = typedBody.originalCode.length;
   const propLen = typedBody.proposedCode.length;
   
-  // Since we validated against empty strings above, origLen > 0 is guaranteed.
   const structuralDriftRatio = Math.abs(propLen - origLen) / origLen;
       
   const passed = structuralDriftRatio < 0.7;
