@@ -837,7 +837,7 @@ export async function geminiComplete(opts: {
     // Per-model in-call retry: transient errors (network, 502/503/504,
     // "overloaded") get retried up to MAX_RETRIES times on the SAME model
     // before we give up on it and advance to the next model in the cascade.
-    for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
       // Accumulate across the WHOLE cascade — the old `= attempt` reset
       // the counter per model, so cascade exhaustion reported the last
       // model's inner-loop index (0–2) instead of the real attempt count.
@@ -914,7 +914,7 @@ export async function geminiComplete(opts: {
       // transient (not 429), retry the same model first (a 503 often
       // clears in 500ms).
       if (overload) {
-        if (transient && attempt < MAX_RETRIES) {
+        if (transient && attempt < MAX_RETRIES - 1) { // Check against MAX_RETRIES - 1 because attempt is 0-indexed
           await sleep(RETRY_DELAYS_MS[attempt] ?? 1500);
           continue; // retry same model
         }
@@ -933,7 +933,7 @@ export async function geminiComplete(opts: {
           data: { lastError: result.error?.slice(0, 200) ?? "Gemini http error" },
         })
         .catch(() => {});
-      return { ...result, retries: attempt };
+      return { ...result, retries: totalAttemptsUsed - 1 };
     }
     // Advanced to the next model in the cascade.
   }
