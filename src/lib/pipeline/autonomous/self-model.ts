@@ -543,6 +543,10 @@ export async function openSelfPrediction(
   cycleNumber: number,
   skipProbe = false
 ): Promise<string | null> {
+  if (!filePath) {
+    console.error("openSelfPrediction failed: filePath must be provided.");
+    return null;
+  }
   try {
     const pred = await predictConfidence(filePath, mode);
     const row = await db.selfPrediction.create({
@@ -556,7 +560,8 @@ export async function openSelfPrediction(
       },
     });
     return row.id;
-  } catch {
+  } catch (error) {
+    console.error(`openSelfPrediction failed for file ${filePath} in mode ${mode} at cycle ${cycleNumber}. Error:`, error);
     return null;
   }
 }
