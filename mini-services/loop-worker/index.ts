@@ -460,8 +460,10 @@ async function main() {
       
       // Set a timeout to prevent indefinite hanging
       const timeout = setTimeout(() => {
-        console.warn(`[LOOP-WORKER] db-tier backup process (pid ${child.pid}) timed out after 5 minutes`);
-        child.kill('SIGTERM');
+        if (child.pid) {
+          console.warn(`[LOOP-WORKER] db-tier backup process (pid ${child.pid}) timed out after 5 minutes`);
+          child.kill('SIGTERM');
+        }
       }, 300000); // 5 minutes
       
       child.on('exit', (code) => {
