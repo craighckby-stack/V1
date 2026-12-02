@@ -401,21 +401,26 @@ export const PROTECTED_PREFIXES = [
 function normalizeRelPath(relPath: string): string {
   let s = relPath.replace(/\/+/g, "/");
   if (s.startsWith("./")) s = s.slice(2);
-  // Absolute paths: strip the project root if present (the sandbox
-  // contract; guards future callers that pass resolve() output).
+
   const rootPrefix = `${PROJECT_ROOT}/`;
-  if (s.startsWith(rootPrefix)) s = s.slice(rootPrefix.length);
-  else if (s.startsWith("/")) {
+  if (s.startsWith(rootPrefix)) {
+    s = s.slice(rootPrefix.length);
+  } else if (s.startsWith("/")) {
     // An absolute path OUTSIDE the project root can't be a project file —
     // return it as-is; it will never match a protected entry.
     return s;
   }
+
   const parts = s.split("/");
-  const out: string[] = [];
-  for (const part of parts) {
-    if (part === "..") out.pop();
-    else if (part && part !== ".") out.push(part);
-  }
+  const out = parts.reduce((acc: string[], part) => {
+    if (part === "..") {
+      acc.pop();
+    } else if (part && part !== ".") {
+      acc.push(part);
+    }
+    return acc;
+  }, [] as string[]);
+
   return out.join("/");
 }
 
