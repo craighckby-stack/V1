@@ -10,6 +10,39 @@ interface GitHubUserResponse {
   name?: string | null;
 }
 
+async function validateTokenWithGithub(token: string): Promise<{ success: boolean; data?: { username: string; avatarUrl: string | null; name: string | null; scopes: string[] }; error?: string }> {
+  try {
+    const res = await fetch("https://api.github.com/user", {
+      headers: githubHeaders(token),
+    });
+
+    if (!res.ok) {
+      const errorBody = await res.text();
+      return { success: false, error: `GitHub rejected token (HTTP ${res.status}). Details: ${errorBody.substring(0, 100)}` };
+    }
+
+    const data = (await res.json()) as GitHubUserResponse;
+    const scopesHeader = res.headers.get("x-oauth-scopes") ?? "";
+    const scopes = scopesHeader
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    return {
+      success: true,
+      data: {
+        username: data.login,
+        avatarUrl: data.avatar_url ?? null,
+        name: data.name ?? null,
+        scopes,
+      },
+    };
+  } catch (err) {
+    // Catch network errors or JSON parsing errors from fetch/res.json()
+    return { success: false, error: `Network or parsing error during GitHub API call: ${err instanceof Error ? err.message : String(err)}` };
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -27,33 +60,28 @@ export async function POST(req: Request) {
       );
     }
 
-    const res = await fetch("https://api.github.com/user", {
-      headers: githubHeaders(token),
-    });
+    const validationResult = await validateTokenWithGithub(token);
 
-    if (!res.ok) {
+    if (!validationResult.success) {
+      // Use the specific error from the validation helper if available, otherwise default to 500 context
+      const status = validationResult.error?.includes('HTTP 4xx') ? 401 : 500;
       return NextResponse.json(
-        { valid: false, error: `GitHub rejected token (HTTP ${res.status})` },
-        { status: res.status }
+        { valid: false, error: validationResult.error || "Token validation failed." },
+        { status }
       );
     }
 
-    const data = (await res.json()) as GitHubUserResponse;
-    const scopesHeader = res.headers.get("x-oauth-scopes") ?? "";
-    const scopes = scopesHeader
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const { username, avatarUrl, name, scopes } = validationResult.data!;
 
     return NextResponse.json({
       valid: true,
-      username: data.login,
-      avatarUrl: data.avatar_url ?? null,
-      name: data.name ?? null,
+      username,
+      avatarUrl,
+      name,
       scopes,
     });
   } catch (err) {
-    console.error("Error validating GitHub token:", err);
+    console.error("Fatal error in token validation endpoint:", err);
     return NextResponse.json(
       { valid: false, error: "Internal server error during token validation." },
       { status: 500 }
