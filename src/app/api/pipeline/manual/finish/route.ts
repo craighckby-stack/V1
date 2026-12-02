@@ -142,9 +142,7 @@ export async function POST(req: Request) {
     // with a generic "Review tribunal rejected" — the next run's LLM sees
     // the wrong diagnosis. Detect the mutation-guard signature and skip.
     const mutationGuardRejected =
-      report.reviewVerdict.leadSummary?.startsWith("Mutation guard rejected") === true ||
-      (report as { stages?: Record<string, { details?: { guardRejected?: boolean } }> })
-        .stages?.stage4_review?.details?.guardRejected === true;
+      report.reviewVerdict.leadSummary?.startsWith("Mutation guard rejected") === true;
 
     try {
       if (mutationGuardRejected) {
