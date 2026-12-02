@@ -5,7 +5,8 @@ async function main() {
     
     if (row) {
       // Input validation/safety check: Ensure essential fields exist before logging/using them
-      if (row.geminiModel && typeof row.geminiApiKey === 'boolean' && row.lastError !== undefined) {
+      // FIX: Changed check from typeof row.geminiApiKey === 'boolean' to check for truthy string presence.
+      if (row.geminiModel && typeof row.geminiApiKey === 'string' && row.geminiApiKey.length > 0 && row.lastError !== undefined) {
         console.log("configured:", true);
         // Narrowed payload to essential configuration details
         console.log("model:", row.geminiModel, "hasKey:", !!row.geminiApiKey, "lastError:", row.lastError ?? "N/A");
