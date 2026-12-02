@@ -75,6 +75,11 @@ function sched(): SchedulerState {
   return g.__oracleScheduler;
 }
 
+/** Checks if a tick is currently in progress. */
+export function isSchedulerRunning(): boolean {
+  return sched().running;
+}
+
 /** One scheduler tick. Exported for manual testing via the terminal
  *  (oracle tick). Idempotent per tick — if a previous tick is still
  *  running (shouldn't happen; evaluation is bounded), this one exits. */
@@ -112,7 +117,7 @@ export async function oracleSchedulerTick(): Promise<{
     return { ran: false, reason: "failed to list due prophecies" };
   }
 
-  // Update tick time and count even if no prophecies are due, to maintain timing accuracy
+  // Update tick time and count only if prophecy listing succeeded
   s.lastTickAt = Date.now();
   s.ticks += 1;
 
