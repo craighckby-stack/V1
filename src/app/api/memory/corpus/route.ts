@@ -6,6 +6,7 @@ export const runtime = "nodejs";
 
 const MAX_MATCHED_TERMS = 5;
 const MAX_SAMPLE_HITS = 3;
+const MAX_KEYWORD_LENGTH = 200;
 
 const DEFAULT_DEMO_KEYWORD = "orchestrator agent loop";
 
@@ -49,6 +50,22 @@ export async function GET(request: Request) {
       typeof rawKeyword === "string" && rawKeyword.trim() !== ""
         ? rawKeyword.trim()
         : DEFAULT_DEMO_KEYWORD;
+
+    // Validate keyword length to prevent performance issues
+    if (keyword.length > MAX_KEYWORD_LENGTH) {
+      return NextResponse.json(
+        { 
+          ok: false, 
+          error: `Keyword exceeds maximum length of ${MAX_KEYWORD_LENGTH} characters.` 
+        },
+        { status: 400 }
+      );
+    }
+
+    // Log when default keyword is used for diagnostics
+    if (keyword === DEFAULT_DEMO_KEYWORD) {
+      console.log("Corpus API: Using default demo keyword (no keyword provided)");
+    }
 
     const status = getCorpusStatus();
     const digest = getFleetDigest();
