@@ -296,7 +296,7 @@ export async function captureAndPersistHealthSnapshot(
     // still happened; just not recorded.
     const msg = err instanceof Error ? err.message : String(err);
     snapshot.ok = false;
-    snapshot.error = snapshot.error ? `${snapshot.error}; db: ${msg}` : `db: ${msg}`;
+    snapshot.error = snapshot.error ? `${snapshot.error}; db: ${msg}` : `db: Persistence failed for cycle ${cycleNumber}: ${msg}`;
   }
   return snapshot;
 }
