@@ -187,8 +187,9 @@ export function scanEngineAst(fullCode: string, filePath: string): {
   imports: string[];
 } {
   if (typeof fullCode !== 'string' || !fullCode.trim()) {
+    const language = detectEngineLanguage(filePath) || 'Source';
     return {
-      language: detectEngineLanguage(filePath) || 'Source',
+      language: language,
       role: 'core-runtime',
       byteSize: 0,
       lineCount: 0,
