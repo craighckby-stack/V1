@@ -16,8 +16,9 @@ async function getDropboxStatusSafe() {
     }
     return status;
   } catch (err) {
-    // Explicitly cast err to unknown to safely handle non-Error objects thrown by underlying libs
-    throw err instanceof Error ? err : new Error(`Unknown error during Dropbox status retrieval: ${String(err)}`);
+    // Ensure we throw a proper Error object with context, regardless of what 'err' is.
+    const errorMessage = err instanceof Error ? err.message : `Unknown error during Dropbox status retrieval: ${String(err)}`;
+    throw new Error(errorMessage);
   }
 }
 
@@ -38,9 +39,10 @@ export async function GET() {
     return NextResponse.json(status);
   } catch (err) {
     // Return a standardized 500 error response with context
-    console.error("Error retrieving Dropbox status:", err);
+    const error = err instanceof Error ? err.message : "An unknown error occurred during status retrieval.";
+    console.error("Error retrieving Dropbox status:", error);
     return NextResponse.json(
-      { error: "Failed to retrieve Dropbox status. Check logs for details." },
+      { error: `Failed to retrieve Dropbox status. Details: ${error}` },
       { status: 500 },
     );
   }
@@ -52,9 +54,10 @@ export async function POST() {
     return NextResponse.json(result);
   } catch (err) {
     // Return a standardized 500 error response with context
-    console.error("Error triggering Dropbox ingestion scan:", err);
+    const error = err instanceof Error ? err.message : "An unknown error occurred during ingestion scan.";
+    console.error("Error triggering Dropbox ingestion scan:", error);
     return NextResponse.json(
-      { error: "Failed to trigger Dropbox ingestion scan. Check logs for details." },
+      { error: `Failed to trigger Dropbox ingestion scan. Details: ${error}` },
       { status: 500 },
     );
   }

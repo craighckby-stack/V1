@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/self-model-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The change introduces breaking changes by removing optional properties from FileRow, violating backwards compatibility, which outweighs the benefit of stricter typing in this context. Since the change does not advance active system goals (latency, back-pressure, etc.) and constitutes low-value churn (pure typing enforcement without migration), it must be rewritten to maintain compatibility, perhaps by providing defaults or handling missing fields gracefully instead of enforcing strictness immediately.",
@@ -12,8 +12,8 @@
   "parentHash": "b3f2979dd9a467d0d1fab95da002fec1f3ebb3ef9cd22c143b2274f732d291b8",
   "hash": "70abcf3de0c0c41dcde306fe9c6352f954661ba32e6487a77151c2a902290639",
   "lastAttemptAt": "2026-12-02T13:04:45.536Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T14:57:57.418Z",
   "createdAt": "2026-11-26T06:45:07.488Z",
-  "updatedAt": "2026-12-02T13:04:45.536Z",
+  "updatedAt": "2026-12-02T14:57:57.418Z",
   "schema": 2
 }
