@@ -38,20 +38,13 @@ async function main() {
   }
 }
 main().catch((e) => {
-  let errorMessage: string;
-  let stackTrace: string | undefined = undefined;
+  const errorInfo = e instanceof Error ? e : new Error(`Non-Error object caught: ${String(e)}`);
 
-  if (e instanceof Error) {
-    errorMessage = e.message;
-    stackTrace = e.stack;
-  } else {
-    // Safely convert non-Error objects to string for logging context
-    errorMessage = `Non-Error object caught: ${String(e)}`;
-  }
-
-  console.error(`Error during task claim peek: Failed to retrieve next task state. Type: ${e instanceof Error ? e.name : 'Unknown'}. Context: ${errorMessage}`);
-  if (stackTrace) {
-    console.error("Full stack trace:", stackTrace);
+  console.error(
+    `Error during task claim peek: Failed to retrieve next task state. Type: ${errorInfo.name}. Context: ${errorInfo.message}`
+  );
+  if (errorInfo.stack) {
+    console.error("Full stack trace:", errorInfo.stack);
   }
   process.exit(1);
 });

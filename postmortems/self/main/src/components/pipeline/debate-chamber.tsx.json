@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/debate-chamber.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Syntax error: '}' expected.",
@@ -12,8 +12,8 @@
   "parentHash": "92eb12381b7a6e6d9ccd2dccbc456cb57c7dcc21e95776be45637dcd5f70ff35",
   "hash": "0e2613d4564e37fa89540999f1d15990dde0ec042faca69bc822a7d86dd35338",
   "lastAttemptAt": "2026-11-26T10:51:48.382Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T03:00:49.344Z",
   "createdAt": "2026-11-23T03:29:46.446Z",
-  "updatedAt": "2026-11-26T10:51:48.382Z",
+  "updatedAt": "2026-12-02T03:00:49.344Z",
   "schema": 2
 }
