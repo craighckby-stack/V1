@@ -45,8 +45,6 @@ export function OracleTaskFeedPanel() {
   const [isLoadingInitial, setIsLoadingInitial] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const _lastFetchTimeRef = useRef<number>(0);
   // In-flight guard via ref (not the `isRefreshing` STATE: a state read
   // inside the useCallback closure is stale — it never blocked, and
   // listing `isRefreshing` in the deps would churn the callback identity
@@ -54,13 +52,6 @@ export function OracleTaskFeedPanel() {
   const isRefreshingRef = useRef(false);
 
   const fetchTasks = useCallback(async (isInitialLoad: boolean = false) => {
-    const _now = Date.now();
-    // Only throttle subsequent polls, not the initial load
-    if (!isInitialLoad && _now - _lastFetchTimeRef.current < 1000) {
-      return;
-    }
-    _lastFetchTimeRef.current = _now;
-
     if (!isInitialLoad && isRefreshingRef.current) return;
     
     if (isInitialLoad) {
@@ -123,15 +114,12 @@ export function OracleTaskFeedPanel() {
     fetchTasks(true);
     
     // Set up polling with bounded interval
-    intervalRef.current = setInterval(() => {
+    const intervalId = setInterval(() => {
         fetchTasks(false);
     }, 30_000);
     
     return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
+      clearInterval(intervalId);
     };
   }, [fetchTasks]);
 
