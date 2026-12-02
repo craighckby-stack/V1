@@ -45,16 +45,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "message is required" }, { status: 400 });
   }
 
-  const type: OracleEvent["type"] =
-    body.type === "success" || body.type === "warn" || body.type === "error"
-      ? body.type
-      : "info";
-  const source: OracleEvent["source"] =
-    body.source === "generator" ||
-    body.source === "evaluator" ||
-    body.source === "auto-adjudicator"
-      ? body.source
-      : "scheduler";
+  const allowedTypes: OracleEvent["type"][] = ["success", "warn", "error", "info"];
+  const type: OracleEvent["type"] = allowedTypes.includes(body.type as OracleEvent["type"]) ? body.type as OracleEvent["type"] : "info";
+
+  const allowedSources: OracleEvent["source"][] = ["generator", "evaluator", "auto-adjudicator", "scheduler"];
+  const source: OracleEvent["source"] = allowedSources.includes(body.source as OracleEvent["source"]) ? body.source as OracleEvent["source"] : "scheduler";
 
   emitOracleEvent(body.message, type, source);
   return NextResponse.json({ ok: true });
