@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/target/target-runner.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/target/target-runner.ts(428,24): error TS2367: This comparison appears to be unintentional because the types 'string' and 'Promise<string | null>' have no overlap.; src/lib/pipeline/target/target-runner.ts(428,39): error TS2554: Expected 2 arguments, but got 0.",
@@ -12,8 +12,8 @@
   "parentHash": "e9efbf0a4a1bbd2d47efaa9d11f2c010a3472b90555003660ece5818f6ec2489",
   "hash": "a036d0d31d1db4855a8c3094d780007bd8e7ef19480dca4d7e6da63e677bcbb3",
   "lastAttemptAt": "2026-12-01T10:57:21.317Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T01:33:26.456Z",
   "createdAt": "2026-11-26T06:45:07.452Z",
-  "updatedAt": "2026-12-01T10:57:21.317Z",
+  "updatedAt": "2026-12-02T01:33:26.456Z",
   "schema": 2
 }

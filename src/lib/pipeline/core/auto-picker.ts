@@ -338,17 +338,13 @@ export function pickBestFileToRefactor(
     };
   }
 
-  let best: FileScan | null = null;
-  let bestScore = -1;
-  for (const s of eligible) {
-    const score = scoreFindings(s.findings);
-    if (score > bestScore) {
-      best = s;
-      bestScore = score;
-    }
-  }
+  const best = eligible.reduce((bestCandidate, current) => {
+    const currentScore = scoreFindings(current.findings);
+    const bestScore = bestCandidate ? scoreFindings(bestCandidate.findings) : -1;
+    return currentScore > bestScore ? current : bestCandidate;
+  }, eligible[0]);
 
-  if (!best || bestScore <= 0) {
+  if (scoreFindings(best.findings) <= 0) {
     const top = eligible[0];
     return {
       path: top.path,
@@ -372,17 +368,17 @@ export function pickBestFileToRefactor(
         .sort((a, b) => b.score - a.score)[0]
     : undefined;
   const rotatedAway =
-    scarredWinner && scarredWinner.score > bestScore
+    scarredWinner && scarredWinner.score > scoreFindings(best.findings)
       ? ` (rotated away ${scarredWinner.s.path}: ${scarredWinner.score} pts, ${burned(scarredWinner.s)} unresolved attempts)`
       : "";
 
   return {
     path: best.path,
-    score: bestScore,
+    score: scoreFindings(best.findings),
     findings: best.findings,
     summary: summarizeFindings(best.findings),
     fallback: false,
     reason:
-      `highest finding score (${bestScore}) of ${eligible.length} eligible of ${scans.length} scanned candidates${rotatedAway}`,
+      `highest finding score (${scoreFindings(best.findings)}) of ${eligible.length} eligible of ${scans.length} scanned candidates${rotatedAway}`,
   };
 }
