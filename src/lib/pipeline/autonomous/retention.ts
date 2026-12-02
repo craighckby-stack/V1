@@ -82,7 +82,7 @@ export async function prunePipelineRuns(keep = 50): Promise<{ pruned: number; ke
 export async function pruneAutonomousCycles(keep = 200): Promise<{ pruned: number; kept: number } | null> {
   if (typeof keep !== "number" || keep <= 0) {
     console.error("[retention] pruneAutonomousCycles called with invalid keep value. Must be a positive number.", keep);
-    return null;
+    return { pruned: 0, kept: 0 };
   }
 
   try {
@@ -104,7 +104,7 @@ export async function pruneAutonomousCycles(keep = 200): Promise<{ pruned: numbe
     
     return { pruned: result.count, kept: keepRows.length };
   } catch (err) {
-    console.error("[retention] Failed to prune autonomous cycles. Check database connection or permissions.", err instanceof Error ? err.message : "Unknown error");
+    console.error("[retention] Failed to prune autonomous cycles due to database error. Ensure DB connection and permissions are correct.", err instanceof Error ? err.message : "Unknown database error");
     return null;
   }
 }
