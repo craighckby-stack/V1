@@ -77,6 +77,11 @@ export function validTargetBranchFormat(branch: string): boolean {
   return true;
 }
 
+/** Helper to check if a branch is valid (true/false result). */
+export function isTargetBranchValid(branch: string): boolean {
+  return validTargetBranchFormat(branch);
+}
+
 /** Read the target config (null = not configured). */
 export async function getTargetConfig(): Promise<TargetRepoConfig | null> {
   try {

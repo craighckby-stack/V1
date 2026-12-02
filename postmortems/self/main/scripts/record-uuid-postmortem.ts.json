@@ -8,12 +8,12 @@
   "symptom": "Test gate failed: test failed (sandboxed): scripts/record-uuid-postmortem.test.ts — The following filters did not match any test files:\n scripts/record-uuid-postmortem.test.ts\n527 files were searched [18.00ms]\n\nnote: Tests need \".test\", \"_test_\", \".spec\" or \"_spec_\" in the filename (",
   "evidence": "1 test file(s) checked. The refactor broke existing behavior.",
   "constraints": "The previous refactor of scripts/record-uuid-postmortem.ts broke existing tests. Do not change observable behavior.",
-  "attempts": 23,
-  "parentHash": "48aa156ffa3de819575a3ef3a4556a2a2ddca9a444c71ff7c076d6eeb123b2a4",
-  "hash": "81f5489887c8cd661f60aea498ae4920e7bb2195d341a7fea7ff82e06d239962",
-  "lastAttemptAt": "2026-12-02T16:17:34.369Z",
+  "attempts": 24,
+  "parentHash": "2a334dec3ccab6c88c7aba3b382ad82c29d0c4f125b27fe6e0b785ada350b44f",
+  "hash": "d4177c1ea38f121e046b8ac015549967745f1179493822a011b79810597fb896",
+  "lastAttemptAt": "2026-12-02T16:40:55.649Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.526Z",
-  "updatedAt": "2026-12-02T16:17:34.369Z",
+  "updatedAt": "2026-12-02T16:40:55.649Z",
   "schema": 2
 }
