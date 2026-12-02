@@ -93,6 +93,28 @@ function isTouchStateAtISOString(at: string): boolean {
   return !isNaN(timestamp);
 }
 
+/** Helper to validate Date objects */
+function isValidDate(date: Date): boolean {
+  return date instanceof Date && !isNaN(date.getTime());
+}
+
+/** Helper to validate and parse touch state */
+function validateTouchState(parsed: unknown): OperatorTouchState | null {
+  if (!isTouchStateValid(parsed)) {
+    console.error(`Invalid operator touch file format: missing required 'at' or 'by' fields or wrong types`);
+    return null;
+  }
+
+  const state = parsed as OperatorTouchState;
+
+  if (!isTouchStateAtISOString(state.at)) {
+    console.error(`Invalid timestamp format in operator touch file: '${state.at}' is not a valid ISO date string`);
+    return null;
+  }
+
+  return state;
+}
+
 /** Record an operator touch. `by` should match the caller's gesture
  *  ("operator-start" | "operator-stop" | "config-patch"). Never throws —
  *  a persistence failure must not fail a start/stop that already
@@ -127,7 +149,13 @@ export function markOperatorTouch(by: string, now: Date = new Date()): void {
     // Ensure directory exists for atomic write to succeed reliably on first run.
     const dirPath = dirname(OPERATOR_TOUCH_FILE);
     mkdirSync(dirPath, { recursive: true });
-    const entry: OperatorTouchState = { at: now.toISOString(), by };
+    
+    // Create the touch state
+    const entry: OperatorTouchState = { 
+      at: isValidDate(now) ? now.toISOString() : new Date().toISOString(),
+      by 
+    };
+    
     atomicWriteFileSync(OPERATOR_TOUCH_FILE, JSON.stringify(entry));
   } catch (error) {
     /* best-effort - log the error for debugging if needed, but never throw */
@@ -142,6 +170,7 @@ export function readOperatorTouch(): OperatorTouchState | null {
   if (!existsSync(OPERATOR_TOUCH_FILE)) {
     return null; // Absent
   }
+  
   try {
     const raw = readFileSync(OPERATOR_TOUCH_FILE, "utf8");
     let parsed: unknown;
@@ -153,21 +182,7 @@ export function readOperatorTouch(): OperatorTouchState | null {
       return null;
     }
 
-    // Validate the parsed object strictly against the required structure
-    if (!isTouchStateValid(parsed)) {
-      console.error(`Invalid operator touch file format at ${OPERATOR_TOUCH_FILE}: missing required 'at' or 'by' fields or wrong types`);
-      return null;
-    }
-
-    const state = parsed as OperatorTouchState;
-
-    // Validate timestamp format before returning
-    if (!isTouchStateAtISOString(state.at)) {
-      console.error(`Invalid timestamp format in operator touch file at ${OPERATOR_TOUCH_FILE}: '${state.at}' is not a valid ISO date string`);
-      return null;
-    }
-
-    return state;
+    return validateTouchState(parsed);
   } catch (error) {
     // Catches read errors (permissions, etc.)
     console.error(`Failed to read operator touch file at ${OPERATOR_TOUCH_FILE}:`, error);
@@ -195,20 +210,13 @@ export function isDeadMansTripped(
   }
 
   // Determine the time reference once. Use provided 'now' if it's a valid Date object, otherwise use current time.
-  const nowTime = (now instanceof Date && !isNaN(now.getTime())) ? now.getTime() : Date.now();
+  const nowTime = isValidDate(now) ? now.getTime() : Date.now();
 
   const state = readOperatorTouch();
   if (!state) return true; // never touched, unreadable, or malformed → tripped
 
   // Since readOperatorTouch validated the timestamp format, we can use Date.parse safely.
   const lastTouchTime = Date.parse(state.at);
-
-  // If readOperatorTouch returned a state, lastTouchTime should not be NaN due to internal validation.
-  // However, for absolute safety against internal logic divergence, we check again.
-  if (Number.isNaN(lastTouchTime)) {
-    console.error(`isDeadMansTripped: State read successfully but timestamp parsing failed for state: ${JSON.stringify(state)}`);
-    return true; // Treat as tripped if timestamp is invalid despite readOperatorTouch checks
-  }
 
   return nowTime - lastTouchTime > thresholdMs;
 }
