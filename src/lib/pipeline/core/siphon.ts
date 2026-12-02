@@ -110,11 +110,12 @@ export function performArchitecturalVote(fileName: string, codeSnippet: string):
   // for general refactoring, not a security/agent specialization. Using it
   // as the no-op anchor keeps the SIPHON_SOURCES reference list coherent.
   const defaultSource =
-    SIPHON_SOURCES.find((source) => source.category === "orchestration") ??
-    SIPHON_SOURCES[0];
+    SIPHON_SOURCES.find((source) => source.category === "orchestration");
+
   if (!defaultSource) {
-    throw new Error("Internal configuration error: SIPHON_SOURCES is empty — cannot anchor the no-op vote.");
+    throw new Error("Internal configuration error: SIPHON_SOURCES is empty or lacks an 'orchestration' category source. Cannot anchor the no-op vote.");
   }
+  
   return {
     source: defaultSource,
     score: 0,
