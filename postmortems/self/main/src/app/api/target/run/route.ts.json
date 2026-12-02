@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/target/run/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/app/api/target/run/route.test.ts — \nsrc/app/api/target/run/route.test.ts:\n(pass) route constants > dynamic is 'force-dynamic' [0.03ms]\n(pass) route constants > runtime is 'nodejs'\n(pass) route constants > maxDuration is 300 (full attem",
@@ -12,8 +12,8 @@
   "parentHash": "60a1f81cde712c4a783b6d2ec78ea8fa11bd979bd5788b4eee7e39f03d1800fa",
   "hash": "d533c582b029581fd73844f926566b1ac6aac16a5b83c38c2bcf561d707db1b6",
   "lastAttemptAt": "2026-12-02T21:58:21.566Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T22:17:52.057Z",
   "createdAt": "2026-11-23T03:29:46.347Z",
-  "updatedAt": "2026-12-02T21:58:21.566Z",
+  "updatedAt": "2026-12-02T22:17:52.057Z",
   "schema": 2
 }

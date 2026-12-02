@@ -284,6 +284,13 @@ export function DefensePanel({ open, onClose }: Props) {
         })()
       ]);
 
+      if (!res.ok) {
+        // Handle HTTP error status before attempting to parse body as JSON
+        const errorText = await res.text();
+        setMsg(`RUN FAILED (HTTP ${res.status}): ${errorText.substring(0, 100)}`);
+        return;
+      }
+
       const data = await res.json();
       if (data.ok) {
         const s = data.summary as RedTeamRunSummary;
