@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/loop-control-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The architectural improvement (better error handling) is noted, but the security finding regarding the transmission of `form.githubToken` is critical. Sending any token, even conditionally, in the request payload is a severe security vulnerability and must be remediated before approval. The refactor itself is low-value churn if it doesn't address the security flaw, so the focus must be on fixing the credential handling, not just the parsing logic.",
@@ -12,8 +12,8 @@
   "parentHash": "43abba877a4aa85b2a32dbd6ece29cd446e68bc172125789e8f273133b7357a9",
   "hash": "48b967e8de80dbaa4abfc2d766bcc5114947715b98e98b30e657211daec2adbb",
   "lastAttemptAt": "2026-12-02T14:49:29.576Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T16:14:51.288Z",
   "createdAt": "2026-11-26T06:45:07.503Z",
-  "updatedAt": "2026-12-02T14:49:29.576Z",
+  "updatedAt": "2026-12-02T16:14:51.288Z",
   "schema": 2
 }

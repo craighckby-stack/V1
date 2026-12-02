@@ -19,6 +19,13 @@ async function proxy(
   req: NextRequest,
   segments: string[]
 ): Promise<NextResponse> {
+  if (!segments || segments.length === 0) {
+    return NextResponse.json(
+      { error: "No path segments provided" },
+      { status: 400 }
+    );
+  }
+
   const incoming = new URL(req.url);
   const targetUrl = `${GAME_BASE}/${segments.join("/")}${incoming.search}`;
 
@@ -37,6 +44,7 @@ async function proxy(
       headers,
       body,
       cache: "no-store",
+      signal: AbortSignal.timeout(5000), // 5 second timeout
     });
 
     const resHeaders = new Headers();
@@ -50,6 +58,15 @@ async function proxy(
       headers: resHeaders,
     });
   } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      return NextResponse.json(
+        {
+          error: "City-game backend request timed out",
+        },
+        { status: 504 }
+      );
+    }
+
     return NextResponse.json(
       {
         error:
