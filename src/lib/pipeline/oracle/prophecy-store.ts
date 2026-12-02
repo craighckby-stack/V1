@@ -89,6 +89,10 @@ export async function listPendingProphecies(): Promise<ProphecyRow[]> {
  *  backfill (e.g. evaluate as of an hour ago for testing). Defaults to
  *  now. */
 export async function listDueProphecies(asOf: Date = new Date()): Promise<ProphecyRow[]> {
+  if (!db) {
+    console.error("Database connection (db) is not initialized in listDueProphecies.");
+    return [];
+  }
   try {
     return await db.prophecy.findMany({
       where: {
