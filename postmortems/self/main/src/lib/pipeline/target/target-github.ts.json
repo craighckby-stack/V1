@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/target/target-github.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/target/target-github.ts(162,11): error TS2322: Type 'number | boolean' is not assignable to type 'boolean'.\n  Type 'number' is not assignable to type 'boolean'.; src/lib/pipeline/target/target-github.ts(162,50): error TS5076: '&&' and '??' operations cannot be mixed without parentheses.",
@@ -12,8 +12,8 @@
   "parentHash": "0368ae6ee3a650ef857cdea600349afba0557ce172b1e0be1bc733b12552ec16",
   "hash": "d20f5c15e8bf7d8ac657515b27f5afb3692b3dfe90d893bc47fad0a43604a0c7",
   "lastAttemptAt": "2026-12-02T10:23:14.253Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T12:24:09.431Z",
   "createdAt": "2026-11-26T06:45:07.453Z",
-  "updatedAt": "2026-12-02T10:23:14.253Z",
+  "updatedAt": "2026-12-02T12:24:09.431Z",
   "schema": 2
 }
