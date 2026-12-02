@@ -169,3 +169,9 @@ export function readArmedState(): ArmedState | null {
     return null;
   }
 }
+
+/** Checks the current armed state directly, returning false if the state is absent or malformed (fail-closed). */
+export function isArmed(): boolean {
+  const state = readArmedState();
+  return state?.armed ?? false;
+}
