@@ -60,7 +60,7 @@ export function DebateChamber() {
     );
   }
 
-  // Ensure coefficients are treated as numbers before calculation
+  // Ensure coefficients are treated as numbers before calculation, defaulting to 0 if not a number
   const consensusCoefficient = typeof verdict.consensusCoefficient === 'number' ? verdict.consensusCoefficient : 0;
   const cognitiveFriction = typeof verdict.cognitiveFriction === 'number' ? verdict.cognitiveFriction : 0;
 
@@ -131,7 +131,7 @@ export function DebateChamber() {
           <AnimatePresence>
             {verdict.arguments?.length > 0 ? (
               verdict.arguments.map((arg, idx) => {
-                // Calculate friction percentage safely using optional chaining and nullish coalescing
+                // Calculate friction percentage safely using the pre-coerced value if possible, or safe check
                 const frictionValue = (typeof arg.cognitiveFriction === 'number' ? arg.cognitiveFriction : 0) * 100;
                 
                 return (
