@@ -253,6 +253,12 @@ export async function ingestAutoFork(
     return result;
   }
 
+  // Guard against empty or undefined tree files
+  if (!treeRes.tree.files || treeRes.tree.files.length === 0) {
+    result.skipped.push(`${seed.repo}: no files found in repository tree`);
+    return result;
+  }
+
   // Rank + pick the highest-signal files (broad picker — accepts ANY
   // source language: .ts/.tsx/.js/.jsx/.py/.go/.rs/.java/etc. — because
   // auto-fork distills LESSONS from external repos, not refactors them.
