@@ -53,6 +53,7 @@ interface FinishReport {
   sanitizerResult: SecuritySanitizerResult;
   reviewVerdict: DebateVerdict;
   haltState?: { reason?: string; shouldHalt?: boolean };
+  isHaltStateDefined: boolean;
 }
 
 export async function POST(req: Request) {
