@@ -250,37 +250,47 @@ function runChild(
   opts: { cwd?: string; env?: NodeJS.ProcessEnv; input?: string; timeoutMs?: number }
 ): Promise<{ status: number | null; stdout: string; stderr: string; timedOut: boolean }> {
   return new Promise((resolve) => {
-    let child;
+    let child: ReturnType<typeof spawn>;
     try {
       child = spawn(cmd, args, { cwd: opts.cwd, env: opts.env, stdio: ["pipe", "pipe", "pipe"] });
     } catch (err) {
       resolve({ status: null, stdout: "", stderr: `[spawn error] ${(err as Error).message}`, timedOut: false });
       return;
     }
-    let stdout = "";
-    let stderr = "";
+    const stdoutChunks: Buffer[] = [];
+    const stderrChunks: Buffer[] = [];
     let settled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+
     const finish = (status: number | null, timedOut = false) => {
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
       try { child.stdin?.end(); } catch { /* already closed */ }
-      resolve({ status, stdout, stderr, timedOut });
+      resolve({ 
+        status, 
+        stdout: Buffer.concat(stdoutChunks).toString("utf-8"), 
+        stderr: Buffer.concat(stderrChunks).toString("utf-8"), 
+        timedOut 
+      });
     };
+
     if (opts.timeoutMs && opts.timeoutMs > 0) {
       timer = setTimeout(() => {
         try { child.kill("SIGKILL"); } catch { /* dying */ }
         finish(null, true);
       }, opts.timeoutMs);
     }
+
     child.stdin?.on("error", () => {});
     child.stdout?.on("error", () => {});
     child.stderr?.on("error", () => {});
-    child.stdout?.on("data", (d: Buffer) => { stdout += d.toString("utf-8"); });
-    child.stderr?.on("data", (d: Buffer) => { stderr += d.toString("utf-8"); });
-    child.on("error", (err) => { stderr += `\n[spawn error] ${err.message}`; finish(null); });
+    child.stdout?.on("data", (d: Buffer) => { stdoutChunks.push(d); });
+    child.stderr?.on("data", (d: Buffer) => { stderrChunks.push(d); });
+    
+    child.on("error", (err) => { stderrChunks.push(Buffer.from(`\n[spawn error] ${err.message}`)); finish(null); });
     child.on("close", (code) => finish(code));
+
     if (opts.input !== undefined && child.stdin) {
       child.stdin.write(opts.input);
       child.stdin.end();
