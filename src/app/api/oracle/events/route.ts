@@ -37,6 +37,17 @@ export async function GET(req: Request) {
   if (sinceParam !== null) {
     const parsed = Number(sinceParam);
     if (Number.isFinite(parsed) && parsed >= 0) since = parsed;
+    else {
+      return NextResponse.json(
+        { 
+          ok: false, 
+          events: [], 
+          seq: currentOracleSeq(), 
+          error: "Invalid 'since' parameter: must be a non-negative number" 
+        },
+        { status: 400 }
+      );
+    }
   }
 
   try {
