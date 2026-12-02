@@ -42,8 +42,9 @@ export async function GET() {
     }
     return NextResponse.json({ ok: true, ...trend });
   } catch (err) {
+    const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during trend retrieval.";
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: errorMessage },
       { status: 500 }
     );
   }
