@@ -19,6 +19,16 @@ const MAX_SAMPLE_HITS = 3;
 const DEFAULT_DEMO_KEYWORD = "orchestrator agent loop";
 
 /**
+ * Formats a single search hit into the required sample structure.
+ */
+const formatSampleHit = (h: ReturnType<typeof searchEngines>[number]) => ({
+  id: h.engine.id,
+  role: h.engine.role,
+  score: Number(h.score.toFixed(2)),
+  matched: h.matchedTerms.slice(0, MAX_MATCHED_TERMS),
+});
+
+/**
  * GET /api/memory/corpus[?keyword=...]
  *
  * Operator-facing view of the GitHistory-Sync corpus (the three
@@ -43,6 +53,7 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const rawKeyword = searchParams.get("keyword");
+    
     const keyword =
       typeof rawKeyword === "string" && rawKeyword.trim() !== ""
         ? rawKeyword.trim()
@@ -52,12 +63,7 @@ export async function GET(request: Request) {
     const digest = getFleetDigest();
     const hits = searchEngines(keyword, MAX_SAMPLE_HITS);
 
-    const sampleHits = hits.map((h) => ({
-      id: h.engine.id,
-      role: h.engine.role,
-      score: Number(h.score.toFixed(2)),
-      matched: h.matchedTerms.slice(0, MAX_MATCHED_TERMS),
-    }));
+    const sampleHits = hits.map(formatSampleHit);
 
     return NextResponse.json({ ok: true, keyword, status, digest, sampleHits });
   } catch (e) {
