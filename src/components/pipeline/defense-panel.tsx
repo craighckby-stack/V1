@@ -304,14 +304,21 @@ export function DefensePanel({ open, onClose }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content: scanInput, filePath: "paste.txt", blockOnMedium: false }),
       });
+
+      if (!res.ok) {
+        const errorBody = await res.text(); // Read body as text first to avoid parsing errors on non-2xx
+        setMsg(`SCAN FAILED (Status ${res.status}): ${errorBody.substring(0, 100)}`);
+        return;
+      }
+      
       const data = (await res.json()) as ScanResult;
       if (data.ok) {
         setScanResult(data);
       } else {
-        setMsg(`SCAN FAILED: ${data.error ?? "unknown"}`);
+        setMsg(`SCAN FAILED: ${data.error ?? "unknown error during scan processing"}`);
       }
     } catch (err) {
-      setMsg(`SCAN ERROR: ${(err as Error).message}`);
+      setMsg(`SCAN ERROR: Failed to connect or parse response. Details: ${(err as Error).message}`);
     } finally {
       setScanning(false);
     }
