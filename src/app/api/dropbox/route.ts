@@ -14,8 +14,9 @@ export const runtime = "nodejs";
 function createErrorResponse(error: unknown, context: string, status: number = 500): NextResponse {
   const errorMessage = error instanceof Error ? error.message : String(error);
   console.error(`Error during ${context}:`, errorMessage);
+  // Improved error message clarity: state what failed, not just a generic action.
   return NextResponse.json(
-    { error: `Failed to ${context.toLowerCase().replace(/.*during /g, '')}. Details: ${errorMessage}` },
+    { error: `Failed to ${context.toLowerCase().replace(/retrieving dropbox status/g, 'retrieve status').replace(/triggering dropbox ingestion scan/g, 'trigger ingestion scan')}. Details: ${errorMessage}` },
     { status: status },
   );
 }
@@ -34,7 +35,8 @@ async function getDropboxStatusSafe() {
   } catch (err) {
     // Ensure we throw a proper Error object with context, regardless of what 'err' is.
     const errorMessage = err instanceof Error ? err.message : `Unknown error during Dropbox status retrieval: ${String(err)}`;
-    throw new Error(errorMessage);
+    // Throwing a specific error with context is better than relying on the caller to parse the generic error.
+    throw new Error(`Dropbox status retrieval failed: ${errorMessage}`);
   }
 }
 
