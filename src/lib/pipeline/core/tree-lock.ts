@@ -252,3 +252,21 @@ export async function withTreeLock<T>(fn: () => Promise<T> | T): Promise<T> {
     if (next) next();
   }
 }
+
+/** Try to break a stale lock externally. Returns true if a stale lock was
+ *  broken, false if the lock is fresh or the break failed. Useful for
+ *  manual recovery when a process is stuck holding the lock. */
+export function tryBreakStaleLock(): boolean {
+  return breakStaleLock();
+}
+
+/** Check if the current lock is stale without breaking it. Returns true if
+ *  the lock is missing/corrupt, the holder pid is dead, or the lock is
+ *  older than LOCK_STALE_MS. Useful for monitoring and alerting. */
+export function isLockStale(): boolean {
+  const content = readLockFile();
+  if (!content) return true; // Missing or corrupt
+  const dead = !pidAlive(content.pid);
+  const ancient = Date.now() - content.acquiredAt > LOCK_STALE_MS;
+  return dead || ancient;
+}
