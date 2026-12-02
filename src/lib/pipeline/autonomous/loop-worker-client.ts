@@ -21,6 +21,7 @@ const WORKER_URL = process.env.LOOP_WORKER_URL ?? "http://localhost:3004";
 
 let lastSpawnAt = 0;
 let isSpawning = false;
+let healthCheckSuccessful = false; // Track actual health status
 
 export interface WorkerResult<T = unknown> {
   ok: boolean;
@@ -126,6 +127,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   // Check for empty or undefined URL configuration
   if (!WORKER_URL || WORKER_URL.trim() === "") {
     console.error("WORKER_URL is not configured or is empty. Cannot ensure worker is running.");
+    healthCheckSuccessful = false;
     return false;
   }
 
@@ -137,18 +139,21 @@ export async function ensureWorkerRunning(): Promise<boolean> {
       signal: controller.signal,
     });
     clearTimeout(timeoutId);
-    if (probe.ok) return true;
+    if (probe.ok) {
+      healthCheckSuccessful = true;
+      return true;
+    }
   } catch {
     /* down — respawn below */
   }
 
   // Respawn guard: at most one spawn attempt per 10s per server process.
-  if (Date.now() - lastSpawnAt < 10_000 || isSpawning) return false;
+  if (Date.now() - lastSpawnAt < 10_000 || isSpawning) return healthCheckSuccessful;
   
   lastSpawnAt = Date.now();
   isSpawning = true;
+  healthCheckSuccessful = false; // Reset health status before attempting spawn
 
-  let healthCheckSuccessful = false;
   let outFd: number | "ignore" = "ignore";
 
   try {
@@ -181,6 +186,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
     child.unref();
   } catch (error) {
     console.error("Failed to spawn loop worker:", error);
+    isSpawning = false;
     return false;
   } finally {
     // AUDIT FIX: close the parent's copy of the log fd. The child dups
@@ -214,14 +220,14 @@ export async function ensureWorkerRunning(): Promise<boolean> {
       clearTimeout(timeoutId);
       if (probe.ok) {
         healthCheckSuccessful = true;
-        break;
+        return true;
       }
     } catch {
       /* still booting */
     }
   }
   
-  // Return health status
+  // Return final health status after waiting period
   return healthCheckSuccessful;
 }
 
@@ -229,4 +235,13 @@ export async function ensureWorkerRunning(): Promise<boolean> {
  *  the response on a respawn; the next poll finds the worker up. */
 export function healWorkerInBackground(): void {
   void ensureWorkerRunning().catch(() => {});
+}
+
+/**
+ * Returns true if the worker is currently known to be healthy or is actively
+ * in the process of being spawned/checked. Returns false if configuration
+ * is missing or if the last known check failed and no spawn is active.
+ */
+export function isWorkerRunning(): boolean {
+    return healthCheckSuccessful || isSpawning;
 }
