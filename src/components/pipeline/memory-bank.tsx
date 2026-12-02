@@ -76,18 +76,20 @@ export function MemoryBank() {
         setEntries(data.entries);
         hasFetchedRef.current = true;
       } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        
         if (error instanceof Error) {
           if (error.name === 'AbortError') {
             // Expected on component unmount or explicit abort
             console.log("Memory entry fetch aborted.");
-          } else if (error.message.includes("Request timeout")) {
+          } else if (errorMessage.includes("Request timeout")) {
             console.error("Error loading memory entries from API: Request timed out.", { 
               context: "MemoryBank fetch",
               timestamp: new Date().toISOString()
             });
           } else {
             console.error("Error loading memory entries from API:", { 
-              error: error.message, 
+              error: errorMessage, 
               context: "MemoryBank fetch",
               timestamp: new Date().toISOString()
             });
@@ -95,7 +97,7 @@ export function MemoryBank() {
         } else {
             // Handle non-Error objects that might be thrown (e.g., network errors without standard Error structure)
             console.error("Error loading memory entries from API: Unknown error type.", { 
-              error: String(error), 
+              error: errorMessage, 
               context: "MemoryBank fetch",
               timestamp: new Date().toISOString()
             });
