@@ -156,11 +156,11 @@ function walkDir(dir: string, acc: string[] = []): string[] {
     const entries = readdirSync(dir);
     for (const entry of entries) {
       const full = join(dir, entry);
-      const st = statSync(full);
-      if (st.isDirectory()) {
+      const _st = statSync(full);
+      if (_st.isDirectory()) {
         // Correctly merge results from recursive call
         walkDir(full, acc);
-      } else if (st.isFile()) {
+      } else if (_st.isFile()) {
         acc.push(full);
       }
     }
