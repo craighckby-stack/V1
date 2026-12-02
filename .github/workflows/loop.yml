@@ -139,6 +139,13 @@ jobs:
           LOOP_UNLOCK_PIN: ${{ secrets.LOOP_UNLOCK_PIN }}
 
       - name: Save learning state to loop-state branch
+        if: always()  # AUDIT FIX: was unconditional-on-success, so every
+        # ok:false path (preflight fail, circuit breaker, restore fail)
+        # exited 1 BEFORE reaching this step — the failure heartbeat died
+        # with the runner and the loop-state branch kept the last GREEN
+        # heartbeat forever. The heartbeat-check workflow's ok:false
+        # detector could never fire. Now the failure heartbeat lands on
+        # the branch and the detector sees it.
         # PUSH AUTH (2026-12-01): the PAT, not the default GITHUB_TOKEN.
         # A GITHUB_TOKEN push can never trigger another workflow and lands
         # as github-actions[bot]; with the PAT the loop-state push is the

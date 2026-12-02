@@ -426,10 +426,25 @@ function readPrefetchCache(id: string): string | null {
  *  when an entry was added. Never throws. */
 function enqueuePrefetch(systemPrompt: string, userPrompt: string, id: string): boolean {
   try {
-    // Already answered → nothing to queue.
-    if (readPrefetchCache(id) !== null) return false;
+    // Already answered → nothing to queue. AUDIT FIX: this used to check
+    // readPrefetchCache() (ok:true + text only), so a DEAD-LETTERED
+    // request — the ok:false file the worker writes after MAX_ATTEMPTS
+    // failed runs — read as "not answered" and got re-appended to the
+    // queue on EVERY encounter: the worker dropped it (file exists), the
+    // next run re-queued it (dedup passed), the worker dropped it again —
+    // eternal churn burning prefetch quota and capping the queue, while
+    // the prompt itself stayed permanently unretryable. Check file
+    // EXISTENCE instead: any committed result, success or dead-letter,
+    // closes the loop. An operator can delete the dead-letter file to
+    // deliberately re-arm a prompt.
+    if (existsSync(join(PREFETCH_CACHE_DIR, `auto-${id}.json`))) return false;
     const combined = `${systemPrompt}\n\n${userPrompt}`;
-    if (combined.length > PREFETCH_MAX_PROMPT_CHARS) return false;
+    if (combined.length > PREFETCH_MAX_PROMPT_CHARS) {
+      // AUDIT FIX: refusals used to be silent (callers discard the return
+      // value) — a dropped request had no queue entry, no log, no ledger.
+      console.warn(`[prefetch] refused: prompt too large (${combined.length} > ${PREFETCH_MAX_PROMPT_CHARS} chars) — auto-${id} dropped (no retry, no dead-letter)`);
+      return false;
+    }
     let pending = 0;
     if (existsSync(PREFETCH_QUEUE_FILE)) {
       const lines = readFileSync(PREFETCH_QUEUE_FILE, "utf-8")
@@ -440,7 +455,10 @@ function enqueuePrefetch(systemPrompt: string, userPrompt: string, id: string): 
       pending = lines.length;
     }
     // Quota hygiene: a bounded queue can never balloon the repo.
-    if (pending >= PREFETCH_QUEUE_MAX_PENDING) return false;
+    if (pending >= PREFETCH_QUEUE_MAX_PENDING) {
+      console.warn(`[prefetch] refused: queue full (${pending}/${PREFETCH_QUEUE_MAX_PENDING} pending) — auto-${id} dropped (no retry, no dead-letter)`);
+      return false;
+    }
     mkdirSync(PREFETCH_CACHE_DIR, { recursive: true });
     const entry = JSON.stringify({
       id: `auto-${id}`,

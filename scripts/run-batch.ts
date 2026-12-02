@@ -230,20 +230,24 @@ function preflight(): { typecheck: boolean; lint: boolean; reason?: string } {
 }
 
 // ── BRANCH COUNT (for the heartbeat — the observable growth signal) ──
-async function countLoopBranches(): Promise<number> {
+// AUDIT FIX: returns null on failure (no target, API error, exception).
+// The old "return 0" fabricated counts: a failed "before" read plus a
+// successful "after" read turned a fetch outage into phantom "new
+// branches" growth in the learning ledger.
+async function countLoopBranches(): Promise<number | null> {
   try {
     const { getStoredTarget } = await import("../src/lib/pipeline/autonomous/push-target");
     const target = await getStoredTarget();
-    if (!target?.token) return 0;
+    if (!target?.token) return null;
     const res = await fetch(
       `https://api.github.com/repos/${target.repo}/branches?per_page=100`,
       { headers: { Authorization: `Bearer ${target.token}`, Accept: "application/vnd.github.v3+json" } }
     );
-    if (!res.ok) return 0;
+    if (!res.ok) return null;
     const data = (await res.json()) as { name: string }[];
     return data.filter((b) => /^loop-\d+$/.test(b.name)).length;
   } catch {
-    return 0;
+    return null;
   }
 }
 
@@ -468,6 +472,8 @@ async function main(): Promise<number> {
   // 4. EXPORT
   console.log("[batch] step 4/5: export learning state to JSON");
   const branchesAfter = await countLoopBranches();
+  let exportOk = true;
+  let exportError: string | undefined;
   const exportRun = spawnSync("bun", ["scripts/loop-state.ts", "export", stateDir], {
     cwd: PROJECT_ROOT, encoding: "utf8",
     // Export now caps the big telemetry tables (see loop-state.ts) — 2 min
@@ -475,8 +481,11 @@ async function main(): Promise<number> {
     timeout: 120_000,
   });
   if (exportRun.status !== 0) {
+    exportOk = false;
+    exportError = `export failed (exit ${exportRun.status})`;
     console.error(`[batch] EXPORT FAILED (exit ${exportRun.status}): ${exportRun.stdout}${exportRun.stderr}`);
-    // Still write the heartbeat — the cycles ran, the state just didn't save.
+    // Still write the heartbeat below — the cycles ran, but now the
+    // heartbeat HONESTLY carries the failed save instead of a green check.
   } else {
     console.log(exportRun.stdout);
   }
@@ -484,18 +493,31 @@ async function main(): Promise<number> {
   // 5. HEARTBEAT
   console.log("[batch] step 5/5: write heartbeat");
   writeHeartbeat({
-    ok: true,
+    // AUDIT FIX: this used to be a hardcoded ok:true even when the export
+    // above failed — "the cycles ran, the state just didn't save" — which
+    // told the extinction detector everything was fine AND fed the
+    // adaptation loop (consecutiveSuccesses, temperature relaxation) a
+    // false win while the run's learning was silently dropped. Report
+    // the run as what it was: failed when its learning didn't persist.
+    ok: exportOk,
     frozen: false,
     cyclesAttempted,
     cyclesCompleted,
-    branchesBefore,
-    branchesAfter,
+    branchesBefore: branchesBefore ?? undefined,
+    branchesAfter: branchesAfter ?? undefined,
     preflight: pf,
+    error: exportError,
     durationMs: Date.now() - t0,
   });
 
-  console.log(`[batch] done — ${cyclesCompleted}/${cyclesAttempted} cycles, ${branchesAfter - branchesBefore} new branches, ${Date.now() - t0}ms`);
-  return 0;
+  const branchDelta =
+    branchesBefore !== null && branchesAfter !== null
+      ? branchesAfter - branchesBefore
+      : null;
+  console.log(
+    `[batch] done — ${cyclesCompleted}/${cyclesAttempted} cycles, ${branchDelta === null ? "unknown" : branchDelta} new branches, ${Date.now() - t0}ms${exportOk ? "" : " (EXPORT FAILED — heartbeat ok:false)"}`,
+  );
+  return exportOk ? 0 : 1;
 }
 
 main().catch((err) => {

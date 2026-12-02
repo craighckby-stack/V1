@@ -189,6 +189,19 @@ async function cmdExport(destArg?: string): Promise<number> {
     .map(([t, n]) => `${t}=${n}`)
     .join(" ")}`);
   await db.$disconnect();
+  // AUDIT FIX: per-table failures used to exit 0 — the batch's export
+  // gate checks ONLY the exit code, so a runner where one table failed
+  // (schema drift, malformed row) pushed that table's JSON as stale or
+  // empty, and the NEXT run imported the shrunken state: the compounding
+  // history for that table silently vanished from the active set (only
+  // recoverable by excavating branch history). Fail loudly instead.
+  const failedTables = Object.entries(summary).filter(([, n]) => n === -1);
+  if (failedTables.length > 0) {
+    console.error(
+      `[loop-state] export FAILED for ${failedTables.length} table(s): ${failedTables.map(([t]) => t).join(", ")} — refusing to report success`,
+    );
+    return 1;
+  }
   return 0;
 }
 

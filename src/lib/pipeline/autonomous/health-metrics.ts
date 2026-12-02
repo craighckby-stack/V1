@@ -206,13 +206,20 @@ function assembleSnapshot(
   }
 
   base.tscErrors = countTscErrors(tsc.stdout + "\n" + tsc.stderr);
-  if (tsc.exitCode === null && !firstError) {
-    firstError = `tsc timed out or crashed`;
+  if (tsc.exitCode === null) {
+    // AUDIT FIX: a timed-out/crashed tsc used to persist whatever
+    // countTscErrors() got from partial output — usually 0 — which later
+    // read as "0 type errors, health improved". Persist the same sentinel
+    // the test path already uses (-1 = "measurement failed, count
+    // unknown"); the trend comparison skips sentinel rows.
+    base.tscErrors = -1;
+    if (!firstError) firstError = `tsc timed out or crashed`;
   }
 
   base.lintErrors = countLintErrors(lint.stdout + "\n" + lint.stderr);
-  if (lint.exitCode === null && !firstError) {
-    firstError = `eslint timed out or crashed`;
+  if (lint.exitCode === null) {
+    base.lintErrors = -1; // sentinel: "measurement failed, count unknown"
+    if (!firstError) firstError = `eslint timed out or crashed`;
   }
 
   if (firstError) {
@@ -365,6 +372,13 @@ export async function getHealthTrend(): Promise<HealthTrend | null> {
 export async function getHealthTrendDigest(): Promise<string | null> {
   const trend = await getHealthTrend();
   if (!trend || !trend.previous) return null; // need 2+ snapshots
+  // AUDIT FIX: sentinel rows (-1 = the measurement itself failed —
+  // timeout, crash) must never participate in a trend comparison: a -1
+  // next to a real count fabricates "improved" or "worsened" out of a
+  // broken probe. A failed measurement is a skipped comparison.
+  const hasSentinel = (s: { tscErrors: number; lintErrors: number; testFail: number }) =>
+    s.tscErrors < 0 || s.lintErrors < 0 || s.testFail < 0;
+  if (hasSentinel(trend.current) || hasSentinel(trend.previous)) return null;
   const d = trend.delta;
   const worsening =
     d.testCount < 0 || d.testFail > 0 || d.tscErrors > 0 || d.lintErrors > 0;

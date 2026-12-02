@@ -4,7 +4,6 @@ import {
   recordAnswer,
   expireOldQuestions,
 } from "@/lib/pipeline/autonomous/operator-questions";
-import { autonomousLoopRuntime } from "@/lib/pipeline/autonomous/loop-runtime";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -31,15 +30,15 @@ const BAD_REQUEST_STATUS = 400;
 
 export async function GET() {
   try {
-    const state = autonomousLoopRuntime.getState();
-    const cycle = state?.stats?.totalRuns;
-
-    // Run expiry sweep and fetch questions concurrently to reduce latency.
-    // Only run expiry if cycle is available to prevent potential runtime errors on state access.
-    const expiryPromise = cycle !== undefined ? expireOldQuestions(cycle) : Promise.resolve(undefined);
-    
+    // Audit fix: this route previously derived the "current cycle" from
+    // autonomousLoopRuntime — the TARGET-repo loop's runtime, not the
+    // self-enhance worker that poses questions — so expiry swept with 0
+    // (or nothing) and pending questions never aged out. Expiry is now
+    // wall-clock-first inside expireOldQuestions: sweep age-only here
+    // (cycle 0 = no trustworthy cycle), and let the worker's real cycle
+    // hook supply the cycle-based clause.
     const [expiryResult, pendingSettled] = await Promise.allSettled([
-      expiryPromise,
+      expireOldQuestions(0),
       getPendingQuestions(),
     ]);
 
@@ -116,18 +115,12 @@ export async function POST(req: Request) {
       questionId = pending[0].id; 
     }
 
-    const state = autonomousLoopRuntime.getState();
-    const cycle = state?.stats?.totalRuns;
-
-    if (!questionId) {
-        // Should be unreachable if logic above is correct, but guards against unexpected state.
-        return NextResponse.json(
-            { error: "Could not determine a valid question ID to record the answer against." },
-            { status: 400 }
-        );
-    }
-    
-    const result = await recordAnswer(questionId, answer, cycle, parsedBody.note);
+    // Audit fix: the cycle here came from autonomousLoopRuntime (the
+    // wrong loop — usually idle, totalRuns 0), which wrote answeredCycle 0
+    // on every operator answer. With no trustworthy source in this
+    // process, omit it: the row keeps answeredCycle null (honest) instead
+    // of a fabricated 0. The worker's cycle hook has the real number.
+    const result = await recordAnswer(questionId, answer, undefined, parsedBody.note);
     if (!result) {
       return NextResponse.json(
         { error: `Failed to record answer for question ID ${questionId}: question not found or already answered/expired` },

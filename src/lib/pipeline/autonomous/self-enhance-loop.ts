@@ -87,7 +87,10 @@ import {
   HEALTH_SNAPSHOT_INTERVAL_CYCLES,
   getHealthTrendDigest,
 } from "./health-metrics";
-import { poseQuestion } from "./operator-questions";
+import {
+  expireOldQuestions,
+  poseQuestion,
+} from "./operator-questions";
 // Operator mutation freeze — the "stop evolving, hold this state" lock.
 // Checked at every mutation surface in this file (boot auto-start, cycle
 // entry, the drain loop, both guarded live writes, the continuous loop)
@@ -177,10 +180,11 @@ function formatDuration(ms: number): string {
 }
 
 // ── MASTER-PIN TIER — REMOVED (operator, 2026-11-26) ─────────────────
-// The two-tier PIN (operator 691 + master 4444 + a wipe-proof persistence
-// file + boot re-hydration + a [STOP] deletion hook + a worker mirror of
-// all of it) was retired as pure complexity: it was self-documented as
-// "protects nothing the operator PIN doesn't already protect" and as
+// The old two-tier PIN scheme (a separate operator PIN + master PIN plus
+// a wipe-proof persistence file + boot re-hydration + a [STOP] deletion
+// hook + a worker mirror of all of it) was retired as pure complexity: it
+// was self-documented as "protects nothing the operator PIN doesn't
+// already protect" and as
 // "pure operator convenience". The saturated-file unlock is now PINless
 // (low-stakes: every write still passes the full gate chain; the churn
 // control is the escalating auto-relock backoff, see saturation.ts), and
@@ -2877,6 +2881,13 @@ ${schemaSystemTail}`;
     }
     this.running = true;
     this.currentFile = null;
+    // Audit fix: a cycle that THROWS mid-body can leave a stashed
+    // _selfTaskResults behind (the cooldown-abort path deletes it; the
+    // crash path doesn't). The next cycle would then re-merge the
+    // PREVIOUS cycle's self-task results into its own response —
+    // double-counted filesEnhanced in the UI. Clear any leftover at entry.
+    delete (this as unknown as { _selfTaskResults?: SelfEnhanceResult[] })
+      ._selfTaskResults;
     // Capture this cycle's generation. stop() increments runId; if it fires
     // mid-cycle, the for-loop below sees `myRun !== this.runId` and breaks.
     const myRun = this.runId;
@@ -4042,6 +4053,22 @@ ${schemaSystemTail}`;
           .catch(() => {
             /* capture is best-effort */
           });
+      }
+
+      // ── OPERATOR QUESTION EXPIRY (the promised cycle hook, wired) ──
+      // Same cadence as the health snapshot. Sweeps pending operator
+      // questions past their expiry (cycle-based, with a 24h wall-clock
+      // fallback inside expireOldQuestions). Best-effort — must never
+      // fail the cycle. (Audit fix: the docstring promised this call;
+      // it never existed, so unanswered questions stayed pending forever
+      // — one sat unanswered for 8+ days because no path could expire it.)
+      if (
+        cycleNow > 0 &&
+        cycleNow % HEALTH_SNAPSHOT_INTERVAL_CYCLES === 0
+      ) {
+        void expireOldQuestions(cycleNow).catch(() => {
+          /* expiry sweep is best-effort */
+        });
       }
 
       // ── GOAL REVIEW (the loop judges its own direction) ──────────

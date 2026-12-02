@@ -441,6 +441,40 @@ export function isProtectedPathStrict(relPath: string): boolean {
   return false;
 }
 
+/** HARD FLOOR — paths even UNRESTRICTED mode cannot lift.
+ *
+ *  AUDIT (2026-12-02): unrestricted mode voided protection for ALL
+ *  paths, and the loop went on to commit mutations against exactly the
+ *  files whose docstrings promise immunity — the protection list itself,
+ *  the CI boot path, the worker control surface, and the DB backup
+ *  script (where a destructive self-mutation — commit 8a83c299, the
+ *  backup that deleted its own verified snapshot — rode through
+ *  unprotected). These paths are the control plane: if the loop can
+ *  rewrite them, every other promise in this file is unenforced. The
+ *  operator's unrestricted toggle stays meaningful for everything else,
+ *  but the control plane is operator-edit-only, permanently.
+ */
+const UNRESTRICTED_PROOF_PATHS = new Set([
+  // The protection mechanism itself + the freeze/armed tiers.
+  "src/lib/pipeline/autonomous/protected-files.ts",
+  "src/lib/pipeline/autonomous/unrestricted-files.ts",
+  "src/lib/pipeline/autonomous/mutation-freeze.ts",
+  "src/lib/pipeline/autonomous/self-enhance-armed-state.ts",
+  // API auth surface.
+  "src/middleware.ts",
+  // CI boot path: workflows + batch runner + learning-state bridge.
+  ".github/workflows/loop.yml",
+  ".github/workflows/gemini-prefetch.yml",
+  ".github/workflows/loop-heartbeat-check.yml",
+  "scripts/run-batch.ts",
+  "scripts/loop-state.ts",
+  "scripts/loop-db-tier.ts",
+  // Worker control surface (auth, freeze, PIN tiers).
+  "mini-services/loop-worker/index.ts",
+  // The voice: rate limit + answer-recording logic.
+  "src/lib/pipeline/autonomous/operator-questions.ts",
+]);
+
 /** Full protection check: exact file OR protected prefix. This is the
  *  single predicate scanFiles uses — keeping it here means adding a
  *  prefix or file protects it everywhere at once. Input is normalized
@@ -449,10 +483,13 @@ export function isProtectedPathStrict(relPath: string): boolean {
  *  OPERATOR UNRESTRICTED MODE (2026-11-27): when the operator enables the
  *  UNRESTRICTED FILES toggle (PIN-gated route /api/self-enhance/
  *  unrestricted → .git/info/loop-unrestricted-files.json, read live in
- *  every process), every path restriction is lifted and this predicate
- *  returns false for ALL paths. Integrity checks that must verify the
- *  LISTS regardless of the mode use isProtectedPathStrict. */
+ *  every process), every path restriction is lifted EXCEPT the hard
+ *  floor above (UNRESTRICTED_PROOF_PATHS — the control plane). Integrity
+ *  checks that must verify the LISTS regardless of the mode use
+ *  isProtectedPathStrict. */
 export function isProtectedPath(relPath: string): boolean {
+  const p = normalizeRelPath(relPath);
+  if (UNRESTRICTED_PROOF_PATHS.has(p)) return true;
   if (isUnrestrictedFilesEnabled()) return false;
   return isProtectedPathStrict(relPath);
 }

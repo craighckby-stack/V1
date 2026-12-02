@@ -24,10 +24,14 @@
  *
  * EXPIRY
  * ──────
- * Questions auto-expire after EXPIRY_CYCLES (default 200) unanswered.
- * expireOldQuestions() marks them `expired`. The loop reads only
- * answered_yes/answered_no; pending questions older than the expiry
- * are treated as "the operator didn't engage" — not a yes, not a no.
+ * Questions auto-expire when unanswered: cycle-based after
+ * EXPIRY_CYCLES (default 200) when a trustworthy loop cycle is
+ * supplied, OR after QUESTION_MAX_AGE_MS (24h) wall-clock age as a
+ * robust fallback. Cycle-only expiry proved fragile: cycle counters
+ * reboot, and the API route's "current cycle" came from a different
+ * loop's runtime (which expired nothing for 8+ days). The loop reads
+ * only answered_yes/answered_no; expired questions are treated as
+ * "the operator didn't engage" — not a yes, not a no.
  *
  * SAFETY
  * ──────
@@ -53,6 +57,13 @@ export const MIN_CYCLES_BETWEEN_QUESTIONS = 50;
 /** Cycles after which an unanswered question auto-expires. 200 cycles
  *  ≈ 33 minutes — the operator has a real window to respond. */
 export const EXPIRY_CYCLES = 200;
+
+/** Wall-clock fallback for expiry: a pending question older than 24h
+ *  auto-expires regardless of cycle numbers. Cycle-based expiry alone
+ *  is fragile (rebooted counters, idle stretches, wrong-runtime cycle
+ *  sources). The operator's real window is generous: a question lives
+ *  a full day even if the cycle clause never gets a trustworthy number. */
+export const QUESTION_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 /** Max question text length (enforced on pose). */
 export const MAX_QUESTION_TEXT = 240;
@@ -173,11 +184,14 @@ export async function getPendingQuestions(): Promise<PendingQuestion[]> {
  *  console command (the protected control surface). Returns the
  *  updated row, or null if the question wasn't pending / wasn't found.
  *
- *  The answer is the OPERATOR's input — the loop never calls this. */
+ *  The answer is the OPERATOR's input — the loop never calls this.
+ *  currentCycle is optional: pass it ONLY when a trustworthy loop
+ *  cycle exists; omit it (the API route does) rather than attribute
+ *  the answer to a wrong runtime's cycle 0. */
 export async function recordAnswer(
   questionId: string,
   answer: "yes" | "no",
-  currentCycle: number,
+  currentCycle?: number,
   note?: string,
 ): Promise<{ text: string; status: string } | null> {
   try {
@@ -192,7 +206,7 @@ export async function recordAnswer(
       where: { id: questionId },
       data: {
         status,
-        answeredCycle: currentCycle,
+        answeredCycle: currentCycle ?? null,
         answerNote: note?.trim().slice(0, 400) || null,
         answeredAt: new Date(),
       },
@@ -203,16 +217,27 @@ export async function recordAnswer(
   }
 }
 
-/** Auto-expire unanswered questions older than EXPIRY_CYCLES. Called
- *  from the loop's cycle hook (same cadence as the health snapshot).
+/** Auto-expire unanswered questions: cycle-based past EXPIRY_CYCLES
+ *  (when a real loop cycle is supplied — the worker's cycle hook, same
+ *  cadence as the health snapshot) OR past QUESTION_MAX_AGE_MS
+ *  wall-clock age (always applies). Cycle values ≤ 0 are treated as
+ *  "no trustworthy cycle" — a rebooted counter or a wrong-runtime 0
+ *  must not mark everything expired. Callers without a real cycle
+ *  (the API route sweep) pass nothing for an age-only sweep.
  *  Returns the count expired. Best-effort. */
-export async function expireOldQuestions(currentCycle: number): Promise<number> {
+export async function expireOldQuestions(currentCycle?: number): Promise<number> {
   try {
-    const cutoff = currentCycle - EXPIRY_CYCLES;
+    const cycle =
+      typeof currentCycle === "number" && currentCycle > 0 ? currentCycle : null;
     const result = await db.operatorQuestion.updateMany({
       where: {
         status: "pending",
-        cycleNumber: { lt: cutoff },
+        OR: [
+          { createdAt: { lt: new Date(Date.now() - QUESTION_MAX_AGE_MS) } },
+          ...(cycle !== null
+            ? [{ cycleNumber: { lt: cycle - EXPIRY_CYCLES } }]
+            : []),
+        ],
       },
       data: { status: "expired" },
     });

@@ -64,7 +64,22 @@ export async function POST(req: Request) {
     // The one remaining PIN in the system (2026-11-26): the master tier
     // was retired, so ONLY the operator PIN (LOOP_UNLOCK_PIN) unfreezes.
     if (!frozen) {
-      const operatorPin = (process.env.LOOP_UNLOCK_PIN ?? "").trim() || "691";
+      // AUDIT FIX: the fallback used to be the literal "691" — hardcoded
+      // in a PUBLIC repo, so the "proof of operator presence" was
+      // provable by anyone who could read GitHub. Fail closed (same
+      // contract as LOOP_API_KEY: unset = route refuses), never fall
+      // back to a committed secret.
+      const operatorPin = (process.env.LOOP_UNLOCK_PIN ?? "").trim();
+      if (!operatorPin) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "LOOP_UNLOCK_PIN is not configured on the server — unfreeze is disabled (fail-closed). Set LOOP_UNLOCK_PIN in .env and restart.",
+          },
+          { status: 503 }
+        );
+      }
       const pinStr = typeof pin === "string" ? pin.trim() : "";
       if (!pinStr) {
         return NextResponse.json(

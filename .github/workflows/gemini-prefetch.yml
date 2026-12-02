@@ -68,6 +68,17 @@ jobs:
           git config user.name "gemini-prefetch-bot"
           git config user.email "gemini-prefetch-bot@users.noreply.github.com"
 
+      - name: Refresh main before queue rewrite
+        # AUDIT FIX: the pull used to happen ONLY in the commit step,
+        # AFTER the python block had already rewritten gemini-queue.jsonl
+        # from the checkout-time snapshot. An operator push landing in
+        # between meant the autostash pop conflicted, the old `|| true`
+        # swallowed it, and the next `git add` staged CONFLICT MARKERS
+        # and pushed them to main (operator's queue entries lost, repo
+        # poisoned). Pull FIRST so the queue is read fresh; the commit
+        # step keeps a second pull without the mask.
+        run: git pull --rebase --autostash origin main
+
       - name: Consume queue, fetch answers, commit cache
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -129,11 +140,21 @@ jobs:
               try:
                   with urllib.request.urlopen(http_req, timeout=60) as resp:
                       data = json.loads(resp.read())
-                  parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                  # AUDIT FIX: the old parse — data.get("candidates", [{}])[0]
+                  # — raised IndexError when the API returned an EMPTY
+                  # candidates list (safety-block shape). The generic except
+                  # then burned retry quota on a PERMANENT refusal and
+                  # dead-lettered a misleading "list index out of range".
+                  # Parse defensively and carry finishReason so permanent
+                  # blocks skip the retry branch below.
+                  candidates = data.get("candidates") or []
+                  finish_reason = candidates[0].get("finishReason") if candidates else None
+                  parts = (candidates[0].get("content") or {}).get("parts", []) if candidates else []
                   text = "".join(p.get("text", "") for p in parts)
                   ok = bool(text)
                   result = {"id": rid, "ok": ok, "model": model,
                             "text": text if ok else "(empty response)",
+                            "finishReason": finish_reason,
                             "fetchedAt": datetime.now(timezone.utc).isoformat(),
                             "runId": RUN_ID}
                   fetched += 1
@@ -155,11 +176,14 @@ jobs:
                   with open(result_path, "w") as f:
                       json.dump(result, f, indent=2)
                   print(f"OK {rid} ({model})")
-              elif attempts + 1 < MAX_ATTEMPTS:
+              elif attempts + 1 < MAX_ATTEMPTS and result.get("finishReason") in (None, "STOP"):
                   # Temporary failure: requeue for a later run. Do NOT
                   # write a result file — a file here would be treated as
                   # a cache hit on the next run and the request would be
                   # dropped from the queue, preventing any retry.
+                  # (A present finishReason with no text — SAFETY,
+                  # RECITATION, PROHIBITED_CONTENT — is a PERMANENT
+                  # refusal: skip the retry, dead-letter it now.)
                   req["attempts"] = attempts + 1
                   remaining.append(req)
                   print(f"RETRY {rid}: attempt {attempts + 1}/{MAX_ATTEMPTS}")
@@ -184,7 +208,10 @@ jobs:
             echo "No cache changes — nothing to commit"
             exit 0
           fi
-          git pull --rebase --autostash origin main || true
+          # AUDIT FIX: no `|| true` — a rebase/autostash conflict must
+          # FAIL this job loudly, never proceed to `git add` conflict
+          # markers and push them to main.
+          git pull --rebase --autostash origin main
           git add cache/gemini gemini-queue.jsonl
           git commit -m "gemini-prefetch: cache update (run ${GITHUB_RUN_ID:-manual})"
           git push origin main

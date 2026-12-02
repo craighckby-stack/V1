@@ -176,8 +176,20 @@ export async function ensureWorkerRunning(): Promise<boolean> {
     // If spawning fails, isSpawning will be reset in finally block.
     return false;
   } finally {
-    // Only reset isSpawning after spawn attempt completes
-    // Note: file descriptor leak remains if spawn succeeded but health check failed
+    // AUDIT FIX: close the parent's copy of the log fd. The child dups
+    // its own copy inside spawn(), so the parent's is dead weight once
+    // spawn returns (or throws). The old comment admitted the leak
+    // ("file descriptor leak remains if spawn succeeded but health check
+    // failed") — a flapping worker with a 1/10s respawn budget was
+    // slowly exhausting the fd table.
+    if (typeof outFd === "number") {
+      try {
+        (await import("fs")).closeSync(outFd);
+      } catch {
+        /* already closed or invalid — nothing to do */
+      }
+    }
+    outFd = "ignore";
     isSpawning = false;
   }
 

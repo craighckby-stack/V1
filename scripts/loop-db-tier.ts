@@ -156,17 +156,16 @@ async function cmdBackup(): Promise<number> {
     return 1;
   }
 
-  // Only unlink TIER_DB *after* successful integrity check and before reporting success.
-  // This prevents the integrity check from running on a file that might be immediately
-  // overwritten or corrupted by subsequent logic if the check passed but the file
-  // state was unstable right after.
-  try {
-    unlinkSync(TIER_DB);
-  } catch (e) {
-    // If unlink fails (e.g., permissions, or it was already gone), log but don't fail the backup.
-    console.warn(`[db-tier] Warning: Could not unlink TIER_DB after successful backup: ${String(e)}`);
+  // GUARD: the snapshot MUST exist here. The rotate step clears the slot,
+  // VACUUM INTO recreates it, and the integrity check just passed — if the
+  // file is missing anyway, something external deleted it and "success"
+  // would be a lie (this exact state once shipped as a bug: the backup
+  // unlinked its own verified snapshot and logged "backup ok (absent)"
+  // every run, freezing the tier at one stale generation forever).
+  if (!existsSync(TIER_DB)) {
+    console.error(`[db-tier] fresh snapshot vanished after integrity check — refusing to report success`);
+    return 1;
   }
-
 
   console.log(`[db-tier] backup ok (integrity_check passed): ${TIER_DB} (${fileStamp(TIER_DB)})`);
   console.log(`[db-tier] prev generation: ${TIER_PREV} (${fileStamp(TIER_PREV)})`);

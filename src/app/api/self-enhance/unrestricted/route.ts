@@ -85,7 +85,20 @@ export async function POST(req: Request) {
 
     // ── ENABLE: operator PIN required (dangerous direction) ──────────
     if (unrestricted) {
-      const operatorPin = (process.env.LOOP_UNLOCK_PIN ?? "").trim() || "691";
+      // AUDIT FIX: the fallback used to be the literal "691" — hardcoded
+      // in a PUBLIC repo. Fail closed: unset = route refuses (same
+      // contract as LOOP_API_KEY), never fall back to a committed secret.
+      const operatorPin = (process.env.LOOP_UNLOCK_PIN ?? "").trim();
+      if (!operatorPin) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "LOOP_UNLOCK_PIN is not configured on the server — unrestricted mode is disabled (fail-closed). Set LOOP_UNLOCK_PIN in .env and restart.",
+          },
+          { status: 503 }
+        );
+      }
       const pinStr = typeof pin === "string" ? pin.trim() : "";
       if (!pinStr) {
         return NextResponse.json(
