@@ -448,8 +448,8 @@ async function main() {
   // tier script's VACUUM-INTO slot handling makes overlap safe.
   const TIER_BACKUP_INTERVAL_MS = 10 * 60 * 1000;
   const runTierBackup = (why: string) => {
-    if (!why) {
-        console.error("[LOOP-WORKER] Cannot run db-tier backup: 'why' parameter is empty.");
+    if (!why || typeof why !== 'string' || why.trim().length === 0) {
+        console.error("[LOOP-WORKER] Cannot run db-tier backup: 'why' parameter is missing or empty.");
         return;
     }
     try {
@@ -460,6 +460,22 @@ async function main() {
       if (!child || !child.pid) {
         throw new Error("Failed to obtain a valid child process handle or PID after spawning.");
       }
+      
+      // Set a timeout to prevent indefinite hanging
+      const timeout = setTimeout(() => {
+        console.warn(`[LOOP-WORKER] db-tier backup process (pid ${child.pid}) timed out after 5 minutes`);
+        child.kill('SIGTERM');
+      }, 300000); // 5 minutes
+      
+      child.on('exit', (code) => {
+        clearTimeout(timeout);
+        if (code !== 0) {
+          console.error(`[LOOP-WORKER] db-tier backup process (pid ${child.pid}) exited with code ${code}`);
+        } else {
+          console.log(`[LOOP-WORKER] db-tier backup completed successfully (${why}, pid ${child.pid})`);
+        }
+      });
+      
       child.unref();
       console.log(`[LOOP-WORKER] db-tier backup spawned (${why}, pid ${child.pid})`);
     } catch (err) {
