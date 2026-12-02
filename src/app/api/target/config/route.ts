@@ -45,7 +45,6 @@ export async function POST(req: Request) {
     }
     
     if (!body.repo || typeof body.repo !== "string") {
-      repoContext = 'unknown';
       return NextResponse.json({ ok: false, error: "repo is required (owner/name)" }, { status: 400 });
     }
     
