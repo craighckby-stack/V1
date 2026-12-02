@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/core/ast-diff-gate.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security reviewer endorses the added runtime guard for robustness, but the architecture reviewer correctly identifies this as low-value churn that masks a deeper typing issue. The fix should not be a runtime check but a signature correction to enforce `code: string` if null/undefined inputs are invalid preconditions, aligning with design principles and avoiding unnecessary defensive hardening on already-guarded/expected inputs. The current change does not advance system goals.",
@@ -12,8 +12,8 @@
   "parentHash": "5b399379effb9dd2714cfa477f938fa9fbdeea7835ded2c1a486274e8839b1b1",
   "hash": "4072d5b83f0c4b834a20f624fc0fdb39e44a05fc4c32ba982703076557b33fde",
   "lastAttemptAt": "2026-12-01T11:06:07.351Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T04:41:46.636Z",
   "createdAt": "2026-11-28T08:44:21.637Z",
-  "updatedAt": "2026-12-01T11:06:07.351Z",
+  "updatedAt": "2026-12-02T04:41:46.636Z",
   "schema": 2
 }

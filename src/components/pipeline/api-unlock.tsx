@@ -84,6 +84,7 @@ export function ApiUnlock() {
         const data = await response.json();
         if (cancelled) return;
         
+        // Safely access nested properties, ensuring cfg is checked before type assertion
         const cfg = (data as { mutationGate?: { configured?: unknown } } | null)?.mutationGate?.configured;
         
         if (typeof cfg === "boolean") {
