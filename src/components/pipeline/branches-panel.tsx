@@ -99,6 +99,7 @@ export function BranchesPanel({ open, onClose }: Props) {
           throw new Error(`Failed to fetch branches: HTTP status ${res.status} for endpoint /api/branches`);
         }
         const json = (await res.json()) as BranchesData;
+        
         if (!cancelled) {
           setData(json);
           setLastFetchAt(Date.now());
