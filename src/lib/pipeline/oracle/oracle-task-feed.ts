@@ -87,8 +87,7 @@ function hashProphecyIdToLine(prophecyId: string): number {
  *  historySnapshot JSON. Returns null for non-self-prophecies or
  *  unparseable snapshots — those don't feed tasks (see BOUNDED above). */
 function filePathFromSelfProphecy(prophecy: Prophecy): string | null {
-  if (prophecy.domain !== "self-prediction") return null;
-  if (!prophecy.historySnapshot) return null;
+  if (prophecy.domain !== "self-prediction" || !prophecy.historySnapshot) return null;
   try {
     const meta = JSON.parse(prophecy.historySnapshot) as {
       selfProphecy?: boolean;
@@ -169,32 +168,31 @@ export async function queueTaskForFailedProphecy(
     return { status: "not-actionable", reason: "null-prophecy" };
   }
 
-  const filePath = filePathFromSelfProphecy(prophecy);
-  if (!filePath) {
-    // Not a self-prophecy, or its snapshot is unparseable/incomplete —
-    // a by-design refusal (BOUNDED above), not an error. Unparseable
-    // snapshots are already console.error'd inside
-    // filePathFromSelfProphecy with the prophecy ID for debugging.
-    // Classify honestly for the caller: does the snapshot fail to
-    // PARSE (unparseable-snapshot), or does it parse but lack the
-    // filePath field (missing-filePath)? The distinction matters —
-    // the first is a data-integrity signal, the second is a
-    // generation-path gap.
-    if (prophecy.domain === "self-prediction") {
-      let unparseable = false;
-      if (prophecy.historySnapshot) {
-        try {
-          JSON.parse(prophecy.historySnapshot);
-        } catch {
-          unparseable = true;
-        }
-      }
-      return {
-        status: "not-actionable",
-        reason: unparseable ? "unparseable-snapshot" : "missing-filePath",
-      };
-    }
+  if (prophecy.domain !== "self-prediction") {
     return { status: "not-actionable", reason: "not-self-prediction" };
+  }
+
+  const filePath = filePathFromSelfProphecy(prophecy);
+
+  if (!filePath) {
+    // If filePathFromSelfProphecy returned null, it means either:
+    // 1. The snapshot was unparseable (logged inside filePathFromSelfProphecy).
+    // 2. The snapshot parsed but lacked the required structure (selfProphecy=false or missing filePath).
+    
+    let unparseable = false;
+    if (prophecy.historySnapshot) {
+      try {
+        JSON.parse(prophecy.historySnapshot);
+      } catch {
+        unparseable = true;
+      }
+    }
+
+    // If it's a self-prediction domain, we distinguish between parsing failure and structural gap.
+    return {
+      status: "not-actionable",
+      reason: unparseable ? "unparseable-snapshot" : "missing-filePath",
+    };
   }
 
   const taskKind = TASK_KINDS[ORACLE_FAILED_PROPHECY_KIND];
