@@ -243,7 +243,9 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
       }
     }
   } catch (error) {
-    violations.push(`Error during sanitization: ${error instanceof Error ? error.message : String(error)}`);
+    const errorMsg = error instanceof Error ? error.message : String(error);
+    const logContext = inputCode.length > 2048 ? `(Code length: ${inputCode.length} bytes, truncated for logging)` : `(Code length: ${inputCode.length} bytes)`;
+    violations.push(`Error during sanitization: ${errorMsg} ${logContext}`);
     return {
       clean: false,
       sanitizedCode: inputCode, // Return original code on error
