@@ -91,15 +91,18 @@ export const HEALTH_SNAPSHOT_INTERVAL_CYCLES = 10;
  *  Output line: "  522 pass\n  0 fail\nRan 522 tests across 69 files."
  *  Returns {testCount, testFail} or null if the output didn't parse. */
 function parseTestOutput(output: string): { testCount: number; testFail: number } | null {
+  if (typeof output !== 'string' || output.length === 0) {
+    return null;
+  }
   // bun test's summary line: "Ran N tests across M files."
   const ranMatch = output.match(/Ran\s+(\d+)\s+tests?\s+across\s+\d+\s+files?/i);
   const passMatch = output.match(/^\s*(\d+)\s+pass\b/im);
   const failMatch = output.match(/^\s*(\d+)\s+fail\b/im);
+
   if (ranMatch) {
-    return {
-      testCount: parseInt(ranMatch[1], 10),
-      testFail: failMatch ? parseInt(failMatch[1], 10) : 0,
-    };
+    const testCount = parseInt(ranMatch[1], 10);
+    const testFail = failMatch ? parseInt(failMatch[1], 10) : 0;
+    return { testCount, testFail };
   }
   // Fallback: pass + fail
   if (passMatch || failMatch) {
