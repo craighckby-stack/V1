@@ -436,7 +436,7 @@ export async function runArchaeology(force = false): Promise<ArchaeologyReport> 
           });
           lessonsSeeded++;
         } catch {
-          /* skip this one — best-effort by contract */
+          // Intentionally ignore errors during lesson seeding (e.g., unique constraint violation if logic above missed it)
         }
       }
       // D6: mirror the table to memory/lessons.md immediately (same as
@@ -474,7 +474,7 @@ export async function runArchaeology(force = false): Promise<ArchaeologyReport> 
     writeFileSync(tmpPath, JSON.stringify(report, null, 2));
     renameSync(tmpPath, REPORT_PATH);
   } catch {
-    /* report is advisory; a write failure must not fail the run */
+    // report is advisory; a write failure must not fail the run
   }
   return report;
 }
