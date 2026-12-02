@@ -505,8 +505,10 @@ export function detectConvergentMove(
   const { added, removed } = computeLineDiff(originalCode, evolvedCode);
 
   // Helper to normalize code into an array of non-empty, trimmed lines after stripping comments
-  const getStrippedAndTrimmedLines = (code: string): string[] =>
-    stripComments(code).split("\n").map((l) => l.trim()).filter((l) => l.length > 0);
+  const getStrippedAndTrimmedLines = (code: string): string[] => {
+    const stripped = stripComments(code);
+    return stripped.split("\n").map((l) => l.trim()).filter((l) => l.length > 0);
+  };
 
   // (0) No changes — not convergent, the loop's "No change" path
   //     handles this elsewhere.
@@ -580,9 +582,9 @@ export function detectConvergentMove(
   //     the multiset diff). Comments are stripped first (audit 8,
   //     round 2): a comment mentioning "export function" is
   //     documentation, not surface area.
-  const addedCode = added.join("\n");
+  const addedCode = stripComments(added.join("\n"));
   for (const re of BEHAVIORAL_SIGNAL_LEXICON) {
-    if (re.test(stripComments(addedCode))) {
+    if (re.test(addedCode)) {
       return {
         convergent: false,
         reason: `adds behavioral signal (matched ${re.source.slice(0, 40)})`,
@@ -600,9 +602,9 @@ export function detectConvergentMove(
   //     the protection: if the removed lines contain behavioral
   //     signals (functions, exports, classes, constructed throws),
   //     the mutation is a real refactor, not a convergent no-op.
-  const removedCode = removed.join("\n");
+  const removedCode = stripComments(removed.join("\n"));
   for (const re of BEHAVIORAL_SIGNAL_LEXICON) {
-    if (re.test(stripComments(removedCode))) {
+    if (re.test(removedCode)) {
       return {
         convergent: false,
         reason: `removes behavioral signal (matched ${re.source.slice(0, 40)} — real refactor, not a no-op)`,
