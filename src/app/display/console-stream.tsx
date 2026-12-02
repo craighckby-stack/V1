@@ -198,7 +198,7 @@ function formatTs(ts: string | undefined | null): string {
  * environment.
  */
 export function orderLogRuns(lines: ConsoleLine[]): ConsoleLine[] {
-  if (!lines || lines.length === 0) return [];
+  if (!Array.isArray(lines) || lines.length === 0) return [];
 
   const processLogRun = (run: ConsoleLine[], result: ConsoleLine[]) => {
     if (run.length === 0) return;
@@ -224,7 +224,8 @@ export function orderLogRuns(lines: ConsoleLine[]): ConsoleLine[] {
   let logRun: ConsoleLine[] = [];
 
   for (const l of lines) {
-    if (!l || typeof l !== "object" || !l.id || !l.type || typeof l.text !== 'string') {
+    // Guard against malformed or non-object entries in the input array
+    if (typeof l !== "object" || l === null || !l.id || !l.type || typeof l.text !== 'string') {
         continue;
     }
     
@@ -264,7 +265,7 @@ export function ConsoleStream({ lines, logRef, onScroll }: ConsoleStreamProps) {
   // both the "no lines" and "invalid lines" cases, and the render path
   // below maps over [] (a no-op) instead of needing an early return.
   const ordered = useMemo(
-    () => (Array.isArray(lines) ? orderLogRuns(lines) : []),
+    () => orderLogRuns(lines),
     [lines],
   );
 
