@@ -315,7 +315,8 @@ async function main(): Promise<number> {
     await seedMetaParams();
     console.log("[batch] meta-params seeded (idempotent) — IDEA_TEMPERATURE + 5 A/B tunables now durable in the working DB");
   } catch (err) {
-    console.error(`[batch] seedMetaParams failed (non-fatal):`, err instanceof Error ? err.message : err);
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    console.error(`[batch] CRITICAL: Failed to seed meta-params. This step is non-fatal but prevents configuration durability. Error: ${errorMessage}`);
   }
 
   // SEED LLM CONFIG (operator, 2026-12-01): the NVIDIA leg reads its key
