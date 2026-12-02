@@ -64,6 +64,28 @@ interface FinishReport {
   haltState?: { reason?: string; shouldHalt?: boolean } | null;
 }
 
+/**
+ * Validates and normalizes repo and branch from the request body.
+ * @param body The parsed request body.
+ * @returns An object containing validated repo and branch, or throws an error.
+ */
+function getRepoAndBranch(body: {
+  repo?: string;
+  branch?: string;
+}): { repo: string; branch: string } {
+  const rawRepo = typeof body.repo === "string" ? body.repo : "";
+  const repo = normalizeTargetRepo(rawRepo);
+  if (!validTargetRepoFormat(repo)) {
+    throw new Error(`Invalid repo "${body.repo ?? ""}"`);
+  }
+
+  const rawBranch = typeof body.branch === "string" ? body.branch : "";
+  if (!validTargetBranchFormat(rawBranch.trim())) {
+    throw new Error(`Invalid branch "${body.branch ?? ""}"`);
+  }
+  return { repo, branch: rawBranch.trim() };
+}
+
 export async function POST(req: Request) {
   try {
     const body = (await req.json()) as {
@@ -75,14 +97,7 @@ export async function POST(req: Request) {
       pushError?: string;
     };
 
-    const repo = normalizeTargetRepo(typeof body.repo === "string" ? body.repo : "");
-    if (!validTargetRepoFormat(repo)) {
-      return NextResponse.json({ error: `Invalid repo "${body.repo ?? ""}"` }, { status: 400 });
-    }
-    if (typeof body.branch !== "string" || !validTargetBranchFormat(body.branch.trim())) {
-      return NextResponse.json({ error: `Invalid branch "${body.branch ?? ""}"` }, { status: 400 });
-    }
-    const branch = body.branch.trim();
+    const { repo, branch } = getRepoAndBranch(body);
 
     const report = body.report;
     if (!report) {
