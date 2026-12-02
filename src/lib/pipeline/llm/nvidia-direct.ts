@@ -593,7 +593,6 @@ export async function verifyNvidiaKey(
       },
       body: JSON.stringify({
         model,
-        messages: [{ role: "user", content: "say OK" }],
         temperature: 0,
         max_tokens: 3,
       }),
@@ -603,6 +602,9 @@ export async function verifyNvidiaKey(
     const errText = await res.text().catch(() => "");
     return { ok: false, status: res.status, error: errText.slice(0, 200) };
   } catch (e) {
+    if (e instanceof Error && e.name === 'AbortError') {
+      return { ok: false, error: `Nvidia API call timed out after ${NVIDIA_PROBE_TIMEOUT_MS}ms.` };
+    }
     return { ok: false, error: (e as Error).message };
   }
 }
