@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/events/ingest/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/oracle/events/ingest/route.ts:40:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "05a5352f4d739e7d335f5269e0656e24f6af34f708d2bc5a1e788fb4c625a9b1",
   "hash": "e16e4a047dd18bf75bebab13fe5337457cc876d040af637e725446fb8c2afabd",
   "lastAttemptAt": "2026-12-01T05:39:23.657Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T01:04:00.824Z",
   "createdAt": "2026-11-30T07:10:07.987Z",
-  "updatedAt": "2026-12-01T05:39:23.657Z",
+  "updatedAt": "2026-12-02T01:04:00.824Z",
   "schema": 2
 }

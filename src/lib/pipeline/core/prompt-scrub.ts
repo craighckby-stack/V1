@@ -27,6 +27,15 @@
  */
 
 /**
+ * Checks if the provided markers array contains any non-empty strings.
+ * @param markers The array of markers to check.
+ * @returns True if at least one marker is non-empty, false otherwise.
+ */
+function areMarkersEmpty(markers: string[]): boolean {
+  return markers.some(m => !!m);
+}
+
+/**
  * Replace any exact occurrence of the given marker strings inside
  * `content` with a visually-similar but non-matching form (hyphens →
  * en-dashes). The LLM still reads the marker as "this looks like a
@@ -38,6 +47,11 @@
  */
 export function scrubSectionMarkers(content: string, ...markers: string[]): string {
   if (!content) return content;
+
+  if (!areMarkersEmpty(markers)) {
+    return content;
+  }
+
   let out = content;
   for (const m of markers) {
     if (!m) continue;
