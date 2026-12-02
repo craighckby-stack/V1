@@ -105,36 +105,11 @@ export const ALL_FRAMINGS: readonly ProposalFraming[] = [
  *  instruction — the rest of the prompt (hard rules, system direction,
  *  output format) is shared and unchanged. */
 export const FRAMING_INSTRUCTION: Record<ProposalFraming, string> = {
-  repair:
-    "Find and fix a REAL bug, error-handling gap, or input-validation issue in this file. " +
-    "If the file's basic robustness is already in place, pursue the SYSTEM DIRECTION goals above " +
-    "(design or performance work) rather than adding more defensive checks. If nothing genuinely " +
-    "needs fixing, return the file unchanged.",
-  maintenance:
-    "Refactor this file for CLARITY or PERFORMANCE WITHOUT changing its observable behavior. " +
-    "Extract a helper, simplify a tangled conditional, de-duplicate near-identical blocks, memoize " +
-    "a hot derivation, or run independent awaits in parallel instead of a waterfall. " +
-    "Do NOT add features or change what the code returns — only HOW it does it. " +
-    "If the code is already clear and fast, return the file unchanged.",
-  removal:
-    "Identify and REMOVE dead code, redundant guards, or unused exports this file carries. " +
-    "An unused import, an unreachable branch, a commented-out block, a duplicate null-check on " +
-    "already-guarded code, an export nothing imports. Remove it and verify nothing breaks. " +
-    "Preserve every USED export. If the file carries no dead weight, return it unchanged.",
-  novelty:
-    "ADD a small capability this file is missing that a caller or test would plausibly want: " +
-    "a focused helper, a guard for an edge case the current code silently mishandles, a " +
-    "diagnostic that surfaces a hidden failure, or a documented branch the implementation skips. " +
-    "Keep it small, focused, and consistent with the file's existing style. Do NOT rewrite " +
-    "existing logic — only ADD. If no genuinely useful addition suggests itself, return the " +
-    "file unchanged.",
-  graft:
-    "If the EXTERNAL ARCHITECTURAL LESSONS block in the context above contains a lesson that " +
-    "genuinely applies to this file, ADAPT that concept into this file's own idiom: re-derive " +
-    "the mechanism in TypeScript in this file's existing style. Do NOT transcribe code from " +
-    "the lesson — the lesson describes a concept; your job is a native re-implementation. " +
-    "Cite which lesson you adapted in the ## Changes summary. If no lesson applies to this " +
-    "file, return the file unchanged — do not force a fit.",
+  repair: `Find and fix a REAL bug, error-handling gap, or input-validation issue in this file. If the file's basic robustness is already in place, pursue the SYSTEM DIRECTION goals above (design or performance work) rather than adding more defensive checks. If nothing genuinely needs fixing, return the file unchanged.`,
+  maintenance: `Refactor this file for CLARITY or PERFORMANCE WITHOUT changing its observable behavior. Extract a helper, simplify a tangled conditional, de-duplicate near-identical blocks, memoize a hot derivation, or run independent awaits in parallel instead of a waterfall. Do NOT add features or change what the code returns — only HOW it does it. If the code is already clear and fast, return the file unchanged.`,
+  removal: `Identify and REMOVE dead code, redundant guards, or unused exports this file carries. An unused import, an unreachable branch, a commented-out block, a duplicate null-check on already-guarded code, an export nothing imports. Remove it and verify nothing breaks. Preserve every USED export. If the file carries no dead weight, return it unchanged.`,
+  novelty: `ADD a small capability this file is missing that a caller or test would plausibly want: a focused helper, a guard for an edge case the current code silently mishandles, a diagnostic that surfaces a hidden failure, or a documented branch the implementation skips. Keep it small, focused, and consistent with the file's existing style. Do NOT rewrite existing logic — only ADD. If no genuinely useful addition suggests itself, return the file unchanged.`,
+  graft: `If the EXTERNAL ARCHITECTURAL LESSONS block in the context above contains a lesson that genuinely applies to this file, ADAPT that concept into this file's own idiom: re-derive the mechanism in TypeScript in this file's existing style. Do NOT transcribe code from the lesson — the lesson describes a concept; your job is a native re-implementation. Cite which lesson you adapted in the ## Changes summary. If no lesson applies to this file, return the file unchanged — do not force a fit.`,
 };
 
 // ── THE PICKER (no operator weighting) ────────────────────────────────
