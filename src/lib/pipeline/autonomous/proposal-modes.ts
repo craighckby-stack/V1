@@ -182,11 +182,7 @@ export function pickProposalFraming(
   const shelf = (t - 0.2) / (1.4 - 0.2); // 0..1 across the clamp range
 
   const raws = menu.map((f) => 1 + shelf * noveltyBias(f));
-  const maxRaw = Math.max(...raws);
-  // Use stable softmax calculation: exp(x - max(x))
-  const exps = raws.map((r) => Math.exp(r - maxRaw));
-  const sum = exps.reduce((a, b) => a + b, 0);
-  const probs = exps.map((e) => e / sum);
+  const probs = calculateSoftmax(raws);
 
   const roll = rng();
   let acc = 0;
@@ -196,6 +192,13 @@ export function pickProposalFraming(
   }
   // Fallback for floating point inaccuracies where roll might be >= 1.0
   return menu[menu.length - 1];
+}
+
+function calculateSoftmax(values: number[]): number[] {
+  const maxVal = Math.max(...values);
+  const exps = values.map((v) => Math.exp(v - maxVal));
+  const sum = exps.reduce((a, b) => a + b, 0);
+  return exps.map((e) => e / sum);
 }
 
 /** Human-readable label for the cycle log (e.g. "framing=repair"). */
