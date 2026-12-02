@@ -80,6 +80,11 @@ export function isSchedulerRunning(): boolean {
   return sched().running;
 }
 
+/** Checks if the scheduler has been successfully booted (idempotent). */
+export function isSchedulerBooted(): boolean {
+  return sched().booted;
+}
+
 /** One scheduler tick. Exported for manual testing via the terminal
  *  (oracle tick). Idempotent per tick — if a previous tick is still
  *  running (shouldn't happen; evaluation is bounded), this one exits. */
