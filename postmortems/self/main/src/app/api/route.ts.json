@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: runtime. Public API must be preserved.",
@@ -12,8 +12,8 @@
   "parentHash": "61b8b87157f0bd36582d292ffdbdd494fd1ca2a7d67e6d38203f5e55bec61e7b",
   "hash": "0486e405522928e0bdd837dcd62408ea36f09fbadb818d666da89b23e5c88ff1",
   "lastAttemptAt": "2026-12-01T04:25:43.301Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T02:03:59.283Z",
   "createdAt": "2026-11-23T13:15:00.089Z",
-  "updatedAt": "2026-12-01T04:25:43.301Z",
+  "updatedAt": "2026-12-02T02:03:59.283Z",
   "schema": 2
 }

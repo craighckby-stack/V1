@@ -4621,7 +4621,11 @@ ${schemaSystemTail}`;
       });
       this.log("Rescan: pruned stale local remote-tracking refs (git fetch --prune)", "info");
     } catch (e) {
-      this.log(`Rescan: git fetch --prune skipped (${(e as Error).message.slice(0, 120)})`, "info");
+      if (e instanceof Error) {
+        this.log(`Rescan: git fetch --prune skipped (${e.message.substring(0, 120)})`, "info");
+      } else {
+        this.log(`Rescan: git fetch --prune skipped (unknown error)`, "info");
+      }
     }
     const scan = await generateTasks();
     this.stats.tasksGenerated += scan.newTasks;
