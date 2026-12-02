@@ -39,7 +39,7 @@ async function main() {
   for (const t of p2) console.log(`  [${t.kind}] ${t.filePath}:${t.line} deferred=${t.deferred}`);
 }
 main().catch(e => {
-  const errorMessage = e instanceof Error ? e.message : String(e);
+  const errorMessage = e instanceof Error ? e.message : `Unknown error: ${String(e)}`;
   const stack = e instanceof Error ? e.stack || 'N/A' : 'N/A';
   console.error(`Error executing main pipeline function: ${errorMessage}. Check database connection or query logic. Stack: ${stack}`);
   process.exit(1);
