@@ -252,8 +252,8 @@ export async function runTargetMutation(opts?: {
   }
   const chosen = probes.find((p) => p.path === pick.file);
   if (!chosen) {
-    // If pickTargetFinding returned null/undefined, we cannot proceed with mutation.
-    const errorMessage = "Internal logic error: pickTargetFinding was null/undefined despite successful probe execution.";
+    const reason = chosen ? "Unknown reason for failure" : "Target finding was null/undefined despite successful probe execution.";
+    const errorMessage = `Mutation failed: ${reason}`;
     await recordTargetRun({ at: new Date().toISOString(), repo, status: "failed", reason: errorMessage });
     return { ok: false, status: "failed", repo, error: errorMessage, log };
   }
