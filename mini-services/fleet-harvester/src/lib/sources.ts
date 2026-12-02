@@ -70,7 +70,9 @@ export function parseSources(input: string | null | undefined): ParsedSource[] {
   for (const token of tokens) {
     // 1. Strip an optional GitHub URL prefix (https://github.com/,
     //    www.github.com/, github.com/) — what remains is owner[/repo...].
+    // Combined regex for efficiency
     let cleanToken = token.replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, '');
+    
     // 2. Strip a trailing slash ("https://github.com/anthropics/" → "anthropics")
     //    and a trailing ".git" ("vercel/next.js.git" → "vercel/next.js").
     cleanToken = cleanToken.replace(/\/+$/, '').replace(/\.git$/i, '');
