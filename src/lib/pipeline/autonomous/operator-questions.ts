@@ -67,6 +67,14 @@ export interface PendingQuestion {
   createdAt: string;
 }
 
+/** Checks if a pending question has exceeded the defined expiry cycles. */
+export function isQuestionExpired(
+  question: PendingQuestion,
+  currentCycle: number,
+): boolean {
+  return currentCycle - question.cycleNumber > EXPIRY_CYCLES;
+}
+
 /** Can the loop pose a question right now? Returns {can, reason}.
  *  Checks the rate limit (most recent question's cycleNumber). */
 export async function canPoseQuestion(
