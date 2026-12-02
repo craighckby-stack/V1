@@ -189,8 +189,6 @@ export async function ensureWorkerRunning(): Promise<boolean> {
         /* already closed or invalid — nothing to do */
       }
     }
-    outFd = "ignore";
-    isSpawning = false;
   }
 
   // Wait up to ~5s for boot (pipeline import graph: Prisma + TS compiler

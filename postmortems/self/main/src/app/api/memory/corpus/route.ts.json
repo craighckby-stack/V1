@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/memory/corpus/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/memory/corpus/route.ts(48,9): error TS18047: 'rawKeyword' is possibly 'null'.",
@@ -12,8 +12,8 @@
   "parentHash": "fa3104d9c1d46d3beb0db4bef660e0cd314a5aad34abf2f25597b7b8fda109bf",
   "hash": "50bee998f24cf3e4a3dabc9fd26b8d66c22545743637efd06ac240827424b024",
   "lastAttemptAt": "2026-12-02T13:11:46.138Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T15:15:11.107Z",
   "createdAt": "2026-11-23T03:29:46.395Z",
-  "updatedAt": "2026-12-02T13:11:46.138Z",
+  "updatedAt": "2026-12-02T15:15:11.107Z",
   "schema": 2
 }
