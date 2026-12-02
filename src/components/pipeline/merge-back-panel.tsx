@@ -125,8 +125,16 @@ export function MergeBackPanel({ open, onClose }: Props) {
     setLoadingCandidates(true);
     setError(null);
     fetch("/api/self-enhance/merge-back", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((j: { ok: boolean; candidates: Candidate[]; error?: string }) => {
+      .then((r) => {
+        if (!r.ok) {
+          // Throw an error with status context if HTTP response is not OK
+          return r.json().then((j: { ok: boolean; candidates: Candidate[]; error?: string }) => {
+            throw new Error(`API failed with status ${r.status}: ${j.error || 'Unknown API error'}`);
+          });
+        }
+        return r.json() as Promise<{ ok: boolean; candidates: Candidate[]; error?: string }>;
+      })
+      .then((j) => {
         if (cancelled) return;
         if (j.ok) {
           setCandidates(j.candidates ?? []);
@@ -135,11 +143,22 @@ export function MergeBackPanel({ open, onClose }: Props) {
             setSelected(j.candidates.reduce((prev, current) => (current.number > prev.number ? current : prev), j.candidates[0]).name);
           }
         } else {
-          setError(j.error || "Could not load merge-back candidates.");
+          // Handle explicit application-level failure reported in JSON body
+          setError(j.error || "Could not load merge-back candidates due to application logic error.");
         }
       })
-      .catch((e) => !cancelled && setError((e as Error).message))
-      .finally(() => !cancelled && setLoadingCandidates(false));
+      .catch((e) => {
+        if (!cancelled) {
+          // Handle network errors or errors thrown from r.ok check
+          const errorMessage = (e as Error).message || "An unknown error occurred during merge-back fetch.";
+          setError(`Failed to fetch merge-back candidates: ${errorMessage}`);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setLoadingCandidates(false);
+        }
+      });
     return () => { cancelled = true; };
   }, [open]);
 
