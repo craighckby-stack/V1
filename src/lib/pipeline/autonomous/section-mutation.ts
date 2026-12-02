@@ -172,15 +172,17 @@ export function extractSections(
   };
 
   const statementKind = (stmt: ts.Statement): string => {
-    if (ts.isFunctionDeclaration(stmt)) return "function";
-    if (ts.isClassDeclaration(stmt)) return "class";
-    if (ts.isInterfaceDeclaration(stmt)) return "interface";
-    if (ts.isTypeAliasDeclaration(stmt)) return "type";
-    if (ts.isEnumDeclaration(stmt)) return "enum";
-    if (ts.isModuleDeclaration(stmt)) return "namespace";
-    if (ts.isVariableStatement(stmt)) return "const";
-    return "statement";
-  };
+    switch (stmt.kind) {
+        case ts.SyntaxKind.FunctionDeclaration: return "function";
+        case ts.SyntaxKind.ClassDeclaration: return "class";
+        case ts.SyntaxKind.InterfaceDeclaration: return "interface";
+        case ts.SyntaxKind.TypeAliasDeclaration: return "type";
+        case ts.SyntaxKind.EnumDeclaration: return "enum";
+        case ts.SyntaxKind.ModuleDeclaration: return "namespace";
+        case ts.SyntaxKind.VariableStatement: return "const";
+        default: return "unknown_statement";
+    }
+};
 
   const memberName = (member: ts.ClassElement): string | null => {
     if (ts.isConstructorDeclaration(member)) return "constructor";
