@@ -103,7 +103,7 @@ const OWN_FAMILY_RULES: ReadonlyArray<readonly [TransformFamily, RegExp]> = [
   // "extracting", "extraction"; \bbug matches "bugfix") — the LLM's
   // change summaries are natural language, and a trailing \b would
   // miss every inflected form.
-  ["guard", /\b(error|guard|handle|null|undefined|edge[- ]case|defensive|fallback|try|catch|throw)\w*/i],
+  ["guard", /\b(error|guard|handle|null|undefined|edge\s?case|defensive|fallback|try|catch|throw)\w*/i],
   ["perf", /\b(perf|performance|memo|cache|optimi[sz]e|fast|slow|latency|bundle|allocat)\w*/i],
   ["typing", /\b(type|typing|annotation|generic|narrow|unknown|signature|infer)\w*/i],
   ["structural", /\b(extract|split|modular|consolidat|merge|move|inlin|dedupe|restructur|refactor|simplif)\w*/i],
