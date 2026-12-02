@@ -1,31 +1,3 @@
-/**
- * One-time operator repair (2026-11-22): re-adjudicate mislabeled
- * self-prophecies from the pre-fix era.
- *
- * WHAT WENT WRONG: before the same-attempt settlement fix (commit
- * 741e1651, deployed 06:12Z), the in-worker auto-adjudicator refused
- * to settle the in-flight attempt (guard bug: currentCycle <=
- * meta.cycleNumber), and the pre-fix app-side evaluator then failed
- * every one of those prophecies at its 10-minute deadline with
- * "no attempt occurred" — even though the MutationCorpus PROVES the
- * predicted attempt ran (often with gateOutcome="enhanced"). ~220
- * verdicts are mislabeled, poisoning the calibration curve with
- * false failures.
- *
- * THE REPAIR: for every failed self-prediction prophecy whose verdict
- * text starts with "Deterministic deadline", look up the predicted
- * attempt in the MutationCorpus (same semantics as the evaluator's
- * retroactiveSelfProphecyVerdict: sameAttempt match on filePath +
- * cycleNumber first, then the earliest attempt on the file after the
- * prophecy was created). If a corpus row exists, re-judge from its
- * recorded gateOutcome — NO LLM, the corpus IS the ground truth. If
- * no row exists, the failed verdict stands (genuinely no attempt).
- *
- * Usage:
- *   bun run scripts/repair-prophecy-verdicts.ts           # dry run
- *   bun run scripts/repair-prophecy-verdicts.ts --apply   # write
- */
-
 import { db } from "@/lib/db";
 
 interface ProphecyMeta {
@@ -45,7 +17,7 @@ async function main(): Promise<void> {
   });
 
   const mislabeled = candidates.filter(
-    (p) => p.evaluation?.startsWith("Deterministic deadline") === true,
+    (p) => p.evaluation?.startsWith("Deterministic deadline"),
   );
   console.log(
     `Found ${candidates.length} failed self-predictions; ${mislabeled.length} carry deadline-timeout verdicts (the mislabeled class).`,
