@@ -16,7 +16,7 @@ async function main() {
   const envRepo = process.env.LOOP_PUSH_REPO?.trim();
   
   // Determine repo: use envRepo if present and non-empty, otherwise use default.
-  const repo = envRepo || "craighckby-stack/V1";
+  const repo = envRepo && envRepo.length > 0 ? envRepo : "craighckby-stack/V1";
 
   if (!token) {
     console.error("LOOP_PUSH_TOKEN env var is required (never pass the token as argv)");
