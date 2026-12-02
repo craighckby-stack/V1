@@ -268,16 +268,19 @@ function readExcerpts(mirror: string, files: string[]): { text: string; count: n
     try {
       content = readFileSync(f, "utf-8");
     } catch (e) {
-      // Log specific error context instead of silently continuing on any read failure
       console.error(`Error reading file ${f} from mirror ${mirror}:`, e instanceof Error ? e.message : String(e));
-      continue; // non-UTF8 (binary) or IO error — skip
+      continue;
     }
-    // Non-printable-heavy file = binary misdetected as text; skip.
+    // Non-printable-heavy file check: if printable chars are less than 90% of total length, skip.
     const printable = content.replace(/[^\x09\x0a\x0d\x20-\x7e\u00a0-\uffff]/g, "");
     if (content.length > 0 && printable.length / content.length < 0.9) continue;
+
     const rel = relative(mirror, f).replace(/\\/g, "/");
     const excerpt = content.slice(0, MAX_FILE_CHARS);
     const budget = Math.min(excerpt.length, MAX_TOTAL_CHARS - total);
+    
+    if (budget <= 0) break; // Should be caught by total >= MAX_TOTAL_CHARS, but defensive break is safe.
+
     parts.push(`--- FILE: ${rel} ---\n${excerpt.slice(0, budget)}`);
     total += budget;
     count++;
