@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/graft-ledger.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/autonomous/graft-ledger.ts(91,41): error TS2769: No overload matches this call.\n  Overload 1 of 3, '(callbackfn: (previousValue: 0 | 1, currentValue: 0 | 1, currentIndex: number, array: (0 | 1)[]) => 0 | 1, initialValue: 0 | 1): 0 | 1', gave the following error.\n    Type 'number' is not assignable to type '0 | 1'.\n  Overload 2 of 3, '(callbackfn: (previousValue: 0 | 1, currentValue: 0 | 1, currentIndex: number, array: (0 | 1)[]) => 0 | 1, initialValue: 0 | 1): 0 | 1', gave the following error.\n    Type 'number' is not assignable to type '0 | 1'.",
@@ -12,8 +12,8 @@
   "parentHash": "52fab0d54419e84890914daf3fec7620bc72f06b918cb5eb9b2171d40c601ec1",
   "hash": "02671e9ebdac4385cc7b4ec4d5f342520bdedd50ee8121c0be0c5399ebe31eab",
   "lastAttemptAt": "2026-12-01T16:37:17.988Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T02:16:35.599Z",
   "createdAt": "2026-12-01T10:39:44.624Z",
-  "updatedAt": "2026-12-01T16:37:17.988Z",
+  "updatedAt": "2026-12-02T02:16:35.599Z",
   "schema": 2
 }

@@ -12,7 +12,13 @@ interface GitHubUserResponse {
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as { token?: string };
+    const body = await req.json();
+    if (!body || typeof body !== 'object' || !('token' in body)) {
+      return NextResponse.json(
+        { valid: false, error: "Request body must be a JSON object containing a 'token' field." },
+        { status: 400 }
+      );
+    }
     const token = getUsableToken(body.token);
     if (!token) {
       return NextResponse.json(
