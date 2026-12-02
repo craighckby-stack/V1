@@ -135,8 +135,8 @@ export function GeminiPanel({ open, onClose }: Props) {
     setNowTick(Date.now());
     
     const setupIntervals = () => {
-        void poll();
-        const pollIv = setInterval(() => void poll(), 5000);
+        poll();
+        const pollIv = setInterval(poll, 5000);
         const tickIv = setInterval(() => setNowTick(Date.now()), 1000);
         return () => {
           clearInterval(pollIv);
