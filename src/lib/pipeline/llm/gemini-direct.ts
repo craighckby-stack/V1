@@ -815,9 +815,13 @@ export async function geminiComplete(opts: {
       .map(([m, until]) => `${m}@${Math.max(0, Math.round((until - Date.now()) / 1000))}s`)
       .join(", ");
     const error = `All Gemini cascade models on circuit breaker (${allBreakers || "none"}) — defer to caller`;
-    await db.llmConfig
-      .update({ where: { id: SINGLETON_ID }, data: { lastError: error.slice(0, 200) } })
-      .catch(() => {});
+    try {
+        await db.llmConfig
+          .update({ where: { id: SINGLETON_ID }, data: { lastError: error } });
+    } catch (dbError) {
+        // Log database update failure with context instead of swallowing silently
+        console.error(`Failed to update Gemini singleton config with circuit breaker error: ${error}`, dbError);
+    }
     return {
       ok: false,
       content: "",
