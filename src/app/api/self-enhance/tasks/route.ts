@@ -4,15 +4,6 @@ import { listTasks, getQueueStats } from "@/lib/pipeline/autonomous/self-task-ge
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-/**
- * GET /api/self-enhance/tasks?status=&limit=
- *
- * Hardened (2026-11-17): this was the only route with no error handling and
- * no query validation — `?limit=abc` became `take: NaN`, Prisma threw a
- * validation error, and the request died as a raw framework 500 (non-JSON).
- * limit is now coerced/clamped (1..100, default 30) and the whole handler
- * reports failures as JSON like every other route.
- */
 export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
