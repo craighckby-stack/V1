@@ -72,13 +72,17 @@ export async function workerFetch<T = unknown>(
     headers.set("x-loop-key", apiKey);
   }
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
   try {
     const res = await fetch(`${WORKER_URL}${pathname}`, {
       method: effectiveInit.method,
       headers,
       body: effectiveInit.body,
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: controller.signal,
     });
+    clearTimeout(timeoutId);
 
     let data: T | null = null;
 
@@ -101,8 +105,9 @@ export async function workerFetch<T = unknown>(
 
     return { ok: res.ok, status: res.status, data };
   } catch (error) {
+    clearTimeout(timeoutId);
     // Catch specific network/timeout errors, but still return null as per contract
-    if (error instanceof DOMException && (error.name === 'AbortError' || error.name === 'TimeoutError')) {
+    if (error instanceof DOMException && (error.name === 'AbortError')) {
         // Cripple-check F9: a chronically slow worker (always timing out)
         // used to produce ZERO log output anywhere — every route caller
         // silently mapped null to its fallback. Warn once per call site
@@ -126,9 +131,12 @@ export async function ensureWorkerRunning(): Promise<boolean> {
 
   // Fast path: healthy (single ~ms localhost probe).
   try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 500);
     const probe = await fetch(`${WORKER_URL}/health`, {
-      signal: AbortSignal.timeout(500), // Reduced timeout for faster failure detection
+      signal: controller.signal,
     });
+    clearTimeout(timeoutId);
     if (probe.ok) return true;
   } catch {
     /* down — respawn below */
@@ -173,7 +181,6 @@ export async function ensureWorkerRunning(): Promise<boolean> {
     child.unref();
   } catch (error) {
     console.error("Failed to spawn loop worker:", error);
-    // If spawning fails, isSpawning will be reset in finally block.
     return false;
   } finally {
     // AUDIT FIX: close the parent's copy of the log fd. The child dups
@@ -189,6 +196,8 @@ export async function ensureWorkerRunning(): Promise<boolean> {
         /* already closed or invalid — nothing to do */
       }
     }
+    // FIX: Ensure isSpawning is reset regardless of subsequent health check outcome
+    isSpawning = false;
   }
 
   // Wait up to ~5s for boot (pipeline import graph: Prisma + TS compiler
@@ -197,9 +206,12 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   for (let i = 0; i < 10; i++) {
     await new Promise((r) => setTimeout(r, 500));
     try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 500);
       const probe = await fetch(`${WORKER_URL}/health`, {
-        signal: AbortSignal.timeout(500),
+        signal: controller.signal,
       });
+      clearTimeout(timeoutId);
       if (probe.ok) {
         healthCheckSuccessful = true;
         break;
