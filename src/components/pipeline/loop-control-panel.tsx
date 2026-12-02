@@ -130,6 +130,11 @@ export function LoopControlPanel() {
   async function startLoop() {
     setToggling(true);
     try {
+      // Check for required token before making the API call
+      if (!form.githubToken) {
+        throw new Error("GitHub token is required to start the autonomous loop. Please configure it in the settings.");
+      }
+
       const res = await fetch("/api/autonomous/start", { method: "POST" });
       
       if (!res.ok) {
@@ -163,7 +168,18 @@ export function LoopControlPanel() {
       })();
 
     } catch (e) {
-      const errorMessage = (e as Error).message || "An unknown error occurred while starting the loop.";
+      let errorMessage = "An unknown error occurred while starting the loop.";
+      
+      if (e instanceof Error) {
+        if (e.message.includes("GitHub token is required")) {
+          errorMessage = e.message;
+        } else if (e.message.includes("Failed to start loop")) {
+          errorMessage = e.message;
+        } else {
+          errorMessage = `Error: ${e.message}`;
+        }
+      }
+      
       toast({ title: "Start failed", description: errorMessage, variant: "destructive" });
     } finally {
       setToggling(false);
