@@ -8,12 +8,12 @@
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/target/target-scan.test.ts — \nsrc/lib/pipeline/target/target-scan.test.ts:\n41 |     expect(kinds.has(\"magic-number\")).toBe(true);\n42 |     expect(kinds.has(\"non-null-assertion\")).toBe(true);\n43 |     expect(kinds.has(\"unused-impo",
   "evidence": "1 test file(s) checked. The refactor broke existing behavior.",
   "constraints": "The previous refactor of src/lib/pipeline/target/target-scan.ts broke existing tests. Do not change observable behavior.",
-  "attempts": 34,
+  "attempts": 35,
   "parentHash": "cba5f4c0717d3e35cd704d5acd1a3fc41ecdaa7fc4956283a74d742aa89c090b",
-  "hash": "bdb912ae358ccc357ccf5d96dfca4300ee26d717c8833e551c44154d4bd72476",
-  "lastAttemptAt": "2026-12-02T15:47:45.281Z",
+  "hash": "d8d0c04af8b5ab5c7baa23efbb1c6fbe4185a37fa2644aed6918991e07bf3245",
+  "lastAttemptAt": "2026-12-02T16:22:12.381Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.202Z",
-  "updatedAt": "2026-12-02T15:47:45.281Z",
+  "updatedAt": "2026-12-02T16:22:12.381Z",
   "schema": 2
 }

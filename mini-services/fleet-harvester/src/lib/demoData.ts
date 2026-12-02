@@ -141,6 +141,15 @@ const V1_COMMITS = DEMO_COMMITS.filter((c) => c.repo === 'craighckby-stack/V1');
 const RAGFLOW_COMMITS = DEMO_COMMITS.filter((c) => c.repo === 'infiniflow/ragflow');
 const _NEXTJS_COMMITS = DEMO_COMMITS.filter((c) => c.repo === 'vercel/next.js');
 
+/**
+ * Retrieves all demo commits associated with a specific repository.
+ * @param repoName The full repository name (e.g., 'craighckby-stack/V1').
+ * @returns An array of matching RawCommit objects.
+ */
+export const getCommitsByRepo = (repoName: string): RawCommit[] => {
+  return DEMO_COMMITS.filter((c) => c.repo === repoName);
+};
+
 
 const V1_LOOP_GATE_ENGINE_CODE = `import type { ClassifiedCommit, SiphonedEngine } from './types';
 
