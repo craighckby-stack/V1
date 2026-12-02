@@ -142,6 +142,7 @@ export function readMutationFreezeState(): MutationFreezeState | null {
   try {
     const raw = readFileSync(FREEZE_FILE, "utf8");
     const parsed: unknown = JSON.parse(raw);
+
     if (
       typeof parsed === "object" &&
       parsed !== null &&
@@ -153,11 +154,14 @@ export function readMutationFreezeState(): MutationFreezeState | null {
       typeof (parsed as { by: unknown }).by === "string"
     ) {
       const p = parsed as { frozen: boolean; at: string; by: string; reason?: unknown };
+      
+      const reason = typeof p.reason === "string" ? p.reason : undefined;
+
       return {
         frozen: p.frozen,
         at: p.at,
         by: p.by,
-        ...(typeof p.reason === "string" ? { reason: p.reason } : {}),
+        reason: reason,
       };
     }
     console.error(
