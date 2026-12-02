@@ -33,15 +33,15 @@ interface PostmortemRecord {
 }
 
 const FAILURE_COLOR: Record<string, string> = {
-  AST_SYMBOL_DROPPED: "bg-rose-500/15 text-rose-300 border-rose-500/40",
-  AST_STRUCTURAL_DRIFT: "bg-amber-500/15 text-amber-300 border-amber-500/40",
-  BRANDING_INJECTION: "bg-purple-500/15 text-purple-300 border-purple-500/40",
-  REVIEW_REJECTED: "bg-orange-500/15 text-orange-300 border-orange-500/40",
-  SANITIZER_REDACTION: "bg-cyan-500/15 text-cyan-300 border-cyan-500/40",
-  HEADER_STRIPPED: "bg-red-500/15 text-red-300 border-red-500/40",
-  COMPILE_ERROR: "bg-red-500/15 text-red-300 border-red-500/40",
-  ZERO_DIFF_SATURATION: "bg-slate-500/15 text-slate-300 border-slate-500/40",
-  OTHER: "bg-slate-500/15 text-slate-300 border-slate-500/40",
+  AST_SYMBOL_DROPPED: cn("bg-rose-500/15 text-rose-300 border-rose-500/40"),
+  AST_STRUCTURAL_DRIFT: cn("bg-amber-500/15 text-amber-300 border-amber-500/40"),
+  BRANDING_INJECTION: cn("bg-purple-500/15 text-purple-300 border-purple-500/40"),
+  REVIEW_REJECTED: cn("bg-orange-500/15 text-orange-300 border-orange-500/40"),
+  SANITIZER_REDACTION: cn("bg-cyan-500/15 text-cyan-300 border-cyan-500/40"),
+  HEADER_STRIPPED: cn("bg-red-500/15 text-red-300 border-red-500/40"),
+  COMPILE_ERROR: cn("bg-red-500/15 text-red-300 border-red-500/40"),
+  ZERO_DIFF_SATURATION: cn("bg-slate-500/15 text-slate-300 border-slate-500/40"),
+  OTHER: cn("bg-slate-500/15 text-slate-300 border-slate-500/40"),
 };
 
 export function PostmortemPanel() {
