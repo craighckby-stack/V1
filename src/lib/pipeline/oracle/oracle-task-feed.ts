@@ -169,11 +169,6 @@ export async function queueTaskForFailedProphecy(
     return { status: "not-actionable", reason: "null-prophecy" };
   }
 
-  if (typeof prophecy.id !== 'string' || !prophecy.id) {
-    console.error(`[OracleTaskFeed] Prophecy ID is missing or invalid for prophecy: ${JSON.stringify(prophecy)}`);
-    return { status: "not-actionable", reason: "invalid-id" };
-  }
-
   const filePath = filePathFromSelfProphecy(prophecy);
   if (!filePath) {
     // Not a self-prophecy, or its snapshot is unparseable/incomplete —
@@ -207,9 +202,6 @@ export async function queueTaskForFailedProphecy(
     console.error(`[OracleTaskFeed] Task kind ${ORACLE_FAILED_PROPHECY_KIND} is not registered in TASK_KINDS. Cannot queue task.`);
     return { status: "not-actionable", reason: "kind-unregistered" };
   }
-  
-  // Use priority from taskKind if available, otherwise default to 7 as per original logic intent
-  const priority = taskKind.priority ?? 7;
 
   // hashProphecyIdToLine is a pure FNV-1a over a validated non-empty
   // string — it cannot throw. (The old try/catch here was dead armor.)
@@ -234,7 +226,7 @@ export async function queueTaskForFailedProphecy(
         filePath,
         line,
         evidence,
-        priority,
+        priority: taskKind.priority,
       },
     });
     return { status: "queued" };

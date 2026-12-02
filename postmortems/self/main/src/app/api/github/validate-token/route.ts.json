@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/github/validate-token/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 5 → evolved 7), no behavioral signal, 13 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "3afdeb6bf64f0f40d48786471a3d6c3fcf2d0b10950f3382360ec8eed2c70806",
   "hash": "ba89596295b80173314329e87a7c259f393595b1ccc23abc6f92882d04501dce",
   "lastAttemptAt": "2026-12-02T03:09:14.377Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T04:20:53.994Z",
   "createdAt": "2026-11-30T07:34:55.892Z",
-  "updatedAt": "2026-12-02T03:09:14.377Z",
+  "updatedAt": "2026-12-02T04:20:53.994Z",
   "schema": 2
 }
