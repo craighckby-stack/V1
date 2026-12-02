@@ -206,7 +206,6 @@ export function MergeBackPanel({ open, onClose }: Props) {
   if (!open) return null;
 
   const runExecute = async (strategy: "dry-run" | "theirs-for-source") => {
-    if (!selected) return;
     setExecuting(true);
     setResult(null);
     setError(null);
@@ -236,7 +235,7 @@ export function MergeBackPanel({ open, onClose }: Props) {
           const jj: { ok: boolean; candidates: Candidate[] } = await r.json();
           if (jj.ok) setCandidates(jj.candidates ?? []);
         } catch (e) {
-          // Log candidate refresh error with context, ensuring e is treated as an Error if possible
+          // Log candidate refresh error with context
           const errorMessage = e instanceof Error ? e.message : String(e);
           console.error(`Failed to refresh candidates after merge for branch ${selected}: ${errorMessage}`);
         } finally {
@@ -244,7 +243,7 @@ export function MergeBackPanel({ open, onClose }: Props) {
         }
       }
     } catch (e) {
-      // Ensure error message is always a string and provides context
+      // Ensure error message is always a string and provides context, avoiding access to non-existent 'error' property on ExecResult
       const errorMessage = e instanceof Error ? e.message : `An unknown error occurred during merge execution for branch ${selected}.`;
       setError(errorMessage);
     } finally {
