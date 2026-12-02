@@ -145,19 +145,21 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
     };
   }
 
-  // Read the Brier score + the health trend. Both are best-effort.
+  // Read the Brier score + the health trend in parallel.
+  const [summaryResult, healthTrendResult] = await Promise.allSettled([
+    getSelfModelSummary(),
+    getHealthTrend(),
+  ]);
+
   let brierScore: number | null = null;
   let healthTrend: HealthTrend | null = null;
-  try {
-    const summary = await getSelfModelSummary();
+
+  if (summaryResult.status === 'fulfilled') {
+    const summary = summaryResult.value;
     brierScore = summary.calibration.brierScore;
-  } catch {
-    /* self-model unavailable — drive stays dormant */
   }
-  try {
-    healthTrend = await getHealthTrend();
-  } catch {
-    /* health trend unavailable — drive stays dormant */
+  if (healthTrendResult.status === 'fulfilled') {
+    healthTrend = healthTrendResult.value;
   }
 
   // Condition 1: too confident (Brier ≤ threshold).
@@ -181,7 +183,7 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
   }
 
   // Condition 2: health trend flat or worsening.
-  if (!healthTrend) {
+  if (healthTrend === null) {
     return {
       enabled: true,
       firing: false,
