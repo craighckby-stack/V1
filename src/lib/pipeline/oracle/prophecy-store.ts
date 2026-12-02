@@ -1,21 +1,3 @@
-/**
- * Prophecy Store — DB CRUD for the Prophecy model.
- *
- * The system makes falsifiable predictions about its own future, stores
- * them, and evaluates them over time. This module is the thin data-access
- * layer between the prophecy generator/evaluator and the DB. No business
- * logic — that lives in the generator and evaluator modules. Same
- * pattern as postmortem-store: typed CRUD, all server-side, errors
- * caught and surfaced as null/empty rather than thrown, so a DB hiccup
- * never crashes the loop that calls this.
- *
- * The store deliberately does NOT cascade-delete or auto-prune. Old
- * prophecies are the system's track record — even failed and retired
- * ones stay forever, because the calibration metric only means
- * something if it's computed over ALL predictions ever made, not just
- * the convenient ones. Pruning would be self-flattery.
- */
-
 import { db } from "@/lib/db";
 import type { Prophecy } from "@prisma/client";
 
@@ -252,7 +234,6 @@ export async function getProphecyCounts(): Promise<{
       },
     });
     
-    // Initialize all counts to 0
     const counts: {
       pending: number;
       fulfilled: number;
@@ -270,7 +251,7 @@ export async function getProphecyCounts(): Promise<{
     // Process the groupBy results safely
     if (Array.isArray(result)) {
       result.forEach(item => {
-        if (item && item.status && item._count && typeof item._count.status === 'number') {
+        if (item.status && typeof item._count?.status === 'number') {
           const status = item.status;
           if (["pending", "fulfilled", "failed", "retired"].includes(status)) {
             const key = status as keyof typeof counts;
