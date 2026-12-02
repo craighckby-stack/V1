@@ -336,7 +336,7 @@ export function extractSections(
     if (ts.isImportDeclaration(stmt)) {
       importTexts.push(stmt.getText(sf));
       const spec =
-        ts.isStringLiteral(stmt.moduleSpecifier) ? stmt.moduleSpecifier.text : "";
+        stmt.moduleSpecifier && ts.isStringLiteral(stmt.moduleSpecifier) ? stmt.moduleSpecifier.text : "";
       pushOutline(lineOf(stmt.getStart(sf)), `import ${spec}`);
       continue;
     }
