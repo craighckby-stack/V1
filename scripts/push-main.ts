@@ -24,7 +24,8 @@ async function validateGitRepoState() {
     }
     return true;
   } catch (err) {
-    console.error("[push-main] Error checking git repository state:", err);
+    // Handle execution errors during git status check gracefully
+    console.error("[push-main] Error checking git repository state:", err instanceof Error ? err.message : String(err));
     return false;
   }
 }
@@ -62,21 +63,27 @@ async function main() {
     process.exit(0);
   } catch (err) {
     let stderr = "";
-    
-    // execSync errors often contain stdout/stderr in the message or as properties if piped.
-    // We check for the specific error structure provided by Node.js execSync when stdio is 'pipe'.
+    let stdout = "";
+
+    // Safely extract output from execSync errors when stdio is 'pipe'
     if (err instanceof Error) {
-      const execError = err as { stderr?: string };
-      // Prioritize stderr property if available, otherwise use the full message.
-      stderr = execError.stderr || err.message;
-    } else if (typeof err === 'object' && err !== null && 'stderr' in err && typeof (err as { stderr: string }).stderr === 'string') {
-        // Handle cases where err is not an Error instance but has stderr property
+      stderr = err.message; // Fallback to message if specific properties aren't guaranteed
+      stdout = err.message; // Fallback for stdout if not explicitly available
+    } else if (typeof err === 'object' && err !== null) {
+      // Check for common Node.js execSync error structures (though not strictly typed)
+      if (typeof (err as { stderr?: string, stdout?: string }).stderr === 'string') {
         stderr = (err as { stderr: string }).stderr;
+      }
+      if (typeof (err as { stderr?: string, stdout?: string }).stdout === 'string') {
+        stdout = (err as { stdout: string }).stdout;
+      }
     }
+    
+    const combinedErrorOutput = `${stdout}\n${stderr}`;
     
     console.error(`[push-main] PUSH FAILED: git push origin main failed. Check git output for details.`);
     console.error("--- Error Details (First 500 chars) ---");
-    console.error(String(stderr).slice(0, 500));
+    console.error(combinedErrorOutput.slice(0, 500));
     
     if (err instanceof Error) {
         console.error("--- Full Error Stack ---");

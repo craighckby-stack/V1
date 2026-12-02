@@ -19,7 +19,7 @@ import { join, relative, resolve, basename, dirname } from "path";
 import { createHash } from "crypto";
 import { llmComplete, extractSummaryAndCode, llmCooldownMs } from "../llm/agent-llm";
 import { conductLlmDebate } from "../llm/debate-llm";
-import { renderGoalsBullets, renderGoalsTopicLine, maybeReviewGoals } from "./goal-engine";
+import { renderGoalsBullets, renderGoalsTopicLine, maybeReviewGoals, requestGoalReview } from "./goal-engine";
 import { postmortemStore } from "../postmortem/postmortem-store";
 import { pushCurrentState, getLastBranchNumber, setLastBranchNumber, findLowestFreeBranchSlot, formatLoopBranch, validateCommitMessage, amendUuidHeadCommit, pruneOldLoopBranches } from "./push-target";
 import {
@@ -90,6 +90,8 @@ import {
 import {
   expireOldQuestions,
   poseQuestion,
+  getLatestQuestionByText,
+  getRecentAnsweredQuestions,
 } from "./operator-questions";
 // Operator mutation freeze — the "stop evolving, hold this state" lock.
 // Checked at every mutation surface in this file (boot auto-start, cycle
@@ -104,6 +106,10 @@ import { buildEnhanceContext } from "./prompt-context";
 import { applySchemaMutation } from "./schema-gate";
 import { PROJECT_ROOT } from "../core/paths";
 import { recoverCrashedTestGate } from "../core/test-gate-journal";
+// Atomic file writes (tmp + rename) — the guarded live write of a gated
+// mutation must never leave a torn source file visible to Turbopack/git
+// if the process dies mid-write (audit 2026-12-02).
+import { atomicWriteFileSync } from "../core/atomic-file";
 import { runTestsInSandbox, typecheckInSandbox } from "../core/sandbox-test";
 import { runChildAsync } from "../core/async-spawn";
 // Audit 4 (P1/P2a/P3): shared, best-effort retention helpers for the
@@ -115,6 +121,10 @@ import {
   pruneHighAttemptPostmortems,
   pruneTerminalSelfTasks,
   pruneOldLessons,
+  pruneProphecies,
+  pruneCodebaseHealth,
+  pruneOperatorQuestions,
+  reapStaleSelfTasks,
 } from "./retention";
 // ── Compounding-intelligence v2 (D1-D8). The integrity-chain modules
 // (lapse-detector, meta-params, meta-tuner, mutation-corpus,
@@ -515,6 +525,10 @@ export interface SelfEnhanceResult {
 // housekeeping; missing one prune on restart just delays the next one
 // by 10 distills).
 let distillAttemptCount = 0;
+// Operator answers already acknowledged by the cycle-tail consumption
+// pass (audit 2026-12-02). Process-local: a worker restart re-acknowledges
+// the last 24h of answers once — harmless duplication, no schema change.
+const consumedAnswerIds = new Set<string>();
 
 class SelfEnhanceLoop {
   private running = false;
@@ -2366,8 +2380,11 @@ ${systemTail}`;
         }
         // Typecheck passed — NOW it's safe to write the improved code to
         // the live file. Turbopack will hot-reload it and see only valid
-        // code.
-        writeFileSync(filePath, cleanCode, "utf-8");
+        // code. Atomic write (audit 2026-12-02): a bare writeFileSync left
+        // a torn live source file visible to Turbopack/git add -A if the
+        // process died mid-write — the highest-blast-radius write in the
+        // system now goes through tmp+rename like every config JSON does.
+        atomicWriteFileSync(filePath, cleanCode);
         const pushOutcome = await this.gitPush(commitMessage);
         return { kind: "done", pushed: pushOutcome.pushed, commitSha: pushOutcome.commitSha };
       });
@@ -4011,7 +4028,14 @@ ${schemaSystemTail}`;
         cycleNow % HEALTH_SNAPSHOT_INTERVAL_CYCLES === 0
       ) {
         const capCycle = cycleNow;
-        void captureAndPersistHealthSnapshot(capCycle)
+        // mode:"async" (audit 2026-12-02): the sync default ran three
+        // spawnSync children (bun test 30s + tsc 60s + eslint 60s) inside
+        // the WORKER process — which also serves /health on :3004 — so
+        // every 10th cycle froze the HTTP surface for up to ~150s, the
+        // exact respawn-storm trigger the worker's 15-min monitor was
+        // rewritten to avoid (it uses async mode; this cycle hook never
+        // was switched). Non-blocking now; the cycle continues.
+        void captureAndPersistHealthSnapshot(capCycle, { mode: "async" })
           .then(async (snap) => {
             if (snap.ok) {
               this.log(
@@ -4028,16 +4052,33 @@ ${schemaSystemTail}`;
               try {
                 const digest = await getHealthTrendDigest();
                 if (digest) {
-                  const q = await poseQuestion(
-                    capCycle,
-                    "My codebase health is declining (more test/type/lint errors since my last check). Should I pause new enhancements and focus on fixing what's broken first?",
-                    `Health trend digest: ${digest.slice(0, 200)}`,
-                  );
-                  if (q) {
+                  // Don't re-ask what the operator already answered
+                  // (audit 2026-12-02): the identical question was posed
+                  // again at every worsening snapshot. An ANSWERED question
+                  // suppresses the re-ask (an expired one may be posed
+                  // again — the operator never engaged, and the situation
+                  // may persist; a pending one is blocked by the
+                  // pending-guard inside poseQuestion anyway).
+                  const healthQuestion =
+                    "My codebase health is declining (more test/type/lint errors since my last check). Should I pause new enhancements and focus on fixing what's broken first?";
+                  const prior = await getLatestQuestionByText(healthQuestion);
+                  if (prior && (prior.status === "answered_yes" || prior.status === "answered_no")) {
                     this.log(
-                      `🤔 Asked the operator (cycle ${capCycle}): "${q.text}" — type 'answer' to respond.`,
+                      `🤔 Health declining, but the operator already answered the health question: ${prior.answer?.toUpperCase()} — not re-asking.`,
                       "info",
                     );
+                  } else {
+                    const q = await poseQuestion(
+                      capCycle,
+                      healthQuestion,
+                      `Health trend digest: ${digest.slice(0, 200)}`,
+                    );
+                    if (q) {
+                      this.log(
+                        `🤔 Asked the operator (cycle ${capCycle}): "${q.text}" — type 'answer' to respond.`,
+                        "info",
+                      );
+                    }
                   }
                 }
               } catch {
@@ -4082,6 +4123,15 @@ ${schemaSystemTail}`;
       // the next cycle. Fire-and-forget — a review failure must never
       // fail the cycle, same contract as distillation above.
       {
+        // Operator directive (audit 2026-12-02): if the operator answered
+        // "try a different approach" to a goal-review question, their
+        // note is stashed on the instance by the answer-consumption pass
+        // and requestGoalReview() made the next review due immediately.
+        // Attach the directive here so the reviewer weighs HUMAN input;
+        // clear it once the review actually ran (outcome.ran) so a
+        // retry after an LLM failure still carries it.
+        const operatorDirective =
+          (this as unknown as { _operatorDirective?: string })._operatorDirective;
         const goalEvidence = {
           cycle: cycleNow,
           enhancedThisCycle: results.filter((r) => r.enhanced).length,
@@ -4096,9 +4146,16 @@ ${schemaSystemTail}`;
           ].slice(0, 6),
           totalEnhanced: this.stats.totalEnhanced,
           totalReverted: this.stats.totalReverted,
+          ...(operatorDirective
+            ? { operatorDirective }
+            : {}),
         };
         void maybeReviewGoals(goalEvidence, (line, level) => this.log(line, level))
           .then(async (outcome) => {
+            if (outcome.ran && operatorDirective) {
+              (this as unknown as { _operatorDirective?: string })._operatorDirective = undefined;
+              this.log(`🎯 operator directive consumed by the goal review: "${operatorDirective.slice(0, 200)}"`, "info");
+            }
             if (outcome.error) {
               this.log(`🎯 goal review skipped: ${outcome.error}`, "warn");
             } else if (outcome.ran && !outcome.retired && !outcome.minted) {
@@ -4112,16 +4169,32 @@ ${schemaSystemTail}`;
               // direction. Pose a question so the operator can weigh in.
               // Rate-limited by poseQuestion (50 cycles between questions).
               try {
-                const q = await poseQuestion(
-                  cycleNow,
-                  "I reviewed my goals but couldn't decide whether to retire any or mint a new one. Should I keep the current direction, or try a different approach?",
-                  `Goal review commentary: ${(outcome.commentary ?? "no commentary").slice(0, 200)}`,
-                );
-                if (q) {
+                // Re-ask suppression (audit 2026-12-02): the identical
+                // text was posed at EVERY tie review — the operator who
+                // had already answered "keep the direction" was nagged
+                // again anyway. An answered question suppresses; a
+                // pending one is blocked by the pending-guard; only an
+                // expired (never engaged) question may be posed again.
+                const directionQuestion =
+                  "I reviewed my goals but couldn't decide whether to retire any or mint a new one. Should I keep the current direction, or try a different approach?";
+                const prior = await getLatestQuestionByText(directionQuestion);
+                if (prior && (prior.status === "answered_yes" || prior.status === "answered_no")) {
                   this.log(
-                    `🤔 Asked the operator (cycle ${cycleNow}): "${q.text}" — type 'answer' to respond.`,
+                    `🤔 Goal-review tie, but the operator already answered the direction question: ${prior.answer?.toUpperCase()} — not re-asking.`,
                     "info",
                   );
+                } else {
+                  const q = await poseQuestion(
+                    cycleNow,
+                    directionQuestion,
+                    `Goal review commentary: ${(outcome.commentary ?? "no commentary").slice(0, 200)}`,
+                  );
+                  if (q) {
+                    this.log(
+                      `🤔 Asked the operator (cycle ${cycleNow}): "${q.text}" — type 'answer' to respond.`,
+                      "info",
+                    );
+                  }
                 }
               } catch {
                 /* question trigger is best-effort */
@@ -4208,6 +4281,54 @@ ${schemaSystemTail}`;
           })
           .catch(() => {
             /* retention is best-effort */
+          });
+        // Audit 2026-12-02 growth sweep — three tables with NO prune
+        // anywhere plus a stale-claim reaper:
+        //   - Prophecy: one row per mutation attempt per cycle (the worst
+        //     grower in the DB); keep the newest 500.
+        //   - CodebaseHealth: one row per snapshot (cycle hook + the
+        //     worker's 15-min monitor); keep the newest 500.
+        //   - OperatorQuestion: answered/expired rows accumulated
+        //     forever; delete terminal rows older than 30d (pending
+        //     rows and the newest 50 terminal always survive).
+        //   - reapStaleSelfTasks: in_progress claims stuck >90 min are
+        //     dead (boot-time sweep was the only recovery — a mid-cycle
+        //     exception ate the 200-row pending budget until restart).
+        void pruneProphecies(500)
+          .then((p) => {
+            if (p && p.pruned > 0) {
+              this.log(`🧹 Pruned ${p.pruned} old prophecy row(s) (kept newest ${p.kept})`, "info");
+            }
+          })
+          .catch(() => {
+            /* retention is best-effort */
+          });
+        void pruneCodebaseHealth(500)
+          .then((p) => {
+            if (p && p.pruned > 0) {
+              this.log(`🧹 Pruned ${p.pruned} old health snapshot(s) (kept newest ${p.kept})`, "info");
+            }
+          })
+          .catch(() => {
+            /* retention is best-effort */
+          });
+        void pruneOperatorQuestions(30, 50)
+          .then((p) => {
+            if (p && p.pruned > 0) {
+              this.log(`🧹 Pruned ${p.pruned} terminal operator question(s) older than 30d`, "info");
+            }
+          })
+          .catch(() => {
+            /* retention is best-effort */
+          });
+        void reapStaleSelfTasks(90)
+          .then((p) => {
+            if (p && p.reaped > 0) {
+              this.log(`🧟 Reaped ${p.reaped} stale in_progress SelfTask claim(s) (>90 min) back to pending`, "warn");
+            }
+          })
+          .catch(() => {
+            /* reaper is best-effort */
           });
       }
       // P3: every 10th distill. The counter increments ONLY on a distill
@@ -4308,6 +4429,63 @@ ${schemaSystemTail}`;
           })
           .catch(() => {
             /* dreams are best-effort */
+          });
+      }
+
+      // ── OPERATOR ANSWER CONSUMPTION (audit 2026-12-02) ──────────
+      // The console promised "The loop will read this on its next
+      // relevant cycle" — but the answer-reader had ZERO production
+      // callers: answers were archived, never read. Every cycle: read
+      // recently answered questions, acknowledge them in the loop log,
+      // and ACT — a "no" (try a different approach) schedules an
+      // immediate goal review carrying the operator's note as a
+      // directive (reviewPending ratchet in goal-engine). Best-effort.
+      try {
+        const answered = await getRecentAnsweredQuestions();
+        for (const a of answered) {
+          if (consumedAnswerIds.has(a.id)) continue;
+          consumedAnswerIds.add(a.id);
+          this.log(
+            `📋 Operator answered (posed cycle ${a.cycleNumber}): ${a.answer.toUpperCase()} — "${a.text}"${a.note ? ` — note: ${a.note}` : ""}`,
+            a.answer === "no" ? "warn" : "info",
+          );
+          if (a.answer === "no") {
+            const directive = a.note ?? a.text;
+            (this as unknown as { _operatorDirective?: string })._operatorDirective = directive.slice(0, 400);
+            requestGoalReview(
+              `operator answered NO to "${a.text.slice(0, 80)}"${a.note ? ` (note: ${a.note.slice(0, 200)})` : ""} — review will carry the directive`,
+            );
+          }
+        }
+      } catch {
+        /* answer consumption is best-effort */
+      }
+
+      // ── CYCLE RECORD (audit 2026-12-02 — AutonomousCycle sink) ──
+      // The AutonomousCycle table was written ONLY by the target-repo
+      // loop (loop-runtime.ts); the live self-enhance worker — which
+      // has completed thousands of cycles — never wrote a row, so the
+      // DB held no cycle history of the loop that actually runs. One
+      // row per completed cycle, fire-and-forget; retention prunes to
+      // the newest 200 via pruneAutonomousCycles (loop-runtime does the
+      // same for its own rows).
+      {
+        const enhancedCount = results.filter((r) => r.enhanced).length;
+        void db.autonomousCycle
+          .create({
+            data: {
+              cycleNumber: cycleNow,
+              mode: this.continuous ? "continuous" : "manual",
+              targetRepo: "self",
+              branch: this.currentCycleBranch ?? "main",
+              filesScanned: results.length,
+              filesCommitted: enhancedCount,
+              status: "completed",
+              finishedAt: new Date(),
+            },
+          })
+          .catch(() => {
+            /* cycle record is best-effort */
           });
       }
 

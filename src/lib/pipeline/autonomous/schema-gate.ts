@@ -31,7 +31,12 @@
  */
 
 import { runChildAsync } from "../core/async-spawn";
+// Atomic write (audit 2026-12-02): prisma/schema.prisma is the memory
+// substrate — a torn write (process dies mid-writeFileSync) leaves an
+// unbootable schema that the restore path can't cover (restore only
+// handles CAUGHT failures). tmp+rename makes the swap invisible.
 import { readFileSync, writeFileSync } from "fs";
+import { atomicWriteFileSync } from "../core/atomic-file";
 import { PROJECT_ROOT } from "../core/paths";
 import { sha16 } from "../core/hash";
 import { withTreeLock } from "../core/tree-lock";
@@ -282,9 +287,9 @@ export async function applySchemaMutation(proposed: string): Promise<{ ok: boole
     };
   }
 
-  // Step 2: write the proposal.
+  // Step 2: write the proposal (atomic — see the import note above).
   try {
-    writeFileSync(SCHEMA_PATH, proposed, "utf-8");
+    atomicWriteFileSync(SCHEMA_PATH, proposed);
   } catch (e) {
     return await restore(`could not write schema file: ${(e as Error).message}`);
   }
