@@ -88,18 +88,21 @@ export async function recordGrafts(candidates: GraftCandidate[]): Promise<number
     });
 
   const results = await Promise.allSettled(writePromises);
-  const storedCount = results.filter((r): r is PromiseFulfilledResult<true> => r.status === 'fulfilled' && r.value === true).length;
+  const storedCount = results.filter((r): r is PromiseFulfilledResult<boolean> => r.status === 'fulfilled' && r.value === true).length;
   return storedCount;
 }
 
 /** Candidate lessons for a proposal prompt, least-recently-injected
  *  first. Empty array on any failure (fail-soft). */
 export async function getGraftHints(limit = 3): Promise<GraftCandidate[]> {
+  // Validate limit parameter
+  const validatedLimit = Math.max(1, Math.min(10, limit));
+  
   try {
     const rows = await db.externalGraft.findMany({
       where: { status: "candidate" },
       orderBy: [{ injectedAt: "asc" }, { createdAt: "asc" }],
-      take: Math.max(1, Math.min(10, limit)),
+      take: validatedLimit,
     });
     return rows.map((r) => ({
       id: r.id,
