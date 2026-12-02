@@ -94,8 +94,6 @@ export async function oracleSchedulerTick(): Promise<{
   }
 
   let due: ProphecyRow[] = [];
-  let listError: Error | null = null;
-
   try {
     // Fetch due prophecies first
     due = await listDueProphecies();
@@ -111,11 +109,6 @@ export async function oracleSchedulerTick(): Promise<{
       "error",
       "scheduler",
     );
-    listError = error;
-  }
-
-  // Only proceed with state updates and evaluation if prophecy listing was successful.
-  if (listError) {
     return { ran: false, reason: "failed to list due prophecies" };
   }
 
