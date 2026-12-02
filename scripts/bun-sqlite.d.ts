@@ -13,5 +13,6 @@ declare module "bun:sqlite" {
     query(sql: string): { get(): unknown; all(): unknown[] };
     exec(sql: string): void;
     close(): void;
+    isClosed(): boolean;
   }
 }
