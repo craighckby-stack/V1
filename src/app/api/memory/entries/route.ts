@@ -20,11 +20,11 @@ export async function GET() {
   }
 
   try {
-    // Run retrieval. Assuming getAll() handles necessary initialization/seeding checks internally
-    // to reduce latency by avoiding a separate ensureSeeded() call.
+    // Run retrieval. We rely on the caller/service to ensure seeding if necessary, 
+    // rather than assuming getAll() handles it internally to reduce latency risk.
     const entriesResult = await emgRagInstance.getAll();
     
-    // Ensure we return an array, defaulting to empty array if null or undefined
+    // Ensure we return an array, defaulting to empty array if null or undefined or not an array
     const entries = Array.isArray(entriesResult) ? entriesResult : [];
     return NextResponse.json({ entries: entries });
   } catch (err: unknown) {
@@ -35,7 +35,7 @@ export async function GET() {
     if (err instanceof Error) {
         error = err;
     } else {
-        // If it's not an Error instance, wrap it with context
+        // If it's not an Error instance, wrap it with context for logging/handling
         error = new Error("An unknown error occurred during memory retrieval from RAG store.");
         // Log the full unknown error object safely
         console.error("Unknown error object during memory retrieval:", String(err));
