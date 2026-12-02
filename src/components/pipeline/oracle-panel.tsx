@@ -152,20 +152,30 @@ export function OraclePanel({ open, onClose }: Props) {
           fetch("/api/oracle/prophecies?limit=30"),
           fetch("/api/postmortems/chain"),
         ]);
+        
         if (!mounted) return;
+
         if (sRes.ok) {
           const s = (await sRes.json()) as OracleStatus;
           setStatus(s);
+        } else {
+          console.error("Failed to fetch oracle status:", sRes.status);
         }
+
         if (pRes.ok) {
           const p = (await pRes.json()) as { prophecies: Prophecy[] };
           setProphecies(p.prophecies ?? []);
+        } else {
+          console.error("Failed to fetch prophecies:", pRes.status);
         }
+
         if (cRes.ok) {
           setChain((await cRes.json()) as ChainStatus);
+        } else {
+          console.error("Failed to fetch chain status:", cRes.status);
         }
-      } catch {
-        /* ignore — next poll will retry */
+      } catch (error) {
+        console.error("Error polling oracle data:", error);
       }
     }
 
