@@ -147,8 +147,7 @@ export async function getProphecy(id: string): Promise<ProphecyRow | null> {
   try {
     const prophecy = await db.prophecy.findUnique({ where: { id } });
     if (!prophecy) {
-      console.warn(`Prophecy not found with ID: ${id}`);
-      return null; // Explicitly return null if not found, avoiding unnecessary catch block reliance
+      return null; // Explicitly return null if not found
     }
     return prophecy;
   } catch (error) {
