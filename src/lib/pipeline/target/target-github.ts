@@ -383,6 +383,11 @@ export function nextTargetBranchNumber(branches: string[]): number {
 type DiffOp = { op: " " | "-" | "+"; text: string };
 
 function lcsDiff(a: string[], b: string[]): DiffOp[] {
+  // Handle empty input arrays to avoid incorrect diff output
+  if (a.length === 0 && b.length === 0) return [];
+  if (a.length === 0) return b.map((t) => ({ op: "+" as const, text: t }));
+  if (b.length === 0) return a.map((t) => ({ op: "-" as const, text: t }));
+
   // Check if the required DP table size (M+1)*(N+1) exceeds a safe allocation limit (e.g., 10M elements for Int32Array).
   const m = a.length;
   const n = b.length;
