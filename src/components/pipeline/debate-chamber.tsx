@@ -20,6 +20,14 @@ const STANCE_COLOR: Record<string, string> = {
   SYNTHESIS: "bg-cyan-500/15 text-cyan-300 border-cyan-500/40 hover:bg-cyan-500/20",
 };
 
+/**
+ * Safely calculates the friction percentage from an argument object.
+ * Defaults to 0 if cognitiveFriction is missing or not a number.
+ */
+const getFrictionPercentage = (arg: { cognitiveFriction?: number }): number => {
+  return (typeof arg.cognitiveFriction === 'number' ? arg.cognitiveFriction : 0) * 100;
+};
+
 export function DebateChamber() {
   const report = usePipelineStore((s) => s.pipelineReport);
 
@@ -131,8 +139,8 @@ export function DebateChamber() {
           <AnimatePresence>
             {verdict.arguments?.length > 0 ? (
               verdict.arguments.map((arg, idx) => {
-                // Calculate friction percentage safely using the pre-coerced value if possible, or safe check
-                const frictionValue = (typeof arg.cognitiveFriction === 'number' ? arg.cognitiveFriction : 0) * 100;
+                // Use helper function for safe calculation
+                const frictionValue = getFrictionPercentage(arg);
                 
                 return (
                   <motion.div
