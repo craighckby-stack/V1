@@ -3,16 +3,8 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-/**
- * GET /api — service index.
- *
- * The old body here was a "Hello, world!" placeholder with no dynamic/
- * runtime flags — dead scaffold. This index describes the actual API
- * surface so an operator (or monitoring probe) hitting /api directly gets
- * an honest map of the system instead of a greeting.
- */
-export async function GET() {
-  return NextResponse.json({
+function getApiMap() {
+  return {
     service: "LOOP — autonomous self-enhancement system",
     api: {
       selfEnhance: [
@@ -43,5 +35,17 @@ export async function GET() {
       memory: ["GET /api/memory/entries", "GET /api/memory/query"],
       health: ["GET /api/health"],
     },
-  });
+  };
+}
+
+/**
+ * GET /api — service index.
+ *
+ * The old body here was a "Hello, world!" placeholder with no dynamic/
+ * runtime flags — dead scaffold. This index describes the actual API
+ * surface so an operator (or monitoring probe) hitting /api directly gets
+ * an honest map of the system instead of a greeting.
+ */
+export async function GET() {
+  return NextResponse.json(getApiMap());
 }
