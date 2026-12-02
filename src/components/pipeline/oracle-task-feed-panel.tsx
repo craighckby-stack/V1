@@ -120,7 +120,7 @@ export function OracleTaskFeedPanel() {
     
     return () => {
       clearInterval(intervalId);
-      isRefreshingRef.current = false; // Reset ref on cleanup to prevent stale state
+      isRefreshingRef.current = false; // Reset ref immediately to prevent blocking pending fetches
     };
   }, [fetchTasks]);
 
