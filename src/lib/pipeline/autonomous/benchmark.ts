@@ -199,16 +199,24 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
     const recentArm = armFromOutcomes(recent20);
 
     // Trend: second half vs first half of the recent 20.
-    // Note: If resolvable.length < 20, slice handles bounds gracefully.
-    const first10 = resolvable.slice(10, 20).map((r) => r.gateOutcome);
-    const second10 = resolvable.slice(0, 10).map((r) => r.gateOutcome);
-    const firstArm = armFromOutcomes(first10);
-    const secondArm = armFromOutcomes(second10);
-    const trendDelta = secondArm.passRatePct - firstArm.passRatePct;
-    const trend =
-      Math.abs(trendDelta) < 10 ? "FLAT"
-      : trendDelta > 0 ? "IMPROVING"
-      : "DECLINING";
+    // Ensure we only calculate if we have at least 2 items for comparison, otherwise default to FLAT.
+    let trend: "FLAT" | "IMPROVING" | "DECLINING" = "FLAT";
+    if (resolvable.length >= 2) {
+      // Correct slicing for trend: first half (0 to floor(N/2)-1) vs second half (floor(N/2) to N-1)
+      const mid = Math.floor(resolvable.length / 2);
+      const firstHalfOutcomes = resolvable.slice(0, mid).map((r) => r.gateOutcome);
+      const secondHalfOutcomes = resolvable.slice(mid).map((r) => r.gateOutcome);
+      
+      const firstArm = armFromOutcomes(firstHalfOutcomes);
+      const secondArm = armFromOutcomes(secondHalfOutcomes);
+      const trendDelta = secondArm.passRatePct - firstArm.passRatePct;
+      
+      trend =
+        Math.abs(trendDelta) < 10 ? "FLAT"
+        : trendDelta > 0 ? "IMPROVING"
+        : "DECLINING";
+    }
+
 
     // ── 3. LESSONS A/B ──────────────────────────────────────────
     const withLessons = rows
@@ -237,7 +245,6 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
 
     // ── 5. POSTMORTEM A/B (CONFOUNDED) ─────────────────────────
     let activeScarFiles = new Set<string>();
-    // Run postmortem fetch concurrently with other synchronous logic if possible, but here we isolate the async call.
     try {
       const active = await db.postmortem.findMany({
         where: { status: "active", source: "autonomous" },

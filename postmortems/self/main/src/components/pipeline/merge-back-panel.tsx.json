@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/merge-back-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/components/pipeline/merge-back-panel.tsx(570,25): error TS2339: Property 'error' does not exist on type 'ExecResult'.; src/components/pipeline/merge-back-panel.tsx(572,29): error TS2339: Property 'error' does not exist on type 'ExecResult'.",
@@ -12,8 +12,8 @@
   "parentHash": "ae4bc3c6ee4acf5fd89b5ee788528ee8f660aa74b5cf95b3b55e3356c729c562",
   "hash": "80b1a611d7a4d66feb18c8e731046fdc049b4f7ea3b2c94ee07690ec1c1d9443",
   "lastAttemptAt": "2026-12-02T12:34:31.525Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T12:50:41.461Z",
   "createdAt": "2026-11-26T06:45:07.506Z",
-  "updatedAt": "2026-12-02T12:34:31.525Z",
+  "updatedAt": "2026-12-02T12:50:41.461Z",
   "schema": 2
 }
