@@ -283,7 +283,7 @@ export function linkCommitsToEngine(
   functionNames: string[],
   repoCommits: RawCommit[]
 ): string[] {
-  if (!filePath || !repoCommits || repoCommits.length === 0) {
+  if (!repoCommits || repoCommits.length === 0) {
     return [];
   }
 
@@ -302,8 +302,6 @@ export function linkCommitsToEngine(
 
   const matched: string[] = [];
   for (const commit of repoCommits) {
-    // Input validation for commit message is implicitly handled by RawCommit structure,
-    // but we ensure message exists before calling toLowerCase() defensively.
     if (!commit.message) continue;
     
     const msg = commit.message.toLowerCase();
