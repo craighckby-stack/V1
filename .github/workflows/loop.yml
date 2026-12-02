@@ -47,6 +47,14 @@ on:
     # 5-15 min are normal during peak load. The concurrency guard below
     # prevents overlap if a run runs long.
     - cron: "0 */4 * * *"
+    # Second grid, offset half a slot (operator, 2026-12-02): observed
+    # schedule cadence on this repo was 12-20h, not 4h — GitHub drops or
+    # heavily delays schedule events under peak load, and a missed slot
+    # waits a full 4h for the next one. A second offset grid doubles the
+    # firing opportunities; the concurrency group serializes any that
+    # land close together, and the batch itself is idempotent (restore
+    # state → cycles → save state), so extra firings are cheap and safe.
+    - cron: "30 1,5,9,13,17,21 * * *"
   # Manual trigger — for the operator to test the pipeline before the
   # 10-week run, or to run an extra batch on demand.
   workflow_dispatch:

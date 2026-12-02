@@ -114,7 +114,7 @@ jobs:
               if os.path.exists(result_path):
                   print(f"CACHE HIT {rid} — dropped from queue")
                   continue
-              if len([r for r in requests[:0]]) == 0 and fetched + failures >= MAX_PER_RUN:
+              if fetched + failures >= MAX_PER_RUN:
                   remaining.append(req)
                   continue
 
