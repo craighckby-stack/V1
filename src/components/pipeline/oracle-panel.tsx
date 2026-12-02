@@ -242,31 +242,36 @@ export function OraclePanel({ open, onClose }: Props) {
     try {
       const res = await fetch("/api/oracle/evaluate", { method: "POST" });
       const data = await res.json();
-      if (data.ok) {
-        setActionMsg(
-          `Judged ${data.judgedCount} prophecies (${data.skippedCount} skipped)`,
-        );
-      } else {
-        setError(data.error ?? "Evaluation failed: API returned non-OK status");
+      
+      if (!data || !data.ok) {
+        setError(data?.error ?? "Evaluation failed: API returned non-OK status or invalid response.");
+        return;
       }
-      // Refresh both views in parallel
+
+      setActionMsg(
+        `Judged ${data.judgedCount} prophecies (${data.skippedCount} skipped)`,
+      );
+      
+      // Refresh status and prophecies in parallel
       const [sRes, pRes] = await Promise.all([
         fetch("/api/oracle/status"),
         fetch("/api/oracle/prophecies?limit=30"),
       ]);
 
+      // Handle status fetch
       if (sRes.ok) {
         const statusData = await sRes.json();
         setStatus(statusData as OracleStatus);
       } else {
-        setError(`Failed to fetch oracle status: ${sRes.statusText}`);
+        setError(`Failed to fetch oracle status: ${sRes.statusText} (Status: ${sRes.status})`);
       }
 
+      // Handle prophecies fetch
       if (pRes.ok) {
         const pData = await pRes.json();
         setProphecies(pData.prophecies ?? []);
       } else {
-        setError(`Failed to fetch prophecies: ${pRes.statusText}`);
+        setError(`Failed to fetch prophecies: ${pRes.statusText} (Status: ${pRes.status})`);
       }
     } catch (e) {
       setError((e as Error).message || "An unknown error occurred during oracle evaluation.");

@@ -84,6 +84,24 @@ export async function POST(req: Request) {
       note?: string;
     };
 
+    // Type guard (audit 2026-12-02): a truthy non-string answer (e.g.
+    // {answer: 1}) used to throw on .toLowerCase() → misleading 500.
+    // Same for a non-string note, which used to surface as a bogus 404
+    // ("not found or already answered") when recordAnswer's catch
+    // swallowed the TypeError. Both are CLIENT errors — answer 400.
+    if (typeof parsedBody.answer !== "string") {
+        return NextResponse.json(
+            { error: "The 'answer' field must be a string ('yes' or 'no')." },
+            { status: BAD_REQUEST_STATUS }
+        );
+    }
+    if (parsedBody.note !== undefined && typeof parsedBody.note !== "string") {
+        return NextResponse.json(
+            { error: "The 'note' field must be a string when provided." },
+            { status: BAD_REQUEST_STATUS }
+        );
+    }
+
     if (!parsedBody.answer) {
         return NextResponse.json(
             { error: "The 'answer' field is required in the request body." },
@@ -101,8 +119,13 @@ export async function POST(req: Request) {
     const answer = answerRaw as "yes" | "no";
 
     // If id is omitted, resolve to the most-recent pending question.
+    // Audit 2026-12-02: sweep expired questions FIRST so the resolved
+    // "most recent pending" can't be a >24h-old row the sweep would
+    // have expired (the GET path swept, the answer path didn't — the
+    // two paths disagreed on what "pending" means).
     let questionId = parsedBody.id;
     if (!questionId) {
+      await expireOldQuestions(0);
       // Fetch pending questions only when ID is not provided, optimizing for direct ID updates.
       const pending = await getPendingQuestions();
       if (pending.length === 0) {

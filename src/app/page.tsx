@@ -2127,8 +2127,20 @@ export default function Home() {
           if (arg1 === "yes" || arg1 === "no") {
             answer = arg1;
           } else {
+            // arg1 is a short id; parts[2] MUST be an explicit yes|no.
+            // (Audit 2026-12-02: this used to default ANYTHING that wasn't
+            // the literal string "no" — junk, typos, or a MISSING token —
+            // to YES, silently recording the permissive direction. The
+            // operator's veto now requires explicit spelling.)
             const shortId = arg1;
-            answer = (parts[2] ?? "").toLowerCase() === "no" ? "no" : "yes";
+            const answerToken = (parts[2] ?? "").toLowerCase();
+            if (answerToken !== "yes" && answerToken !== "no") {
+              return [
+                `Usage: answer ${shortId} yes  OR  answer ${shortId} no — an explicit yes|no is required (got '${parts[2] ?? ""}').`,
+                `Type 'answer' to list pending questions.`,
+              ];
+            }
+            answer = answerToken as "yes" | "no";
             const res = await fetch("/api/operator-questions");
             if (!res.ok) return [`Error: could not fetch pending questions (${res.status})`];
             const data = (await res.json()) as { pending: Array<{ id: string }> };

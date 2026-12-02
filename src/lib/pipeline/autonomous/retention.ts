@@ -612,3 +612,132 @@ export async function pruneOldLessons(
     return null;
   }
 }
+
+/**
+ * Keep the newest `keep` Prophecy rows. Delete the rest.
+ * Audit 2026-12-02: Prophecy was the worst unbounded grower in the DB —
+ * the self-prediction path writes one row per mutation attempt per cycle
+ * (`recordSelfProphecy`, self-enhance-loop.ts), terminal rows were never
+ * deleted, and no prune helper existed anywhere. 500 covers the recent
+ * tail the oracle evaluator + UI actually read.
+ * Best-effort: logs on failure, never throws.
+ */
+export async function pruneProphecies(keep = 500): Promise<{ pruned: number; kept: number } | null> {
+  try {
+    if (typeof keep !== "number" || keep <= 0) {
+      console.warn("[retention] pruneProphecies called with invalid keep value:", keep);
+      return null;
+    }
+    const keepRows = await db.prophecy.findMany({
+      orderBy: { createdAt: "desc" },
+      take: keep,
+      select: { id: true },
+    });
+    if (keepRows.length === 0) return { pruned: 0, kept: 0 };
+    const result = await db.prophecy.deleteMany({
+      where: { id: { notIn: keepRows.map((r) => r.id) } },
+    });
+    return { pruned: result.count, kept: keepRows.length };
+  } catch (err) {
+    console.warn("[retention] pruneProphecies failed (non-fatal):", (err as Error).message);
+    return null;
+  }
+}
+
+/**
+ * Keep the newest `keep` CodebaseHealth snapshot rows. Delete the rest.
+ * Audit 2026-12-02: one row per snapshot (cycle hook every 10 cycles +
+ * the worker's 15-min baseline monitor) with no prune anywhere — 144
+ * rows/day under the 15-min monitor alone. 500 snapshots ≈ 5 days of
+ * 15-min resolution, more at cycle-hook cadence; the trend digests read
+ * the recent tail only.
+ * Best-effort: logs on failure, never throws.
+ */
+export async function pruneCodebaseHealth(keep = 500): Promise<{ pruned: number; kept: number } | null> {
+  try {
+    if (typeof keep !== "number" || keep <= 0) {
+      console.warn("[retention] pruneCodebaseHealth called with invalid keep value:", keep);
+      return null;
+    }
+    const keepRows = await db.codebaseHealth.findMany({
+      orderBy: { capturedAt: "desc" },
+      take: keep,
+      select: { id: true },
+    });
+    if (keepRows.length === 0) return { pruned: 0, kept: 0 };
+    const result = await db.codebaseHealth.deleteMany({
+      where: { id: { notIn: keepRows.map((r) => r.id) } },
+    });
+    return { pruned: result.count, kept: keepRows.length };
+  } catch (err) {
+    console.warn("[retention] pruneCodebaseHealth failed (non-fatal):", (err as Error).message);
+    return null;
+  }
+}
+
+/**
+ * Delete answered/expired OperatorQuestion rows older than `maxAgeDays`.
+ * PENDING rows are NEVER deleted (they're the live Q&A surface) and the
+ * newest `keepTerminal` terminal rows always survive (recent answer
+ * history for the loop's re-ask suppression). Audit 2026-12-02: terminal
+ * question rows accumulated forever.
+ * Best-effort: logs on failure, never throws.
+ */
+export async function pruneOperatorQuestions(
+  maxAgeDays = 30,
+  keepTerminal = 50,
+): Promise<{ pruned: number } | null> {
+  try {
+    if (typeof maxAgeDays !== "number" || maxAgeDays <= 0) {
+      console.warn("[retention] pruneOperatorQuestions called with invalid maxAgeDays:", maxAgeDays);
+      return null;
+    }
+    const keepRows = await db.operatorQuestion.findMany({
+      where: { status: { not: "pending" } },
+      orderBy: { answeredAt: "desc" },
+      take: keepTerminal,
+      select: { id: true },
+    });
+    const cutoff = new Date(Date.now() - maxAgeDays * 24 * 60 * 60 * 1000);
+    const result = await db.operatorQuestion.deleteMany({
+      where: {
+        status: { not: "pending" },
+        answeredAt: { lt: cutoff },
+        id: { notIn: keepRows.map((r) => r.id) },
+      },
+    });
+    return { pruned: result.count };
+  } catch (err) {
+    console.warn("[retention] pruneOperatorQuestions failed (non-fatal):", (err as Error).message);
+    return null;
+  }
+}
+
+/**
+ * Reap stale SelfTask claims: any `in_progress` row not updated within
+ * `maxAgeMinutes` is reset to `pending` so it can be claimed again.
+ * Audit 2026-12-02: the only existing recovery for a stuck claim was the
+ * BOOT-time zombie sweep — an exception escaping between claimNextTask
+ * and the first updateTask left a permanent in-process zombie that ate
+ * the 200-row pending budget until the next worker restart. updatedAt is
+ * @updatedAt-maintained, so a live claim touching the row resets the
+ * clock naturally; a wedged claim (no writes for >90 min at ~10s/cycle)
+ * is dead by any reasonable standard. Best-effort: never throws.
+ */
+export async function reapStaleSelfTasks(maxAgeMinutes = 90): Promise<{ reaped: number } | null> {
+  try {
+    if (typeof maxAgeMinutes !== "number" || maxAgeMinutes <= 0) {
+      console.warn("[retention] reapStaleSelfTasks called with invalid maxAgeMinutes:", maxAgeMinutes);
+      return null;
+    }
+    const cutoff = new Date(Date.now() - maxAgeMinutes * 60 * 1000);
+    const result = await db.selfTask.updateMany({
+      where: { status: "in_progress", updatedAt: { lt: cutoff } },
+      data: { status: "pending" },
+    });
+    return { reaped: result.count };
+  } catch (err) {
+    console.warn("[retention] reapStaleSelfTasks failed (non-fatal):", (err as Error).message);
+    return null;
+  }
+}
