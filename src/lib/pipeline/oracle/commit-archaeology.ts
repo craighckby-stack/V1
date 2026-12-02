@@ -313,7 +313,7 @@ export function archaeologyPairToProphecyInput(pair: ArchaeologyPair): {
   contextSha: string;
 } {
   const files = pair.overlappingFiles.length > 0 ? pair.overlappingFiles : pair.wrong.files;
-  const filesStr = files.slice(0, 5).join(", ");
+  const filesStr = files.length > 0 ? files.slice(0, 5).join(", ") : "no files identified";
   return {
     claim: `A future mutation of ${filesStr} will reintroduce the failure category that ${pair.wrong.shortHash} introduced and ${pair.correct.shortHash} fixed (${pair.correct.subject.slice(0, 80)}).`,
     rationale: `History pair (method: ${pair.method}): commit ${pair.wrong.shortHash} "${pair.wrong.subject.slice(0, 80)}" was reverted/fixed by ${pair.correct.shortHash} "${pair.correct.subject.slice(0, 80)}", overlapping on ${filesStr}. The same failure shape recurs when refactors touch the same region without the postmortem constraint.`,

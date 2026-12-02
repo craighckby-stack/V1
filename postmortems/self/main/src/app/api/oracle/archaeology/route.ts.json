@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/archaeology/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/oracle/archaeology/route.ts:62:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars); /home/z/my-project/src/app/api/oracle/archaeology/route.ts:103:11 'token' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "bab7f996a1309279b4dc5e249c41d0ae6ac1076b1c8b8bc263208bebf590e7ac",
   "hash": "b79a268f8ce50ea8f572745978f7c146da74d6222cc625a1c7ad8eda967b23d5",
   "lastAttemptAt": "2026-12-02T01:40:15.773Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T04:23:21.080Z",
   "createdAt": "2026-11-30T06:38:14.725Z",
-  "updatedAt": "2026-12-02T01:40:15.773Z",
+  "updatedAt": "2026-12-02T04:23:21.080Z",
   "schema": 2
 }
