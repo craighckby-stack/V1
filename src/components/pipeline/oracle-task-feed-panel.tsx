@@ -29,6 +29,17 @@ const STATUS_STYLES: Record<string, { label: string; variant: "default" | "secon
   skipped: { label: "Skipped", variant: "secondary", icon: CheckCircle },
 };
 
+/**
+ * Helper function to extract summary details from a SelfTask.
+ * @param task The task object.
+ * @returns An object containing relevant display metadata.
+ */
+const getTaskSummary = (task: SelfTask) => ({
+    attempts: task.attempts,
+    deferred: task.deferred,
+    lastError: task.lastError,
+});
+
 export function OracleTaskFeedPanel() {
   const [tasks, setTasks] = useState<SelfTask[]>([]);
   const [isLoadingInitial, setIsLoadingInitial] = useState(true);
@@ -180,6 +191,7 @@ export function OracleTaskFeedPanel() {
               {tasks.map((task) => {
                 const style = statusStyles[task.status] ?? statusStyles.pending;
                 const StatusIcon = style.icon;
+                const summary = getTaskSummary(task);
                 return (
                   <li
                     key={task.id}
@@ -198,13 +210,13 @@ export function OracleTaskFeedPanel() {
                     <p className="text-sm text-gray-700 line-clamp-2" title={task.evidence}>
                       {task.evidence}
                     </p>
-                    {(task.attempts > 0 || task.deferred > 0 || task.lastError) && (
+                    {(summary.attempts > 0 || summary.deferred > 0 || summary.lastError) && (
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
-                        {task.attempts > 0 && <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> Attempts: {task.attempts}</span>}
-                        {task.deferred > 0 && <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> Deferred: {task.deferred}</span>}
-                        {task.lastError && (
-                          <span className="text-amber-600 truncate" title={task.lastError}>
-                            Error: {task.lastError.slice(0, 60)}
+                        {summary.attempts > 0 && <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> Attempts: {summary.attempts}</span>}
+                        {summary.deferred > 0 && <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> Deferred: {summary.deferred}</span>}
+                        {summary.lastError && (
+                          <span className="text-amber-600 truncate" title={summary.lastError}>
+                            Error: {summary.lastError.slice(0, 60)}
                           </span>
                         )}
                       </div>
