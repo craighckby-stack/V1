@@ -2896,13 +2896,15 @@ ${schemaSystemTail}`;
     {
       const recovery = recoverCrashedTestGate();
       if (recovery.recovered) {
+        const filePath = recovery.filePath ?? "";
         this.log(
-          `TEST-GATE CRASH RECOVERY at cycle start: restored original ${relative(PROJECT_ROOT, recovery.filePath ?? "")} (journal armed ${recovery.armedAt ?? "unknown"}) — a pre-sandbox test run crashed with the candidate live`,
+          `TEST-GATE CRASH RECOVERY at cycle start: restored original ${relative(PROJECT_ROOT, filePath)} (journal armed ${recovery.armedAt ?? "unknown"}) — a pre-sandbox test run crashed with the candidate live`,
           "error"
         );
       } else if (recovery.alreadyIntact) {
+        const filePath = recovery.filePath ?? "";
         this.log(
-          `TEST-GATE CRASH RECOVERY at cycle start: journal was armed for ${relative(PROJECT_ROOT, recovery.filePath ?? "")} but disk already matched the original (candidate never landed) — journal cleared`,
+          `TEST-GATE CRASH RECOVERY at cycle start: journal was armed for ${relative(PROJECT_ROOT, filePath)} but disk already matched the original (candidate never landed) — journal cleared`,
           "warn"
         );
       }
