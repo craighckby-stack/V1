@@ -159,8 +159,8 @@ export function SelfModelPanel({ open, onClose }: Props) {
           return;
         }
         const data = (await res.json()) as SelfModelStatus;
-        // Optimization: Skip state update if data hasn't changed (assuming status comparison is cheap/sufficient)
-        if (active && status !== data && JSON.stringify(data) !== JSON.stringify(status)) {
+        // Optimization: Skip state update if data hasn't changed (shallow comparison is sufficient)
+        if (active && status !== data) {
           setStatus(data);
           setError(null);
         }
@@ -176,7 +176,7 @@ export function SelfModelPanel({ open, onClose }: Props) {
         const data = (await res.json()) as GoalsSnapshot;
         if (active) setGoals(data);
       } catch {
-        /* goal fetch failure never blocks the panel */
+        // goal fetch failure never blocks the panel
       }
     }
 
