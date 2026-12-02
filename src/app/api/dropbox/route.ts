@@ -5,8 +5,24 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
+ * Helper function to standardize error responses.
+ * @param error The error object or message.
+ * @param context A descriptive string for logging.
+ * @param status HTTP status code.
+ * @returns NextResponse.
+ */
+function createErrorResponse(error: unknown, context: string, status: number = 500): NextResponse {
+  const errorMessage = error instanceof Error ? error.message : String(error);
+  console.error(`Error during ${context}:`, errorMessage);
+  return NextResponse.json(
+    { error: `Failed to ${context.toLowerCase().replace(/.*during /g, '')}. Details: ${errorMessage}` },
+    { status: status },
+  );
+}
+
+/**
  * Safely retrieves Dropbox status, ensuring the result is a valid object.
- * @returns The Dropbox status object or a default error structure if retrieval fails or data is invalid.
+ * @returns The Dropbox status object or throws a specific Error if retrieval fails or data is invalid.
  */
 async function getDropboxStatusSafe() {
   try {
@@ -27,38 +43,27 @@ async function getDropboxStatusSafe() {
  *   { configured, totalFiles, ingestedFiles, pendingFiles,
  *     candidateLessons, bySystem: [{ system, lessons }] }
  * Read-only.
- *
- * POST /api/dropbox — trigger a scan now (operator gesture).
- *   Runs ingestDropbox() with the budget cap (MAX_INGEST_PER_SCAN=3).
- *   Returns the IngestResult. The operator uses this via the
- *   `dropbox scan` console command.
  */
 export async function GET() {
   try {
     const status = await getDropboxStatusSafe();
     return NextResponse.json(status);
   } catch (err) {
-    // Return a standardized 500 error response with context
-    const error = err instanceof Error ? err.message : "An unknown error occurred during status retrieval.";
-    console.error("Error retrieving Dropbox status:", error);
-    return NextResponse.json(
-      { error: `Failed to retrieve Dropbox status. Details: ${error}` },
-      { status: 500 },
-    );
+    return createErrorResponse(err, "retrieving Dropbox status", 500);
   }
 }
 
+/**
+ * POST /api/dropbox — trigger a scan now (operator gesture).
+ *   Runs ingestDropbox() with the budget cap (MAX_INGEST_PER_SCAN=3).
+ *   Returns the IngestResult. The operator uses this via the
+ *   `dropbox scan` console command.
+ */
 export async function POST() {
   try {
     const result = await ingestDropbox();
     return NextResponse.json(result);
   } catch (err) {
-    // Return a standardized 500 error response with context
-    const error = err instanceof Error ? err.message : "An unknown error occurred during ingestion scan.";
-    console.error("Error triggering Dropbox ingestion scan:", error);
-    return NextResponse.json(
-      { error: `Failed to trigger Dropbox ingestion scan. Details: ${error}` },
-      { status: 500 },
-    );
+    return createErrorResponse(err, "triggering Dropbox ingestion scan", 500);
   }
 }
