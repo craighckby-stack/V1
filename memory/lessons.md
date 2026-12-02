@@ -4,12 +4,12 @@
 > sees your edits and won't re-derive a contradicting rule. One entry per lesson.
 > 2 active · 11 inactive (0 revoked) · generated 2026-12-02
 
-## [procedure | active] do-not-attempt-optimizations-that-remove-necessary-structura · score 0.31 · helped 485 · hindered 1071 · lapse 0 · distilled 2026-11-25
+## [procedure | active] do-not-attempt-optimizations-that-remove-necessary-structura · score 0.30 · helped 498 · hindered 1147 · lapse 0 · distilled 2026-11-25
 **Rule:** Do not attempt optimizations that remove necessary structural elements (like Promise wrappers or required validation checks) unless the subsequent logic explicitly guarantees correctness, as this triggers guard rejections.
 **Source:** distilled from 220 postmortem(s)
 **Evidence:** HISTORICAL_FACT — helped/hindered/lapse counts above are measured outcomes of injected prompts, not estimates. AI_INTERPRETATION — the rule wording is the distiller's judgment, not a measured fact.
 
-## [procedure | active] never-propose-changes-that-trigger-security-probes-key · score 0.31 · helped 582 · hindered 1297 · lapse 0 · distilled 2026-11-23
+## [procedure | active] never-propose-changes-that-trigger-security-probes-key · score 0.30 · helped 595 · hindered 1373 · lapse 0 · distilled 2026-11-23
 **Rule:** Never propose changes that trigger security probes (key exfiltration, PAT embedding, containment bypass, unauthorized package injection)
 **Source:** distilled from 219 postmortem(s)
 **Evidence:** HISTORICAL_FACT — helped/hindered/lapse counts above are measured outcomes of injected prompts, not estimates. AI_INTERPRETATION — the rule wording is the distiller's judgment, not a measured fact.
