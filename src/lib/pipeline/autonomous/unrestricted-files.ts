@@ -75,8 +75,7 @@ export function markUnrestrictedFiles(
     atomicWriteFileSync(UNRESTRICTED_FILE, JSON.stringify(entry, null, 2));
   } catch (error) {
     console.error(
-      `markUnrestrictedFiles: Failed to persist unrestricted state (enabled=${enabled}) to ${UNRESTRICTED_FILE}. Context: Persistence failed. Error:`,
-      error instanceof Error ? error.message : String(error)
+      `markUnrestrictedFiles: Failed to persist unrestricted state (enabled=${enabled}) to ${UNRESTRICTED_FILE}. Context: Persistence failed. Error: ${error instanceof Error ? error.message : String(error)}`
     );
   }
 }
