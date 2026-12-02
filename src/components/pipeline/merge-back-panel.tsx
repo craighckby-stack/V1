@@ -96,8 +96,8 @@ interface ExecResult {
   commitSha: string | undefined;
   filesChanged: number;
   typecheckPassed: boolean;
-  pushed: boolean | undefined;
-  error: string | undefined;
+  pushed: boolean;
+  error: string;
   errorDetails: { code: string; message: string } | undefined;
   skippedProtected: string[] | undefined;
   skippedDiverged: string[] | undefined;
