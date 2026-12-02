@@ -185,3 +185,8 @@ export function findExternalSystem(id: string): ExternalSystem | undefined {
 export function isSystemIdValid(id: string): boolean {
   return !!findExternalSystem(id);
 }
+
+/** Finds a system entry based on its full URL. Returns undefined if not found. */
+export function getSystemByUrl(url: string): ExternalSystem | undefined {
+  return EXTERNAL_SYSTEMS.find((s) => s.url === url);
+}
