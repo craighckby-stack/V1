@@ -209,19 +209,9 @@ function formatTs(ts: string | undefined | null): string {
 export function orderLogRuns(lines: ConsoleLine[]): ConsoleLine[] {
   if (!lines || lines.length === 0) return [];
 
-  const result: ConsoleLine[] = [];
-  let logRun: ConsoleLine[] = [];
-
-  const processLogRun = (run: ConsoleLine[]) => {
+  const processLogRun = (run: ConsoleLine[], result: ConsoleLine[]) => {
     if (run.length === 0) return;
     
-    // Copy before sorting — NEVER mutate the caller's array. The caller
-    // (page.tsx) holds `consoleLines` as React state; an in-place sort
-    // would mutate that state array directly, which (a) violates React's
-    // immutability contract and can cause stale renders, and (b) makes
-    // useMemo unsafe (a same-reference array that mutated under us).
-    // The copy is cheap (run is bounded by the distance between two
-    // anchor lines, typically a few dozen).
     const sorted = [...run].sort((a, b) => {
       const ka = a.ts ? parseTs(a.ts) : NaN;
       const kb = b.ts ? parseTs(b.ts) : NaN;
@@ -229,9 +219,9 @@ export function orderLogRuns(lines: ConsoleLine[]): ConsoleLine[] {
       const isNaA = Number.isNaN(ka);
       const isNaB = Number.isNaN(kb);
 
-      if (isNaA && isNaB) return 0; // Both unparseable, maintain relative order (stable)
-      if (isNaA) return 1; // A is unparseable, sinks to bottom
-      if (isNaB) return -1; // B is unparseable, sinks to bottom
+      if (isNaA && isNaB) return 0;
+      if (isNaA) return 1;
+      if (isNaB) return -1;
       
       return ka - kb;
     });
@@ -239,24 +229,24 @@ export function orderLogRuns(lines: ConsoleLine[]): ConsoleLine[] {
     sorted.forEach(l => result.push(l));
   };
 
+  const result: ConsoleLine[] = [];
+  let logRun: ConsoleLine[] = [];
+
   for (const l of lines) {
-    // Input validation: Ensure essential properties exist before processing
     if (!l || typeof l !== "object" || !l.id || !l.type || typeof l.text !== 'string') {
-        // Skip malformed entries without logging to prevent noise in production stream
         continue;
     }
     
     if (l.type === "log") {
       logRun.push(l);
     } else {
-      // Process accumulated log run before pushing the anchor line
-      processLogRun(logRun);
+      processLogRun(logRun, result);
       logRun = [];
       result.push(l);
     }
   }
-  // Process any remaining log run at the end
-  processLogRun(logRun);
+  
+  processLogRun(logRun, result);
   
   return result;
 }
