@@ -51,7 +51,7 @@ interface Prophecy {
   confidence: number;
   rationale: string;
   falsifiabilityCriterion: string;
-  status: string; // pending | fulfilled | failed | retired
+  status: 'pending' | 'fulfilled' | 'failed' | 'retired';
   evaluateBy: string;
   evaluatedAt: string | null;
   evaluation: string | null;
