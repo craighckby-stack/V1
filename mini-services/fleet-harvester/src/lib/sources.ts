@@ -44,6 +44,13 @@ export interface ParsedSource {
 }
 
 /**
+ * Checks if a string conforms to the owner/repository slug format.
+ */
+export function isRepoSlug(slug: string): boolean {
+  return /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(slug);
+}
+
+/**
  * Parses comma- or newline-separated GitHub usernames, orgs, owner/repo slugs,
  * or full GitHub URLs into normalized, deduplicated targets.
  *
@@ -77,6 +84,8 @@ export function parseSources(input: string | null | undefined): ParsedSource[] {
     //    and a trailing ".git" ("vercel/next.js.git" → "vercel/next.js").
     cleanToken = cleanToken.replace(/\/+$/, '').replace(/\.git$/i, '');
 
+    if (!cleanToken) continue;
+
     // 3. Split into owner[/repo]. Deeper paths (owner/repo/tree/main)
     //    keep the first two segments; a bare owner stays an owner target.
     const parts = cleanToken.split('/').filter(Boolean);
@@ -84,13 +93,13 @@ export function parseSources(input: string | null | undefined): ParsedSource[] {
     const repo = parts.length >= 2 ? parts[1] : undefined;
     if (!owner) continue;
 
-    if (repo) {
+    if (repo && isRepoSlug(`${owner}/${repo}`)) {
       const key = `${owner.toLowerCase()}/${repo.toLowerCase()}`;
       if (!seen.has(key)) {
         seen.add(key);
         results.push({ type: 'repo', owner: owner, repo: repo, raw: `${owner}/${repo}` });
       }
-    } else {
+    } else if (!repo) {
       // Owner only
       const key = owner.toLowerCase();
       if (!seen.has(key)) {
