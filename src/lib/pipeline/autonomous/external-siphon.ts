@@ -231,7 +231,6 @@ function selectStudyFiles(mirror: string): string[] {
     }
     for (const e of entries) {
       if (out.length >= MAX_FILES_READ) return;
-      if (e === readme) continue;
       const p = join(dir, e);
       let st;
       try {
