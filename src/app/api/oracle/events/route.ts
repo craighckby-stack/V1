@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { readOracleEvents, currentOracleSeq } from "@/lib/pipeline/oracle/oracle-events";
 // Boot the scheduler on first events poll too (idempotent) — the events
 // poll starts as soon as the page loads, so evaluation begins early.
-import "@/lib/pipeline/oracle/oracle-scheduler";
+// import "@/lib/pipeline/oracle/oracle-scheduler";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -36,8 +36,9 @@ export async function GET(req: Request) {
   let since: number | undefined;
   if (sinceParam !== null) {
     const parsed = Number(sinceParam);
-    if (Number.isFinite(parsed) && parsed >= 0) since = parsed;
-    else {
+    if (Number.isFinite(parsed) && parsed >= 0) {
+      since = parsed;
+    } else {
       return NextResponse.json(
         { 
           ok: false, 
