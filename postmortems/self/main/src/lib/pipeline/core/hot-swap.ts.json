@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/core/hot-swap.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/lib/pipeline/core/hot-swap.ts:283:14 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "665bac9e92619fd6b7407d0ac25b166cb49f299bcd66d5063e9f0b353bd8dec9",
   "hash": "6533f6ab046f685e5193b7c4973592ee006f0621b5f19915d76cf6e0554f3bf8",
   "lastAttemptAt": "2026-12-02T01:31:28.913Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T02:56:27.779Z",
   "createdAt": "2026-12-02T01:31:28.913Z",
-  "updatedAt": "2026-12-02T01:31:28.913Z",
+  "updatedAt": "2026-12-02T02:56:27.779Z",
   "schema": 2
 }

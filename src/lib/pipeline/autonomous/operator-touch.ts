@@ -78,6 +78,15 @@ function isTestOrigin(): boolean {
   return /\.test\.[cm]?[jt]sx?$/.test(entry);
 }
 
+/** Validates if a parsed object conforms strictly to OperatorTouchState requirements. */
+function isTouchStateValid(parsed: unknown): boolean {
+  return (
+    typeof parsed === "object" && parsed !== null &&
+    'at' in parsed && typeof (parsed as OperatorTouchState).at === "string" &&
+    'by' in parsed && typeof (parsed as OperatorTouchState).by === "string"
+  );
+}
+
 /** Record an operator touch. `by` should match the caller's gesture
  *  ("operator-start" | "operator-stop" | "config-patch"). Never throws —
  *  a persistence failure must not fail a start/stop that already
@@ -139,11 +148,7 @@ export function readOperatorTouch(): OperatorTouchState | null {
     }
 
     // Validate the parsed object strictly against the required structure
-    if (
-      typeof parsed !== "object" || parsed === null ||
-      !('at' in parsed) || typeof (parsed as OperatorTouchState).at !== "string" ||
-      !('by' in parsed) || typeof (parsed as OperatorTouchState).by !== "string"
-    ) {
+    if (!isTouchStateValid(parsed)) {
       console.error(`Invalid operator touch file format at ${OPERATOR_TOUCH_FILE}: missing required 'at' or 'by' fields or wrong types`);
       return null;
     }
