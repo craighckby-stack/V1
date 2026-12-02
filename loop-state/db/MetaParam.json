@@ -1,0 +1,93 @@
+[
+  {
+    "key": "loop.runStreak",
+    "value": "{\"consecutiveFailures\":1,\"consecutiveSuccesses\":0,\"lastOk\":false,\"lastRunAt\":\"2026-12-02T13:25:07.083Z\",\"lastCyclesAttempted\":0,\"lastCyclesCompleted\":0,\"lastError\":\"pre-flight failed: eslint exited 1: /home/runner/work/V1/V1/src/app/api/healthz/route.test.ts 15:9 error 'originalEnv' is assigned a value but never used. Allowed unused vars must match /^_/u @typescript-eslint/no-unused-vars /home/runner/work/V1/V1/src/app/api/hot-swap/status/route.test.ts 2:10 err\"}",
+    "valueType": "string",
+    "provenance": "meta-tuned",
+    "baselineValue": null,
+    "proposedBy": null,
+    "acceptedAt": null,
+    "trialPassRate": null,
+    "baselinePassRate": null,
+    "createdAt": "2026-11-30T03:07:16.373Z",
+    "updatedAt": "2026-12-02T13:25:07.084Z"
+  },
+  {
+    "key": "DISTILL_INTERVAL",
+    "value": "10",
+    "valueType": "int",
+    "provenance": "seed",
+    "baselineValue": "10",
+    "proposedBy": "tuner-cycle-100",
+    "acceptedAt": null,
+    "trialPassRate": null,
+    "baselinePassRate": 0.3690476190476191,
+    "createdAt": "2026-11-30T04:31:37.145Z",
+    "updatedAt": "2026-12-01T09:16:48.958Z"
+  },
+  {
+    "key": "MAX_INJECTED",
+    "value": "5",
+    "valueType": "int",
+    "provenance": "seed",
+    "baselineValue": "5",
+    "proposedBy": null,
+    "acceptedAt": null,
+    "trialPassRate": null,
+    "baselinePassRate": null,
+    "createdAt": "2026-11-30T04:31:37.152Z",
+    "updatedAt": "2026-11-30T04:31:37.152Z"
+  },
+  {
+    "key": "PRUNE_SCORE",
+    "value": "0.35",
+    "valueType": "float",
+    "provenance": "seed",
+    "baselineValue": "0.35",
+    "proposedBy": null,
+    "acceptedAt": null,
+    "trialPassRate": null,
+    "baselinePassRate": null,
+    "createdAt": "2026-11-30T04:31:37.154Z",
+    "updatedAt": "2026-11-30T04:31:37.154Z"
+  },
+  {
+    "key": "MIN_OBSERVATIONS",
+    "value": "4",
+    "valueType": "int",
+    "provenance": "seed",
+    "baselineValue": "4",
+    "proposedBy": null,
+    "acceptedAt": null,
+    "trialPassRate": null,
+    "baselinePassRate": null,
+    "createdAt": "2026-11-30T04:31:37.155Z",
+    "updatedAt": "2026-11-30T04:31:37.155Z"
+  },
+  {
+    "key": "SATURATION_THRESHOLD",
+    "value": "2",
+    "valueType": "int",
+    "provenance": "seed",
+    "baselineValue": "2",
+    "proposedBy": null,
+    "acceptedAt": null,
+    "trialPassRate": null,
+    "baselinePassRate": null,
+    "createdAt": "2026-11-30T04:31:37.157Z",
+    "updatedAt": "2026-11-30T04:31:37.157Z"
+  },
+  {
+    "key": "IDEA_TEMPERATURE",
+    "value": "0.4",
+    "valueType": "float",
+    "provenance": "seed",
+    "baselineValue": "0.4",
+    "proposedBy": null,
+    "acceptedAt": null,
+    "trialPassRate": null,
+    "baselinePassRate": null,
+    "createdAt": "2026-11-30T04:31:37.159Z",
+    "updatedAt": "2026-11-30T04:31:37.159Z"
+  }
+]

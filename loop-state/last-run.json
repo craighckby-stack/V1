@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-02T13:25:07.004Z",
+  "ok": false,
+  "cyclesAttempted": 0,
+  "cyclesCompleted": 0,
+  "branchesBefore": 0,
+  "branchesAfter": 0,
+  "frozen": false,
+  "preflight": {
+    "typecheck": true,
+    "lint": false,
+    "reason": "eslint exited 1: \n/home/runner/work/V1/V1/src/app/api/healthz/route.test.ts\n  15:9  error  'originalEnv' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars\n\n/home/runner/work/V1/V1/src/app/api/hot-swap/status/route.test.ts\n   2:10   error  'GET' is defined but never used. Allowed unused vars must match /^_/u                                      @typescript-eslint/no-unused-vars\n   5:7    error  'mockGetSwapCount' is assigned a value but never used. Allowed"
+  },
+  "durationMs": 27369,
+  "error": "pre-flight failed: eslint exited 1: \n/home/runner/work/V1/V1/src/app/api/healthz/route.test.ts\n  15:9  error  'originalEnv' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars\n\n/home/runner/work/V1/V1/src/app/api/hot-swap/status/route.test.ts\n   2:10   error  'GET' is defined but never used. Allowed unused vars must match /^_/u                                      @typescript-eslint/no-unused-vars\n   5:7    error  'mockGetSwapCount' is assigned a value but never used. Allowed"
+}
