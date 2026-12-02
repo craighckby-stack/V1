@@ -449,12 +449,16 @@ function taskClaimQuery(onlyDeterministic: boolean) {
  * `onlyDeterministic` restricts claiming to checker-inferred fix kinds — used
  * when the LLM is rate-limited so the loop still has executable work. */
 export async function claimNextTask(onlyDeterministic = false) {
-  const next = await db.selfTask.findFirst(taskClaimQuery(onlyDeterministic));
-  if (!next) return null;
-  return db.selfTask.update({
-    where: { id: next.id },
-    data: { status: "in_progress", attempts: { increment: 1 } },
-  });
+  try {
+    const next = await db.selfTask.findFirst(taskClaimQuery(onlyDeterministic));
+    if (!next) return null;
+    return db.selfTask.update({
+      where: { id: next.id },
+      data: { status: "in_progress", attempts: { increment: 1 } },
+    });
+  } catch (error) {
+    throw new Error(`Failed to claim task: ${error instanceof Error ? error.message : String(error)}`);
+  }
 }
 
 /** Side-effect-free PEEK at the same winner claimNextTask would pick —
