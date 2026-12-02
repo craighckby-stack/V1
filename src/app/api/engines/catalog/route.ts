@@ -22,6 +22,51 @@ interface ValidationResult {
   invalid?: InvalidSource;
 }
 
+function validateSource(source: unknown, index: number): ValidationResult {
+  if (!source) {
+    return { 
+      index, 
+      invalid: { index, reason: "Source element is null or undefined." } 
+    };
+  }
+
+  const patterns = (source as SiphonSource).patterns;
+
+  if (!patterns || !Array.isArray(patterns)) {
+    return { 
+      index, 
+      invalid: { index, reason: "Source is missing 'patterns' array or 'patterns' is not an array." } 
+    };
+  }
+
+  if (patterns.length === 0) {
+    return { 
+      index, 
+      invalid: { index, reason: "Source patterns array is empty." } 
+    };
+  }
+
+  // Check all patterns for validity
+  const hasInvalidPattern = patterns.some(p => typeof p !== 'string');
+  if (hasInvalidPattern) {
+    return { 
+      index, 
+      invalid: { index, reason: "One or more patterns in the source array are not strings." } 
+    };
+  }
+
+  // Source is valid, construct CatalogEntry
+  return {
+    index,
+    entry: {
+      source: source as SiphonSource,
+      count: patterns.length,
+      complianceStandard: "AST Diff Gate + Shannon Entropy Sanitizer",
+      status: "configured",
+    },
+  };
+}
+
 /**
  * GET /api/engines/catalog
  * Lists every siphon (architectural template) source available to the pipeline.
@@ -45,41 +90,7 @@ export async function GET() {
     return NextResponse.json({ sources: [] });
   }
 
-  const validationPromises = SIPHON_SOURCES.map((source, i) => {
-    // Synchronous validation logic, no need for Promise wrapper
-    if (!source) {
-      return { index: i, invalid: { index: i, reason: "Source element is null or undefined." } } as ValidationResult;
-    }
-
-    const patterns = source.patterns;
-
-    if (!patterns || !Array.isArray(patterns)) {
-      return { index: i, invalid: { index: i, reason: "Source is missing 'patterns' array or 'patterns' is not an array." } } as ValidationResult;
-    }
-
-    if (patterns.length === 0) {
-      return { index: i, invalid: { index: i, reason: "Source patterns array is empty." } } as ValidationResult;
-    }
-
-    // Check all patterns for validity
-    const hasInvalidPattern = patterns.some(p => typeof p !== 'string');
-    if (hasInvalidPattern) {
-      return { index: i, invalid: { index: i, reason: "One or more patterns in the source array are not strings." } } as ValidationResult;
-    }
-
-    // Source is valid, construct CatalogEntry
-    return {
-      index: i,
-      entry: {
-        source: source as SiphonSource,
-        count: patterns.length,
-        complianceStandard: "AST Diff Gate + Shannon Entropy Sanitizer",
-        status: "configured",
-      },
-    } as ValidationResult;
-  });
-
-  const results = validationPromises; // Already synchronous array
+  const results = SIPHON_SOURCES.map((source, i) => validateSource(source, i));
 
   const validSources: CatalogEntry[] = [];
   const invalidSources: InvalidSource[] = [];
