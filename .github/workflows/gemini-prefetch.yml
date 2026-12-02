@@ -151,14 +151,25 @@ jobs:
                             "runId": RUN_ID}
                   failures += 1
 
-              with open(result_path, "w") as f:
-                  json.dump(result, f, indent=2)
-              print(f"{'OK ' if result['ok'] else 'ERR'} {rid} ({model})")
-
-              if not result["ok"] and attempts + 1 < MAX_ATTEMPTS:
+              if result["ok"]:
+                  with open(result_path, "w") as f:
+                      json.dump(result, f, indent=2)
+                  print(f"OK {rid} ({model})")
+              elif attempts + 1 < MAX_ATTEMPTS:
+                  # Temporary failure: requeue for a later run. Do NOT
+                  # write a result file — a file here would be treated as
+                  # a cache hit on the next run and the request would be
+                  # dropped from the queue, preventing any retry.
                   req["attempts"] = attempts + 1
                   remaining.append(req)
-              # success or dead-letter: dropped from queue either way
+                  print(f"RETRY {rid}: attempt {attempts + 1}/{MAX_ATTEMPTS}")
+              else:
+                  # Final failure: record it as a dead-letter and stop
+                  # retrying. ok:false entries are part of the ledger
+                  # (honest failures), dropped from the queue.
+                  with open(result_path, "w") as f:
+                      json.dump(result, f, indent=2)
+                  print(f"DEAD-LETTER {rid} ({model})")
 
           with open(QUEUE, "w") as f:
               for req in remaining:
