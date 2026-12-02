@@ -414,10 +414,10 @@ async function main() {
         );
       }
     } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
       // Best-effort by contract — a failed snapshot never kills the worker.
       console.error(
-        `[LOOP-WORKER] health snapshot failed for reason "${why}". Monitor continues. Error:`,
-        err
+        `[LOOP-WORKER] health snapshot failed for reason "${why}". Monitor continues. Error: ${errorMessage}`
       );
     }
   };
