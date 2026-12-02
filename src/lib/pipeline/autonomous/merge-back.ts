@@ -205,13 +205,24 @@ function mergeBaseOf(ref: string): string | null {
  *  guard already refused the common regression case, and the typecheck
  *  gate still runs on whatever remains. */
 function mainTouchedSinceFork(mergeBase: string): Set<string> {
+  if (!mergeBase || mergeBase.trim() === "") {
+    return new Set();
+  }
+
   try {
     const out = execFileSync(
       "git", ["diff", "--name-only", mergeBase, "main", "--", "src/"],
       { cwd: PROJECT_ROOT, encoding: "utf-8", timeout: 10000, stdio: "pipe" },
-    ).trim();
-    return new Set(out.length > 0 ? out.split("\n").map((l) => l.trim()).filter(Boolean) : []);
-  } catch {
+    );
+    
+    if (out == null) {
+      return new Set();
+    }
+    
+    const trimmedOut = out.trim();
+    return new Set(trimmedOut.length > 0 ? trimmedOut.split("\n").map((l) => l.trim()).filter(Boolean) : []);
+  } catch (error) {
+    console.error(`Failed to get diff between ${mergeBase} and main:`, error);
     return new Set();
   }
 }
