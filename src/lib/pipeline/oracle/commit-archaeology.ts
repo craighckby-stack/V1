@@ -314,9 +314,12 @@ export function archaeologyPairToProphecyInput(pair: ArchaeologyPair): {
 } {
   const files = pair.overlappingFiles.length > 0 ? pair.overlappingFiles : pair.wrong.files;
   const filesStr = files.length > 0 ? files.slice(0, 5).join(", ") : "no files identified";
+  const wrongSubjectShort = pair.wrong.subject.substring(0, 80);
+  const correctSubjectShort = pair.correct.subject.substring(0, 80);
+
   return {
-    claim: `A future mutation of ${filesStr} will reintroduce the failure category that ${pair.wrong.shortHash} introduced and ${pair.correct.shortHash} fixed (${pair.correct.subject.slice(0, 80)}).`,
-    rationale: `History pair (method: ${pair.method}): commit ${pair.wrong.shortHash} "${pair.wrong.subject.slice(0, 80)}" was reverted/fixed by ${pair.correct.shortHash} "${pair.correct.subject.slice(0, 80)}", overlapping on ${filesStr}. The same failure shape recurs when refactors touch the same region without the postmortem constraint.`,
+    claim: `A future mutation of ${filesStr} will reintroduce the failure category that ${pair.wrong.shortHash} introduced and ${pair.correct.shortHash} fixed (${correctSubjectShort}).`,
+    rationale: `History pair (method: ${pair.method}): commit ${pair.wrong.shortHash} "${wrongSubjectShort}" was reverted/fixed by ${pair.correct.shortHash} "${correctSubjectShort}", overlapping on ${filesStr}. The same failure shape recurs when refactors touch the same region without the postmortem constraint.`,
     falsifiabilityCriterion: `Within the next 8 cycles, a mutation touching any of ${filesStr} fails the AST gate or review tribunal with a symptom matching the category of ${pair.wrong.shortHash} (e.g. dropped symbol, structural drift). Fulfilled if such a failure occurs; failed if 8 cycles pass without it; retired if the files are removed.`,
     domain: "archaeology",
     contextSha: pair.correct.sha,
