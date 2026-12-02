@@ -8,6 +8,46 @@ interface ProphecyMeta {
   mode?: string;
 }
 
+/**
+ * Finds the relevant attempt record from the mutation corpus based on prophecy context.
+ * Prioritizes sameAttempt semantics if applicable, otherwise performs a general search.
+ */
+async function getAttemptFromCorpus(
+  pCreatedAt: Date,
+  filePath: string,
+  meta: ProphecyMeta,
+): Promise<{ cycleNumber: number; gateOutcome: string } | null> {
+  if (meta.sameAttempt === true && typeof meta.cycleNumber === "number" && meta.cycleNumber > 0) {
+    // Same lookup semantics as the evaluator's retroactive check.
+    const sameAttemptPromise = db.mutationCorpus.findFirst({
+      where: { filePath: filePath, cycleNumber: meta.cycleNumber },
+      orderBy: { createdAt: "desc" },
+      select: { cycleNumber: true, gateOutcome: true },
+    });
+
+    const generalAttemptPromise = db.mutationCorpus.findFirst({
+      where: { filePath: filePath, createdAt: { gte: pCreatedAt } },
+      orderBy: { createdAt: "asc" },
+      select: { cycleNumber: true, gateOutcome: true },
+    });
+
+    const [sameAttemptResult, generalAttemptResult] = await Promise.all([
+      sameAttemptPromise,
+      generalAttemptPromise,
+    ]);
+
+    // Prioritize sameAttemptResult if found, otherwise use generalAttemptResult
+    return sameAttemptResult || generalAttemptResult;
+  } else {
+    // If sameAttempt is false or cycleNumber is missing/invalid, fall back to general search
+    return db.mutationCorpus.findFirst({
+      where: { filePath: filePath, createdAt: { gte: pCreatedAt } },
+      orderBy: { createdAt: "asc" },
+      select: { cycleNumber: true, gateOutcome: true },
+    });
+  }
+}
+
 async function main(): Promise<void> {
   const apply = process.argv.includes("--apply");
 
@@ -50,38 +90,9 @@ async function main(): Promise<void> {
         continue;
     }
 
-    // Same lookup semantics as the evaluator's retroactive check.
     let attempt: { cycleNumber: number; gateOutcome: string } | null = null;
     try {
-      if (meta.sameAttempt === true && typeof meta.cycleNumber === "number" && meta.cycleNumber > 0) {
-        // Performance improvement: run both lookups in parallel for sameAttempt semantics
-        const sameAttemptPromise = db.mutationCorpus.findFirst({
-          where: { filePath: meta.filePath, cycleNumber: meta.cycleNumber },
-          orderBy: { createdAt: "desc" },
-          select: { cycleNumber: true, gateOutcome: true },
-        });
-
-        const generalAttemptPromise = db.mutationCorpus.findFirst({
-          where: { filePath: meta.filePath, createdAt: { gte: p.createdAt } },
-          orderBy: { createdAt: "asc" },
-          select: { cycleNumber: true, gateOutcome: true },
-        });
-
-        const [sameAttemptResult, generalAttemptResult] = await Promise.all([
-          sameAttemptPromise,
-          generalAttemptPromise,
-        ]);
-
-        // Prioritize sameAttemptResult if found, otherwise use generalAttemptResult
-        attempt = sameAttemptResult || generalAttemptResult;
-      } else {
-        // If sameAttempt is false or cycleNumber is missing/invalid, fall back to general search
-        attempt = await db.mutationCorpus.findFirst({
-          where: { filePath: meta.filePath, createdAt: { gte: p.createdAt } },
-          orderBy: { createdAt: "asc" },
-          select: { cycleNumber: true, gateOutcome: true },
-        });
-      }
+      attempt = await getAttemptFromCorpus(p.createdAt, meta.filePath, meta);
     } catch (e) {
       console.error(`  DB error looking up corpus for prophecy ID ${p.id} (File: ${meta.filePath}): ${(e as Error).message}`);
       leftAsIs++;

@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/postmortem-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/components/pipeline/postmortem-panel.tsx:94:23 React Hook \"useToast\" is called in function \"dismiss\" that is neither a React function component nor a custom React Hook function. React component names must start with an uppercase letter. React Hook names must start with the word \"use\". (react-hooks/rules-of-hooks)",
@@ -12,8 +12,8 @@
   "parentHash": "df5453e43ec0d8ce6edb92b2e1beef7aef626fb44735348acfc41e39aa506683",
   "hash": "df61e218f30d83df2d36ec4465905725a20d2aea9c44e28f814492dd2934f67a",
   "lastAttemptAt": "2026-11-27T05:45:26.791Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T15:00:31.902Z",
   "createdAt": "2026-11-23T03:29:46.449Z",
-  "updatedAt": "2026-11-27T05:45:26.791Z",
+  "updatedAt": "2026-12-02T15:00:31.902Z",
   "schema": 2
 }
