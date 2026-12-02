@@ -4331,6 +4331,19 @@ ${schemaSystemTail}`;
           .catch(() => {
             /* reaper is best-effort */
           });
+        // The worker now writes one AutonomousCycle row per completed
+        // cycle (see the CYCLE RECORD at the cycle tail) — apply the
+        // same keep-newest-200 bound the target-repo loop uses for its
+        // own rows so the new sink doesn't become a new grow-only table.
+        void pruneAutonomousCycles(200)
+          .then((p) => {
+            if (p && p.pruned > 0) {
+              this.log(`🧹 Pruned ${p.pruned} old AutonomousCycle row(s) (kept newest ${p.kept})`, "info");
+            }
+          })
+          .catch(() => {
+            /* retention is best-effort */
+          });
       }
       // P3: every 10th distill. The counter increments ONLY on a distill
       // cycle (cycleNow % DISTILL_INTERVAL === 0), so this fires roughly

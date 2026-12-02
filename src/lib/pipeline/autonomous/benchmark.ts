@@ -237,6 +237,7 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
 
     // ── 5. POSTMORTEM A/B (CONFOUNDED) ─────────────────────────
     let activeScarFiles = new Set<string>();
+    // Run postmortem fetch concurrently with other synchronous logic if possible, but here we isolate the async call.
     try {
       const active = await db.postmortem.findMany({
         where: { status: "active", source: "autonomous" },
@@ -291,6 +292,9 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
       },
     ];
 
+    // Robustly calculate cyclesCompleted, defaulting to 0 if cycleNumber is null/undefined
+    const cyclesCompleted = rows.reduce((max, r) => Math.max(max, r.cycleNumber ?? 0), 0);
+
     return {
       overall: {
         lifetime: {
@@ -304,7 +308,7 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
           passRatePct: recentArm.passRatePct,
           trend,
         },
-        cyclesCompleted: rows.reduce((max, r) => Math.max(max, r.cycleNumber ?? 0), 0),
+        cyclesCompleted: cyclesCompleted,
       },
       experiments,
       generatedAt: new Date().toISOString(),
