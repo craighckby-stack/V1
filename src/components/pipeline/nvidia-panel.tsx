@@ -169,8 +169,8 @@ export function NvidiaPanel({ open, onClose }: Props) {
       // can't fire onClose on the freshly re-opened panel.
       if (autoCloseTimer.current) {
         clearTimeout(autoCloseTimer.current);
-        autoCloseTimer.current = null;
       }
+      autoCloseTimer.current = null;
     }
   }, [open]);
 
