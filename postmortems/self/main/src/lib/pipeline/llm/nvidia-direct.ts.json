@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/llm/nvidia-direct.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The Security Reviewer opposes due to the unnecessary scoping of the `nvidiaApiKey` within the function's scope, even if not returned. This is a security hygiene issue that must be addressed by ensuring the secret is never unnecessarily loaded or held in scope. The Architecture Reviewer endorses the simplification, but security takes precedence. The change is too small to warrant approval without fixing the secret handling.",
@@ -12,8 +12,8 @@
   "parentHash": "8caeb20cd357e8e63f3499b6de31f7b126008f1cb115b1b6044fa1597f9a4dfd",
   "hash": "894f6f7b68faae7f0fe068593b97fee83116f914442a5464c706d0a0d6499920",
   "lastAttemptAt": "2026-12-02T10:54:44.659Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T12:26:26.707Z",
   "createdAt": "2026-11-26T06:45:07.473Z",
-  "updatedAt": "2026-12-02T10:54:44.659Z",
+  "updatedAt": "2026-12-02T12:26:26.707Z",
   "schema": 2
 }

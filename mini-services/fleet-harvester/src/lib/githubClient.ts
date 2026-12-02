@@ -662,9 +662,6 @@ export async function lookupCommitCiState(
 }
 
 function encodeBase64Utf8(content: string): string {
-  // Adapted from the original GitHistory-Sync btoa(binary) form for the
-  // Node/Bun runtime: Buffer handles UTF-8 -> base64 in one call without
-  // the manual byte->binary-string loop the browser version needed.
   return Buffer.from(content, 'utf8').toString('base64');
 }
 
