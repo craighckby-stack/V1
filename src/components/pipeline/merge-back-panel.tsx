@@ -165,6 +165,12 @@ export function MergeBackPanel({ open, onClose }: Props) {
   // Fetch the plan when selection changes.
   useEffect(() => {
     if (!open || !selected) return;
+    if (!selected.trim()) {
+        setError("Branch name cannot be empty.");
+        setLoadingPlan(false);
+        return;
+    }
+    
     const controller = new AbortController();
     const signal = controller.signal;
 

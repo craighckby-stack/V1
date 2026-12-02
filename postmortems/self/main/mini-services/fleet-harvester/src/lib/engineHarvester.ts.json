@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "mini-services/fleet-harvester/src/lib/engineHarvester.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security reviewer endorses the improved error context, but the architecture reviewer correctly identifies this as low-value churn that does not advance critical system goals (latency, back-pressure, efficiency). Since the change is purely defensive hardening on already robust internal logic, it adds noise without value. No change is better than this churn; the PR should be closed or refocused on the stated goals.",
@@ -12,8 +12,8 @@
   "parentHash": "d85864cdde3100564bb955e6e7d5c4605162ffa7c1f59b13c584ddf2d95aded8",
   "hash": "c4dd67bdd412a66684fdae04ce288dfde466027da38c5cfd43e0afab30cba9f7",
   "lastAttemptAt": "2026-12-02T13:37:53.049Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T16:23:59.139Z",
   "createdAt": "2026-11-23T03:29:46.547Z",
-  "updatedAt": "2026-12-02T13:37:53.049Z",
+  "updatedAt": "2026-12-02T16:23:59.139Z",
   "schema": 2
 }
