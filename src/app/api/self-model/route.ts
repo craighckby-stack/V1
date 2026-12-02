@@ -51,7 +51,6 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  let force = false;
   let body: { force?: boolean };
 
   try {
@@ -81,10 +80,9 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    force = body.force;
   }
 
-  if (force) {
+  if (body.force === true) {
     try {
       const { bootstrapSelfModel } = await import("@/lib/pipeline/autonomous/self-model");
       await bootstrapSelfModel();
