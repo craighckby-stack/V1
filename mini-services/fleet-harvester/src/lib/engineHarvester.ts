@@ -69,6 +69,11 @@ export function scoreEngineFilePath(filePath: string, size?: number): number {
     ? pathParts.pop()!
     : pathParts.length > 0 ? pathParts[pathParts.length - 1] : '';
 
+  // Guard against empty fileName which could occur with malformed paths
+  if (!fileName) {
+    return 0;
+  }
+
   if (/^(index|__init__|mod|main|types|constants|config|settings)\.[a-z]+$/i.test(fileName)) {
     // Allow main/index only if inside an explicit engine/core/loop folder
     if (!/(engine|loop|kernel|runtime|agent|orchestrat|rag|retriev|pipeline|sandbox|memory)/i.test(clean)) {
