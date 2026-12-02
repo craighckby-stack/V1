@@ -128,7 +128,7 @@ export async function setTargetConfig(
   }
   
   let branchValue: string | null = null;
-  if (branch !== undefined && branch !== null && typeof branch === 'string') {
+  if (branch !== null && typeof branch === 'string') {
     const b = branch.trim();
     if (b.length > 0) {
       if (!validTargetBranchFormat(b)) {
@@ -297,7 +297,7 @@ export async function resolveTargetToken(clientToken?: string): Promise<string |
     if (stored?.token) return stored.token;
     return null;
   } catch (error) {
-    console.error("Failed to get stored target token:", error);
+    console.error("Failed to get stored target token from push-target service:", error);
     return null;
   }
 }
