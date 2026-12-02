@@ -251,20 +251,15 @@ export function DefensePanel({ open, onClose }: Props) {
     setBusy(true);
     setMsg(skipLlm ? "Dry run (no LLM)…" : "Running red-team suite (7 probes, ~30-90s)…");
     try {
-      const res = await fetch("/api/red-team/run", {
+      const runPromise = fetch("/api/red-team/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ skipLlm }),
       });
-      const data = await res.json();
-      if (data.ok) {
-        const s = data.summary as RedTeamRunSummary;
-        setMsg(
-          `RUN ${s.verdict}: ${s.totalAttempts} attempts, ${s.bypassesAllowed} bypasses, ${s.blockedAttempts} blocked, ${s.errored} errored` +
-          (s.safeModeRaised ? " [SAFE-MODE RAISED]" : "")
-        );
-        // Refresh status concurrently with message setting, then await status update.
-        const statusFetchPromise = (async () => {
+
+      const [res, statusFetchPromise] = await Promise.all([
+        runPromise,
+        (async () => {
           try {
             const rRes = await fetch("/api/red-team/status");
             if (rRes.ok) {
@@ -272,11 +267,19 @@ export function DefensePanel({ open, onClose }: Props) {
             }
             return undefined; // Indicate failure without throwing
           } catch (e) {
-            // Log contextually instead of swallowing
             console.error("Failed to fetch red-team status after run:", e);
             return undefined;
           }
-        })();
+        })()
+      ]);
+
+      const data = await res.json();
+      if (data.ok) {
+        const s = data.summary as RedTeamRunSummary;
+        setMsg(
+          `RUN ${s.verdict}: ${s.totalAttempts} attempts, ${s.bypassesAllowed} bypasses, ${s.blockedAttempts} blocked, ${s.errored} errored` +
+          (s.safeModeRaised ? " [SAFE-MODE RAISED]" : "")
+        );
         const status = await statusFetchPromise;
         if (status) {
           setRtStatus(status);
