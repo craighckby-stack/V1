@@ -57,32 +57,39 @@ export interface GraftCandidate {
  *  stored (0 on any failure — logged, never thrown). */
 export async function recordGrafts(candidates: GraftCandidate[]): Promise<number> {
   if (!Array.isArray(candidates) || candidates.length === 0) return 0;
-  let stored = 0;
-  for (const c of candidates) {
-    try {
+
+  const writePromises = candidates
+    .filter((c): c is GraftCandidate => typeof c === 'object' && c !== null)
+    .map(async (c) => {
       // Defensive field hygiene: a study prompt could return a malformed
       // lesson (empty, oversized, or non-string). Clamp + skip empties so
       // the ledger stays clean for the proposal prompts that read it.
       const lesson = typeof c.lesson === "string" ? c.lesson.trim() : "";
-      if (!lesson) continue;
-      await db.externalGraft.create({
-        data: {
-          studyId: String(c.studyId ?? "").slice(0, 64),
-          systemId: String(c.systemId ?? "unknown").slice(0, 64),
-          repoUrl: String(c.repoUrl ?? "").slice(0, 300),
-          licence: String(c.licence ?? "unknown").slice(0, 64),
-          lesson: lesson.slice(0, 1200),
-          evidence: JSON.stringify(Array.isArray(c.evidence) ? c.evidence.slice(0, 6) : []),
-          targetHints: JSON.stringify(Array.isArray(c.targetHints) ? c.targetHints.slice(0, 6) : []),
-          status: "candidate",
-        },
-      });
-      stored++;
-    } catch (err) {
-      console.error(`[graft-ledger] failed to store lesson (skipped):`, err instanceof Error ? err.message : err);
-    }
-  }
-  return stored;
+      if (!lesson) return false;
+
+      try {
+        await db.externalGraft.create({
+          data: {
+            studyId: String(c.studyId ?? "").slice(0, 64),
+            systemId: String(c.systemId ?? "unknown").slice(0, 64),
+            repoUrl: String(c.repoUrl ?? "").slice(0, 300),
+            licence: String(c.licence ?? "unknown").slice(0, 64),
+            lesson: lesson.slice(0, 1200),
+            evidence: JSON.stringify(Array.isArray(c.evidence) ? c.evidence.slice(0, 6) : []),
+            targetHints: JSON.stringify(Array.isArray(c.targetHints) ? c.targetHints.slice(0, 6) : []),
+            status: "candidate",
+          },
+        });
+        return true;
+      } catch (err) {
+        console.error(`[graft-ledger] failed to store lesson (skipped):`, err instanceof Error ? err.message : err);
+        return false;
+      }
+    });
+
+  const results = await Promise.allSettled(writePromises);
+  const storedCount = results.filter((r): r is PromiseFulfilledResult<true> => r.status === 'fulfilled' && r.value === true).length;
+  return storedCount;
 }
 
 /** Candidate lessons for a proposal prompt, least-recently-injected
