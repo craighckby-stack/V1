@@ -148,6 +148,9 @@ async function gatherHistoryContextAsync(): Promise<{
 
   // ── 3. Active postmortems ──────────────────────────────────────────
   try {
+    if (typeof POSTMORTEM_LIMIT !== 'number' || POSTMORTEM_LIMIT <= 0) {
+      throw new Error(`Invalid POSTMORTEM_LIMIT: ${POSTMORTEM_LIMIT}. Must be a positive number.`);
+    }
     const postmortems = await db.postmortem.findMany({
       where: { status: "active" },
       orderBy: { lastAttemptAt: "desc" },
@@ -167,12 +170,16 @@ async function gatherHistoryContextAsync(): Promise<{
       );
       parts.push(OPEN + "\n" + lines.join("\n") + "\n" + CLOSE);
     }
-  } catch {
-    /* DB unavailable — skip */
+  } catch (error) {
+    console.error("Failed to fetch active postmortems:", error);
+    parts.push("=== ACTIVE POSTMORTEMS (ERROR: Failed to load) ===");
   }
 
   // ── 4. Recent autonomous cycles ────────────────────────────────────
   try {
+    if (typeof CYCLE_LIMIT !== 'number' || CYCLE_LIMIT <= 0) {
+      throw new Error(`Invalid CYCLE_LIMIT: ${CYCLE_LIMIT}. Must be a positive number.`);
+    }
     const cycles = await db.autonomousCycle.findMany({
       orderBy: { startedAt: "desc" },
       take: CYCLE_LIMIT,
@@ -183,8 +190,9 @@ async function gatherHistoryContextAsync(): Promise<{
       );
       parts.push("=== RECENT AUTONOMOUS CYCLES ===\n" + lines.join("\n"));
     }
-  } catch {
-    /* DB unavailable — skip */
+  } catch (error) {
+    console.error("Failed to fetch recent autonomous cycles:", error);
+    parts.push("=== RECENT AUTONOMOUS CYCLES (ERROR: Failed to load) ===");
   }
 
   return { context: parts.join("\n\n"), sha, snapshot };
