@@ -52,7 +52,7 @@ interface FinishReport {
   astDiffResult: AstDiffResult;
   sanitizerResult: SecuritySanitizerResult;
   reviewVerdict: DebateVerdict;
-  haltState?: { reason?: string; shouldHalt?: boolean };
+  haltState: { reason?: string; shouldHalt: boolean } | undefined;
 }
 
 export async function POST(req: Request) {
