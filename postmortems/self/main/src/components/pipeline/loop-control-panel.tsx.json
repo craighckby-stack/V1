@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/loop-control-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security risk of transmitting `form.githubToken` in the API payload is critical and outweighs the minor architectural concerns regarding redundant input validation. The security flaw must be remediated first by removing the token from the payload. The architectural change (guard clauses) is low-value churn given the context, but it cannot be approved until the security issue is fixed. No other stated system goals were advanced.",
@@ -12,8 +12,8 @@
   "parentHash": "d38b7d7135476dd181d985752bb14d5759736354763c0fc9889066e9d7a220cc",
   "hash": "1faad18df3aee8a3456594474bb2a1f19e1e3daa59cd333d726c48c0528a08a7",
   "lastAttemptAt": "2026-11-26T11:24:21.532Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T13:04:14.407Z",
   "createdAt": "2026-11-26T06:45:07.503Z",
-  "updatedAt": "2026-11-26T11:24:21.532Z",
+  "updatedAt": "2026-12-02T13:04:14.407Z",
   "schema": 2
 }

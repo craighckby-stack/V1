@@ -20,8 +20,6 @@ async function main() {
     
     if (e instanceof Error) {
       errorMessage = e.message;
-    } else if (typeof e === 'string') {
-      errorMessage = e;
     } else {
       // Handle other types (e.g., objects without Error interface) safely by stringifying
       errorMessage = String(e);
