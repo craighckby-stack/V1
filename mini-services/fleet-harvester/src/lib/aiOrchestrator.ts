@@ -260,16 +260,12 @@ async function callZaiBatch(
   }
 
   const rawText = (choice.message.content ?? "").trim();
-  // The SDK may expose completion.model; fall back to a named constant.
-  const FALLBACK_MODEL_ID = "zai-web-dev";
-  const modelUsed =
-    (completion as { model?: string })?.model || FALLBACK_MODEL_ID;
+  const modelUsed = completion?.model || "zai-web-dev";
   const parsed = extractJsonArray(rawText);
   const verdicts = sanitizeVerdicts(parsed, modelUsed);
   
-  // Surface JSON parse failures distinctly from "0 verdicts". If the LLM
-  // returned non-empty text but we parsed 0 verdicts, that indicates
-  // the LLM returned non-compliant content, which is a parse failure context.
+  // Surface JSON parse failures distinctly from "0 verdicts".
+  // If text was present but yielded no verdicts, it indicates non-compliant content.
   const parseError =
     rawText.length > 0 && verdicts.length === 0 && commits.length > 0
       ? `LLM returned ${rawText.length}b of non-JSON content (first 80 chars: ${rawText.slice(0, 80).replace(/\s+/g, " ")})`
