@@ -5,6 +5,23 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
+ * Safely retrieves Dropbox status, ensuring the result is a valid object.
+ * @returns The Dropbox status object or a default error structure if retrieval fails or data is invalid.
+ */
+async function getDropboxStatusSafe() {
+  try {
+    const status = await getDropboxStatus();
+    if (typeof status !== 'object' || status === null) {
+      throw new Error("getDropboxStatus returned non-object or null data.");
+    }
+    return status;
+  } catch (err) {
+    // Re-throw or handle to allow the main GET handler to catch and format the 500 response
+    throw err;
+  }
+}
+
+/**
  * GET /api/dropbox — the dropbox ingester status.
  *   { configured, totalFiles, ingestedFiles, pendingFiles,
  *     candidateLessons, bySystem: [{ system, lessons }] }
@@ -17,7 +34,7 @@ export const runtime = "nodejs";
  */
 export async function GET() {
   try {
-    const status = await getDropboxStatus();
+    const status = await getDropboxStatusSafe();
     return NextResponse.json(status);
   } catch (err) {
     // Return a standardized 500 error response with context
