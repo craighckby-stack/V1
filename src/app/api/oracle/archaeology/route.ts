@@ -81,8 +81,6 @@ export async function GET(req: NextRequest) {
   const repo = sp.get("repo");
   const branch = sp.get("branch") ?? "main";
   const maxCommitsParam = sp.get("maxCommits");
-  // Fix: Ensure maxCommits is a valid number before applying Math.min/defaulting
-  const maxCommits = maxCommitsParam ? Math.min(parseInt(maxCommitsParam, 10) || 30, 100) : 30;
   const tokenParam = sp.get("token");
 
   if (!repo) {
@@ -94,6 +92,19 @@ export async function GET(req: NextRequest) {
   const { token, error: tokenError } = await resolveToken(repo, tokenParam);
   if (tokenError) {
     return NextResponse.json({ ok: false, error: tokenError }, { status: 400 });
+  }
+
+  // Validate maxCommits is a positive integer
+  let maxCommits = 30; // default
+  if (maxCommitsParam) {
+    const parsed = parseInt(maxCommitsParam, 10);
+    if (isNaN(parsed) || parsed <= 0) {
+      return NextResponse.json(
+        { error: "maxCommits must be a positive integer" },
+        { status: 400 }
+      );
+    }
+    maxCommits = Math.min(parsed, 100);
   }
 
   try {
@@ -138,8 +149,6 @@ export async function POST(req: NextRequest) {
   const repo = sp.get("repo");
   const branch = sp.get("branch") ?? "main";
   const maxCommitsParam = sp.get("maxCommits");
-  // Fix: Ensure maxCommits is a valid number before applying Math.min/defaulting
-  const maxCommits = maxCommitsParam ? Math.min(parseInt(maxCommitsParam, 10) || 30, 100) : 30;
   const tokenParam = sp.get("token");
 
   if (!repo) {
@@ -151,6 +160,19 @@ export async function POST(req: NextRequest) {
   const { token, error: tokenError } = await resolveToken(repo, tokenParam);
   if (tokenError) {
     return NextResponse.json({ ok: false, error: tokenError }, { status: 400 });
+  }
+
+  // Validate maxCommits is a positive integer
+  let maxCommits = 30; // default
+  if (maxCommitsParam) {
+    const parsed = parseInt(maxCommitsParam, 10);
+    if (isNaN(parsed) || parsed <= 0) {
+      return NextResponse.json(
+        { error: "maxCommits must be a positive integer" },
+        { status: 400 }
+      );
+    }
+    maxCommits = Math.min(parsed, 100);
   }
 
   try {
