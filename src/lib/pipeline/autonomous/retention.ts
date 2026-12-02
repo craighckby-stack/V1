@@ -80,25 +80,31 @@ export async function prunePipelineRuns(keep = 50): Promise<{ pruned: number; ke
  * week of continuous running at the default cadence.
  */
 export async function pruneAutonomousCycles(keep = 200): Promise<{ pruned: number; kept: number } | null> {
+  if (typeof keep !== "number" || keep <= 0) {
+    console.error("[retention] pruneAutonomousCycles called with invalid keep value. Must be a positive number.", keep);
+    return null;
+  }
+
   try {
-    // Validate input
-    if (typeof keep !== "number" || keep <= 0) {
-      console.warn("[retention] pruneAutonomousCycles called with invalid keep value:", keep);
-      return null;
-    }
-    
     const keepRows = await db.autonomousCycle.findMany({
       orderBy: { startedAt: "desc" },
       take: keep,
       select: { id: true },
     });
-    if (keepRows.length === 0) return { pruned: 0, kept: 0 };
+
+    if (keepRows.length === 0) {
+      return { pruned: 0, kept: 0 };
+    }
+
+    const idsToKeep = keepRows.map((r) => r.id);
+    
     const result = await db.autonomousCycle.deleteMany({
-      where: { id: { notIn: keepRows.map((r) => r.id) } },
+      where: { id: { notIn: idsToKeep } },
     });
+    
     return { pruned: result.count, kept: keepRows.length };
   } catch (err) {
-    console.warn("[retention] pruneAutonomousCycles failed (non-fatal):", (err as Error).message);
+    console.error("[retention] Failed to prune autonomous cycles. Check database connection or permissions.", err instanceof Error ? err.message : "Unknown error");
     return null;
   }
 }
