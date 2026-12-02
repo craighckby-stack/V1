@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "mini-services/fleet-harvester/src/lib/demoData.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 3 original symbol(s): V1_COMMITS, RAGFLOW_COMMITS, _NEXTJS_COMMITS",
@@ -12,8 +12,8 @@
   "parentHash": "fd7a0786c7818ca400d9727a37685871b28483626d35526bac6a18e96e6b0599",
   "hash": "a6c098b1d86a382ea1ebdd7c10d1d173b4ddcd643472353afa121dc64564af74",
   "lastAttemptAt": "2026-12-02T13:37:09.562Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T16:23:24.598Z",
   "createdAt": "2026-11-23T03:29:46.544Z",
-  "updatedAt": "2026-12-02T13:37:09.562Z",
+  "updatedAt": "2026-12-02T16:23:24.598Z",
   "schema": 2
 }

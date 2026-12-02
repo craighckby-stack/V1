@@ -208,59 +208,54 @@ export function scanEngineAst(fullCode: string, filePath: string): {
   const functions: string[] = [];
   const imports: string[] = [];
 
+  const languagePatterns = {
+    Python: {
+      classRx: /^\s*class\s+([A-Za-z_][A-Za-z0-9_]*)/gm,
+      fnRx: /^\s*(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/gm,
+      impRx: /^\s*(?:from\s+([A-Za-z0-9_.]+)\s+import|import\s+([A-Za-z0-9_.]+))/gm,
+    },
+    Go: {
+      typeRx: /^\s*type\s+([A-Za-z_][A-Za-z0-9_]*)\s+(?:struct|interface)\b/gm,
+      fnRx: /^\s*func\s+(?:\([^)]+\)\s*)?([A-Za-z_][A-Za-z0-9_]*)\s*\(/gm,
+      impRx: /"([A-Za-z0-9_.\-/]+)"/g,
+    },
+    Rust: {
+      typeRx: /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum|trait)\s+([A-Za-z_][A-Za-z0-9_]*)/gm,
+      fnRx: /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)/gm,
+      useRx: /^\s*(?:pub\s+)?use\s+([A-Za-z0-9_:]+)/gm,
+    },
+    TypeScript: {
+      classRx: /\b(?:class|interface)\s+([A-Za-z_$][A-Za-z0-9_$]*)/g,
+      fnRx: /(?:^\s*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*[<(]|^\s*(?:export\s+)?const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][A-Za-z0-9_$]*)\s*=>)/gm,
+      impRx: /^\s*import\s+(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]/gm,
+    },
+  };
+
+  const extractMatches = (text: string, pattern: RegExp, mapFn?: (match: RegExpMatchArray) => string) => {
+    return Array.from(text.matchAll(pattern)).map(mapFn || (m => m[1]));
+  };
+
   if (language === 'Python') {
-    const pyClassRx = /^\s*class\s+([A-Za-z_][A-Za-z0-9_]*)/gm;
-    const pyClassMatches = Array.from(fullCode.matchAll(pyClassRx)).map(m => m[1]);
-    classes.push(...pyClassMatches);
-
-    const pyFnRx = /^\s*(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/gm;
-    const pyFnMatches = Array.from(fullCode.matchAll(pyFnRx)).map(m => m[1]);
-    functions.push(...pyFnMatches);
-
-    const pyImpRx = /^\s*(?:from\s+([A-Za-z0-9_.]+)\s+import|import\s+([A-Za-z0-9_.]+))/gm;
-    const pyImpMatches = Array.from(fullCode.matchAll(pyImpRx)).map(m => m[1] || m[2]).filter(Boolean);
-    imports.push(...pyImpMatches);
+    classes.push(...extractMatches(fullCode, languagePatterns.Python.classRx));
+    functions.push(...extractMatches(fullCode, languagePatterns.Python.fnRx));
+    imports.push(...extractMatches(fullCode, languagePatterns.Python.impRx, m => m[1] || m[2]).filter(Boolean));
   } else if (language === 'Go') {
-    const goTypeRx = /^\s*type\s+([A-Za-z_][A-Za-z0-9_]*)\s+(?:struct|interface)\b/gm;
-    const goTypeMatches = Array.from(fullCode.matchAll(goTypeRx)).map(m => m[1]);
-    classes.push(...goTypeMatches);
-
-    const goFnRx = /^\s*func\s+(?:\([^)]+\)\s*)?([A-Za-z_][A-Za-z0-9_]*)\s*\(/gm;
-    const goFnMatches = Array.from(fullCode.matchAll(goFnRx)).map(m => m[1]);
-    functions.push(...goFnMatches);
-
-    const goImpRx = /"([A-Za-z0-9_.\-/]+)"/g;
+    classes.push(...extractMatches(fullCode, languagePatterns.Go.typeRx));
+    functions.push(...extractMatches(fullCode, languagePatterns.Go.fnRx));
+    
     const impBlockMatches = fullCode.matchAll(/import\s*(?:\([\s\S]*?\)|"[^"]+")/g);
     for (const blk of impBlockMatches) {
-      const goImpMatches = Array.from(blk[0].matchAll(goImpRx)).map(m => m[1]);
-      imports.push(...goImpMatches);
+      imports.push(...extractMatches(blk[0], languagePatterns.Go.impRx));
     }
   } else if (language === 'Rust') {
-    const rsTypeRx = /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum|trait)\s+([A-Za-z_][A-Za-z0-9_]*)/gm;
-    const rsTypeMatches = Array.from(fullCode.matchAll(rsTypeRx)).map(m => m[1]);
-    classes.push(...rsTypeMatches);
-
-    const rsFnRx = /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)/gm;
-    const rsFnMatches = Array.from(fullCode.matchAll(rsFnRx)).map(m => m[1]);
-    functions.push(...rsFnMatches);
-
-    const rsUseRx = /^\s*(?:pub\s+)?use\s+([A-Za-z0-9_:]+)/gm;
-    const rsUseMatches = Array.from(fullCode.matchAll(rsUseRx)).map(m => m[1]);
-    imports.push(...rsUseMatches);
+    classes.push(...extractMatches(fullCode, languagePatterns.Rust.typeRx));
+    functions.push(...extractMatches(fullCode, languagePatterns.Rust.fnRx));
+    imports.push(...extractMatches(fullCode, languagePatterns.Rust.useRx));
   } else {
     // TypeScript / JavaScript
-    const tsClassRx = /\b(?:class|interface)\s+([A-Za-z_$][A-Za-z0-9_$]*)/g;
-    const tsClassMatches = Array.from(fullCode.matchAll(tsClassRx)).map(m => m[1]);
-    classes.push(...tsClassMatches);
-
-    const tsFnRx =
-      /(?:^\s*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*[<(]|^\s*(?:export\s+)?const\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[A-Za-z_$][A-Za-z0-9_$]*)\s*=>)/gm;
-    const tsFnMatches = Array.from(fullCode.matchAll(tsFnRx)).map(m => m[1] || m[2]);
-    functions.push(...tsFnMatches.filter(Boolean));
-
-    const tsImpRx = /^\s*import\s+(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]/gm;
-    const tsImpMatches = Array.from(fullCode.matchAll(tsImpRx)).map(m => m[1]);
-    imports.push(...tsImpMatches);
+    classes.push(...extractMatches(fullCode, languagePatterns.TypeScript.classRx));
+    functions.push(...extractMatches(fullCode, languagePatterns.TypeScript.fnRx).filter(Boolean));
+    imports.push(...extractMatches(fullCode, languagePatterns.TypeScript.impRx));
   }
 
   return {
