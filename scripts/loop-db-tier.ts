@@ -115,8 +115,7 @@ async function cmdBackup(): Promise<number> {
     try {
       copyFileSync(TIER_DB, TIER_PREV);
     } catch (err) {
-      // Non-fatal: prev is redundancy, not the primary.
-      console.warn(`[db-tier] prev-generation rotate failed (continuing): ${err}`);
+      console.warn(`[db-tier] prev-generation rotate failed (continuing): ${String(err)}`);
     }
     unlinkSync(TIER_DB);
   }
@@ -130,7 +129,7 @@ async function cmdBackup(): Promise<number> {
   try {
     live.exec(`VACUUM INTO '${TIER_DB.replaceAll("'", "''")}'`);
   } catch (err) {
-    console.error(`[db-tier] online backup failed: ${err}`);
+    console.error(`[db-tier] online backup failed: ${String(err)}`);
     live.close();
     return 1;
   }
@@ -152,10 +151,22 @@ async function cmdBackup(): Promise<number> {
         console.error(`[db-tier] no previous generation — primary slot left EMPTY rather than corrupt`);
       }
     } catch (rollbackErr) {
-      console.error(`[db-tier] rollback attempt failed: ${rollbackErr}`);
+      console.error(`[db-tier] rollback attempt failed: ${String(rollbackErr)}`);
     }
     return 1;
   }
+
+  // Only unlink TIER_DB *after* successful integrity check and before reporting success.
+  // This prevents the integrity check from running on a file that might be immediately
+  // overwritten or corrupted by subsequent logic if the check passed but the file
+  // state was unstable right after.
+  try {
+    unlinkSync(TIER_DB);
+  } catch (e) {
+    // If unlink fails (e.g., permissions, or it was already gone), log but don't fail the backup.
+    console.warn(`[db-tier] Warning: Could not unlink TIER_DB after successful backup: ${String(e)}`);
+  }
+
 
   console.log(`[db-tier] backup ok (integrity_check passed): ${TIER_DB} (${fileStamp(TIER_DB)})`);
   console.log(`[db-tier] prev generation: ${TIER_PREV} (${fileStamp(TIER_PREV)})`);
@@ -206,7 +217,7 @@ function cmdRestore(): number {
             unlinkSync(LIVE_DB);
         } catch (e) {
             // Handle copy failure (e.g., permissions, disk full)
-            console.error(`[db-tier] Failed to copy ${source} to ${LIVE_DB}: ${e}`);
+            console.error(`[db-tier] Failed to copy ${source} to ${LIVE_DB}: ${String(e)}`);
             if (existsSync(LIVE_DB)) unlinkSync(LIVE_DB); // Clean up partial write
         }
     } else if (existsSync(source) && !integrityOk(source)) {
