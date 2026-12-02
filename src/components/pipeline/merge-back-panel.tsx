@@ -170,10 +170,8 @@ export function MergeBackPanel({ open, onClose }: Props) {
             }
         } catch (e) {
             if (e instanceof Error && e.name === 'AbortError') {
-                // Request was intentionally cancelled
                 return;
             }
-            // Ensure we cast e to Error for safe message access if it wasn't already
             const errorMessage = (e as Error).message || "An unknown error occurred during fetch.";
             setError(`Error fetching merge plan for branch ${selected}: ${errorMessage}`);
         } finally {
