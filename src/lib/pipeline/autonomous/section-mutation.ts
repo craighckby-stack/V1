@@ -358,7 +358,8 @@ export function extractSections(
       } else {
         // Large class: each member is an independent section — and an
         // oversized MEMBER decomposes into its body statements.
-        for (const member of stmt.members) {
+        const members = Array.from(stmt.members);
+        for (const member of members) {
           const mName = memberName(member);
           if (!mName) continue;
           const mStart = member.getStart(sf);

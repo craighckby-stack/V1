@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/oracle-task-feed-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/components/pipeline/oracle-task-feed-panel.tsx:206:93 'Clock' is not defined. (react/jsx-no-undef); /home/z/my-project/src/components/pipeline/oracle-task-feed-panel.tsx:207:93 'Clock' is not defined. (react/jsx-no-undef)",
@@ -12,8 +12,8 @@
   "parentHash": "f3e6ac8134522b72682ac3ffcc90a1ce17347d23682fc7b93de282a6651e55b1",
   "hash": "e9283665a186a7a346696abca2b00a298411b42fd20df6ec21dc77b5febd4e94",
   "lastAttemptAt": "2026-12-02T22:14:29.727Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-02T23:59:00.772Z",
   "createdAt": "2026-11-23T03:29:46.450Z",
-  "updatedAt": "2026-12-02T22:14:29.727Z",
+  "updatedAt": "2026-12-02T23:59:00.772Z",
   "schema": 2
 }
