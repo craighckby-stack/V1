@@ -64,7 +64,7 @@ export async function GET() {
     // this flag, "loop stopped" and "worker process dead/respawning"
     // were indistinguishable to the UI — both rendered the same idle
     // panel while the actual cause was invisible.
-    return NextResponse.json({ ...r.data, mutationFrozen, freezeState: mutationFrozen ? freezeState : null, workerReachable: true, lessonOutcomes, healthTrend, filesUnrestricted, unrestrictedState: filesUnrestricted ? unrestrictedState : null });
+    return NextResponse.json({ ...r.data, mutationFrozen, freezeState, workerReachable: true, lessonOutcomes, healthTrend, filesUnrestricted, unrestrictedState });
   }
 
   // Worker down — self-heal in the background (never block the poll; the
