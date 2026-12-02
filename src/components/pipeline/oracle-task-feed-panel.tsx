@@ -81,7 +81,7 @@ export function OracleTaskFeedPanel() {
       const data = await response.json();
       
       // Validate API response structure
-      if (typeof data !== 'object' || data === null || !Array.isArray((data as { tasks?: unknown }).tasks)) {
+      if (typeof data !== 'object' || data === null || !('tasks' in data) || !Array.isArray((data as { tasks?: unknown }).tasks)) {
         throw new Error("API response validation failed: Expected an object containing a 'tasks' array.");
       }
       
