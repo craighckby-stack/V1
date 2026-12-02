@@ -4,7 +4,7 @@ import { llmGateInfo } from "@/lib/pipeline/llm/agent-llm";
 import { getLessonOutcomes } from "@/lib/pipeline/autonomous/lesson-store";
 import { getHealthTrend } from "@/lib/pipeline/autonomous/health-metrics";
 import { readMutationFreezeState } from "@/lib/pipeline/autonomous/mutation-freeze";
-import { readUnrestrictedFilesState, unrestrictedFilesNotice } from "@/lib/pipeline/autonomous/unrestricted-files";
+import { readUnrestrictedFilesState } from "@/lib/pipeline/autonomous/unrestricted-files";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -64,7 +64,7 @@ export async function GET() {
     // this flag, "loop stopped" and "worker process dead/respawning"
     // were indistinguishable to the UI — both rendered the same idle
     // panel while the actual cause was invisible.
-    return NextResponse.json({ ...r.data, mutationFrozen, freezeState: mutationFrozen ? freezeState : null, workerReachable: true, lessonOutcomes, healthTrend, filesUnrestricted, unrestrictedState: filesUnrestricted ? unrestrictedState : null, unrestrictedNotice: filesUnrestricted ? unrestrictedFilesNotice() : null });
+    return NextResponse.json({ ...r.data, mutationFrozen, freezeState: mutationFrozen ? freezeState : null, workerReachable: true, lessonOutcomes, healthTrend, filesUnrestricted, unrestrictedState: filesUnrestricted ? unrestrictedState : null });
   }
 
   // Worker down — self-heal in the background (never block the poll; the
@@ -89,7 +89,6 @@ export async function GET() {
     // worker down: the mode lives in the shared file tier, not the worker.
     filesUnrestricted,
     unrestrictedState: filesUnrestricted ? unrestrictedState : null,
-    unrestrictedNotice: filesUnrestricted ? unrestrictedFilesNotice() : null,
     // Shape parity with the worker's /status payload — null when the worker
     // (which owns the retention cache) is down, so the dashboard's branch
     // counter renders "unknown" rather than undefined.
