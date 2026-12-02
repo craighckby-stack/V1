@@ -67,8 +67,12 @@ export async function GET(request: Request) {
       console.log("Corpus API: Using default demo keyword (no keyword provided)");
     }
 
-    const status = getCorpusStatus();
-    const digest = getFleetDigest();
+    // Run status and digest fetches in parallel to reduce latency
+    const [status, digest] = await Promise.all([
+      getCorpusStatus(),
+      getFleetDigest(),
+    ]);
+    
     const hits = searchEngines(keyword, MAX_SAMPLE_HITS);
 
     const sampleHits = hits.map(formatSampleHit);
@@ -78,7 +82,7 @@ export async function GET(request: Request) {
     const error = e instanceof Error ? e : new Error("Unknown corpus read failure during request processing.");
     console.error("Corpus API Error:", error.message, error.stack);
     return NextResponse.json(
-      { ok: false, error: "Internal server error while accessing corpus data." },
+      { ok: false, error: "Internal server error while accessing corpus data. Check server logs for details." },
       { status: 500 }
     );
   }
