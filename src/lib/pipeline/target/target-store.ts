@@ -119,6 +119,12 @@ export async function isTargetConfigPresent(): Promise<boolean> {
   return !!row && !!row.value;
 }
 
+/** Check if target config exists but has no valid repository defined. */
+export async function isTargetConfigEmpty(): Promise<boolean> {
+    const config = await getTargetConfig();
+    return config !== null && !config.repo;
+}
+
 /** Validate + persist the target config. Throws with an honest message. */
 export async function setTargetConfig(
   repoRaw: string | null | undefined,
@@ -263,7 +269,7 @@ export async function recordTargetRun(rec: TargetRunRecord): Promise<void> {
       }
     });
   } catch (error) {
-    console.error(`Failed to record target run audit trail ${LAST_RUN_KEY} for status ${rec.status}:`, error);
+    console.error(`Failed to record target run audit trail ${LAST_RUN_KEY} for status ${rec.status}. The preceding run result is unaffected:`, error);
     // the audit trail must never crash a run that already completed
   }
 }
