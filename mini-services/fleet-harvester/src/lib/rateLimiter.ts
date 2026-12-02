@@ -134,6 +134,9 @@ export function computeGitHubCooldown(input: GitHubRateInput): CooldownDecision 
  * Computes inter-batch and retry cooldowns for LLM API calls (Gemini / NVIDIA NIM).
  */
 export function computeAiBatchCooldownMs(attempt = 0, retryAfterSec?: number | null): number {
+  if (attempt < 0) {
+    throw new Error(`Attempt must be a non-negative number, got ${attempt}`);
+  }
   if (attempt === 0) {
     return 1200; // Decent 1.2s cooldown between consecutive LLM batches
   }
