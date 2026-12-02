@@ -407,7 +407,7 @@ export function ManualPipelineRunner({
 
         <Button
           onClick={fetchFiles}
-          disabled={fetchingFiles}
+          disabled={fetchingFiles || !form.repo.trim()}
           variant="outline"
           className="bg-slate-900/60 border-slate-700 hover:bg-slate-800 text-slate-200"
         >
@@ -522,7 +522,7 @@ export function ManualPipelineRunner({
               Download
             </Button>
           )}
-        </div>
+        </div >
 
         {/* Stage-5 dispatch outcome / gate verdict note */}
         {pushResult && (
