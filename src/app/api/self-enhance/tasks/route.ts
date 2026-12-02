@@ -8,7 +8,7 @@ export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
     const statusRaw = url.searchParams.get("status");
-    const status = statusRaw && statusRaw.trim() !== "" ? statusRaw.trim() : undefined;
+    const status = statusRaw?.trim() || undefined;
 
     const limitRaw = url.searchParams.get("limit");
     const limit = limitRaw !== null && !isNaN(Number(limitRaw))
