@@ -123,3 +123,21 @@ export function performArchitecturalVote(fileName: string, codeSnippet: string):
     recommendedPattern: "Direct LLM Refactor",
   };
 }
+
+/**
+ * Get a SiphonSource by its ID from the SIPHON_SOURCES catalog.
+ * @param id The unique identifier of the source to find
+ * @returns The matching SiphonSource
+ * @throws Error if no source with the given ID is found
+ */
+export function getSiphonSourceById(id: string): SiphonSource {
+  if (!id || typeof id !== "string" || id.trim() === "") {
+    throw new Error("Invalid input: id must be a non-empty string");
+  }
+  
+  const source = SIPHON_SOURCES.find((s) => s.id === id);
+  if (!source) {
+    throw new Error(`No SiphonSource found with ID: ${id}`);
+  }
+  return source;
+}
