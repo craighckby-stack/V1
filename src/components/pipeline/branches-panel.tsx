@@ -248,13 +248,13 @@ export function BranchesPanel({ open, onClose }: Props) {
                   {" "}(list was truncated at 100 — more branches exist)
                 </span>
               )}
-            </div>
+            </div >
 
             {branches.length === 0 ? (
               <div style={{ color: DIM_COLOR, padding: "12px 0" }}>
                 No loop-NN branches yet. The first successful enhancement
                 will create loop-01.
-              </div>
+              </div >
             ) : (
               <div
                 style={{
@@ -283,7 +283,7 @@ export function BranchesPanel({ open, onClose }: Props) {
                       <th style={{ padding: "6px 8px", width: "80px" }}>sha</th>
                       <th style={{ padding: "6px 8px" }}>mutation</th>
                       <th style={{ padding: "6px 8px", width: "120px" }}>date</th>
-                    </tr>
+                    </tr >
                   </thead>
                   <tbody>
                     {branches.map((b) => (
@@ -299,7 +299,7 @@ export function BranchesPanel({ open, onClose }: Props) {
                           }}
                         >
                           {b.name}
-                        </td>
+                        </td >
                         <td
                           style={{
                             padding: "5px 8px",
@@ -309,7 +309,7 @@ export function BranchesPanel({ open, onClose }: Props) {
                           }}
                         >
                           {b.sha}
-                        </td>
+                        </td >
                         <td
                           style={{
                             padding: "5px 8px",
@@ -328,7 +328,7 @@ export function BranchesPanel({ open, onClose }: Props) {
                           >
                             {b.message || "(no commit message)"}
                           </a>
-                        </td>
+                        </td >
                         <td
                           style={{
                             padding: "5px 8px",
@@ -340,11 +340,11 @@ export function BranchesPanel({ open, onClose }: Props) {
                           {b.date
                             ? new Date(b.date).toISOString().slice(0, 16).replace("T", " ")
                             : "?"}
-                        </td>
-                      </tr>
+                        </td >
+                      </tr >
                     ))}
-                  </tbody>
-                </table>
+                  </tbody >
+                </table >
               </div >
             )}
 
