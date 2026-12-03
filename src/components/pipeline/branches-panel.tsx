@@ -194,8 +194,8 @@ export function BranchesPanel({ open, onClose }: Props) {
                   setData(j);
                   setLastFetchAt(Date.now());
                 } catch (e) {
-                  const errorMessage = (e as Error).message;
-                  setError(`Failed to load branches: ${errorMessage}`);
+                  const error = e as Error;
+                  setError(`Failed to load branches: ${error.message}`);
                 } finally {
                   setLoading(false);
                 }
@@ -219,8 +219,7 @@ export function BranchesPanel({ open, onClose }: Props) {
 
         {loading && !data && (
           <div style={{ color: DIM_COLOR, padding: "12px 0" }}>
-            Fetching branch list from GitHub (this hits the API once per
-            branch — takes a few seconds)...
+            Fetching branch list from GitHub...
           </div>
         )}
 
