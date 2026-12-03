@@ -71,15 +71,14 @@ export function OracleTaskFeedPanel() {
       
       const data = await response.json();
       
-      // Validate API response structure
-      if (typeof data !== 'object' || data === null || !Array.isArray((data as { tasks?: unknown }).tasks)) {
+      // Validate API response structure and extract tasks safely
+      const rawTasks = (data as { tasks?: unknown }).tasks;
+      if (typeof rawTasks !== 'object' || rawTasks === null || !Array.isArray(rawTasks)) {
         throw new Error("API response validation failed: Expected an object containing a 'tasks' array.");
       }
-      
-      // Safely assert tasks array and filter
-      const rawTasks = (data as { tasks?: unknown }).tasks as unknown[];
 
-      const oracleTasks: SelfTask[] = rawTasks.filter((t): t is SelfTask => {
+      // Safely assert tasks array and filter
+      const oracleTasks: SelfTask[] = (rawTasks as unknown[]).filter((t): t is SelfTask => {
         if (t && 
             typeof t === 'object' && 
             'id' in t && typeof t.id === 'string' &&
@@ -89,7 +88,6 @@ export function OracleTaskFeedPanel() {
             'status' in t && (t.status === "pending" || t.status === "in_progress" || t.status === "done" || t.status === "failed" || t.status === "skipped") &&
             t.kind === "oracle-failed-prophecy" // Filter oracle tasks during validation
         ) {
-          // Type guard ensures t conforms to SelfTask structure
           return true;
         }
         return false;
