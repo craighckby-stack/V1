@@ -95,3 +95,11 @@ export async function POST(
   const { path } = await ctx.params;
   return proxy(req, path);
 }
+
+export async function HEAD(
+  req: NextRequest,
+  ctx: { params: Promise<{ path: string[] }> }
+): Promise<NextResponse> {
+  const { path } = await ctx.params;
+  return proxy(req, path);
+}
