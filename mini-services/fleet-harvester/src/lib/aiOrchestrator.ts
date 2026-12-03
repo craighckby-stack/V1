@@ -216,9 +216,9 @@ function raceWithTimeout<T>(
     if (timer) {
       clearTimeout(timer);
     }
-    if (signal) {
-      // If the signal was used, its listener handles cancellation, but we ensure cleanup if race finished first.
-      // The 'once' listener handles rejection on abort.
+    if (signal?.aborted) {
+      // If the signal was already aborted, the race might resolve/reject based on p,
+      // but we ensure cleanup regardless. The signal listener handles the primary rejection path.
     }
   });
 }
