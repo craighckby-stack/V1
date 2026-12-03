@@ -47,8 +47,9 @@ export function computeGitHubCooldown(input: GitHubRateInput): CooldownDecision 
 
   let waitMsFromReset = NaN;
   if (isRateLimitExhausted) {
-    // Calculate waitMsFromReset only when exhaustion is confirmed and resetEpochSec is valid
-    waitMsFromReset = Math.max(1000, resetEpochSec * 1000 - now + 500);
+    // Calculate waitMsFromReset: ensure it's not negative, and clamp minimum wait to 0 if calculation yields less than 1000ms but positive.
+    const calculatedWait = resetEpochSec * 1000 - now + 500;
+    waitMsFromReset = Math.max(0, calculatedWait);
   }
   const canWaitFromReset = !Number.isNaN(waitMsFromReset) && waitMsFromReset <= MAX_AUTO_WAIT_MS;
 
@@ -70,7 +71,8 @@ export function computeGitHubCooldown(input: GitHubRateInput): CooldownDecision 
       };
     }
 
-    if (isRateLimitExhausted && remaining === 0) {
+    // Check exhaustion based on reset time AND remaining quota being zero or not present/NaN (if reset is present)
+    if (isRateLimitExhausted && (remaining === 0 || Number.isNaN(remaining))) {
       if (canWaitFromReset) {
         return {
           waitMs: waitMsFromReset,
