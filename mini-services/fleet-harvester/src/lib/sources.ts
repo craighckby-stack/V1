@@ -71,6 +71,7 @@ export function parseSources(input: string | null | undefined): ParsedSource[] {
     .map((s) => s.trim())
     .filter(Boolean);
 
+  // Use a single set to track normalized keys for deduplication across both types
   const seen = new Set<string>();
   const results: ParsedSource[] = [];
 
