@@ -135,12 +135,24 @@ export function GeminiPanel({ open, onClose }: Props) {
     setNowTick(Date.now());
     
     const setupIntervals = () => {
-        poll();
-        const pollIv = setInterval(poll, 5000);
-        const tickIv = setInterval(() => setNowTick(Date.now()), 1000);
+        let pollIv: NodeJS.Timeout | null = null;
+        let tickIv: NodeJS.Timeout | null = null;
+        
+        const safePoll = async () => {
+            try {
+                await poll();
+            } catch (error) {
+                console.error('Poll failed:', error);
+            }
+        };
+        
+        safePoll();
+        pollIv = setInterval(safePoll, 5000);
+        tickIv = setInterval(() => setNowTick(Date.now()), 1000);
+        
         return () => {
-          clearInterval(pollIv);
-          clearInterval(tickIv);
+          if (pollIv) clearInterval(pollIv);
+          if (tickIv) clearInterval(tickIv);
         };
     };
 

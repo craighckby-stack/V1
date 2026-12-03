@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/llm/nvidia-direct.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The architectural improvements (input validation, contextual error handling) are valuable for robustness and latency reduction. However, the Security Reviewer's finding regarding the handling of `cfg.apiKey` is critical. Since security (especially secret handling) takes precedence over design improvements, the change cannot be approved as is. The refactor must be rewritten to ensure the API key is never handled or validated within this function without strict, external secret management guarantees, even if the key itself isn't hardcoded in the provided snippet.",
@@ -12,8 +12,8 @@
   "parentHash": "4c132298a5425c820f2ac39168eae566b4d053cfa413ab6fffa2c21285ad0f3b",
   "hash": "e3d527d6dc08348be13370e90854e133b355a659e468ffe5fa940342d731a122",
   "lastAttemptAt": "2026-12-03T00:05:50.772Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T00:30:18.253Z",
   "createdAt": "2026-11-26T06:45:07.473Z",
-  "updatedAt": "2026-12-03T00:05:50.772Z",
+  "updatedAt": "2026-12-03T00:30:18.253Z",
   "schema": 2
 }
