@@ -21,6 +21,16 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
+ * Safely retrieves the project root path, returning null if not available or invalid.
+ */
+function getProjectRootSafely(): string | null {
+  if (typeof PROJECT_ROOT !== 'string' || !PROJECT_ROOT) {
+    return null;
+  }
+  return PROJECT_ROOT;
+}
+
+/**
  * GET /api/boot/scan — the extra vitals for the boot splash's POST lines.
  *
  * Called by boot-splash.tsx on every COLD boot, in parallel with the
@@ -56,10 +66,11 @@ export const runtime = "nodejs";
 
 /** Count *.json scar files under postmortems/ (recursive DFS, async). */
 async function diskScarCount(): Promise<number> {
-  if (typeof PROJECT_ROOT !== 'string' || !PROJECT_ROOT) {
+  const root = join(getProjectRootSafely() || "", "postmortems");
+
+  if (!getProjectRootSafely()) {
     return 0; // Honesty rule: return 0 if path is invalid, do not throw.
   }
-  const root = join(PROJECT_ROOT, "postmortems");
 
   // Iterative DFS using a stack to prevent stack overflow on deep directories
   const stack: string[] = [root];
