@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/defense-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/components/pipeline/defense-panel.tsx(341,9): error TS18047: 'data' is possibly 'null'.; src/components/pipeline/defense-panel.tsx(344,30): error TS18047: 'data' is possibly 'null'.",
@@ -12,8 +12,8 @@
   "parentHash": "0f12d5555203a36551ffae2db85eb121ce5d3dccd150cda96971d73a08a6e8e9",
   "hash": "ecd261edcff2413d7532987d45cf12d38b69930897118bdfc1a7910776db0deb",
   "lastAttemptAt": "2026-12-02T23:55:13.997Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T00:19:29.381Z",
   "createdAt": "2026-11-26T06:45:07.476Z",
-  "updatedAt": "2026-12-02T23:55:13.997Z",
+  "updatedAt": "2026-12-03T00:19:29.381Z",
   "schema": 2
 }

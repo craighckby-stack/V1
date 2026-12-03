@@ -32,7 +32,7 @@ export function MemoryBank() {
       // Cleanup on unmount
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
-        abortControllerRef.current = null;
+        // Note: We don't set to null here immediately as the fetch might still be processing cleanup in finally block
       }
       setIsMounted(false);
     };
@@ -69,6 +69,7 @@ export function MemoryBank() {
         // Attempt to parse JSON, handling potential parsing errors explicitly
         const data = await res.json();
         
+        // Input Validation Guard Clause
         if (!data || !Array.isArray(data.entries)) {
           throw new Error("Invalid API response structure: expected 'entries' array in response body. Received: " + JSON.stringify(data));
         }
