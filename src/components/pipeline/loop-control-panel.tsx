@@ -230,7 +230,7 @@ export function LoopControlPanel() {
     running: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
     paused: "bg-amber-500/15 text-amber-300 border-amber-500/40",
     error: "bg-rose-500/15 text-rose-300 border-rose-500/40",
-  };
+};
 
   return (
     <Card className="bg-slate-950/60 border-slate-800/60 backdrop-blur">
