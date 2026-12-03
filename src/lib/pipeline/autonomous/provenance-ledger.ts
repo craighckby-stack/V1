@@ -56,6 +56,7 @@ export interface ProvenanceEventInput {
   metadata?: Record<string, string | number | boolean | null>;
   supersedesEventId?: string | null;
   dedupeKey?: string | null;
+  occurredAt?: Date | null;
 }
 
 interface ProvenanceRow {
@@ -84,6 +85,7 @@ interface ProvenanceRow {
   metadataJson: string;
   supersedesEventId: string | null;
   dedupeKey: string | null;
+  occurredAt: Date | null;
   createdAt: Date;
 }
 
@@ -192,6 +194,7 @@ export async function recordProvenanceEvent(
         metadataJson,
         supersedesEventId: bounded(event.supersedesEventId, 180),
         dedupeKey: bounded(event.dedupeKey, 240),
+        occurredAt: event.occurredAt ?? null,
       },
     });
     return true;
@@ -226,10 +229,16 @@ export async function listProvenanceEvents(
   if (filters.taskId) where.taskId = filters.taskId.slice(0, 180);
   if (filters.activity) where.activity = filters.activity.slice(0, 100);
   if (filters.commitSha) where.commitSha = filters.commitSha.slice(0, 80);
-  if (filters.from || filters.to) where.createdAt = {
-    ...(filters.from ? { gte: filters.from } : {}),
-    ...(filters.to ? { lte: filters.to } : {}),
-  };
+  if (filters.from || filters.to) {
+    const range = {
+      ...(filters.from ? { gte: filters.from } : {}),
+      ...(filters.to ? { lte: filters.to } : {}),
+    };
+    where.OR = [
+      { occurredAt: range },
+      { occurredAt: null, createdAt: range },
+    ];
+  }
 
   try {
     const events = await d.findMany({
