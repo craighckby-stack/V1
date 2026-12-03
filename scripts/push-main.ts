@@ -27,6 +27,7 @@ function getGitCommandOutput(err: unknown): { stdout: string; stderr: string } {
       stderr: errorObj.stderr || "",
     };
   }
+  // Fallback for primitives or unexpected types
   return { stdout: "", stderr: String(err) };
 }
 
@@ -115,16 +116,10 @@ async function main() {
     const { stdout, stderr } = getGitCommandOutput(err);
     const combinedErrorOutput = `${stdout}\n${stderr}`;
     
-    console.error(`[push-main] PUSH FAILED: git push origin main failed. Check git output for details.`);
+    console.error(`[push-main] PUSH FAILED: git push origin main failed. Review output below for specific Git errors.`);
     console.error("--- Error Details (First 500 chars) ---");
     console.error(combinedErrorOutput.slice(0, 500));
     
-    if (!stdout && !stderr) {
-        console.error("[push-main] WARNING: Git command failed, but no stdout/stderr was captured. Check environment/permissions.");
-    } else {
-        console.error("[push-main] Successfully captured git output (stdout/stderr).");
-    }
-
     if (err instanceof Error) {
         console.error("--- Full Error Stack ---");
         console.error(err.stack);
