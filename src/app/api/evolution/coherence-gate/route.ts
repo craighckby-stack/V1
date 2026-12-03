@@ -78,7 +78,17 @@ export async function POST(req: Request) {
   const origLen = typedBody.originalCode.length;
   const propLen = typedBody.proposedCode.length;
   
-  const structuralDriftRatio = Math.abs(propLen - origLen) / origLen;
+  let structuralDriftRatio: number;
+
+  if (origLen === 0) {
+    // If original code is empty, drift is 0 if proposed is also empty, 
+    // otherwise, it's considered maximal drift (or handle as an edge case failure).
+    // Given validation ensures non-empty strings, this path should theoretically not be hit, 
+    // but defensive coding requires handling division by zero.
+    structuralDriftRatio = propLen === 0 ? 0 : Infinity;
+  } else {
+    structuralDriftRatio = Math.abs(propLen - origLen) / origLen;
+  }
       
   const passed = structuralDriftRatio < 0.7;
   
