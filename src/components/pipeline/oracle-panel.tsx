@@ -69,7 +69,7 @@ interface OracleStatus {
     fulfilled: number;
     failed: number;
     retired: number;
-    total: number;
+    total: number; // Total is derived from the sum of component counts
   };
   calibration: Array<{
     threshold: number;
