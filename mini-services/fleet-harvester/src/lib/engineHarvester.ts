@@ -290,7 +290,10 @@ export function linkCommitsToEngine(
 
   const fileName = (filePath.split('/').pop() || filePath).toLowerCase();
   const stem = fileName.replace(/\.[a-z0-9]+$/i, '');
-  const terms = new Set<string>([filePath.toLowerCase(), fileName]);
+  
+  const terms = new Set<string>();
+  terms.add(filePath.toLowerCase());
+  terms.add(fileName);
   if (stem.length >= 4) terms.add(stem);
 
   // Process classNames and functionNames efficiently
