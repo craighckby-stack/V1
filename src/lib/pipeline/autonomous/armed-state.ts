@@ -1,10 +1,10 @@
 import { readFileSync, mkdirSync } from "fs";
 import { atomicWriteFileSync } from "../core/atomic-file";
-import { join, dirname } from "path";
+import { join } from "path";
 import { PROJECT_ROOT } from "../core/paths";
 
 const ARMED_STATE_FILE = join(PROJECT_ROOT, ".git/info/loop-armed-state.json");
-const ARMED_STATE_DIR = dirname(ARMED_STATE_FILE);
+const ARMED_STATE_DIR = join(PROJECT_ROOT, ".git/info");
 const VALID_BY_VALUES = ["operator-start", "operator-stop", "config-patch"];
 const ISO8601_REGEX = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
@@ -23,11 +23,7 @@ export interface ArmedState {
  *  (same as the dev server) and rewrites process.argv[1] to the
  *  *.test.* entry file — the only reliable marker for that mode. */
 function isTestOrigin(): boolean {
-  if (
-    process.env.BUN_TEST === "1" ||
-    process.env.VITEST === "1" ||
-    process.env.NODE_ENV === "test"
-  ) {
+  if (process.env.NODE_ENV === "test") {
     return true;
   }
   const entry = process.argv[1] ?? "";

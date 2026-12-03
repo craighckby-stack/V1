@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/emg/sanitize/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/app/api/emg/sanitize/route.test.ts — \nsrc/app/api/emg/sanitize/route.test.ts:\n(pass) route constants > dynamic is 'force-dynamic' [0.08ms]\n(pass) route constants > runtime is 'nodejs' [0.01ms]\n(pass) POST /api/emg/sanitize > returns 400 ",
@@ -12,8 +12,8 @@
   "parentHash": "f07db58368fd5190f9c3aae2119852eb2470128b71889408c7d7e801ddcc0b05",
   "hash": "09fc64d44f14166a9c14ce2b58037d4a792562052a25cc356d76853452b0fe8e",
   "lastAttemptAt": "2026-12-02T23:50:40.077Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T12:05:55.054Z",
   "createdAt": "2026-11-23T03:29:46.357Z",
-  "updatedAt": "2026-12-02T23:50:40.077Z",
+  "updatedAt": "2026-12-03T12:05:55.054Z",
   "schema": 2
 }
