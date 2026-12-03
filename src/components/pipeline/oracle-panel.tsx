@@ -59,6 +59,7 @@ interface Prophecy {
   historySnapshot: string | null;
   domain: string | null;
   createdAt: string;
+  isFulfilled: boolean;
 }
 
 interface OracleStatus {
