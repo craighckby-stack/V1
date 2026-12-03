@@ -454,22 +454,13 @@ export function planSectionMutation(
     (section.kind === "class" && entry.text.endsWith(`${section.name} (${section.bytes}b)`));
 
   const targetEntry = outlineEntries.find(isTarget);
-  const nonTargetEntries = outlineEntries.filter(entry => !isTarget(entry));
 
   const shown: string[] = [];
   if (targetEntry) {
     shown.push(`L${targetEntry.line} ${targetEntry.text}  ← TARGET (mutate ONLY this)`);
-  } else {
-    // Fallback: if target not found by predicate, try exact name match
-    const fallbackTarget = outlineEntries.find(entry => 
-      entry.text.includes(section.name) || 
-      (section.kind === "class" && entry.text.includes(`${section.name} `))
-    );
-    if (fallbackTarget) {
-      shown.push(`L${fallbackTarget.line} ${fallbackTarget.text}  ← TARGET (mutate ONLY this)`);
-    }
   }
 
+  const nonTargetEntries = outlineEntries.filter(entry => !isTarget(entry));
   const entriesToShow = nonTargetEntries.slice(0, MAX_OUTLINE_ENTRIES);
   shown.push(...entriesToShow.map(entry => `L${entry.line} ${entry.text}`));
 
