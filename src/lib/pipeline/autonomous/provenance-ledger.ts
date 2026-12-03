@@ -55,6 +55,7 @@ export interface ProvenanceEventInput {
   summary: string;
   metadata?: Record<string, string | number | boolean | null>;
   supersedesEventId?: string | null;
+  dedupeKey?: string | null;
 }
 
 interface ProvenanceRow {
@@ -82,6 +83,7 @@ interface ProvenanceRow {
   summary: string;
   metadataJson: string;
   supersedesEventId: string | null;
+  dedupeKey: string | null;
   createdAt: Date;
 }
 
@@ -141,17 +143,22 @@ export async function recordProvenanceEvent(
   const role = bounded(event.role, 80);
   const activity = bounded(event.activity, 100);
   const summary = bounded(event.summary, 500);
-  if (!actorId || !actorDisplay || !role || !activity || !summary) return false;
+  const roles = new Set(["direction","architecture","design","prompting","reasoning","code_generation","review","testing","verification","research","integration","operation","maintenance"]);
+  if (!actorId || !actorDisplay || !role || !roles.has(role) || !activity || !/^[a-z][a-z0-9_]{1,99}$/.test(activity) || !summary) return false;
 
   let metadataJson = "{}";
   if (event.metadata && typeof event.metadata === "object") {
     try {
-      const encoded = JSON.stringify(event.metadata);
-      // Bound metadata so this ledger cannot become an accidental prompt dump.
+      const safe: Record<string, string | number | boolean | null> = {};
+      for (const [key, value] of Object.entries(event.metadata).slice(0, 40)) {
+        if (/token|secret|password|cookie|authorization|prompt|response|credential|session|api.?key/i.test(key)) continue;
+        if (typeof value === "string") safe[key.slice(0, 80)] = value.slice(0, 500);
+        else if (typeof value === "number" && Number.isFinite(value)) safe[key.slice(0, 80)] = value;
+        else if (typeof value === "boolean" || value === null) safe[key.slice(0, 80)] = value;
+      }
+      const encoded = JSON.stringify(safe);
       if (encoded.length <= 4000) metadataJson = encoded;
-    } catch {
-      metadataJson = "{}";
-    }
+    } catch { metadataJson = "{}"; }
   }
 
   try {
@@ -180,6 +187,7 @@ export async function recordProvenanceEvent(
         summary,
         metadataJson,
         supersedesEventId: bounded(event.supersedesEventId, 180),
+        dedupeKey: bounded(event.dedupeKey, 240),
       },
     });
     return true;
@@ -194,6 +202,11 @@ export interface ProvenanceListFilters {
   actorType?: ProvenanceActorType;
   provider?: string;
   artifactPath?: string;
+  taskId?: string;
+  activity?: string;
+  commitSha?: string;
+  from?: Date;
+  to?: Date;
 }
 
 export async function listProvenanceEvents(
@@ -206,6 +219,13 @@ export async function listProvenanceEvents(
   if (filters.actorType) where.actorType = filters.actorType;
   if (filters.provider) where.provider = filters.provider.slice(0, 120);
   if (filters.artifactPath) where.artifactPath = filters.artifactPath.slice(0, 500);
+  if (filters.taskId) where.taskId = filters.taskId.slice(0, 180);
+  if (filters.activity) where.activity = filters.activity.slice(0, 100);
+  if (filters.commitSha) where.commitSha = filters.commitSha.slice(0, 80);
+  if (filters.from || filters.to) where.createdAt = {
+    ...(filters.from ? { gte: filters.from } : {}),
+    ...(filters.to ? { lte: filters.to } : {}),
+  };
 
   try {
     const events = await d.findMany({
