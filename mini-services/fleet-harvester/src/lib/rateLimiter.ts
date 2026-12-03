@@ -19,7 +19,7 @@ const MAX_AUTO_WAIT_MS = 120_000;
 /**
  * Computes pacing and rate-limit recovery cooldowns for GitHub REST API requests.
  */
-export function computeGitHubCooldown(input: GitHubRateInput): CooldownDecision {
+export function computeGitHubCooldown(input: GitHubRateInput | undefined): CooldownDecision {
   if (!input) {
     // Changed from throwing to returning a safe default/error state consistent with CooldownDecision
     return {
