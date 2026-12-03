@@ -25,6 +25,9 @@ export async function GET() {
     const entriesResult = await emgRagInstance.getAll();
     
     // Ensure we return an array, defaulting to empty array if null or undefined or not an array
+    if (entriesResult === null || entriesResult === undefined) {
+        return NextResponse.json({ entries: [] });
+    }
     const entries = Array.isArray(entriesResult) ? entriesResult : [];
     return NextResponse.json({ entries: entries });
   } catch (err: unknown) {
