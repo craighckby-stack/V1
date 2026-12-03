@@ -53,6 +53,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "fs";
 import { execSync } from "child_process";
 import { join, relative, extname } from "path";
 import { llmComplete } from "../llm/agent-llm";
+import { hashProvenanceText, recordProvenanceEvent } from "./provenance-ledger";
 import { getIdeaTemperature } from "./temperature";
 import { isOffline } from "./net-status";
 import {
@@ -458,6 +459,9 @@ OUTPUT (JSON only, no prose outside the JSON):
     const result = await llmComplete({
       systemPrompt: studySystem,
       userPrompt: studyUser,
+      taskId: studyId,
+      artifactPath: "external-research",
+      purpose: "external-research-study",
       temperature: temp,
       maxTokens: STUDY_MAX_TOKENS,
       guidedJson: STUDY_GUIDED_JSON,
@@ -497,6 +501,51 @@ OUTPUT (JSON only, no prose outside the JSON):
     if (stored === 0) {
       return { skipped: true, reason: `all lessons for ${system.id} failed ledger validation` };
     }
+
+    const evidence = lessons.map((lesson) => ({
+      lesson: lesson.lesson,
+      evidence: lesson.evidence,
+      targetHints: lesson.targetHints,
+    }));
+    const evidenceHash = hashProvenanceText(JSON.stringify(evidence));
+    void recordProvenanceEvent({
+      actorType: "open_source",
+      actorId: system.id,
+      actorDisplay: system.label,
+      role: "research",
+      activity: "external_source_studied",
+      taskId: studyId,
+      repository: `${system.owner}/${system.repo}`,
+      branch: system.branch,
+      sourceUrl: system.url,
+      sourceTitle: system.label,
+      sourceVersion: system.branch,
+      sourceLicence: system.licence,
+      evidenceHash,
+      verificationStatus: "not_applicable",
+      summary: `LOOP studied ${filesRead} files from ${system.label} and retained ${stored} concept-level lessons; no source code was copied into the graft ledger.`,
+      dedupeKey: `${studyId}:source-studied`,
+      metadata: { filesRead, lessonsStored: stored, systemId: system.id },
+    }).catch(() => undefined);
+    void recordProvenanceEvent({
+      actorType: "loop",
+      actorId: "loop-research",
+      actorDisplay: "LOOP",
+      role: "research",
+      activity: "architectural_lessons_synthesized",
+      taskId: studyId,
+      repository: "craighckby-stack/V1",
+      artifactPath: "ExternalGraft",
+      sourceUrl: system.url,
+      sourceTitle: system.label,
+      sourceLicence: system.licence,
+      inputHash: hashProvenanceText(studyUser),
+      outputHash: evidenceHash,
+      verificationStatus: "tested",
+      summary: `LOOP synthesized ${stored} source-attributed architectural lesson(s) from ${system.label}; lessons remain candidates until the normal mutation gates accept a derived change.`,
+      dedupeKey: `${studyId}:loop-synthesis`,
+      metadata: { filesRead, lessonsStored: stored, systemId: system.id },
+    }).catch(() => undefined);
 
     return { skipped: false, studyId, systemId: system.id, label: system.label, lessonCount: stored, filesRead };
   } catch (err) {
