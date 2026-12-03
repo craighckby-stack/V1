@@ -190,8 +190,8 @@ export function AutoPipelineRunner({
   async function runAuto() {
     if (!form.repo?.trim()) {
       toast({
-        title: "No repository",
-        description: "Enter the target repository (owner/repo).",
+        title: "Missing Repository Input",
+        description: "Please enter the target repository in the 'owner/repo' format.",
         variant: "destructive",
       });
       return;
