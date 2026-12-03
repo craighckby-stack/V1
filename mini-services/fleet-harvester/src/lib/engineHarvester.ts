@@ -248,7 +248,7 @@ export function scanEngineAst(fullCode: string, filePath: string): {
     classes.push(...extractMatches(fullCode, languagePatterns.Go.typeRx));
     functions.push(...extractMatches(fullCode, languagePatterns.Go.fnRx));
     
-    const impBlockMatches = fullCode.matchAll(/import\s*(?:\([\s\S]*?\)|"[^"]+")/g);
+    const impBlockMatches = Array.from(fullCode.matchAll(/import\s*(?:\([\s\S]*?\)|"[^"]+")/g));
     for (const blk of impBlockMatches) {
       imports.push(...extractMatches(blk[0], languagePatterns.Go.impRx));
     }
