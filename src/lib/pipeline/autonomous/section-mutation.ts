@@ -302,28 +302,39 @@ export function extractSections(
     exported: boolean,
     owner: string | null
   ): void => {
-    if (!node) return;
+    // Assuming 'sf' is available in scope as per original usage context
+    if (!node || typeof sf === 'undefined') return; 
+    
     const start = node.getStart(sf);
     const bytes = node.end - start;
     if (eligible(bytes)) {
       pushSection(node, name, kindLabel, owner, exported);
       return;
     }
-    const body =
-      (ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node) ||
-        ts.isConstructorDeclaration(node) || ts.isGetAccessorDeclaration(node) ||
-        ts.isSetAccessorDeclaration(node) || ts.isArrowFunction(node) ||
-        ts.isFunctionExpression(node))
-        ? node.body
-        : undefined;
+    
+    const isFunctionLike = 
+      ts.isFunctionDeclaration(node) || 
+      ts.isMethodDeclaration(node) ||
+      ts.isConstructorDeclaration(node) || 
+      ts.isGetAccessorDeclaration(node) ||
+      ts.isSetAccessorDeclaration(node) || 
+      ts.isArrowFunction(node) ||
+      ts.isFunctionExpression(node);
+
+    const body = isFunctionLike ? node.body : undefined;
+    
     if (!body || !ts.isBlock(body)) return;
+    
     const dottedOwner = owner ? `${owner}.${name}` : name;
+    
     for (const inner of body.statements) {
       const label = bodyStatementLabel(inner);
       if (!label) continue;
+      
       const innerStart = inner.getStart(sf);
       const innerBytes = inner.end - innerStart;
       const innerName = `${dottedOwner}.${label.name}`;
+      
       if (innerBytes >= SECTION_MIN_BYTES) {
         pushOutline(
           lineOf(innerStart),
