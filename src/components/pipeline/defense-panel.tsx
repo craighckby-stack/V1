@@ -168,17 +168,17 @@ export function DefensePanel({ open, onClose }: Props) {
         ]);
         if (!mounted) return;
 
-        if (dRes.ok) {
+        if (dRes && dRes.ok) {
             const duressBody = await dRes.json();
             setDuress(duressBody as DuressStatus);
-        } else {
+        } else if (dRes) {
             console.error(`Duress status fetch failed with status: ${dRes.status}`);
         }
 
-        if (rRes.ok) {
+        if (rRes && rRes.ok) {
             const rtBody = await rRes.json();
             setRtStatus(rtBody as RedTeamStatus);
-        } else {
+        } else if (rRes) {
             console.error(`Red team status fetch failed with status: ${rRes.status}`);
         }
       } catch (e) {
