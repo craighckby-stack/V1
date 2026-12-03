@@ -74,17 +74,11 @@ interface Plan {
   loopMetadataFiles: string[];
   loopBranchTypecheck: "unknown" | "pass" | "fail";
   conflictsIfMerged: string[];
-  /** Direction guard (2026-11-17): true when the branch tip is an
-   *  ancestor of main — already fully merged, nothing to catch up, and
-   *  executing would REGRESS main's newer files (disabled). Optional for
-   *  backward compat with older plan payloads. */
+  /** True if the branch tip is an ancestor of main (fully merged). Execution would regress main. Optional for backward compatibility. */
   alreadyMerged?: boolean;
-  /** when alreadyMerged is true: src files that differ only because MAIN is
-   *  newer (shown for transparency, never staged). */
+  /** Files differing only because MAIN is newer (shown for transparency, never staged). */
   mainNewerFiles?: PlanFile[];
-  /** when the branch genuinely forked: "modified" files BOTH sides
-   *  changed since the fork point — skipped by execute (need manual
-   *  review, not automatic theirs). */
+  /** Files modified on BOTH sides since the fork point (requires manual review, skipped by execute). */
   divergedFiles?: string[];
 }
 
