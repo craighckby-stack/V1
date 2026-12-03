@@ -36,6 +36,7 @@ export function computeGitHubCooldown(input: GitHubRateInput | undefined): Coold
   const resetEpochSec = isResetHeaderValid ? Number(resetHeaderValue) : NaN;
   const retryAfterSec = retryAfterHeaderValue && retryAfterHeaderValue !== '' ? Number(retryAfterHeaderValue) : NaN;
 
+  // Only consider rate limit exhausted if resetEpochSec is a positive, valid number
   const isRateLimitExhausted =
     isResetHeaderValid && !Number.isNaN(resetEpochSec) && resetEpochSec > 0;
 
