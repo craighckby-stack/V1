@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/target/target-runner.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/lib/pipeline/target/target-runner.ts:234:9 'foundProbe' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "0848619af1e397d7ce63dbf14ef12410a3945dcadcf46d73befec7180cf27c12",
   "hash": "13785979c982c6a9a26ee0c80838eb30ab42fa7d8c299965671a049e4807649f",
   "lastAttemptAt": "2026-12-03T08:56:54.582Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T11:38:38.564Z",
   "createdAt": "2026-11-26T06:45:07.452Z",
-  "updatedAt": "2026-12-03T08:56:54.582Z",
+  "updatedAt": "2026-12-03T11:38:38.564Z",
   "schema": 2
 }

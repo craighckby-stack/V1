@@ -51,6 +51,6 @@ main().catch(e => {
     stack = String(e);
   }
   
-  console.error(`Error executing main pipeline function: ${errorMessage}. Check database connection or query logic. Stack: ${stack}`);
+  console.error(`Error executing main pipeline function (Database/Query Logic Failure): ${errorMessage}. Check database connection or query logic. Stack: ${stack}`);
   process.exit(1);
 });
