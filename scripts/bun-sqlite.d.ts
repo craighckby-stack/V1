@@ -8,9 +8,20 @@
  * provides the real implementation at runtime.
  */
 declare module "bun:sqlite" {
+  export interface DatabaseOptions {
+    readonly?: boolean;
+  }
+
+  export interface Statement {
+    all(): unknown[];
+    get(): unknown;
+    run(): void;
+  }
+
   export class Database {
-    constructor(path: string, options?: { readonly?: boolean });
+    constructor(path: string, options?: DatabaseOptions);
     query(sql: string): { get(): unknown; all(): unknown[] };
+    prepare(sql: string): Statement;
     exec(sql: string): void;
     close(): void;
     isClosed(): boolean;
