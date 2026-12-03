@@ -16,7 +16,8 @@
     "db:push:force": "prisma db push --accept-data-loss",
     "test": "bun test",
     "provenance:seed": "bun run scripts/seed-provenance.ts",
-    "provenance:export": "bun run scripts/export-provenance-credits.ts"
+    "provenance:export": "bun run scripts/export-provenance-credits.ts",
+    "provenance:backfill-git": "bun run scripts/backfill-git-provenance.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.1.1",
