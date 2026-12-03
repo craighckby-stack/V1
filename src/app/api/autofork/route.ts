@@ -5,6 +5,15 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
+ * Checks if the input is a non-empty string after trimming whitespace.
+ * @param input The value to check.
+ * @returns True if the input is a non-empty string, false otherwise.
+ */
+const isRepoString = (input: unknown): boolean => {
+  return typeof input === "string" && input.trim().length > 0;
+};
+
+/**
  * GET /api/autofork — the auto-fork ingester status.
  *   { configured, seedsCount, enabledSeeds, seeds: [{repo, enabled, reason}],
  *     ingestedFiles, candidateLessons, bySystem: [{system, lessons}] }
@@ -32,8 +41,8 @@ export async function POST(req: Request) {
   
   try {
     const body = await req.json();
-    if (typeof body === 'object' && body !== null && typeof body.repo === "string" && body.repo.trim()) {
-      repoOverride = body.repo.trim();
+    if (isRepoString(body?.repo)) {
+      repoOverride = (body.repo as string).trim();
     } else {
       // Input validation failed: missing or invalid 'repo' field.
       return NextResponse.json(
