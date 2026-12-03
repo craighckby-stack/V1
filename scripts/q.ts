@@ -1,4 +1,18 @@
 import { db } from "@/lib/db";
+
+/**
+ * Helper function to log a task summary consistently.
+ * @param t The task object containing necessary fields.
+ * @param prefix The output prefix for this specific log section.
+ */
+function getTaskSummary(t: { kind: string, filePath: string, line: number, deferred: number, priority?: number }, prefix: string) {
+  if (t.priority !== undefined) {
+    console.log(`${prefix} P${t.priority} [${t.kind}] ${t.filePath}:${t.line} deferred=${t.deferred}`);
+  } else {
+    console.log(`${prefix} [${t.kind}] ${t.filePath}:${t.line} deferred=${t.deferred}`);
+  }
+}
+
 async function main() {
   // Fetch all necessary aggregates and task lists concurrently to reduce latency
   const [
@@ -33,13 +47,13 @@ async function main() {
   for (const g of byPriority) console.log(`  P${g.priority}: ${g._count}`);
 
   console.log("=== Pending tasks with deferred > 0 ===");
-  for (const t of deferredOnes) console.log(`  P${t.priority} [${t.kind}] ${t.filePath}:${t.line} deferred=${t.deferred}`);
+  for (const t of deferredOnes) getTaskSummary(t, "  ");
 
   console.log("=== Priority 2 pending (ordered by deferred asc) ===");
-  for (const t of p2) console.log(`  [${t.kind}] ${t.filePath}:${t.line} deferred=${t.deferred}`);
+  for (const t of p2) getTaskSummary(t, "  ");
 }
 main().catch(e => {
-  const errorContext = e instanceof Error ? e.message : `Non-Error object encountered: ${String(e)}`;
+  const errorContext = e && e instanceof Error ? e.message : `Non-Error object encountered: ${String(e)}`;
   
   console.error(`Error executing main pipeline function (Database/Query Logic Failure): ${errorContext}. Check database connection or query logic.`);
   
