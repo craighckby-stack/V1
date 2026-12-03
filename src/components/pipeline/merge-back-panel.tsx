@@ -138,16 +138,20 @@ export function MergeBackPanel({ open, onClose }: Props) {
 
             const j = await r.json() as { ok: boolean; candidates: Candidate[]; error?: string };
 
-            if (j.ok) {
-                setCandidates(j.candidates ?? []);
+            if (j.ok && j.candidates) {
+                setCandidates(j.candidates);
                 // Auto-select the highest-numbered (newest) branch.
-                if ((j.candidates ?? []).length > 0) {
-                    const selectedCandidate = j.candidates.reduce((prev, current) => (current.number > prev.number ? current : prev), j.candidates[0]);
+                const candidatesArray = j.candidates;
+                if (candidatesArray.length > 0) {
+                    const selectedCandidate = candidatesArray.reduce((prev, current) => (current.number > prev.number ? current : prev), candidatesArray[0]);
                     setSelected(selectedCandidate.name);
                 }
-            } else {
+            } else if (!j.ok) {
                 // Handle explicit application-level failure reported in JSON body
                 setError(j.error || "Could not load merge-back candidates due to application logic error.");
+            } else {
+                // Handle case where j.ok is true but candidates array is missing/empty unexpectedly
+                setError("API returned success but no candidates were provided.");
             }
         } catch (e) {
             if (e instanceof Error && e.name === 'AbortError') {
