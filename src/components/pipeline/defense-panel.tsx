@@ -168,18 +168,18 @@ export function DefensePanel({ open, onClose }: Props) {
         ]);
         if (!mounted) return;
 
-        if (dRes && dRes.ok) {
+        if (dRes.ok) {
             const duressBody = await dRes.json();
             setDuress(duressBody as DuressStatus);
-        } else if (dRes) {
-            console.error(`Duress status fetch failed with status: ${dRes.status}`);
+        } else {
+            console.error(`Duress status fetch failed. Status: ${dRes.status}, URL: /api/duress/status`);
         }
 
-        if (rRes && rRes.ok) {
+        if (rRes.ok) {
             const rtBody = await rRes.json();
             setRtStatus(rtBody as RedTeamStatus);
-        } else if (rRes) {
-            console.error(`Red team status fetch failed with status: ${rRes.status}`);
+        } else {
+            console.error(`Red team status fetch failed. Status: ${rRes.status}, URL: /api/red-team/status`);
         }
       } catch (e) {
         // Catch network/fetch errors that prevent Promise.all from completing successfully (e.g., DNS failure)
