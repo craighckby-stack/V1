@@ -541,10 +541,10 @@ OUTPUT (JSON only, no prose outside the JSON):
       sourceLicence: system.licence,
       inputHash: hashProvenanceText(studyUser),
       outputHash: evidenceHash,
-      verificationStatus: "tested",
+      verificationStatus: "not_applicable",
       summary: `LOOP synthesized ${stored} source-attributed architectural lesson(s) from ${system.label}; lessons remain candidates until the normal mutation gates accept a derived change.`,
       dedupeKey: `${studyId}:loop-synthesis`,
-      metadata: { filesRead, lessonsStored: stored, systemId: system.id },
+      metadata: { filesRead, lessonsStored: stored, systemId: system.id, evidencePaths: lessons.flatMap((l) => l.evidence.map((e) => e.path)).join(",").slice(0, 500) },
     }).catch(() => undefined);
 
     return { skipped: false, studyId, systemId: system.id, label: system.label, lessonCount: stored, filesRead };
