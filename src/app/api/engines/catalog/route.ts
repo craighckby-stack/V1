@@ -30,6 +30,14 @@ function validateSource(source: unknown, index: number): ValidationResult {
     };
   }
 
+  // Safely check if source conforms to SiphonSource structure before accessing properties
+  if (typeof source !== 'object' || source === null) {
+    return { 
+      index, 
+      invalid: { index, reason: "Source element is not an object." } 
+    };
+  }
+
   const patterns = (source as SiphonSource).patterns;
 
   if (!patterns || !Array.isArray(patterns)) {
@@ -67,6 +75,23 @@ function validateSource(source: unknown, index: number): ValidationResult {
   };
 }
 
+function getValidCatalogEntries(sources: unknown[]): { validSources: CatalogEntry[], invalidSources: InvalidSource[] } {
+  const results = sources.map((source, i) => validateSource(source, i));
+
+  const validSources: CatalogEntry[] = [];
+  const invalidSources: InvalidSource[] = [];
+
+  results.forEach(result => {
+    if (result.entry) {
+      validSources.push(result.entry);
+    } else if (result.invalid) {
+      invalidSources.push(result.invalid);
+    }
+  });
+  
+  return { validSources, invalidSources };
+}
+
 /**
  * GET /api/engines/catalog
  * Lists every siphon (architectural template) source available to the pipeline.
@@ -90,18 +115,7 @@ export async function GET() {
     return NextResponse.json({ sources: [] });
   }
 
-  const results = SIPHON_SOURCES.map((source, i) => validateSource(source, i));
-
-  const validSources: CatalogEntry[] = [];
-  const invalidSources: InvalidSource[] = [];
-
-  results.forEach(result => {
-    if (result.entry) {
-      validSources.push(result.entry);
-    } else if (result.invalid) {
-      invalidSources.push(result.invalid);
-    }
-  });
+  const { validSources, invalidSources } = getValidCatalogEntries(SIPHON_SOURCES);
 
   if (invalidSources.length > 0) {
     return NextResponse.json(
