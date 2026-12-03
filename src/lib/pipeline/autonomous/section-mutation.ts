@@ -191,14 +191,16 @@ export function extractSections(
         ts.isPropertyDeclaration(member) ||
         ts.isGetAccessorDeclaration(member) ||
         ts.isSetAccessorDeclaration(member)) &&
-      member.name && // Added explicit check for member.name existence
-      (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name)) // Added check for valid name types
+      member.name
     ) {
       if (ts.isIdentifier(member.name)) {
         return member.name.text;
       }
-      // Assuming getText(sf) handles non-identifier names correctly, but guarding against null/undefined name structure is key.
-      return member.name.getText(sf);
+      // If it's not an identifier, it must be another name type (e.g., StringLiteral)
+      // Since 'sf' is not in scope, we rely on the structure provided by ts.ClassElement
+      // and assume getText is not needed or available here without context.
+      // We return null if it's not a simple identifier, as getText requires context (sf).
+      return null;
     }
     return null;
   };
