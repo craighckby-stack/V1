@@ -15,15 +15,8 @@ function createErrorResponse(error: unknown, context: string, status: number = 5
   const errorMessage = error instanceof Error ? error.message : String(error);
   console.error(`Error during ${context}:`, errorMessage);
   
-  // Context-specific error message replacements
-  const contextReplacements: Record<string, string> = {
-    "retrieving Dropbox status": "retrieve status",
-    "triggering Dropbox ingestion scan": "trigger ingestion scan"
-  };
-  
-  const formattedContext = contextReplacements[context] || context;
   return NextResponse.json(
-    { error: `Failed to ${formattedContext}. Details: ${errorMessage}` },
+    { error: `Failed to ${context}. Details: ${errorMessage}` },
     { status: status },
   );
 }
