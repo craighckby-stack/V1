@@ -21,7 +21,7 @@ function createErrorResponse(error: unknown, context: string, status: number = 5
     "triggering Dropbox ingestion scan": "trigger ingestion scan"
   };
   
-  const formattedContext = contextReplacements[context] || context.toLowerCase();
+  const formattedContext = contextReplacements[context] || context;
   return NextResponse.json(
     { error: `Failed to ${formattedContext}. Details: ${errorMessage}` },
     { status: status },
@@ -41,9 +41,9 @@ async function getDropboxStatusSafe() {
     return status;
   } catch (err) {
     // Ensure we throw a proper Error object with context, regardless of what 'err' is.
-    const errorMessage = err instanceof Error ? err.message : `Unknown error during Dropbox status retrieval: ${String(err)}`;
+    const errorString = err instanceof Error ? err.message : `Unknown error during Dropbox status retrieval: ${String(err)}`;
     // Throwing a specific error with context is better than relying on the caller to parse the generic error.
-    throw new Error(`Dropbox status retrieval failed: ${errorMessage}`);
+    throw new Error(`Dropbox status retrieval failed: ${errorString}`);
   }
 }
 
