@@ -272,35 +272,33 @@ export function NvidiaPanel({ open, onClose }: Props) {
     }
   };
 
-  const clear = async () => {
-    if (!window.confirm("Clear the stored NVIDIA key?\n\nThe loop falls back to Gemini → Z.AI until a new NVIDIA key is saved.")) return;
-    setLoading(true);
-    setMsg(null);
-    try {
-      // Read the result — a failed DELETE used to report success while the
-      // poll right after re-rendered STATUS as "configured". Fake-success
-      // is the exact anti-pattern cripple-check F11 purged elsewhere.
-      const res = await fetch("/api/self-enhance/llm-config", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "nvidia" }),
-      });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (!res.ok || data.ok === false) {
-        setMsg({
-          kind: "err",
-          text: `Clear failed — the key is still stored and active. ${data.error ?? `HTTP ${res.status}`}`,
-        });
-        return;
-      }
-      setMsg({ kind: "ok", text: "NVIDIA config cleared — provider chain is Gemini → Z.AI again." });
-      await poll();
-    } catch (e) {
-      setMsg({ kind: "err", text: `Clear request failed due to network or parsing error: ${(e as Error).message} — the key may still be stored.` });
-    } finally {
-      setLoading(false);
-    }
-  };
+  const clearNvidiaConfig = async () => {
+  const res = await fetch("/api/self-enhance/llm-config", {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kind: "nvidia" }),
+  });
+  const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+  if (!res.ok || data.ok === false) {
+    throw new Error(`Clear failed — the key is still stored and active. ${data.error ?? `HTTP ${res.status}`}`);
+  }
+  return data;
+};
+
+const clear = async () => {
+  if (!window.confirm("Clear the stored NVIDIA key?\n\nThe loop falls back to Gemini → Z.AI until a new NVIDIA key is saved.")) return;
+  setLoading(true);
+  setMsg(null);
+  try {
+    await clearNvidiaConfig();
+    setMsg({ kind: "ok", text: "NVIDIA config cleared — provider chain is Gemini → Z.AI again." });
+    await poll();
+  } catch (e) {
+    setMsg({ kind: "err", text: `Clear request failed due to network or parsing error: ${(e as Error).message} — the key may still be stored.` });
+  } finally {
+    setLoading(false);
+  }
+};
 
   const health = nvCfg?.health;
   const activeBreakers = Object.entries(health?.breakers ?? {});
