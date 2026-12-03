@@ -10,7 +10,10 @@ import { getStoredTarget } from "../src/lib/pipeline/autonomous/push-target";
 import { execSync } from "node:child_process";
 import { PROJECT_ROOT } from "../src/lib/pipeline/core/paths";
 
-function getGitCommandOutput(err: unknown): { stdout: string; stderr: string } {
+function getGitCommandOutput(err: unknown | null | undefined): { stdout: string; stderr: string } {
+  if (err === null || err === undefined) {
+    return { stdout: "", stderr: "" };
+  }
   if (err instanceof Error) {
     // If it's a standard Error, its message might contain output, but we prioritize object structure if present.
     const errorObj = err as { stderr?: string; stdout?: string };
