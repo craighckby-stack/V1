@@ -194,7 +194,7 @@ export function BranchesPanel({ open, onClose }: Props) {
                   setData(j);
                   setLastFetchAt(Date.now());
                 } catch (e) {
-                  const errorMessage = (e as Error).message || "An unknown error occurred during branch fetching.";
+                  const errorMessage = (e as Error).message;
                   setError(`Failed to load branches: ${errorMessage}`);
                 } finally {
                   setLoading(false);
