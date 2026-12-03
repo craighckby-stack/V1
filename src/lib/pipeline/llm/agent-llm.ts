@@ -345,6 +345,8 @@ export interface LlmCallResult {
    *  honest provenance for the task engine's records; undefined only
    *  if the provider omits the field). */
   modelUsed?: string;
+  /** Explicit serving provider; model names are not consistently provider-prefixed. */
+  providerUsed?: string;
   /** Present when a fallback provider served the call after a higher
    *  tier failed: records WHICH errorKind triggered the fallthrough —
    *  honest provenance for why a call landed on the fallback. Formats:
@@ -375,9 +377,9 @@ export function llmComplete(opts: LlmCallOptions): Promise<LlmCallResult> {
   void run.then((result) => {
     const modelUsed = result.modelUsed ?? "";
     const separator = modelUsed.indexOf(":");
-    const provider = separator > 0
+    const provider = result.providerUsed ?? (separator > 0
       ? modelUsed.slice(0, separator)
-      : result.ok ? (result.fallbackFrom ? "zai" : "unknown") : "provider-chain";
+      : result.ok ? (result.fallbackFrom ? "zai" : "unknown") : "provider-chain");
     const model = separator > 0
       ? modelUsed.slice(separator + 1)
       : modelUsed || null;
@@ -468,6 +470,7 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
       attempts: 1,
       latencyMs: Math.round(performance.now() - started),
       modelUsed: `nvidia:${nv.model}`,
+      providerUsed: "nvidia",
     };
   }
   // NVIDIA failed (or wasn't configured) — record why and fall through
@@ -499,6 +502,7 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
       attempts: 1,
       latencyMs: Math.round(performance.now() - started),
       modelUsed: `gemini:${gem.model}`,
+      providerUsed: "gemini",
     };
   }
   const fallbackNote = `gemini:${gem.errorKind ?? "error"}`;
@@ -533,6 +537,7 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
       attempts: 0,
       latencyMs: Math.round(performance.now() - started),
       fallbackFrom: gem.errorKind === "not-configured" ? nvFallbackNote : combinedFallback,
+      providerUsed: "provider-chain",
     };
   }
 
@@ -631,6 +636,7 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
         attempts: attempt,
         latencyMs: Math.round(performance.now() - started),
         modelUsed: (completion as { model?: string }).model,
+        providerUsed: "zai",
         // Z.AI served after NVIDIA + Gemini both failed (or were
         // unconfigured). Use combinedFallback to record the full
         // cascade. When NVIDIA wasn't configured and Gemini was, this
@@ -718,6 +724,7 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
     attempts: maxAttempts,
     latencyMs: Math.round(performance.now() - started),
     fallbackFrom: combinedFallback,
+    providerUsed: "provider-chain",
   };
 }
 
