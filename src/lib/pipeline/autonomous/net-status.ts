@@ -253,15 +253,6 @@ export async function ensureOnlineForPush(): Promise<boolean> {
   const up = await probeConnectivity();
   const { recovered } = recordProbeResult(up);
 
-  // If recovered is true, the state is ONLINE, so we return true.
-  if (recovered) {
-    return true;
-  }
-  // If not recovered, the state is still offline. We return true only if the probe succeeded (up=true)
-  // AND recordProbeResult did NOT set recovered=true (which implies a state inconsistency, but we prioritize
-  // the direct probe result if recovery wasn't signaled).
-  // However, per the logic: recordProbeResult handles state transition. If recovered=false, we are offline.
-  // We only return true if recovered=true. If up=true but recovered=false, it means state update failed or logic is flawed,
-  // but based on noteNetworkSuccess logic, up=true MUST lead to recovered=true if s.offline was true.
-  return up;
+  // We only allow push attempts if the state has been confirmed ONLINE via probe success.
+  return recovered;
 }
