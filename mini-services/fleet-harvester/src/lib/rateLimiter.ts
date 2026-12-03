@@ -21,11 +21,10 @@ const MAX_AUTO_WAIT_MS = 120_000;
  */
 export function computeGitHubCooldown(input: GitHubRateInput | undefined): CooldownDecision {
   if (!input) {
-    // Changed from throwing to returning a safe default/error state consistent with CooldownDecision
+    // Return a safe default state instead of an error state for missing input, as this is a usage error, not a rate limit state.
     return {
       waitMs: 0,
       shouldRetry: false,
-      fatalError: "GitHubRateInput must be provided to computeGitHubCooldown.",
     };
   }
   const now = input.nowMs ?? Date.now();
