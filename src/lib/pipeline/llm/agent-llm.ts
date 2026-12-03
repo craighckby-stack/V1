@@ -310,6 +310,10 @@ export interface LlmCallOptions {
    *  debate tribunal passes the verdict schema here for ~3/3 schema
    *  adherence vs prompt-only ~70%. */
   guidedJson?: Record<string, unknown>;
+  /** Provenance correlation supplied by the calling workflow. */
+  taskId?: string;
+  artifactPath?: string;
+  purpose?: string;
   /** Fired before each retry backoff. Lets callers surface the retry in
    *  real time instead of going silent for the full ~150s 429 backoff
    *  window (10s + 20s + 40s + 80s). The live view stays honest about
@@ -373,7 +377,7 @@ export function llmComplete(opts: LlmCallOptions): Promise<LlmCallResult> {
     const separator = modelUsed.indexOf(":");
     const provider = separator > 0
       ? modelUsed.slice(0, separator)
-      : result.fallbackFrom ? "zai" : result.ok ? "unknown" : "provider-chain";
+      : result.ok ? (result.fallbackFrom ? "zai" : "unknown") : "provider-chain";
     const model = separator > 0
       ? modelUsed.slice(separator + 1)
       : modelUsed || null;
@@ -381,8 +385,11 @@ export function llmComplete(opts: LlmCallOptions): Promise<LlmCallResult> {
       actorType: "external_ai",
       actorId: modelUsed || provider,
       actorDisplay: provider === "provider-chain" ? "External LLM provider chain" : provider,
-      role: "reasoning",
+      role: opts.purpose?.includes("research") ? "research" : "reasoning",
       activity: result.ok ? "llm_response_received" : "llm_call_failed",
+      taskId: opts.taskId ?? null,
+      artifactPath: opts.artifactPath ?? null,
+      dedupeKey: undefined,
       provider,
       model,
       inputHash: hashProvenanceText(`${opts.systemPrompt}\n\n${opts.userPrompt}`),
@@ -396,6 +403,7 @@ export function llmComplete(opts: LlmCallOptions): Promise<LlmCallResult> {
         latencyMs: result.latencyMs,
         fallbackFrom: result.fallbackFrom ?? null,
         rateLimited: result.rateLimited ?? false,
+        purpose: opts.purpose ?? null,
       },
     });
   }).catch(() => undefined);
