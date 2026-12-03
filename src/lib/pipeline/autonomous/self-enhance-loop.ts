@@ -2022,6 +2022,9 @@ ${systemTail}`;
       const llmResult = await llmComplete({
         systemPrompt: activeSystem,
         userPrompt: activeUser,
+        taskId: `cycle-${this.stats.cyclesCompleted + 1}:${relPath}:${sha16(originalCode)}`,
+        artifactPath: relPath,
+        purpose: `self-enhancement:${mode}`,
         // Stage-graded temperature (operator, 2026-11-30): this is the IDEA
         // stage — the one call site where the loop's curiosity lives. The
         // temperature is a MetaParam (IDEA_TEMPERATURE) the loop's own run-
