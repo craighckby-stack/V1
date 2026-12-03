@@ -24,7 +24,13 @@ on:
     paths:
       - "prisma/schema.prisma"
       - "src/lib/pipeline/autonomous/provenance-ledger.ts"
+      - "src/lib/pipeline/autonomous/provenance-ledger.test.ts"
       - "src/lib/pipeline/autonomous/mutation-corpus.ts"
+      - "src/lib/pipeline/autonomous/self-enhance-loop.ts"
+      - "src/lib/pipeline/autonomous/task-executor.ts"
+      - "src/lib/pipeline/autonomous/schema-gate.ts"
+      - "src/lib/pipeline/autonomous/schema-gate.test.ts"
+      - "src/lib/pipeline/autonomous/protected-files.ts"
       - "src/lib/pipeline/autonomous/external-siphon.ts"
       - "src/lib/pipeline/llm/agent-llm.ts"
       - "src/app/api/provenance-ledger/route.ts"
