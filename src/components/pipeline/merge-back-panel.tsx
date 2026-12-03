@@ -193,13 +193,18 @@ export function MergeBackPanel({ open, onClose }: Props) {
 
             const data = await response.json();
 
-            if (data && data.ok) {
-                setPlan(data.plan);
-            } else if (data && data.error) {
-                setError(data.error);
+            if (typeof data === 'object' && data !== null) {
+                if (data.ok) {
+                    setPlan(data.plan);
+                } else if (data.error) {
+                    setError(data.error);
+                } else {
+                    // Handle case where response is OK but body is malformed or missing expected structure
+                    setError("Failed to load merge plan: API response was successful but data structure was invalid.");
+                }
             } else {
-                // Handle case where response is OK but body is malformed or missing expected structure
-                setError("Failed to load merge plan: API response was successful but data structure was invalid.");
+                // Handle case where response is OK but body is not a valid object
+                setError("Failed to load merge plan: API response body was not a valid JSON object.");
             }
         } catch (e) {
             if (e instanceof Error && e.name === 'AbortError') {
