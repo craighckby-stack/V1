@@ -102,16 +102,20 @@ export async function listTargetTree(
 ): Promise<{ ok: true; tree: TargetTreeInfo } | { ok: false; error: string }> {
   // Input validation
   if (!repo || typeof repo !== 'string') {
-    return { ok: false, error: 'Invalid repository parameter' };
+    return { ok: false, error: 'Invalid repository parameter: repo must be a non-empty string' };
   }
   if (!ref || typeof ref !== 'string') {
-    return { ok: false, error: 'Invalid ref parameter' };
+    return { ok: false, error: 'Invalid ref parameter: ref must be a non-empty string' };
   }
   if (typeof skipMetaDirs !== 'boolean') {
     return { ok: false, error: 'skipMetaDirs must be a boolean' };
   }
 
-  const cap = maxTreeFiles ?? MAX_TREE_FILES;
+  const cap = (typeof maxTreeFiles === 'number' && maxTreeFiles > 0) ? maxTreeFiles : MAX_TREE_FILES;
+  if (cap <= 0) {
+    return { ok: false, error: 'maxTreeFiles must be a positive number or omitted' };
+  }
+
   let retryCount = 0;
   const maxRetries = 3;
 
@@ -129,14 +133,15 @@ export async function listTargetTree(
         if (res.status === 403 && body?.message?.includes('rate limit')) {
           retryCount++;
           if (retryCount > maxRetries) {
-            return { ok: false, error: 'GitHub API rate limit exceeded' };
+            return { ok: false, error: 'GitHub API rate limit exceeded. Check usage limits.' };
           }
           // Exponential backoff
           await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, retryCount)));
           continue;
         }
         
-        return { ok: false, error: ghError(res.status, body, "could not list tree") };
+        const errorContext = body?.message ? ` Message: ${body.message}` : '';
+        return { ok: false, error: ghError(res.status, body, `could not list tree for ${repo}@${ref}${errorContext}`) };
       }
 
       const data = (await res.json()) as {
@@ -174,11 +179,11 @@ export async function listTargetTree(
       }
       
       const error = err as Error;
-      let errorMessage = 'Tree listing failed';
+      let errorMessage = `Tree listing failed for ${repo}@${ref}`;
       if (error.message.includes('fetch')) {
-        errorMessage += ': Network error - unable to reach GitHub API';
+        errorMessage += ': Network error - unable to reach GitHub API. Check connectivity or token validity.';
       } else if (error.message.includes('JSON')) {
-        errorMessage += ': Invalid response from GitHub API';
+        errorMessage += ': Invalid response format from GitHub API.';
       } else {
         errorMessage += `: ${error.message}`;
       }
@@ -187,7 +192,7 @@ export async function listTargetTree(
     }
   }
   
-  return { ok: false, error: 'Tree listing failed after maximum retries' };
+  return { ok: false, error: `Tree listing failed for ${repo}@${ref} after maximum retries (${maxRetries + 1})` };
 }
 
 export interface FetchedTargetFile {
