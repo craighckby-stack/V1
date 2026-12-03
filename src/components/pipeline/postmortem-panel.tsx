@@ -49,9 +49,6 @@ export function PostmortemPanel() {
   const [loading, setLoading] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  // Stable across renders: `toast` is a module-level function and the
-  // setters are React state setters, so this keeps the 10s poll interval
-  // from being torn down/re-created on every render.
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
@@ -61,7 +58,6 @@ export function PostmortemPanel() {
       }
       const data = await res.json();
       
-      // Validate response structure
       if (!data || !Array.isArray(data.postmortems)) {
         throw new Error("Invalid API response: expected { postmortems: [...] }");
       }
@@ -113,7 +109,6 @@ export function PostmortemPanel() {
         description: `Constraints for ${filePath} removed.`,
       });
     } catch (e) {
-      // Ensure we handle non-Error objects gracefully while prioritizing Error message
       const errorMessage = e instanceof Error ? e.message : "An unknown error occurred during dismissal.";
       toast({
         title: "Dismiss failed",
