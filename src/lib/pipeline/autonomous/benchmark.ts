@@ -189,7 +189,7 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
           });
           return new Set(active.map((a) => a.filePath));
         } catch (e) {
-          console.error("Failed to read active postmortem files for benchmark report:", e instanceof Error ? e.message : "Unknown error");
+          console.error("Failed to read active postmortem files for benchmark report. Check DB connection or permissions:", e instanceof Error ? e.message : "Unknown error");
           return new Set<string>();
         }
       })()
@@ -328,7 +328,7 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
       generatedAt: new Date().toISOString(),
     };
   } catch (e) {
-    console.error("Critical error during benchmark report generation:", e instanceof Error ? e.message : "Unknown error during DB/IO operation.");
+    console.error("Critical error during benchmark report generation: Failed to execute DB/IO operations for report. Check database connectivity or query structure.", e instanceof Error ? e.message : "Unknown error during DB/IO operation.");
     return null;
   }
 }
