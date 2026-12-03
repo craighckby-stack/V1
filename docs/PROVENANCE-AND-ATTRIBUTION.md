@@ -134,3 +134,50 @@ The provenance system is not complete until:
 - Corrections preserve the original record and add an explicit superseding event.
 - A generated credits report can be regenerated from the ledger and its claims can be traced to evidence.
 - Existing mutation gates, hot-swap behavior and rollback semantics remain unchanged.
+
+
+## Implementation state — foundation branch
+
+The following runtime foundation has now been added on the
+`provenance-attribution-foundation` branch:
+
+- `ProvenanceEvent` is an additive Prisma model with actor, role, activity,
+  provider/model, artifact, source, hashes, verification status and bounded
+  metadata fields.
+- `provenance-ledger.ts` is the protected server-side append/read module.
+  It exposes no update or delete operation and fails soft if the generated
+  Prisma client or database table is not ready.
+- `GET /api/provenance-ledger` is a read-only, bounded query surface.
+- The central `llmComplete` wrapper records the provider/model that actually
+  returned a response (or a failed provider-chain attempt), prompt and
+  response hashes, latency, attempts and fallback metadata. It does not store
+  raw prompt or response content and does not delay the LLM result.
+- The mutation corpus records LOOP's gate verdict as a separate contribution
+  event. A passing gate is labelled `tested`, not `verified`, because this
+  event alone does not prove the final commit was pushed.
+- The Prisma model, ledger writer and read API have been added to the
+  corresponding self-mutation protection lists.
+
+### Deployment and remaining work
+
+This branch has not been merged or deployed. The live process and its
+database have not been changed. After review and merge, the deployment must
+run the repository's normal Prisma client generation and additive schema
+push, then restart the relevant server/worker processes. Until that happens,
+the old generated client may not expose the delegate and the ledger reports
+itself unavailable rather than breaking LOOP.
+
+The current implementation records external API LLM calls and autonomous
+mutation verdicts. It does not yet backfill historical contributions, record
+every human/open-source source automatically, identify the exact task purpose
+for every LLM call, or link a final pushed commit to its preceding proposal
+event. Those are subsequent integration steps.
+
+The writer is append-only through the application interface; this first
+version is not a cryptographically tamper-evident database chain. A database
+administrator can still alter or delete rows directly. Do not describe this
+version as immutable or tamper-proof. A later integrity layer can add
+canonical event hashes, chain verification and externally anchored checkpoints.
+
+No existing hot-swap, rollback, mutation gate or verifier behavior has been
+changed.
