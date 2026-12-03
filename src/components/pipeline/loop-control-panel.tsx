@@ -192,13 +192,13 @@ export function LoopControlPanel() {
       const res = await fetch("/api/autonomous/stop", { method: "POST" });
       if (!res.ok) {
         const errorBody = await res.text();
-        throw new Error(`Failed to stop loop. Status: ${res.status}. Details: ${errorBody.substring(0, 200)}`);
+        throw new Error(`API failed to stop loop. Status: ${res.status}. Context: ${errorBody.substring(0, 150)}`);
       }
       const data = await res.json();
       setLoopState(data);
       toast({ title: "Autonomous loop stopped", description: "No further cycles will run until re-enabled." });
     } catch (e) {
-      const errorMessage = e instanceof Error ? e.message : "An unknown error occurred during loop stop.";
+      const errorMessage = e instanceof Error ? e.message : "An unknown error occurred while attempting to stop the autonomous loop.";
       toast({ title: "Stop failed", description: errorMessage, variant: "destructive" });
     } finally {
       setToggling(false);
