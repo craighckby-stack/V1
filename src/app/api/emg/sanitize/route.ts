@@ -8,20 +8,22 @@ interface SanitizeRequest {
   code: string;
 }
 
-export async function POST(req: Request) {
-  let body: SanitizeRequest;
-  
+/**
+ * Parses and validates the request body for the sanitization endpoint.
+ * Returns NextResponse.json on failure, or the validated body on success.
+ */
+async function parseSanitizeRequest(req: Request): Promise<NextResponse | SanitizeRequest> {
   try {
     const parsedBody = await req.json();
-    
+
     // Input Validation: Check structure and type robustly immediately after parsing
     if (typeof parsedBody !== 'object' || parsedBody === null || typeof parsedBody.code !== 'string') {
-        return NextResponse.json(
-            { error: "Invalid request body format. Expected { code: string }." },
-            { status: 400 }
-        );
+      return NextResponse.json(
+        { error: "Invalid request body format. Expected { code: string }." },
+        { status: 400 }
+      );
     }
-    body = parsedBody as SanitizeRequest;
+    return parsedBody as SanitizeRequest;
 
   } catch (e) {
     if (e instanceof SyntaxError) {
@@ -36,11 +38,21 @@ export async function POST(req: Request) {
       { status: 500 }
     );
   }
+}
+
+export async function POST(req: Request) {
+  const validationResponse = await parseSanitizeRequest(req);
+
+  if (validationResponse instanceof NextResponse) {
+    return validationResponse;
+  }
+
+  const body = validationResponse as SanitizeRequest;
 
   try {
     // Assuming sanitizeAndGovern might return a Promise based on context/best practice for API routes
     const result = await sanitizeAndGovern(body.code);
-    
+
     // Construct response directly
     return NextResponse.json({
       clean: result.clean,
@@ -53,7 +65,7 @@ export async function POST(req: Request) {
     // Catch errors originating from sanitizeAndGovern, ensuring safe casting and context
     const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during sanitization.";
     const inputSnippet = body.code.substring(0, Math.min(50, body.code.length));
-    
+
     return NextResponse.json(
       { error: `Sanitization failed for input code starting with: ${inputSnippet}... Error: ${errorMessage}` },
       { status: 500 }
