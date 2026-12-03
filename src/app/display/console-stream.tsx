@@ -305,12 +305,18 @@ export function ConsoleStream({ lines, logRef, onScroll }: ConsoleStreamProps) {
         // distinct color; everything else shares LINE_STYLE_BASE.
         let style: React.CSSProperties = LINE_STYLE_BASE;
 
-        if (line.type === "command") {
-          style = LINE_STYLE_COMMAND;
-        } else if (line.type === "log") {
-          if (line.logType === "error") {
-            style = LINE_STYLE_ERROR;
-          }
+        switch (line.type) {
+          case "command":
+            style = LINE_STYLE_COMMAND;
+            break;
+          case "log":
+            if (line.logType === "error") {
+              style = LINE_STYLE_ERROR;
+            }
+            break;
+          default:
+            // system and output default to LINE_STYLE_BASE
+            break;
         }
 
         return (
