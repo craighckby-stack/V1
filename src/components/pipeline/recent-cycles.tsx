@@ -16,6 +16,15 @@ const STATUS_COLOR: Record<string, string> = {
   error: "bg-rose-500/15 text-rose-300 border-rose-500/40",
 };
 
+/**
+ * Determines the appropriate status color class for a cycle, defaulting to an error style for unknown statuses.
+ * @param status The status string from the cycle.
+ * @returns The corresponding CSS class string.
+ */
+const getCycleStatus = (status: string | undefined): string => {
+  return STATUS_COLOR[status || 'error'] || STATUS_COLOR.error;
+};
+
 export function RecentCycles() {
   const cyclesFromStore = usePipelineStore((s) => s.loopState?.recentCycles) ?? [];
   const [fetched, setFetched] = useState<AutonomousCycleSummary[]>([]);
@@ -139,7 +148,7 @@ export function RecentCycles() {
           <ScrollArea className="h-[300px] pr-4">
             <div className="space-y-2">
               {merged.map((c) => {
-                const statusColor = STATUS_COLOR[c.status || 'error'] || "bg-slate-500/15 text-slate-300 border-slate-500/40";
+                const statusColor = getCycleStatus(c.status);
                 const dateStr = c.startedAt ? new Date(c.startedAt).toLocaleString() : "Invalid date";
                 
                 return (
