@@ -280,31 +280,33 @@ export async function ensureTargetBranch(
   try {
     const headers = ghHeaders(token, "application/vnd.github.v3+json");
     
-    // Check if branch exists
-    const refRes = await fetch(
-      `${GH_API}/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`,
-      { headers }
-    );
+    // Check if branch exists and check base reference existence in parallel
+    const [refRes, baseRes] = await Promise.all([
+      fetch(
+        `${GH_API}/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`,
+        { headers }
+      ),
+      fetch(
+        `${GH_API}/repos/${repo}/git/ref/heads/${encodeURIComponent(baseRef)}`,
+        { headers }
+      ),
+    ]);
+
     if (refRes.ok) return { ok: true };
     if (refRes.status !== 404) {
       const body = await refRes.json().catch(() => null);
-      return { ok: false, error: ghError(refRes.status, body, "branch check failed") };
+      return { ok: false, error: ghError(refRes.status, body, `branch check failed for ${branch}`) };
     }
 
-    // Check base reference existence
-    const baseRes = await fetch(
-      `${GH_API}/repos/${repo}/git/ref/heads/${encodeURIComponent(baseRef)}`,
-      { headers }
-    );
     if (!baseRes.ok) {
       const body = await baseRes.json().catch(() => null);
-      return { ok: false, error: ghError(baseRes.status, body, `base branch ${baseRef} not resolvable`) };
+      return { ok: false, error: ghError(baseRes.status, body, `base branch ${baseRef} not resolvable for ${repo}`) };
     }
     
     // Only parse JSON if response was OK
     const baseData = (await baseRes.json()) as { object?: { sha?: string } };
     const baseSha = baseData.object?.sha;
-    if (!baseSha) return { ok: false, error: `base branch ${baseRef} has no HEAD sha` };
+    if (!baseSha) return { ok: false, error: `base branch ${baseRef} has no HEAD sha in ${repo}` };
     
     // Attempt to create branch
     const createRes = await fetch(`${GH_API}/repos/${repo}/git/refs`, {
@@ -321,7 +323,7 @@ export async function ensureTargetBranch(
     }
     
     const body = await createRes.json().catch(() => null);
-    return { ok: false, error: ghError(createRes.status, body, `could not create branch ${branch}`) };
+    return { ok: false, error: ghError(createRes.status, body, `could not create branch ${branch} in ${repo}`) };
   } catch (err) {
     return { ok: false, error: `Branch ensure failed for repo ${repo} and branch ${branch}: ${(err as Error).message}` };
   }
