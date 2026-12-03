@@ -78,6 +78,9 @@ export interface RecordAttemptParams {
   mutatedSha?: string | null;
   lessonIdsInjected: string[];
   transformSummary?: string | null;
+  taskId?: string | null;
+  commitSha?: string | null;
+  pushed?: boolean;
 }
 
 /** The first MEANINGFUL line of an LLM change summary — skips the
@@ -138,10 +141,12 @@ export async function recordMutationAttempt(params: RecordAttemptParams): Promis
       actorDisplay: "LOOP",
       role: "verification",
       activity: "mutation_gate_verdict",
-      taskId: `cycle-${params.cycleNumber}`,
+      taskId: params.taskId ?? `cycle-${params.cycleNumber}`,
       artifactPath: params.filePath,
       repository: "self",
       branch: params.branchNumber === null ? null : `loop-${params.branchNumber}`,
+      commitSha: params.commitSha ?? null,
+      dedupeKey: params.taskId ? `${params.taskId}:gate-verdict` : null,
       inputHash: params.originalSha,
       outputHash: params.mutatedSha ?? null,
       verificationStatus: params.gateOutcome === "enhanced"
@@ -155,6 +160,38 @@ export async function recordMutationAttempt(params: RecordAttemptParams): Promis
         failureType,
       },
     }).catch(() => undefined);
+
+    if (params.gateOutcome === "enhanced") {
+      const taskId = params.taskId ?? `cycle-${params.cycleNumber}:${params.filePath}:${params.originalSha}`;
+      void recordProvenanceEvent({
+        actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
+        role: "integration", activity: "mutation_adopted", taskId,
+        artifactPath: params.filePath, repository: "self",
+        branch: params.branchNumber === null ? null : `loop-${params.branchNumber}`,
+        inputHash: params.originalSha, outputHash: params.mutatedSha ?? null,
+        verificationStatus: "tested",
+        summary: `LOOP adopted the candidate for ${params.filePath} after its configured mutation gates passed.`,
+        dedupeKey: `${taskId}:adopted`,
+        metadata: { cycleNumber: params.cycleNumber, gateOutcome: params.gateOutcome },
+      }).catch(() => undefined);
+
+      if (params.commitSha) {
+        void recordProvenanceEvent({
+          actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
+          role: "verification", activity: params.pushed ? "artifact_commit_pushed" : "artifact_commit_local",
+          taskId, artifactPath: params.filePath, repository: "self",
+          branch: params.branchNumber === null ? null : `loop-${params.branchNumber}`,
+          commitSha: params.commitSha, inputHash: params.originalSha,
+          outputHash: params.mutatedSha ?? null,
+          verificationStatus: "verified",
+          summary: params.pushed
+            ? `Verified artifact commit ${params.commitSha} was pushed.`
+            : `Verified artifact commit ${params.commitSha} exists locally; remote push is not confirmed.`,
+          dedupeKey: `${taskId}:commit:${params.commitSha}`,
+          metadata: { pushed: params.pushed ?? false },
+        }).catch(() => undefined);
+      }
+    }
     // Trim to retention. Run only on every 25th cycle — the count query
     // is cheap but there's no reason to run it per attempt.
     if (params.cycleNumber % 25 === 0) {
