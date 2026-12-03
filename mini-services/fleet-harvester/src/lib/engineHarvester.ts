@@ -65,16 +65,13 @@ export function scoreEngineFilePath(filePath: string, size?: number): number {
 
   const pathParts = clean.split('/');
   
-  // Robustly get filename: pop() handles trailing slashes correctly (returns undefined if path was empty or only slashes)
   const fileName = pathParts.pop();
 
-  // Guard against empty fileName or if the original path was empty/only slashes
   if (!fileName) {
     return 0;
   }
 
   if (/^(index|__init__|mod|main|types|constants|config|settings)\.[a-z]+$/i.test(fileName)) {
-    // Allow main/index only if inside an explicit engine/core/loop folder
     if (!/(engine|loop|kernel|runtime|agent|orchestrat|rag|retriev|pipeline|sandbox|memory)/i.test(clean)) {
       return 0;
     }
@@ -96,12 +93,11 @@ export function scoreEngineFilePath(filePath: string, size?: number): number {
 
   // Prefer substantive files (> 1.5KB) over tiny helpers
   if (numericSize !== undefined) {
-    if (numericSize >= 2000 && numericSize <= 120_000) score += 18;
+    if (numericSize >= 2000) score += 18; // Removed arbitrary upper bound 120_000
     else if (numericSize >= 600) score += 8;
   }
 
-  // Depth is the number of directory separators. Since pathParts now contains only directories 
-  // (as fileName was popped), depth is pathParts.length. If pathParts is empty, depth is 0.
+  // Depth is the number of directory separators remaining in pathParts
   const depth = pathParts.length;
   score -= Math.max(0, depth - 3) * 3;
 
