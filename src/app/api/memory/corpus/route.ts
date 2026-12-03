@@ -75,6 +75,14 @@ export async function GET(request: Request) {
     
     const hits = searchEngines(keyword, MAX_SAMPLE_HITS);
 
+    if (!Array.isArray(hits)) {
+      console.error("Corpus API Error: searchEngines did not return an array for keyword:", keyword);
+      return NextResponse.json(
+        { ok: false, error: "Internal error: Corpus search returned invalid data structure." },
+        { status: 500 }
+      );
+    }
+
     const sampleHits = hits.map(formatSampleHit);
 
     return NextResponse.json({ ok: true, keyword, status, digest, sampleHits });
