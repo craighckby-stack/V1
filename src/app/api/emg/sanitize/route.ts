@@ -40,6 +40,18 @@ async function parseSanitizeRequest(req: Request): Promise<NextResponse | Saniti
   }
 }
 
+/**
+ * Extracts and formats context from a sanitization error for a clearer 500 response.
+ * @param err The error object from sanitizeAndGovern.
+ * @param code The input code that caused the error.
+ * @returns A formatted error message string.
+ */
+function getSanitizationErrorContext(err: unknown, code: string): string {
+  const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during sanitization.";
+  const inputSnippet = code.length > 0 ? code.substring(0, Math.min(50, code.length)) : "[Empty Input]";
+  return `Sanitization failed for input code starting with: ${inputSnippet}... Error: ${errorMessage}`;
+}
+
 export async function POST(req: Request) {
   const validationResponse = await parseSanitizeRequest(req);
 
@@ -63,11 +75,10 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     // Catch errors originating from sanitizeAndGovern, ensuring safe casting and context
-    const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during sanitization.";
-    const inputSnippet = body.code.substring(0, Math.min(50, body.code.length));
+    const errorMessage = getSanitizationErrorContext(err, body.code);
 
     return NextResponse.json(
-      { error: `Sanitization failed for input code starting with: ${inputSnippet}... Error: ${errorMessage}` },
+      { error: errorMessage },
       { status: 500 }
     );
   }
