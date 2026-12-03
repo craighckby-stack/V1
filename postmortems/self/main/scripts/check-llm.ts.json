@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/check-llm.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: scripts/check-llm.ts(30,21): error TS2345: Argument of type '{ id: string; createdAt: Date; updatedAt: Date; lastError: string | null; geminiApiKey: string; geminiModel: string; lastUsedAt: Date | null; nvidiaApiKey: string; nvidiaModel: string; nvidiaLastUsedAt: Date | null; nvidiaLastError: string | null; }' is not assignable to parameter of type '{ geminiModel?: string | undefined; geminiApiKey?: string | undefined; lastError?: string | undefined; }'.\n  Types of property 'lastError' are incompatible.\n    Type 'string | null' is not assignable to type 'string | undefined'.\n      Type 'null' is not assignable to type 'string | undefined'.",
@@ -12,8 +12,8 @@
   "parentHash": "eeafee5a948cc2582b8061d87c278ea6ead0b61ff6ddae8ba75a086a7de027df",
   "hash": "d1b478c72139f13aa36aad512ddbdcdda32a7728877f23802986dcfdbd138ba6",
   "lastAttemptAt": "2026-12-03T09:03:04.343Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T11:42:16.092Z",
   "createdAt": "2026-11-23T20:41:26.451Z",
-  "updatedAt": "2026-12-03T09:03:04.343Z",
+  "updatedAt": "2026-12-03T11:42:16.092Z",
   "schema": 2
 }
