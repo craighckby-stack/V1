@@ -12,12 +12,14 @@ import { PROJECT_ROOT } from "../src/lib/pipeline/core/paths";
 
 function getGitCommandOutput(err: unknown): { stdout: string; stderr: string } {
   if (err instanceof Error) {
+    // If it's a standard Error, its message might contain output, but we prioritize object structure if present.
     return {
       stdout: err.message || "",
       stderr: err.message || "",
     };
   }
   if (typeof err === 'object' && err !== null) {
+    // execSync errors with stdio: 'pipe' often attach stdout/stderr directly to the error object.
     const errorObj = err as { stderr?: string; stdout?: string };
     return {
       stdout: errorObj.stdout || "",
@@ -116,6 +118,10 @@ async function main() {
     console.error("--- Error Details (First 500 chars) ---");
     console.error(combinedErrorOutput.slice(0, 500));
     
+    if (!stdout && !stderr) {
+        console.error("[push-main] WARNING: Git command failed, but no stdout/stderr was captured. Check environment/permissions.");
+    }
+
     if (err instanceof Error) {
         console.error("--- Full Error Stack ---");
         console.error(err.stack);
