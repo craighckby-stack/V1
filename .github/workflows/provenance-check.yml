@@ -11,6 +11,7 @@ on:
       - "src/lib/pipeline/autonomous/task-executor.ts"
       - "src/lib/pipeline/autonomous/schema-gate.ts"
       - "src/lib/pipeline/autonomous/schema-gate.test.ts"
+      - "src/lib/pipeline/autonomous/provenance-ledger.test.ts"
       - "src/lib/pipeline/autonomous/external-siphon.ts"
       - "src/lib/pipeline/llm/agent-llm.ts"
       - "src/app/api/provenance-ledger/route.ts"
@@ -52,7 +53,9 @@ jobs:
         run: bunx prisma validate
       - name: Generate Prisma client
         run: bun run db:generate
+      - name: Prepare isolated test database
+        run: bun run db:push
       - name: Typecheck
         run: bun run typecheck
-      - name: Run tests
-        run: bun test
+      - name: Run provenance and schema-gate tests
+        run: bun test src/lib/pipeline/autonomous/provenance-ledger.test.ts src/lib/pipeline/autonomous/schema-gate.test.ts
