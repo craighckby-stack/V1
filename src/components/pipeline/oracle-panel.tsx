@@ -146,36 +146,35 @@ export function OraclePanel({ open, onClose }: Props) {
     let mounted = true;
 
     async function poll() {
-      try {
-        const [sRes, pRes, cRes] = await Promise.all([
+      const [sRes, pRes, cRes] = await Promise.allSettled([
           fetch("/api/oracle/status"),
           fetch("/api/oracle/prophecies?limit=30"),
           fetch("/api/postmortems/chain"),
-        ]);
-        
-        if (!mounted) return;
+      ]);
+      
+      if (!mounted) return;
 
-        if (sRes.ok) {
-          const s = (await sRes.json()) as OracleStatus;
-          setStatus(s);
-        } else {
-          console.error("Failed to fetch oracle status:", sRes.status);
-        }
+      // Handle Status
+      if (sRes.status === 'fulfilled' && sRes.value.ok) {
+        const s = (await sRes.value.json()) as OracleStatus;
+        setStatus(s);
+      } else {
+        console.error("Failed to fetch oracle status:", sRes.status === 'rejected' ? sRes.reason : sRes.value.status);
+      }
 
-        if (pRes.ok) {
-          const p = (await pRes.json()) as { prophecies: Prophecy[] };
-          setProphecies(p.prophecies ?? []);
-        } else {
-          console.error("Failed to fetch prophecies:", pRes.status);
-        }
+      // Handle Prophecies
+      if (pRes.status === 'fulfilled' && pRes.value.ok) {
+        const p = (await pRes.value.json()) as { prophecies: Prophecy[] };
+        setProphecies(p.prophecies ?? []);
+      } else {
+        console.error("Failed to fetch prophecies:", pRes.status === 'rejected' ? pRes.reason : pRes.value.status);
+      }
 
-        if (cRes.ok) {
-          setChain((await cRes.json()) as ChainStatus);
-        } else {
-          console.error("Failed to fetch chain status:", cRes.status);
-        }
-      } catch (error) {
-        console.error("Error polling oracle data:", error);
+      // Handle Chain Status
+      if (cRes.status === 'fulfilled' && cRes.value.ok) {
+        setChain((await cRes.value.json()) as ChainStatus);
+      } else {
+        console.error("Failed to fetch chain status:", cRes.status === 'rejected' ? cRes.reason : cRes.value.status);
       }
     }
 
