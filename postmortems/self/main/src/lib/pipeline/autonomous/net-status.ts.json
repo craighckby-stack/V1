@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/net-status.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): PROBE_MAX_INTERVAL_MS",
@@ -12,8 +12,8 @@
   "parentHash": "ef85393091428c1a4e7071b2c56a8a8bd88ff6757b7e7561ebe764e58cf9cf3d",
   "hash": "6c75b9db1accf7220c1a57cbb97b6432750af5b82cdc942f3e2a7d0ae9577830",
   "lastAttemptAt": "2026-12-02T22:46:26.143Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T00:12:39.522Z",
   "createdAt": "2026-12-02T21:24:19.147Z",
-  "updatedAt": "2026-12-02T22:46:26.143Z",
+  "updatedAt": "2026-12-03T00:12:39.522Z",
   "schema": 2
 }

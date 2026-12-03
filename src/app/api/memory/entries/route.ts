@@ -35,9 +35,8 @@ export async function GET() {
     if (err instanceof Error) {
         error = err;
     } else {
-        // If it's not an Error instance, wrap it with context for logging/handling
+        // Wrap unknown errors with context for consistent handling
         error = new Error("An unknown error occurred during memory retrieval from RAG store.");
-        // Log the full unknown error object safely
         console.error("Unknown error object during memory retrieval:", String(err));
     }
     
