@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/target/target-github.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/lib/pipeline/target/target-github.ts:218:16 'jsonErr' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "1126c805e7c9a702b129d7fd484f4f8d336ebafaf6c4875346cc0280cf83e83f",
   "hash": "f10ef7eb39fc1d5bdbf4919adba26d6c7b2b24fee51dbac4d0e5c6ca0bf623f1",
   "lastAttemptAt": "2026-12-03T00:57:16.010Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T09:01:05.682Z",
   "createdAt": "2026-11-26T06:45:07.453Z",
-  "updatedAt": "2026-12-03T00:57:16.010Z",
+  "updatedAt": "2026-12-03T09:01:05.682Z",
   "schema": 2
 }

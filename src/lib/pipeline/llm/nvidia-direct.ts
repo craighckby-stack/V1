@@ -582,6 +582,9 @@ export async function verifyNvidiaKey(
   apiKey: string,
   model: string,
 ): Promise<{ ok: boolean; status?: number; error?: string }> {
+  if (!apiKey || !model) {
+    return { ok: false, error: "API key and model name must be provided to verifyNvidiaKey." };
+  }
   try {
     const res = await fetch(NVIDIA_BASE, {
       method: "POST",
@@ -603,6 +606,9 @@ export async function verifyNvidiaKey(
     if (e instanceof Error && e.name === 'AbortError') {
       return { ok: false, error: `Nvidia API call timed out after ${NVIDIA_PROBE_TIMEOUT_MS}ms.` };
     }
-    return { ok: false, error: (e as Error).message };
+    if (e instanceof Error) {
+      return { ok: false, error: e.message };
+    }
+    return { ok: false, error: "An unknown error occurred during Nvidia API verification." };
   }
 }
