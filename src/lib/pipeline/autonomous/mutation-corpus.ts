@@ -26,6 +26,7 @@
 
 import { db } from "@/lib/db";
 import { postmortemStore } from "../postmortem/postmortem-store";
+import { recordProvenanceEvent } from "./provenance-ledger";
 
 const CORPUS_RETENTION = 2000;
 
@@ -127,6 +128,33 @@ export async function recordMutationAttempt(params: RecordAttemptParams): Promis
         transformSummary: firstMeaningfulLine(params.transformSummary),
       },
     });
+    // Cross-link every mutation verdict into the system-wide attribution
+    // ledger. "enhanced" means the gates passed; it is recorded as TESTED,
+    // not VERIFIED, because this row alone does not prove a final commit.
+    // The provenance writer is fail-soft and cannot block the mutation loop.
+    void recordProvenanceEvent({
+      actorType: "loop",
+      actorId: "loop-self-enhance",
+      actorDisplay: "LOOP",
+      role: "verification",
+      activity: "mutation_gate_verdict",
+      taskId: `cycle-${params.cycleNumber}`,
+      artifactPath: params.filePath,
+      repository: "self",
+      branch: params.branchNumber === null ? null : `loop-${params.branchNumber}`,
+      inputHash: params.originalSha,
+      outputHash: params.mutatedSha ?? null,
+      verificationStatus: params.gateOutcome === "enhanced"
+        ? "tested"
+        : FAILURE_OUTCOMES.has(params.gateOutcome) ? "rejected" : "not_applicable",
+      summary: `Cycle ${params.cycleNumber}: ${params.gateOutcome}${firstMeaningfulLine(params.transformSummary) ? ` — ${firstMeaningfulLine(params.transformSummary)}` : ""}`,
+      metadata: {
+        cycleNumber: params.cycleNumber,
+        branchNumber: params.branchNumber,
+        gateOutcome: params.gateOutcome,
+        failureType,
+      },
+    }).catch(() => undefined);
     // Trim to retention. Run only on every 25th cycle — the count query
     // is cheap but there's no reason to run it per attempt.
     if (params.cycleNumber % 25 === 0) {
