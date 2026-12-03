@@ -55,8 +55,6 @@ export function atomicWriteText(
   if (options.skipIfEmpty && content.length === 0) return;
 
   const dir = dirname(targetPath);
-  // mkdirSync with recursive:true is idempotent — the existsSync check
-  // was a dead TOCTOU optimization. Drop it.
   mkdirSync(dir, { recursive: true });
 
   const rand = randomBytes(4).toString("hex");
