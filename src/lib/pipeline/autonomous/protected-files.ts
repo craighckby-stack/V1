@@ -114,6 +114,7 @@ export const PROTECTED_FILES = new Set([
   "src/lib/pipeline/autonomous/goal-engine.ts",
   "src/lib/pipeline/autonomous/mutation-corpus.ts", // D4: the audit trail of every attempt
   "src/lib/pipeline/autonomous/provenance-ledger.ts", // attribution ledger writer and integrity boundary
+  "src/lib/pipeline/autonomous/provenance-ledger.test.ts", // protect ledger integrity tests
   "src/app/api/provenance-ledger/route.ts", // keep the authenticated audit surface from being rewritten
   "scripts/seed-provenance.ts", // historical attribution bootstrap is operator-owned
   "scripts/export-provenance-credits.ts", // generated credit claims must not rewrite their own exporter
