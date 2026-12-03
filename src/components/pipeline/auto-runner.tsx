@@ -105,8 +105,6 @@ function PhaseIcon({ status, icon: Icon }: { status: PhaseStatus; icon: typeof C
     case "skipped":
       return <MinusCircle className="h-3.5 w-3.5 text-slate-500" />;
     default:
-      // Pending: show the phase's own icon (Crosshair/Cpu/GitBranch/History)
-      // so each row has visual identity before it starts running.
       return <Icon className="h-3.5 w-3.5 text-slate-600" />;
   }
 }
