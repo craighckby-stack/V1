@@ -250,6 +250,10 @@ export function DefensePanel({ open, onClose }: Props) {
       }
 
       const data = await res.json();
+      if (!data || typeof data.ok !== 'boolean') {
+        setMsg(`CLEAR FAILED: Invalid API response - missing 'ok' field`);
+        return;
+      }
       setMsg(data.ok ? "SAFE-MODE CLEARED — autonomous loop may resume." : `CLEAR FAILED: ${data.error || "Unknown API error"}`);
     } catch (err) {
       setMsg(`CLEAR ERROR: Failed to connect or parse response. ${(err as Error).message}`);
