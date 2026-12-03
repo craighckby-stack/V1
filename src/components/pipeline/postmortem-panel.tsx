@@ -77,7 +77,7 @@ export function PostmortemPanel() {
   }, [toast]);
 
   async function dismiss(id: string | undefined, filePath: string | undefined) {
-    if (typeof id !== 'string' || id.length === 0) {
+    if (!id || typeof id !== 'string' || id.length === 0) {
       toast({
         title: "Validation Error",
         description: "Postmortem ID is missing or invalid, cannot dismiss.",
@@ -85,7 +85,7 @@ export function PostmortemPanel() {
       });
       return;
     }
-    if (typeof filePath !== 'string' || filePath.length === 0) {
+    if (!filePath || typeof filePath !== 'string' || filePath.length === 0) {
       toast({
         title: "Validation Error",
         description: "File path is missing or invalid, cannot dismiss.",
@@ -99,10 +99,8 @@ export function PostmortemPanel() {
       });
       if (!res.ok) {
         const errorBody = await res.text();
-        // Provide actionable error context from the server response
         throw new Error(`Failed to dismiss postmortem (Status: ${res.status}). Server details: ${errorBody.substring(0, 100)}`);
       }
-      // State update only on successful response
       setPostmortems((prev) => prev.filter((p) => p.id !== id));
       toast({
         title: "Postmortem dismissed",
@@ -120,7 +118,6 @@ export function PostmortemPanel() {
 
   useEffect(() => {
     refresh();
-    // Refresh every 10s — postmortems are created/resolved by the loop
     const interval = setInterval(refresh, 10000);
     return () => clearInterval(interval);
   }, [refresh]);
