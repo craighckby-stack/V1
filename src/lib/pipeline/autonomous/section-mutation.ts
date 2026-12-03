@@ -203,14 +203,12 @@ export function extractSections(
     return null;
   };
 
-  const memberKind = (member: ts.ClassElement): string => {
-    if (ts.isConstructorDeclaration(member)) return "constructor";
-    if (ts.isMethodDeclaration(member)) return "method";
-    if (ts.isPropertyDeclaration(member)) return "property";
-    if (ts.isGetAccessorDeclaration(member)) return "getter";
-    if (ts.isSetAccessorDeclaration(member)) return "setter";
-    return "member";
-  };
+  const memberKind = (member: ts.ClassElement): string =>
+    ts.isConstructorDeclaration(member) ? "constructor" :
+    ts.isMethodDeclaration(member) ? "method" :
+    ts.isPropertyDeclaration(member) ? "property" :
+    ts.isGetAccessorDeclaration(member) ? "getter" :
+    ts.isSetAccessorDeclaration(member) ? "setter" : "member";
 
   const eligible = (bytes: number): boolean =>
     bytes >= SECTION_MIN_BYTES && bytes <= SECTION_MAX_BYTES;
