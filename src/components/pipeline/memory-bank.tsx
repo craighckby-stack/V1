@@ -32,9 +32,7 @@ export function MemoryBank() {
       // Cleanup on unmount
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
-        // Note: We don't set to null here immediately as the fetch might still be processing cleanup in finally block
       }
-      setIsMounted(false);
     };
   }, []);
 
