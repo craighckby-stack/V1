@@ -26,17 +26,11 @@ function createErrorResponse(error: unknown, context: string, status: number = 5
  * @returns The Dropbox status object or throws a specific Error if retrieval fails or data is invalid.
  */
 async function getDropboxStatusSafe() {
-  try {
-    const status = await getDropboxStatus();
-    if (typeof status !== 'object' || status === null) {
-      throw new Error("getDropboxStatus returned non-object or null data.");
-    }
-    return status;
-  } catch (err) {
-    // Ensure we throw a proper Error object with context.
-    const error = err instanceof Error ? err : new Error(String(err));
-    throw new Error(`Dropbox status retrieval failed: ${error.message}`);
+  const status = await getDropboxStatus();
+  if (typeof status !== 'object' || status === null) {
+    throw new Error("getDropboxStatus returned non-object or null data.");
   }
+  return status;
 }
 
 /**
