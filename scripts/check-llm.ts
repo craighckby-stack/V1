@@ -1,31 +1,41 @@
 import { db } from "@/lib/db";
+
+/**
+ * Checks the LLM configuration record for the 'singleton' ID and logs status/errors.
+ * @returns {Promise<void>}
+ */
+async function checkLLMConfig() {
+  const row = await db.llmConfig.findUnique({ where: { id: "singleton" } });
+
+  if (!row) {
+    console.warn("LLM configuration record with id 'singleton' not found in the database.");
+    return;
+  }
+
+  // Input validation/safety check: Ensure essential fields exist before logging/using them
+  // Explicitly check if lastError is a non-empty string for robust logging.
+  if (row.geminiModel && typeof row.geminiApiKey === 'string' && row.geminiApiKey.length > 0 && typeof row.lastError === 'string' && row.lastError.length > 0) {
+    console.log("configured:", true);
+    // Narrowed payload to essential configuration details
+    console.log("model:", row.geminiModel, "hasKey:", !!row.geminiApiKey, "lastError:", row.lastError);
+  } else {
+    console.warn("LLM configuration record found, but essential fields (geminiModel, geminiApiKey, lastError) are missing or invalid for 'singleton'.");
+  }
+}
+
 async function main() {
   try {
-    const row = await db.llmConfig.findUnique({ where: { id: "singleton" } });
-    
-    if (!row) {
-      console.warn("LLM configuration record with id 'singleton' not found in the database.");
-      return;
-    }
-
-    // Input validation/safety check: Ensure essential fields exist before logging/using them
-    if (row.geminiModel && typeof row.geminiApiKey === 'string' && row.geminiApiKey.length > 0 && row.lastError) {
-      console.log("configured:", true);
-      // Narrowed payload to essential configuration details
-      console.log("model:", row.geminiModel, "hasKey:", !!row.geminiApiKey, "lastError:", row.lastError ?? "N/A");
-    } else {
-      console.warn("LLM configuration record found, but essential fields (geminiModel, geminiApiKey, lastError) are missing or invalid for 'singleton'.");
-    }
+    await checkLLMConfig();
   } catch (e: unknown) {
     let errorMessage: string;
-    
+
     if (e instanceof Error) {
       errorMessage = e.message;
     } else {
       // Handle other types (e.g., objects without Error interface) safely by stringifying
       errorMessage = String(e);
     }
-    
+
     // Improved error context for database operation failure
     console.error("CRITICAL: Error during LLM configuration check (DB access failed). Ensure database connection is active and schema is correct. Details:", errorMessage);
   }
