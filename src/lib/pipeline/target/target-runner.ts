@@ -274,7 +274,6 @@ export async function runTargetMutation(opts?: {
   const systemPrompt = `You are a careful senior engineer improving ONE file of an external repository. The file has static-analysis findings. Make ONE focused improvement that addresses the highest-priority finding(s), prioritizing changes that reduce polling latency, batch related fetches, or make state updates more efficient, while keeping everything else byte-identical.
 
 Rules:
-- Output ONLY the complete new file content in a single fenced code block
 - Preserve EVERY existing export (function, class, interface, type, const) — no renames, no removals
 - Keep all unrelated code, comments, and formatting byte-identical
 - No header comments, banners, or branding
