@@ -42,6 +42,7 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
+    // Input validation: ensure flags are strictly boolean if provided
     dryRun = body?.dryRun === true;
     landOnMain = body?.landOnMain === true;
   } catch (error) {
