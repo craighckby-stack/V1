@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/boot/scan/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/triage] newly-introduced dangerous token: require('fs') (occurrences 0 → 1)",
@@ -12,8 +12,8 @@
   "parentHash": "24317c07f83c28fa8ea72be21e6ea68eb924177cf793d48cea6c3de6a165c69b",
   "hash": "22bbf957bfef53b7fa31d6c9127bdbbc4509b99f4247cf22ef973ef496093951",
   "lastAttemptAt": "2026-12-03T09:14:43.631Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T13:04:10.566Z",
   "createdAt": "2026-11-23T03:29:46.409Z",
-  "updatedAt": "2026-12-03T09:14:43.631Z",
+  "updatedAt": "2026-12-03T13:04:10.566Z",
   "schema": 2
 }
