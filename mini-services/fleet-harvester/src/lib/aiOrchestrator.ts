@@ -256,7 +256,7 @@ async function callZaiBatch(
     return { verdicts: [], modelUsed: "unknown", parseError: "LLM returned a successful response but no content was present in the expected structure." };
   }
 
-  const rawText = (choice.message.content ?? "").trim();
+  const rawText = choice.message.content.trim();
   const modelUsed = completion?.model || "zai-web-dev";
   const parsed = extractJsonArray(rawText);
   const verdicts = sanitizeVerdicts(parsed, modelUsed);
