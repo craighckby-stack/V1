@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/defense-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security reviewer endorses the robustness improvement, but the architecture reviewer correctly identifies this as low-value churn that does not advance active system goals. Since the change is minimal hardening on already robust code, it should be rejected in favor of focusing on goals like latency reduction or back-pressure. No change is better than low-value churn.",
@@ -12,8 +12,8 @@
   "parentHash": "57422a28995d50190682c34a872e6a15989f3d94c41a34e73830c08c1632da60",
   "hash": "b87e0e9ad2c697f9cbb0d766ff01c9abbc5e2d51b525a98e7ce32622f7f679b9",
   "lastAttemptAt": "2026-12-03T11:30:30.950Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T12:35:21.230Z",
   "createdAt": "2026-11-26T06:45:07.476Z",
-  "updatedAt": "2026-12-03T11:30:30.950Z",
+  "updatedAt": "2026-12-03T12:35:21.230Z",
   "schema": 2
 }

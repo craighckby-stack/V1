@@ -179,7 +179,6 @@ export function NvidiaPanel({ open, onClose }: Props) {
       if (autoCloseTimer.current) {
         clearTimeout(autoCloseTimer.current);
       }
-      autoCloseTimer.current = null;
     }
   }, [open]);
 
