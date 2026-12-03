@@ -249,7 +249,14 @@ Instruction: ${kindInstruction(task.kind, task.evidence)}
 ${code}
 \`\`\``;
 
-  const result = await llmComplete({ systemPrompt: system, userPrompt: user, temperature: 0.1 });
+  const result = await llmComplete({
+    systemPrompt: system,
+    userPrompt: user,
+    temperature: 0.1,
+    taskId: task.id,
+    artifactPath: task.filePath,
+    purpose: `self-task:${task.kind}`,
+  });
   if (!result.ok) {
     // 429 / unavailable → defer, don't fail
     return {
