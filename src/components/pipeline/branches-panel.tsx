@@ -109,9 +109,17 @@ export function BranchesPanel({ open, onClose }: Props) {
           setLastFetchAt(Date.now());
         }
       } catch (err) {
-        if (!cancelled) setError(`Error fetching branches: ${(err as Error).message}`);
+        if (!cancelled) {
+          const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during fetch";
+          setError(`Error fetching branches: ${errorMessage}`);
+        }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        } else {
+          // Ensure loading is false if cancelled, to prevent stuck loading state on unmount
+          setLoading(false);
+        }
       }
     };
 
