@@ -3959,6 +3959,7 @@ ${schemaSystemTail}`;
             taskId: `cycle-${this.stats.cyclesCompleted + 1}:${relPath}:${attemptInfo.originalSha}`,
             commitSha: result.commitSha ?? null,
             pushed: result.pushed,
+            testFilesRun: result.testFilesRun ?? 0,
           }).catch(() => {
             /* corpus is an amplifier, not a gate */
           });
