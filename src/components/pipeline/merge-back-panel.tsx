@@ -121,46 +121,53 @@ export function MergeBackPanel({ open, onClose }: Props) {
   // Fetch candidates on open.
   useEffect(() => {
     if (!open) return;
-    let cancelled = false;
-    setLoadingCandidates(true);
-    setError(null);
-    fetch("/api/self-enhance/merge-back", { cache: "no-store" })
-      .then((r) => {
-        if (!r.ok) {
-          // Throw an error with status context if HTTP response is not OK
-          return r.json().then((j: { ok: boolean; candidates: Candidate[]; error?: string }) => {
-            throw new Error(`API failed with status ${r.status}: ${j.error || 'Unknown API error'}`);
-          });
+    const controller = new AbortController();
+    const signal = controller.signal;
+
+    const fetchData = async () => {
+        setLoadingCandidates(true);
+        setError(null);
+        try {
+            const r = await fetch("/api/self-enhance/merge-back", { cache: "no-store", signal });
+
+            if (!r.ok) {
+                const errorBody = await r.json();
+                const errorMessage = errorBody.error || "Unknown API error";
+                throw new Error(`API failed with status ${r.status}: ${errorMessage}`);
+            }
+
+            const j = await r.json() as { ok: boolean; candidates: Candidate[]; error?: string };
+
+            if (j.ok) {
+                setCandidates(j.candidates ?? []);
+                // Auto-select the highest-numbered (newest) branch.
+                if ((j.candidates ?? []).length > 0) {
+                    const selectedCandidate = j.candidates.reduce((prev, current) => (current.number > prev.number ? current : prev), j.candidates[0]);
+                    setSelected(selectedCandidate.name);
+                }
+            } else {
+                // Handle explicit application-level failure reported in JSON body
+                setError(j.error || "Could not load merge-back candidates due to application logic error.");
+            }
+        } catch (e) {
+            if (e instanceof Error && e.name === 'AbortError') {
+                // Expected cleanup error, do nothing
+                return;
+            }
+            // Handle network errors or errors thrown from r.ok check
+            const errorMessage = (e as Error).message || "An unknown error occurred during merge-back fetch.";
+            setError(`Failed to fetch merge-back candidates: ${errorMessage}`);
+        } finally {
+            setLoadingCandidates(false);
         }
-        return r.json() as Promise<{ ok: boolean; candidates: Candidate[]; error?: string }>;
-      })
-      .then((j) => {
-        if (cancelled) return;
-        if (j.ok) {
-          setCandidates(j.candidates ?? []);
-          // Auto-select the highest-numbered (newest) branch.
-          if ((j.candidates ?? []).length > 0) {
-            setSelected(j.candidates.reduce((prev, current) => (current.number > prev.number ? current : prev), j.candidates[0]).name);
-          }
-        } else {
-          // Handle explicit application-level failure reported in JSON body
-          setError(j.error || "Could not load merge-back candidates due to application logic error.");
-        }
-      })
-      .catch((e) => {
-        if (!cancelled) {
-          // Handle network errors or errors thrown from r.ok check
-          const errorMessage = (e as Error).message || "An unknown error occurred during merge-back fetch.";
-          setError(`Failed to fetch merge-back candidates: ${errorMessage}`);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoadingCandidates(false);
-        }
-      });
-    return () => { cancelled = true; };
-  }, [open]);
+    };
+
+    fetchData();
+
+    return () => {
+        controller.abort();
+    };
+}, [open]);
 
   // Fetch the plan when selection changes.
   useEffect(() => {
