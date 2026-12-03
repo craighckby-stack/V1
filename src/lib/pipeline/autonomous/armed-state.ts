@@ -75,6 +75,21 @@ export function markArmed(armed: boolean, by: string): void {
   }
 }
 
+/**
+ * Validates if the parsed object conforms to the ArmedState structure and constraints.
+ * @param state The partially parsed state object.
+ * @returns True if valid, false otherwise.
+ */
+function isStateValid(state: Partial<ArmedState>): boolean {
+  return (
+    typeof state.armed === "boolean" &&
+    typeof state.at === "string" &&
+    typeof state.by === "string" &&
+    VALID_BY_VALUES.includes(state.by) && // Enforce documented valid sources for 'by'
+    ISO8601_REGEX.test(state.at)
+  );
+}
+
 /** Read the persisted intent. null when absent, unreadable, or torn —
  *  the caller treats null as "not armed" (fail-closed: a missing file
  *  must never fabricate an armed state). A MALFORMED file (bad JSON,
@@ -101,13 +116,7 @@ export function readArmedState(): ArmedState | null {
     const state = parsed as Partial<ArmedState>;
 
     // Validate that parsed matches ArmedState structure and data integrity
-    // ISO 8601 format ending in Z is strictly enforced here.
-    if (typeof state.armed !== "boolean" ||
-        typeof state.at !== "string" ||
-        typeof state.by !== "string" ||
-        !VALID_BY_VALUES.includes(state.by) || // Enforce documented valid sources for 'by'
-        !ISO8601_REGEX.test(state.at)) {
-
+    if (!isStateValid(state)) {
       console.error(`readArmedState: Armed state file ${ARMED_STATE_FILE} is malformed - missing required fields, invalid structure, or invalid 'by' value (${state.by}).`);
       return null;
     }
