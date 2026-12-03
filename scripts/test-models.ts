@@ -8,17 +8,16 @@ async function tryModel(model: string) {
 
   try {
     const zai = await ZAI.create();
-    const r = await zai.chat.completions.create({
+    const response = await zai.chat.completions.create({
       model,
       messages: [{ role: "user", content: "say OK" }],
       thinking: { type: "disabled" },
     });
     
-    // Safely access content after ensuring r and its structure exist
-    const content = r?.choices?.[0]?.message?.content;
-    const c = content ?? "(no content)";
+    // Safely access content using optional chaining
+    const content = response?.choices?.[0]?.message?.content ?? "(no content)";
     
-    console.log(`  ${model}: OK -> ${c.slice(0,60)}`);
+    console.log(`  ${model}: OK -> ${content.slice(0,60)}`);
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : String(e);
     // Added model context to the failure log for better debugging
