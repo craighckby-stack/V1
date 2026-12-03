@@ -1,7 +1,7 @@
 [
   {
     "key": "loop.runStreak",
-    "value": "{\"consecutiveFailures\":2,\"consecutiveSuccesses\":0,\"lastOk\":false,\"lastRunAt\":\"2026-12-03T16:00:28.221Z\",\"lastCyclesAttempted\":0,\"lastCyclesCompleted\":0,\"lastError\":\"pre-flight failed: eslint exited 1: /home/runner/work/V1/V1/mini-services/fleet-harvester/src/lib/classifier.test.ts 3:3 error 'reconcileDualVerdicts' is defined but never used. Allowed unused vars must match /^_/u @typescript-eslint/no-unused-vars 4:3 error 'DEFAULT_FAIL_PATTERN' is defined but nev\"}",
+    "value": "{\"consecutiveFailures\":3,\"consecutiveSuccesses\":0,\"lastOk\":false,\"lastRunAt\":\"2026-12-03T17:40:40.047Z\",\"lastCyclesAttempted\":0,\"lastCyclesCompleted\":0,\"lastError\":\"pre-flight failed: eslint exited 1: /home/runner/work/V1/V1/mini-services/fleet-harvester/src/lib/classifier.test.ts 3:3 error 'reconcileDualVerdicts' is defined but never used. Allowed unused vars must match /^_/u @typescript-eslint/no-unused-vars 4:3 error 'DEFAULT_FAIL_PATTERN' is defined but nev\"}",
     "valueType": "string",
     "provenance": "meta-tuned",
     "baselineValue": null,
@@ -10,7 +10,7 @@
     "trialPassRate": null,
     "baselinePassRate": null,
     "createdAt": "2026-11-30T03:07:16.373Z",
-    "updatedAt": "2026-12-03T16:00:28.222Z"
+    "updatedAt": "2026-12-03T17:40:40.048Z"
   },
   {
     "key": "DISTILL_INTERVAL",
@@ -79,7 +79,7 @@
   },
   {
     "key": "IDEA_TEMPERATURE",
-    "value": "0.4",
+    "value": "0.55",
     "valueType": "float",
     "provenance": "seed",
     "baselineValue": "0.4",
@@ -88,6 +88,6 @@
     "trialPassRate": null,
     "baselinePassRate": null,
     "createdAt": "2026-11-30T04:31:37.159Z",
-    "updatedAt": "2026-11-30T04:31:37.159Z"
+    "updatedAt": "2026-12-03T17:40:40.069Z"
   }
 ]
