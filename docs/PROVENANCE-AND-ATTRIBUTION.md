@@ -167,11 +167,17 @@ push, then restart the relevant server/worker processes. Until that happens,
 the old generated client may not expose the delegate and the ledger reports
 itself unavailable rather than breaking LOOP.
 
-The current implementation records external API LLM calls and autonomous
-mutation verdicts. It does not yet backfill historical contributions, record
-every human/open-source source automatically, identify the exact task purpose
-for every LLM call, or link a final pushed commit to its preceding proposal
-event. Those are subsequent integration steps.
+The current implementation records external API LLM calls with task,
+artifact and purpose correlation; external siphon sources and LOOP's
+concept-level synthesis; mutation gate verdicts and adoption; schema gate
+rejections and acceptance; and local versus confirmed pushed commits. The
+authenticated POST endpoint records human direction, requirements, decisions,
+approvals, reviews, tests, source recommendations and operations. Historical
+project-level attribution can be seeded with `bun run provenance:seed`;
+individual historical provider/model-to-file attribution remains unknown
+unless supported by records. The query API supports task, activity, commit,
+provider, actor, artifact and date filters. `bun run provenance:export`
+generates `docs/GENERATED-CREDITS.md` from the recorded events.
 
 The writer is append-only through the application interface; this version is not a cryptographically tamper-evident database chain. A database administrator can still alter or delete rows directly. Idempotency keys prevent duplicate event insertion but do not provide immutability. Do not describe this version as immutable or tamper-proof. A later integrity layer can add canonical event hashes, chain verification and externally anchored checkpoints.
 
