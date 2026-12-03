@@ -429,6 +429,11 @@ export async function runSiphonStudy(): Promise<SiphonStudyResult | SiphonSkip |
     const mirror = ensureMirror(system);
     if (!mirror) return { skipped: true, reason: `mirror unavailable for ${system.id}` };
 
+    const sourceCommit = (() => {
+      try {
+        return execSync("git rev-parse HEAD", { cwd: mirror, encoding: "utf-8", timeout: 5000, stdio: "pipe" }).trim().slice(0, 40) || null;
+      } catch { return null; }
+    })();
     const files = selectStudyFiles(mirror);
     if (files.length === 0) {
       return { skipped: true, reason: `mirror for ${system.id} yielded no readable files` };
@@ -517,9 +522,10 @@ OUTPUT (JSON only, no prose outside the JSON):
       taskId: studyId,
       repository: `${system.owner}/${system.repo}`,
       branch: system.branch,
+      commitSha: sourceCommit,
       sourceUrl: system.url,
       sourceTitle: system.label,
-      sourceVersion: system.branch,
+      sourceVersion: sourceCommit ?? system.branch,
       sourceLicence: system.licence,
       evidenceHash,
       verificationStatus: "not_applicable",
@@ -538,13 +544,14 @@ OUTPUT (JSON only, no prose outside the JSON):
       artifactPath: "ExternalGraft",
       sourceUrl: system.url,
       sourceTitle: system.label,
+      sourceVersion: sourceCommit ?? system.branch,
       sourceLicence: system.licence,
       inputHash: hashProvenanceText(studyUser),
       outputHash: evidenceHash,
       verificationStatus: "not_applicable",
       summary: `LOOP synthesized ${stored} source-attributed architectural lesson(s) from ${system.label}; lessons remain candidates until the normal mutation gates accept a derived change.`,
       dedupeKey: `${studyId}:loop-synthesis`,
-      metadata: { filesRead, lessonsStored: stored, systemId: system.id, evidencePaths: lessons.flatMap((l) => l.evidence.map((e) => e.path)).join(",").slice(0, 500) },
+      metadata: { filesRead, lessonsStored: stored, systemId: system.id, sourceBranch: system.branch, evidencePaths: lessons.flatMap((l) => l.evidence.map((e) => e.path)).join(",").slice(0, 500) },
     }).catch(() => undefined);
 
     return { skipped: false, studyId, systemId: system.id, label: system.label, lessonCount: stored, filesRead };
