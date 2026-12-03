@@ -13,9 +13,10 @@ import { PROJECT_ROOT } from "../src/lib/pipeline/core/paths";
 function getGitCommandOutput(err: unknown): { stdout: string; stderr: string } {
   if (err instanceof Error) {
     // If it's a standard Error, its message might contain output, but we prioritize object structure if present.
+    const errorObj = err as { stderr?: string; stdout?: string };
     return {
-      stdout: err.message || "",
-      stderr: err.message || "",
+      stdout: errorObj.stdout || err.message || "",
+      stderr: errorObj.stderr || err.message || "",
     };
   }
   if (typeof err === 'object' && err !== null) {
@@ -120,6 +121,8 @@ async function main() {
     
     if (!stdout && !stderr) {
         console.error("[push-main] WARNING: Git command failed, but no stdout/stderr was captured. Check environment/permissions.");
+    } else {
+        console.error("[push-main] Successfully captured git output (stdout/stderr).");
     }
 
     if (err instanceof Error) {
