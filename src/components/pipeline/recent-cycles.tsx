@@ -21,8 +21,9 @@ const STATUS_COLOR: Record<string, string> = {
  * @param status The status string from the cycle.
  * @returns The corresponding CSS class string.
  */
-const getCycleStatus = (status: string | undefined): string => {
-  return STATUS_COLOR[status || 'error'] || STATUS_COLOR.error;
+const getCycleStatus = (status: string | undefined | null): string => {
+  if (!status) return STATUS_COLOR.error;
+  return STATUS_COLOR[status] || STATUS_COLOR.error;
 };
 
 export function RecentCycles() {
@@ -33,14 +34,8 @@ export function RecentCycles() {
   const loadingRef = useRef(false);
 
   const refresh = useCallback(async () => {
-    // In-flight guard via ref (not the `loading` STATE: a state read in
-    // this closure goes stale — it is always the value from the render
-    // that created the callback, so the guard never blocked, and listing
-    // `loading` in the deps would re-run the mount effect on every
-    // loading toggle and re-trigger fetches).
-    if (loadingRef.current) return; // Prevent concurrent fetches
+    if (loadingRef.current) return;
     
-    // Cancel any pending request
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
     }
@@ -55,18 +50,15 @@ export function RecentCycles() {
       });
       
       if (!res.ok) {
-        // Use res.status and res.statusText for comprehensive error reporting
         throw new Error(`Failed to fetch recent cycles: HTTP status ${res.status} ${res.statusText}`);
       }
       
       const data = await res.json();
 
-      // Strict validation: ensure data is an object containing a 'cycles' array of the correct type.
       if (typeof data !== 'object' || data === null || !('cycles' in data) || !Array.isArray(data.cycles)) {
         throw new Error("Invalid API response structure: expected object containing a 'cycles' array of AutonomousCycleSummary.");
       }
       
-      // Validate each cycle in the array: ensure it's an object and has required identifiers.
       const apiResponseCycles = data.cycles.filter((c): c is AutonomousCycleSummary => 
         c && typeof c === 'object' && 'id' in c && 'cycleNumber' in c
       );
@@ -74,7 +66,6 @@ export function RecentCycles() {
       setFetched(apiResponseCycles);
     } catch (error) {
       if (error instanceof Error && error.name !== 'AbortError') {
-        // Improved error handling: log the full error object for better debugging context
         console.error("Error refreshing recent cycles from API:", error.message);
       }
     } finally {
@@ -85,12 +76,9 @@ export function RecentCycles() {
   }, []);
 
   useEffect(() => {
-    // Run refresh once on mount; refresh is a stable useCallback([]) so
-    // this effect fires exactly once and the abort cleanup still works.
     refresh();
     
     return () => {
-      // Cleanup abort controller on component unmount
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -98,7 +86,6 @@ export function RecentCycles() {
   }, [refresh]);
 
   // Merge: in-memory recent from WS (most recent first) + DB fetch (dedup by id).
-  // Use Map for O(N) deduplication. WS data (cyclesFromStore) takes precedence.
   const seen = new Map<string, AutonomousCycleSummary>();
   
   // Process WS data first to ensure precedence
@@ -115,7 +102,6 @@ export function RecentCycles() {
     }
   });
 
-  // Convert map values back to array. Map preserves insertion order (WS first, then API additions).
   const merged = Array.from(seen.values());
 
   return (
