@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -124,8 +124,6 @@ export function OracleTaskFeedPanel() {
     };
   }, [fetchTasks]);
 
-  const statusStyles = useMemo(() => STATUS_STYLES, []);
-
   if (isLoadingInitial) {
     return (
       <Card className="w-full">
@@ -180,7 +178,7 @@ export function OracleTaskFeedPanel() {
           <ScrollArea className="max-h-[400px]">
             <ul className="space-y-3 pr-2 sm:space-y-4">
               {tasks.map((task) => {
-                const style = statusStyles[task.status] ?? statusStyles.pending;
+                const style = STATUS_STYLES[task.status] ?? STATUS_STYLES.pending;
                 const StatusIcon = style.icon;
                 const summary = getTaskSummary(task);
                 return (
