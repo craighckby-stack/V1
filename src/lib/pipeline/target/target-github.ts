@@ -454,7 +454,13 @@ export function nextTargetBranchNumber(branches: string[]): number {
 
 type DiffOp = { op: " " | "-" | "+"; text: string };
 
-function lcsDiff(a: string[], b: string[]): DiffOp[] {
+function lcsDiff(a: string[] | undefined | null, b: string[] | undefined | null): DiffOp[] {
+  if (a === undefined || a === null || b === undefined || b === null) {
+    // Handle null/undefined input gracefully instead of crashing
+    if (a === undefined || a === null) return b ? b.map((t) => ({ op: "+" as const, text: t })) : [];
+    if (b === undefined || b === null) return a ? a.map((t) => ({ op: "-" as const, text: t })) : [];
+  }
+
   if (a.length === 0 && b.length === 0) return [];
   if (a.length === 0) return b.map((t) => ({ op: "+" as const, text: t }));
   if (b.length === 0) return a.map((t) => ({ op: "-" as const, text: t }));
