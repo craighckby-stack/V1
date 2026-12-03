@@ -1,0 +1,54 @@
+name: Provenance implementation checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "prisma/schema.prisma"
+      - "src/lib/pipeline/autonomous/provenance-ledger.ts"
+      - "src/lib/pipeline/autonomous/mutation-corpus.ts"
+      - "src/lib/pipeline/autonomous/external-siphon.ts"
+      - "src/lib/pipeline/llm/agent-llm.ts"
+      - "src/app/api/provenance-ledger/route.ts"
+      - "scripts/*provenance*.ts"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/provenance-check.yml"
+  push:
+    branches: [provenance-attribution-foundation]
+    paths:
+      - "prisma/schema.prisma"
+      - "src/lib/pipeline/autonomous/provenance-ledger.ts"
+      - "src/lib/pipeline/autonomous/mutation-corpus.ts"
+      - "src/lib/pipeline/autonomous/external-siphon.ts"
+      - "src/lib/pipeline/llm/agent-llm.ts"
+      - "src/app/api/provenance-ledger/route.ts"
+      - "scripts/*provenance*.ts"
+      - "package.json"
+      - "bun.lock"
+      - ".github/workflows/provenance-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: "file:./provenance-ci.db"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Validate Prisma schema
+        run: bunx prisma validate
+      - name: Generate Prisma client
+        run: bun run db:generate
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Run tests
+        run: bun test
