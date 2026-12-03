@@ -3910,6 +3910,9 @@ ${schemaSystemTail}`;
             mutatedSha: attemptInfo.mutatedSha,
             lessonIdsInjected: ids,
             transformSummary: attemptInfo.transformSummary,
+            taskId: `cycle-${this.stats.cyclesCompleted + 1}:${relPath}:${attemptInfo.originalSha}`,
+            commitSha: result.commitSha ?? null,
+            pushed: result.pushed,
           }).catch(() => {
             /* corpus is an amplifier, not a gate */
           });
