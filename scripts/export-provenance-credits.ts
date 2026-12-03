@@ -11,7 +11,7 @@ type Event = {
   actorType: string; actorDisplay: string; role: string; activity: string;
   provider: string | null; model: string | null; sourceUrl: string | null;
   sourceTitle: string | null; sourceLicence: string | null; commitSha: string | null;
-  verificationStatus: string; summary: string; createdAt: Date;
+  verificationStatus: string; summary: string; occurredAt: Date | null; createdAt: Date;
 };
 
 async function main() {
@@ -43,7 +43,8 @@ async function main() {
   for (const [actor, records] of groups) {
     lines.push(`## ${actor}`, "");
     for (const event of records) {
-      const date = event.createdAt instanceof Date ? event.createdAt.toISOString() : String(event.createdAt);
+      const eventDate = event.occurredAt ?? event.createdAt;
+      const date = eventDate instanceof Date ? eventDate.toISOString() : String(eventDate);
       const source = event.sourceTitle || event.provider || event.model;
       const refs = [
         source ? `Source/provider: ${source}` : "",
