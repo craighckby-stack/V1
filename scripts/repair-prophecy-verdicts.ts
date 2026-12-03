@@ -29,7 +29,9 @@ async function getAttemptFromCorpus(
   filePath: string,
   meta: ProphecyMeta,
 ): Promise<{ cycleNumber: number; gateOutcome: string } | null> {
-  if (meta.sameAttempt === true && typeof meta.cycleNumber === "number" && meta.cycleNumber > 0) {
+  const shouldCheckSameAttempt = meta.sameAttempt === true && typeof meta.cycleNumber === "number" && meta.cycleNumber > 0;
+
+  if (shouldCheckSameAttempt) {
     // Same lookup semantics as the evaluator's retroactive check.
     const sameAttemptResult = await db.mutationCorpus.findFirst({
       where: { filePath: filePath, cycleNumber: meta.cycleNumber },
@@ -42,7 +44,7 @@ async function getAttemptFromCorpus(
     }
   }
 
-  // If sameAttempt is false or cycleNumber is missing/invalid, or sameAttempt not found, fall back to general search
+  // Fall back to general search if sameAttempt was not applicable or if sameAttempt was checked but not found.
   return db.mutationCorpus.findFirst({
     where: { filePath: filePath, createdAt: { gte: pCreatedAt } },
     orderBy: { createdAt: "asc" },
