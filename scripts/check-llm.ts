@@ -1,6 +1,25 @@
 import { db } from "@/lib/db";
 
 /**
+ * Checks if the LLM configuration row contains all necessary, non-empty, and valid fields.
+ * @param row The LLM configuration record.
+ * @returns {boolean} True if all essential fields are present and valid.
+ */
+function isConfigValid(row: {
+  geminiModel?: string;
+  geminiApiKey?: string;
+  lastError?: string | null;
+}): boolean {
+  return (
+    !!row.geminiModel &&
+    typeof row.geminiApiKey === 'string' &&
+    row.geminiApiKey.length > 0 &&
+    typeof row.lastError === 'string' &&
+    row.lastError.length > 0
+  );
+}
+
+/**
  * Checks the LLM configuration record for the 'singleton' ID and logs status/errors.
  * @returns {Promise<void>}
  */
@@ -13,8 +32,7 @@ async function checkLLMConfig() {
   }
 
   // Input validation/safety check: Ensure essential fields exist before logging/using them
-  // Explicitly check if lastError is a non-empty string for robust logging.
-  if (row.geminiModel && typeof row.geminiApiKey === 'string' && row.geminiApiKey.length > 0 && typeof row.lastError === 'string' && row.lastError.length > 0) {
+  if (isConfigValid(row)) {
     console.log("configured:", true);
     // Narrowed payload to essential configuration details
     console.log("model:", row.geminiModel, "hasKey:", !!row.geminiApiKey, "lastError:", row.lastError);
