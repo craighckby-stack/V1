@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/llm/nvidia-direct.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): While the Architecture Reviewer endorses this change for improved error handling and input validation, the Security Reviewer raises valid concerns about potential information disclosure through error messages and API key handling. The security issues must be addressed before approval. Specifically, error messages should be sanitized to prevent potential information disclosure, and API key handling should be reviewed for secure retrieval mechanisms. The change itself is not low-value churn, but security concerns take precedence.",
@@ -12,8 +12,8 @@
   "parentHash": "394e69d3c4d6406d0ca762e5de40f5f54333f2e500f7b07da08d5941e4e8b574",
   "hash": "313d0f3b572bac5777dc7dba13e58d355dbfb00956942d1a97ba2c5acd46de97",
   "lastAttemptAt": "2026-12-03T00:59:45.249Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T09:03:40.721Z",
   "createdAt": "2026-11-26T06:45:07.473Z",
-  "updatedAt": "2026-12-03T00:59:45.249Z",
+  "updatedAt": "2026-12-03T09:03:40.721Z",
   "schema": 2
 }

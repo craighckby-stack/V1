@@ -175,6 +175,7 @@ function formatTs(ts: string | undefined | null): string {
   const ms = parseTs(ts);
   if (Number.isNaN(ms)) return "";
   const d = new Date(ms);
+  if (isNaN(d.getTime())) return "";
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
 }
