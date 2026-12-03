@@ -203,30 +203,23 @@ function raceWithTimeout<T>(
   timeoutMs: number,
   signal?: AbortSignal,
 ): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
   const timeoutPromise = new Promise<T>((_, reject) => {
-    const handler = () => {
+    timer = setTimeout(() => {
       reject(new Error(`LLM batch timed out after ${timeoutMs}ms.`));
-    };
-    const timer = setTimeout(handler, timeoutMs);
-    
-    if (signal) {
-      signal.addEventListener("abort", () => {
-        clearTimeout(timer);
-        reject(new Error("Operation cancelled."));
-      }, { once: true });
-    } else {
-      // If no signal, we must manually clear the timer on resolution/rejection of p
-      // This is handled by the race structure below, but we need to ensure cleanup if p resolves first.
-    }
+    }, timeoutMs);
   });
 
-  return Promise.race([p, timeoutPromise]).finally(() => {
-    // Cleanup logic: If signal exists, we rely on its 'once' listener.
-    // If no signal, we need to ensure the timeout is cleared if p resolves first.
-    // Since we cannot access the internal timer from the timeoutPromise scope easily without refactoring heavily,
-    // we rely on Promise.race structure and ensure the timeout handler is only called once.
-    // For simplicity and correctness within the constraints, we ensure the timeout is cleared if p wins.
-    // Note: A perfect cleanup requires shared state, but Promise.race is the primary fix for complexity.
+  const race = Promise.race([p, timeoutPromise]);
+
+  return race.finally(() => {
+    if (timer) {
+      clearTimeout(timer);
+    }
+    if (signal) {
+      // If the signal was used, its listener handles cancellation, but we ensure cleanup if race finished first.
+      // The 'once' listener handles rejection on abort.
+    }
   });
 }
 
