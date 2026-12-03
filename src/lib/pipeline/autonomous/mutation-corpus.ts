@@ -81,6 +81,7 @@ export interface RecordAttemptParams {
   taskId?: string | null;
   commitSha?: string | null;
   pushed?: boolean;
+  testFilesRun?: number;
 }
 
 /** The first MEANINGFUL line of an LLM change summary — skips the
@@ -169,10 +170,10 @@ export async function recordMutationAttempt(params: RecordAttemptParams): Promis
         artifactPath: params.filePath, repository: "self",
         branch: params.branchNumber === null ? null : `loop-${params.branchNumber}`,
         inputHash: params.originalSha, outputHash: params.mutatedSha ?? null,
-        verificationStatus: "tested",
+        verificationStatus: (params.testFilesRun ?? 0) > 0 ? "tested" : "unverified",
         summary: `LOOP adopted the candidate for ${params.filePath} after its configured mutation gates passed.`,
         dedupeKey: `${taskId}:adopted`,
-        metadata: { cycleNumber: params.cycleNumber, gateOutcome: params.gateOutcome },
+        metadata: { cycleNumber: params.cycleNumber, gateOutcome: params.gateOutcome, testFilesRun: params.testFilesRun ?? 0 },
       }).catch(() => undefined);
 
       if (params.commitSha) {
