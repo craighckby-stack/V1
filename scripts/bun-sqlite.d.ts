@@ -25,5 +25,6 @@ declare module "bun:sqlite" {
     exec(sql: string): void;
     close(): void;
     isClosed(): boolean;
+    isReady(): boolean;
   }
 }
