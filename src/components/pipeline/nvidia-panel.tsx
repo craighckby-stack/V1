@@ -132,6 +132,11 @@ export function NvidiaPanel({ open, onClose }: Props) {
         throw new Error(`Failed to fetch LLM config from /api/self-enhance/llm-config: HTTP status ${res.status}`);
       }
       const data = await res.json();
+      
+      if (typeof data !== 'object' || data === null) {
+        throw new Error("API response was not a valid JSON object.");
+      }
+
       const llmConfig = data as LlmConfigView;
 
       // Update state based on fetched configuration

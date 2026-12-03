@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/provenance-digest.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/lib/pipeline/autonomous/provenance-digest.ts:102:42 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
@@ -12,8 +12,8 @@
   "parentHash": "1544c7a01cc2ca2bf2d0b46f7a9f62d2bbe75590421e93a6edb46ea168b4e80c",
   "hash": "238ec494378ddc2ffdb0ede05e95d6e5962737630702c77bc9c586e2ec785fca",
   "lastAttemptAt": "2026-12-03T00:37:30.275Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T09:24:32.240Z",
   "createdAt": "2026-11-23T03:29:46.231Z",
-  "updatedAt": "2026-12-03T00:37:30.275Z",
+  "updatedAt": "2026-12-03T09:24:32.240Z",
   "schema": 2
 }
