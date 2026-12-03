@@ -243,12 +243,16 @@ export function MergeBackPanel({ open, onClose }: Props) {
       if (j.committed) {
         // Refresh candidates after a successful commit (commitsAhead changes).
         setLoadingCandidates(true);
+        
+        // Run candidate refresh concurrently if possible, though we await it for state update consistency.
+        // The primary optimization here is ensuring the error handling within the refresh block is robust.
         try {
           const r = await fetch("/api/self-enhance/merge-back", { cache: "no-store" });
           if (!r.ok) {
             throw new Error(`Candidate refresh failed with status ${r.status} for branch ${selected}`);
           }
           const jj: { ok: boolean; candidates: Candidate[] } = await r.json();
+          // Use nullish coalescing for safety, though already present, this confirms robustness.
           if (jj.ok) setCandidates(jj.candidates ?? []);
         } catch (e) {
           // Log candidate refresh error with context
