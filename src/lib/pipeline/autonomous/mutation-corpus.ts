@@ -26,6 +26,7 @@
 
 import { db } from "@/lib/db";
 import { postmortemStore } from "../postmortem/postmortem-store";
+import { recordProvenanceEvent } from "./provenance-ledger";
 
 const CORPUS_RETENTION = 2000;
 
@@ -77,6 +78,10 @@ export interface RecordAttemptParams {
   mutatedSha?: string | null;
   lessonIdsInjected: string[];
   transformSummary?: string | null;
+  taskId?: string | null;
+  commitSha?: string | null;
+  pushed?: boolean;
+  testFilesRun?: number;
 }
 
 /** The first MEANINGFUL line of an LLM change summary — skips the
@@ -127,6 +132,67 @@ export async function recordMutationAttempt(params: RecordAttemptParams): Promis
         transformSummary: firstMeaningfulLine(params.transformSummary),
       },
     });
+    // Cross-link every mutation verdict into the system-wide attribution
+    // ledger. "enhanced" means the gates passed; it is recorded as TESTED,
+    // not VERIFIED, because this row alone does not prove a final commit.
+    // The provenance writer is fail-soft and cannot block the mutation loop.
+    void recordProvenanceEvent({
+      actorType: "loop",
+      actorId: "loop-self-enhance",
+      actorDisplay: "LOOP",
+      role: "verification",
+      activity: "mutation_gate_verdict",
+      taskId: params.taskId ?? `cycle-${params.cycleNumber}`,
+      artifactPath: params.filePath,
+      repository: "self",
+      branch: params.branchNumber === null ? null : `loop-${params.branchNumber}`,
+      commitSha: params.commitSha ?? null,
+      dedupeKey: params.taskId ? `${params.taskId}:gate-verdict` : null,
+      inputHash: params.originalSha,
+      outputHash: params.mutatedSha ?? null,
+      verificationStatus: params.gateOutcome === "enhanced"
+        ? "tested"
+        : FAILURE_OUTCOMES.has(params.gateOutcome) ? "rejected" : "not_applicable",
+      summary: `Cycle ${params.cycleNumber}: ${params.gateOutcome}${firstMeaningfulLine(params.transformSummary) ? ` — ${firstMeaningfulLine(params.transformSummary)}` : ""}`,
+      metadata: {
+        cycleNumber: params.cycleNumber,
+        branchNumber: params.branchNumber,
+        gateOutcome: params.gateOutcome,
+        failureType,
+      },
+    }).catch(() => undefined);
+
+    if (params.gateOutcome === "enhanced") {
+      const taskId = params.taskId ?? `cycle-${params.cycleNumber}:${params.filePath}:${params.originalSha}`;
+      void recordProvenanceEvent({
+        actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
+        role: "integration", activity: "mutation_adopted", taskId,
+        artifactPath: params.filePath, repository: "self",
+        branch: params.branchNumber === null ? null : `loop-${params.branchNumber}`,
+        inputHash: params.originalSha, outputHash: params.mutatedSha ?? null,
+        verificationStatus: (params.testFilesRun ?? 0) > 0 ? "tested" : "unverified",
+        summary: `LOOP adopted the candidate for ${params.filePath} after its configured mutation gates passed.`,
+        dedupeKey: `${taskId}:adopted`,
+        metadata: { cycleNumber: params.cycleNumber, gateOutcome: params.gateOutcome, testFilesRun: params.testFilesRun ?? 0 },
+      }).catch(() => undefined);
+
+      if (params.commitSha) {
+        void recordProvenanceEvent({
+          actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
+          role: "verification", activity: params.pushed ? "artifact_commit_pushed" : "artifact_commit_local",
+          taskId, artifactPath: params.filePath, repository: "self",
+          branch: params.branchNumber === null ? null : `loop-${params.branchNumber}`,
+          commitSha: params.commitSha, inputHash: params.originalSha,
+          outputHash: params.mutatedSha ?? null,
+          verificationStatus: "verified",
+          summary: params.pushed
+            ? `Verified artifact commit ${params.commitSha} was pushed.`
+            : `Verified artifact commit ${params.commitSha} exists locally; remote push is not confirmed.`,
+          dedupeKey: `${taskId}:commit:${params.commitSha}`,
+          metadata: { pushed: params.pushed ?? false },
+        }).catch(() => undefined);
+      }
+    }
     // Trim to retention. Run only on every 25th cycle — the count query
     // is cheap but there's no reason to run it per attempt.
     if (params.cycleNumber % 25 === 0) {

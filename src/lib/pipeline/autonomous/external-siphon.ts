@@ -53,6 +53,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "fs";
 import { execSync } from "child_process";
 import { join, relative, extname } from "path";
 import { llmComplete } from "../llm/agent-llm";
+import { hashProvenanceText, recordProvenanceEvent } from "./provenance-ledger";
 import { getIdeaTemperature } from "./temperature";
 import { isOffline } from "./net-status";
 import {
@@ -428,6 +429,11 @@ export async function runSiphonStudy(): Promise<SiphonStudyResult | SiphonSkip |
     const mirror = ensureMirror(system);
     if (!mirror) return { skipped: true, reason: `mirror unavailable for ${system.id}` };
 
+    const sourceCommit = (() => {
+      try {
+        return execSync("git rev-parse HEAD", { cwd: mirror, encoding: "utf-8", timeout: 5000, stdio: "pipe" }).trim().slice(0, 40) || null;
+      } catch { return null; }
+    })();
     const files = selectStudyFiles(mirror);
     if (files.length === 0) {
       return { skipped: true, reason: `mirror for ${system.id} yielded no readable files` };
@@ -458,6 +464,9 @@ OUTPUT (JSON only, no prose outside the JSON):
     const result = await llmComplete({
       systemPrompt: studySystem,
       userPrompt: studyUser,
+      taskId: studyId,
+      artifactPath: "external-research",
+      purpose: "external-research-study",
       temperature: temp,
       maxTokens: STUDY_MAX_TOKENS,
       guidedJson: STUDY_GUIDED_JSON,
@@ -497,6 +506,53 @@ OUTPUT (JSON only, no prose outside the JSON):
     if (stored === 0) {
       return { skipped: true, reason: `all lessons for ${system.id} failed ledger validation` };
     }
+
+    const evidence = lessons.map((lesson) => ({
+      lesson: lesson.lesson,
+      evidence: lesson.evidence,
+      targetHints: lesson.targetHints,
+    }));
+    const evidenceHash = hashProvenanceText(JSON.stringify(evidence));
+    void recordProvenanceEvent({
+      actorType: "open_source",
+      actorId: system.id,
+      actorDisplay: system.label,
+      role: "research",
+      activity: "external_source_studied",
+      taskId: studyId,
+      repository: `${system.owner}/${system.repo}`,
+      branch: system.branch,
+      commitSha: sourceCommit,
+      sourceUrl: system.url,
+      sourceTitle: system.label,
+      sourceVersion: sourceCommit ?? system.branch,
+      sourceLicence: system.licence,
+      evidenceHash,
+      verificationStatus: "not_applicable",
+      summary: `LOOP studied ${filesRead} files from ${system.label} and retained ${stored} concept-level lessons; no source code was copied into the graft ledger.`,
+      dedupeKey: `${studyId}:source-studied`,
+      metadata: { filesRead, lessonsStored: stored, systemId: system.id },
+    }).catch(() => undefined);
+    void recordProvenanceEvent({
+      actorType: "loop",
+      actorId: "loop-research",
+      actorDisplay: "LOOP",
+      role: "research",
+      activity: "architectural_lessons_synthesized",
+      taskId: studyId,
+      repository: "craighckby-stack/V1",
+      artifactPath: "ExternalGraft",
+      sourceUrl: system.url,
+      sourceTitle: system.label,
+      sourceVersion: sourceCommit ?? system.branch,
+      sourceLicence: system.licence,
+      inputHash: hashProvenanceText(studyUser),
+      outputHash: evidenceHash,
+      verificationStatus: "not_applicable",
+      summary: `LOOP synthesized ${stored} source-attributed architectural lesson(s) from ${system.label}; lessons remain candidates until the normal mutation gates accept a derived change.`,
+      dedupeKey: `${studyId}:loop-synthesis`,
+      metadata: { filesRead, lessonsStored: stored, systemId: system.id, sourceBranch: system.branch, evidencePaths: lessons.flatMap((l) => l.evidence.map((e) => e.path)).join(",").slice(0, 500) },
+    }).catch(() => undefined);
 
     return { skipped: false, studyId, systemId: system.id, label: system.label, lessonCount: stored, filesRead };
   } catch (err) {

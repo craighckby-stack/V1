@@ -1,66 +1,9 @@
-# loop.yml — the 10-week episodic observation window (operator, 2026-11-23).
-#
-# WHY THIS FILE EXISTS
-# ─────────────────────
-# The system can run without a live device if a scheduler wakes it, runs
-# a bounded batch, saves state, and dies cleanly. GitHub Actions is the
-# scheduler. This workflow is what the scheduler runs.
-#
-# CADENCE: every 4 hours. Each run restores the learning state from the
-# `loop-state` branch, runs up to 15 cycles (or 20 minutes), exports the
-# updated state, and pushes it back. Over 10 weeks at 6 runs/day that's
-# ~2,400 cycles — enough to see whether the learning loop actually
-# closes, without turning the observation into a blur.
-#
-# SECRETS (configure in repo Settings → Secrets and variables → Actions):
-#   NVIDIA_API_KEY    — the NVIDIA key the loop's proposals run on
-#   GEMINI_API_KEY    — the Gemini key the prefetch worker uses (loop.yml
-#                       itself calls Gemini through the same cascade; the
-#                       runner egress is not geo-blocked)
-#   LOOP_API_KEY      — the mutating-API key (x-loop-key header)
-#   LOOP_PUSH_TOKEN   — the GitHub PAT for ALL loop pushes (loop-NN
-#                       branches AND the loop-state save). Pushes with the
-#                       default GITHUB_TOKEN authenticate as
-#                       github-actions[bot] and never trigger downstream
-#                       workflows — the PAT is the operator identity and
-#                       unblocks future push-triggered CI (2026-12-01).
-#   LOOP_PUSH_REPO    — "owner/name" of the target repo
-#   LOOP_UNLOCK_PIN   — the operator unlock PIN (required for unfreeze;
-#                       unset = the freeze/unrestricted routes fail closed
-#                       with 503 — there is NO default PIN)
-#
-# FREEZE NOTE: the batch checks the SANDBOX-LOCAL freeze flag only — a
-# fresh CI runner starts UNFROZEN (the remote/panic freeze mechanism is
-# documented but NOT built; stopping the CI batch requires disabling the
-# workflow in the Actions UI). The "first run finds the system FROZEN"
-# claim below is historical.
-#
-# EXTINCTION DEFENSE: this file + scripts/run-batch.ts + scripts/loop-state.ts
-# are all in the protected-files registry — the loop can never mutate its
-# own boot path. The heartbeat-check workflow (loop-heartbeat-check.yml)
-# detects a dead scheduler by checking this file's last-run.json freshness.
-#
-# PROTECTION: add this file to protected-files.ts BEFORE the first
-# unfrozen run. Same rule as the freeze, the watchdog, and the DB tier.
-
 name: loop-batch
 
 on:
   schedule:
-    # Every 4 hours (UTC). GitHub Actions cron is best-effort — delays of
-    # 5-15 min are normal during peak load. The concurrency guard below
-    # prevents overlap if a run runs long.
     - cron: "0 */4 * * *"
-    # Second grid, offset half a slot (operator, 2026-12-02): observed
-    # schedule cadence on this repo was 12-20h, not 4h — GitHub drops or
-    # heavily delays schedule events under peak load, and a missed slot
-    # waits a full 4h for the next one. A second offset grid doubles the
-    # firing opportunities; the concurrency group serializes any that
-    # land close together, and the batch itself is idempotent (restore
-    # state → cycles → save state), so extra firings are cheap and safe.
     - cron: "30 1,5,9,13,17,21 * * *"
-  # Manual trigger — for the operator to test the pipeline before the
-  # 10-week run, or to run an extra batch on demand.
   workflow_dispatch:
     inputs:
       cycles:
@@ -70,36 +13,25 @@ on:
         description: "Max minutes per run"
         default: "20"
 
-# Prevent overlapping runs — the worker's port would conflict if two
-# batches ran at once. cancel-in-progress: false lets the queued run
-# wait for the current one; the concurrency group key is the workflow name.
 concurrency:
   group: loop-batch
   cancel-in-progress: false
 
 permissions:
-  contents: write   # push to loop-state branch
-  actions: read     # read workflow history for staleness check
+  contents: write
+  actions: read
 
 jobs:
   batch:
     runs-on: ubuntu-latest
-    # 30 min killed the first live-LLM batch (2026-12-01: real NVIDIA
-    # proposals take 20-60s per call vs 2s for dead-LLM retries — the
-    # batch needs budget + preflight + siphon + export + flush headroom).
     timeout-minutes: 55
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
         with:
-          fetch-depth: 0   # need full history for branch operations
+          fetch-depth: 0
 
       - name: Configure git identity for loop commits
-        # The loop's pushCurrentState commits BEFORE it pushes; without
-        # an identity here every gauntlet-passing mutation died at "Local
-        # commit failed: Author identity unknown" (observed 2026-12-01 —
-        # the identity used to be set only in the save step, AFTER the
-        # batch, i.e. exactly too late).
         run: |
           git config user.name "loop-batch"
           git config user.email "loop-batch@noreply.githubusers.com"
@@ -143,40 +75,51 @@ jobs:
           LOOP_UNLOCK_PIN: ${{ secrets.LOOP_UNLOCK_PIN }}
 
       - name: Save learning state to loop-state branch
-        if: always()  # AUDIT FIX: was unconditional-on-success, so every
-        # ok:false path (preflight fail, circuit breaker, restore fail)
-        # exited 1 BEFORE reaching this step — the failure heartbeat died
-        # with the runner and the loop-state branch kept the last GREEN
-        # heartbeat forever. The heartbeat-check workflow's ok:false
-        # detector could never fire. Now the failure heartbeat lands on
-        # the branch and the detector sees it.
-        # PUSH AUTH (2026-12-01): the PAT, not the default GITHUB_TOKEN.
-        # A GITHUB_TOKEN push can never trigger another workflow and lands
-        # as github-actions[bot]; with the PAT the loop-state push is the
-        # operator identity and downstream push-triggered workflows are
-        # possible. Same env-injected pattern as push-target.ts's loop-NN
-        # pushes (GIT_CONFIG_* — the token is never on the command line
-        # and never persisted to git config). The checkout-injected
-        # extraheader is unset first so exactly ONE Authorization header
-        # is sent (the duplicate-header rejection that hit the loop-NN
-        # push path on run 46585493099 applies here identically).
+        if: always()
         run: |
+          set -euo pipefail
+
           git config user.name "loop-batch"
           git config user.email "loop-batch@noreply.githubusers.com"
-          # Save the state files to a temp location, then create a clean
-          # orphan branch with ONLY the loop-state/ contents and push.
+
+          if [ -z "${LOOP_PUSH_TOKEN:-}" ]; then
+            echo "LOOP_PUSH_TOKEN is not configured — refusing to overwrite loop-state." >&2
+            exit 1
+          fi
+
+          # Preserve the loop-state branch's commit history. Keep loop-state
+          # snapshots small and auditable instead of force-replacing every run
+          # with an unrelated orphan branch.
+          rm -rf /tmp/loop-state-save
           cp -r loop-state /tmp/loop-state-save
-          git checkout --orphan loop-state-tmp
-          git reset --hard   # clean the index (orphan has no HEAD)
-          git clean -fdx     # remove everything in the working tree
+
+          git fetch origin loop-state 2>/dev/null || true
+          if git rev-parse --verify origin/loop-state >/dev/null 2>&1; then
+            git checkout -B loop-state-tmp origin/loop-state
+          else
+            git checkout --orphan loop-state-tmp
+            git rm -rf -q . 2>/dev/null || true
+          fi
+
+          rm -rf loop-state
           cp -r /tmp/loop-state-save loop-state
           git add loop-state/
+
+          if git diff --cached --quiet; then
+            echo "loop-state unchanged — no save commit needed"
+            rm -rf /tmp/loop-state-save
+            exit 0
+          fi
+
           git commit -m "loop-state: $(date -u +%Y-%m-%dT%H:%M:%SZ) — run ${{ github.run_id }}"
+
           git config --unset-all http.https://github.com/.extraheader 2>/dev/null || true
           export GIT_CONFIG_COUNT=1
           export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
           export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$LOOP_PUSH_TOKEN" | base64 -w0)"
-          git push origin "loop-state-tmp:loop-state" --force
+
+          git push origin "loop-state-tmp:loop-state"
+
           unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
           rm -rf /tmp/loop-state-save
         env:
@@ -185,12 +128,12 @@ jobs:
       - name: Summary
         if: always()
         run: |
-          echo "## Loop Batch Run ${{ github.run_id }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "## Loop Batch Run ${{ github.run_id }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
           if [ -f loop-state/last-run.json ]; then
-            echo '```json' >> $GITHUB_STEP_SUMMARY
-            cat loop-state/last-run.json >> $GITHUB_STEP_SUMMARY
-            echo '```' >> $GITHUB_STEP_SUMMARY
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat loop-state/last-run.json >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "No heartbeat written — check logs for failure." >> $GITHUB_STEP_SUMMARY
+            echo "No heartbeat written — check logs for failure." >> "$GITHUB_STEP_SUMMARY"
           fi
