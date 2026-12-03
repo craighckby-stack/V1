@@ -76,23 +76,7 @@ export function PostmortemPanel() {
     }
   }, [toast]);
 
-  async function dismiss(id: string | undefined, filePath: string | undefined) {
-    if (!id || typeof id !== 'string' || id.length === 0) {
-      toast({
-        title: "Validation Error",
-        description: "Postmortem ID is missing or invalid, cannot dismiss.",
-        variant: "destructive",
-      });
-      return;
-    }
-    if (!filePath || typeof filePath !== 'string' || filePath.length === 0) {
-      toast({
-        title: "Validation Error",
-        description: "File path is missing or invalid, cannot dismiss.",
-        variant: "destructive",
-      });
-      return;
-    }
+  async function dismiss(id: string, filePath: string) {
     try {
       const res = await fetch(`/api/postmortems?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
