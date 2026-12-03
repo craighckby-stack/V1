@@ -65,3 +65,5 @@ mini-services/city-game/
 # mirror saves a shallow clone; a missing one is re-cloned), so they are
 # never committed to main.
 mirrors/
+dev.log.1
+dev.log
