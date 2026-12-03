@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import {
+  appendProvenanceEvent,
   listProvenanceEvents,
-  provenanceAvailable,
-  recordProvenanceEvent,
   type ProvenanceActorType,
 } from "@/lib/pipeline/autonomous/provenance-ledger";
 
@@ -85,6 +84,10 @@ export async function GET(req: Request) {
  * Authenticated human contribution capture. The global API middleware
  * requires x-loop-key for every POST. Actor identity is server-assigned;
  * callers cannot impersonate LOOP, an LLM provider or an open-source author.
+ *
+ * Status contract (operator hardening 2026-12-04):
+ *   201 saved · 400 invalid payload/validation · 409 duplicate idempotency
+ *   key · 503 ledger not deployed · 500 ledger write failed.
  */
 export async function POST(req: Request) {
   let body: Record<string, unknown>;
@@ -119,16 +122,10 @@ export async function POST(req: Request) {
       ? value.trim().slice(0, max)
       : null;
   };
-  // Distinguish "ledger down" (503) from "duplicate/invalid" (409): the
-  // writer returns a bare boolean, so availability is probed first. POSTs
-  // are rare human events — one extra cheap query is irrelevant here.
-  if (!(await provenanceAvailable())) {
-    return NextResponse.json({
-      saved: false,
-      error: "provenance ledger is not ready (generate the Prisma client and push the schema, then restart)",
-    }, { status: 503 });
-  }
-  const saved = await recordProvenanceEvent({
+  // The writer returns a discriminated result: ledger-down (503), invalid
+  // (400), duplicate idempotency key (409) and genuine write faults (500)
+  // are no longer collapsed into one ambiguous status.
+  const result = await appendProvenanceEvent({
     actorType: "human",
     actorId: process.env.LOOP_OPERATOR_ID || "craighckby-stack",
     actorDisplay: process.env.LOOP_OPERATOR_DISPLAY || "Project originator (craighckby-stack)",
@@ -143,11 +140,30 @@ export async function POST(req: Request) {
     verificationStatus: "not_applicable",
     dedupeKey,
   });
-  if (!saved) {
-    return NextResponse.json({
-      saved: false,
-      error: "event was not written (invalid event or duplicate idempotency key)",
-    }, { status: 409 });
+  if (!result.ok) {
+    switch (result.reason) {
+      case "unavailable":
+        return NextResponse.json({
+          saved: false,
+          error: "provenance ledger is not ready (generate the Prisma client and push the schema, then restart)",
+        }, { status: 503 });
+      case "invalid":
+        return NextResponse.json({
+          saved: false,
+          error: "event was rejected by ledger validation",
+        }, { status: 400 });
+      case "duplicate":
+        return NextResponse.json({
+          saved: false,
+          error: "an event with this idempotency key is already recorded",
+        }, { status: 409 });
+      case "write-error":
+        return NextResponse.json({
+          saved: false,
+          error: "ledger write failed",
+          detail: result.detail,
+        }, { status: 500 });
+    }
   }
   return NextResponse.json({ saved: true }, { status: 201 });
 }

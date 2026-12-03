@@ -136,16 +136,33 @@ export function hashProvenanceText(value: string | null | undefined): string | n
 
 let writeFailureWarned = false;
 
+/** A duplicate dedupeKey is a caller-side idempotency hit, not a ledger
+ * fault — it must not trip the write-failure warn and must surface as its
+ * own result reason so the API can answer 409 instead of 500. Prisma
+ * raises P2002; the SQLite driver message names the constraint. */
+function isDuplicateKeyError(err: unknown): boolean {
+  const e = err as { code?: string; message?: string };
+  if (e?.code === "P2002") return true;
+  return typeof e?.message === "string" &&
+    /unique constraint/i.test(e.message) && /dedupekey/i.test(e.message);
+}
+
+/** Precise write outcome for callers that need to distinguish failure
+ * classes (the HTTP API answers 503/400/409/500 from this). */
+export type ProvenanceWriteResult =
+  | { ok: true }
+  | { ok: false; reason: "unavailable" | "invalid" | "duplicate" | "write-error"; detail?: string };
+
 /**
  * Append one contribution event. This is intentionally best-effort:
  * provenance must never become a new failure gate for the live mutation
  * pipeline. The writer exposes no update/delete operation.
  */
-export async function recordProvenanceEvent(
+export async function appendProvenanceEvent(
   event: ProvenanceEventInput,
-): Promise<boolean> {
+): Promise<ProvenanceWriteResult> {
   const d = delegate();
-  if (!d) return false;
+  if (!d) return { ok: false, reason: "unavailable" };
 
   const actorTypes = new Set<ProvenanceActorType>([
     "human", "external_ai", "loop", "open_source", "platform", "unknown",
@@ -157,7 +174,7 @@ export async function recordProvenanceEvent(
   if (
     !actorTypes.has(event.actorType) ||
     !verificationStatuses.has(event.verificationStatus ?? "unverified")
-  ) return false;
+  ) return { ok: false, reason: "invalid" };
 
   const actorId = bounded(event.actorId, 160);
   const actorDisplay = bounded(event.actorDisplay, 160);
@@ -165,7 +182,7 @@ export async function recordProvenanceEvent(
   const activity = bounded(event.activity, 100);
   const summary = bounded(event.summary, 500);
   const roles = new Set(["direction","architecture","design","prompting","reasoning","code_generation","review","testing","verification","research","integration","operation","maintenance"]);
-  if (!actorId || !actorDisplay || !role || !roles.has(role) || !activity || !/^[a-z][a-z0-9_]{1,99}$/.test(activity) || !summary) return false;
+  if (!actorId || !actorDisplay || !role || !roles.has(role) || !activity || !/^[a-z][a-z0-9_]{1,99}$/.test(activity) || !summary) return { ok: false, reason: "invalid" };
 
   let metadataJson = "{}";
   if (event.metadata && typeof event.metadata === "object") {
@@ -212,20 +229,44 @@ export async function recordProvenanceEvent(
         occurredAt: event.occurredAt ?? null,
       },
     });
-    return true;
+    // A success re-arms the warn so the NEXT genuine failure is loud
+    // again (the old flag never reset, so one transient failure muted
+    // every later failure for the process lifetime — logging bug).
+    writeFailureWarned = false;
+    return { ok: true };
   } catch (err) {
+    if (isDuplicateKeyError(err)) {
+      return {
+        ok: false,
+        reason: "duplicate",
+        detail: err instanceof Error ? err.message.slice(0, 200) : String(err).slice(0, 200),
+      };
+    }
     // A missing table/client during staged deployment is non-fatal, but a
     // ledger that silently drops events for weeks is worse than a loud one.
-    // Warn once per process until a write succeeds again.
+    // Warn once per streak of failures; a successful write resets the flag.
     if (!writeFailureWarned) {
       writeFailureWarned = true;
       console.warn(
-        "[provenance-ledger] first failed write — events are NOT being recorded:",
+        "[provenance-ledger] write failed — events are NOT being recorded:",
         err instanceof Error ? err.message.slice(0, 200) : String(err).slice(0, 200),
       );
     }
-    return false;
+    return {
+      ok: false,
+      reason: "write-error",
+      detail: err instanceof Error ? err.message.slice(0, 200) : String(err).slice(0, 200),
+    };
   }
+}
+
+/** Boolean convenience wrapper for in-pipeline callers (fail-soft,
+ * fire-and-forget). The HTTP API uses appendProvenanceEvent for precise
+ * status codes. */
+export async function recordProvenanceEvent(
+  event: ProvenanceEventInput,
+): Promise<boolean> {
+  return (await appendProvenanceEvent(event)).ok;
 }
 
 /** Cheap availability probe for the read/write API surface (503 vs 409). */

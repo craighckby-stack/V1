@@ -25,7 +25,22 @@ export const runtime = "nodejs";
  * hint is truthful. Reading an env var is not a "subsystem" — the
  * answer is a static fact about the server's environment, so the
  * healthz still answers when everything else is degraded.
+ *
+ * `provenanceLedger` (operator hardening 2026-12-04) reports whether
+ * the ProvenanceEvent Prisma delegate is generated — a memory-only
+ * property lookup with no DB roundtrip. It is loaded via dynamic
+ * import inside a try/catch so a broken ledger module can never take
+ * the probe down: the field degrades to "unavailable" instead.
  */
+async function provenanceLedgerStatus(): Promise<"ready" | "unavailable"> {
+  try {
+    const { provenanceAvailable } = await import("@/lib/pipeline/autonomous/provenance-ledger");
+    return (await provenanceAvailable()) ? "ready" : "unavailable";
+  } catch {
+    return "unavailable";
+  }
+}
+
 export async function GET() {
   return NextResponse.json(
     {
@@ -33,6 +48,7 @@ export async function GET() {
       ts: new Date().toISOString(),
       service: "loop",
       mutationGate: { configured: !!process.env.LOOP_API_KEY },
+      provenanceLedger: await provenanceLedgerStatus(),
     },
     {
       status: 200,

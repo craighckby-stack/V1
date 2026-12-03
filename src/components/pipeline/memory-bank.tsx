@@ -111,7 +111,7 @@ export function MemoryBank() {
     };
 
     fetchMemoryEntries();
-  }, [isMounted]);
+  }, [isMounted, setEntries]);
 
   const validEntries = entries.filter(entry => {
     // Validate each entry to prevent crashes on malformed data

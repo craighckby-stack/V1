@@ -428,7 +428,7 @@ function Scramble({ text, start, ms, className }: { text: string; start: boolean
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [start, text, ms, GLYPHS]);
+  }, [start, text, ms]);
   return <span className={className}>{out}</span>;
 }
 

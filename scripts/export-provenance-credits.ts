@@ -23,6 +23,16 @@ async function main() {
     orderBy: { createdAt: "asc" },
     take: 10000,
   });
+  // Silent truncation would make the report claim completeness it does not
+  // have: orderBy createdAt ASC + take keeps the OLDEST slice, so recent
+  // events would be missing without any signal. Loud cap instead.
+  if (events.length === 10000) {
+    console.warn(
+      "[provenance-export] cap reached: report covers only the 10,000 OLDEST events" +
+      " (ordered by createdAt). Events recorded after that window are NOT included." +
+      " Raise the cap or filter by date range in scripts/export-provenance-credits.ts.",
+    );
+  }
   events.sort((a, b) => new Date(a.occurredAt ?? a.createdAt).getTime() - new Date(b.occurredAt ?? b.createdAt).getTime());
   const groups = new Map<string, Event[]>();
   for (const event of events) {

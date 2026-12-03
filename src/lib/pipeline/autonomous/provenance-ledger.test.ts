@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { hashProvenanceText, listProvenanceEvents, recordProvenanceEvent } from "./provenance-ledger";
+import { appendProvenanceEvent, hashProvenanceText, listProvenanceEvents, recordProvenanceEvent } from "./provenance-ledger";
 
 describe("provenance ledger", () => {
   test("hashes content with SHA-256 and treats empty content as absent", () => {
@@ -41,5 +41,35 @@ describe("provenance ledger", () => {
     expect(metadata.apiKey).toBeUndefined();
     expect(metadata.prompt).toBeUndefined();
     expect(result.events[0].dedupeKey).toBe(dedupeKey);
+  });
+
+  test("appendProvenanceEvent discriminates duplicate keys from write faults (status-code contract)", async () => {
+    const suffix = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const base = {
+      actorType: "human" as const, actorId: "test-operator", actorDisplay: "Provenance test",
+      role: "direction", activity: "direction_recorded",
+      summary: "Discriminated write-result test",
+      verificationStatus: "not_applicable" as const,
+      dedupeKey: `provenance-test:discriminated:${suffix}`,
+    };
+    // First append succeeds.
+    const first = await appendProvenanceEvent(base);
+    expect(first.ok).toBe(true);
+    // Re-append with the SAME dedupeKey must report "duplicate" — the
+    // HTTP layer answers 409 for this, never 500, and the warn-once
+    // ledger-failure log must NOT fire for an idempotency hit.
+    const second = await appendProvenanceEvent(base);
+    expect(second.ok).toBe(false);
+    if (!second.ok) {
+      expect(second.reason).toBe("duplicate");
+      expect(typeof second.detail).toBe("string");
+    }
+    // Validation refusals must report "invalid" (HTTP 400), not a generic
+    // boolean collapse.
+    const invalid = await appendProvenanceEvent({ ...base, role: "not-a-real-role", dedupeKey: undefined });
+    expect(invalid.ok).toBe(false);
+    if (!invalid.ok) expect(invalid.reason).toBe("invalid");
+    // The boolean wrapper keeps the fail-soft pipeline contract.
+    expect(await recordProvenanceEvent(base)).toBe(false);
   });
 });
