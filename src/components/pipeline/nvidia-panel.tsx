@@ -141,12 +141,17 @@ export function NvidiaPanel({ open, onClose }: Props) {
 
       // Update state based on fetched configuration
       setCfg(llmConfig);
-      setNvCfg(llmConfig.nvidia ?? null);
+      if (llmConfig.nvidia) {
+        setNvCfg(llmConfig.nvidia);
+      } else {
+        setNvCfg(null); // Ensure state reflects absence if API returns object without nvidia field
+      }
 
       // Only update model if not already synced and the model is in the allowed options
-      if (!syncedModelRef.current && llmConfig.nvidia?.model && MODEL_OPTIONS.includes(llmConfig.nvidia.model)) {
+      const model = llmConfig.nvidia?.model;
+      if (!syncedModelRef.current && model && MODEL_OPTIONS.includes(model)) {
         syncedModelRef.current = true;
-        setModel(llmConfig.nvidia.model);
+        setModel(model);
       }
     } catch (error) {
       // Log error with full context. Do not crash or overwrite existing state on transient API failure.
