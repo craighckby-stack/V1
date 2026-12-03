@@ -317,7 +317,7 @@ export function DefensePanel({ open, onClose }: Props) {
   }
 
   async function doScan() : Promise<void> {
-    if (!scanInput.trim()) {
+    if (!scanInput || !scanInput.trim()) {
       setMsg("Paste some content to scan first.");
       return;
     }
@@ -343,7 +343,11 @@ export function DefensePanel({ open, onClose }: Props) {
         setMsg(`SCAN FAILED: ${data.error ?? "unknown error during scan processing"}`);
       }
     } catch (err) {
-      setMsg(`SCAN ERROR: Failed to connect or parse response. Details: ${(err as Error).message}`);
+      if (err instanceof Error) {
+        setMsg(`SCAN ERROR: Failed to connect or parse response. Details: ${err.message}`);
+      } else {
+        setMsg("SCAN ERROR: An unknown error occurred during the scan process.");
+      }
     } finally {
       setScanning(false);
     }
