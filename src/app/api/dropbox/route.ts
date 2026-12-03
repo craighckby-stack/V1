@@ -33,7 +33,7 @@ async function getDropboxStatusSafe() {
     }
     return status;
   } catch (err) {
-    // Ensure we throw a proper Error object with context, regardless of what 'err' is.
+    // Ensure we throw a proper Error object with context.
     const error = err instanceof Error ? err : new Error(String(err));
     throw new Error(`Dropbox status retrieval failed: ${error.message}`);
   }
