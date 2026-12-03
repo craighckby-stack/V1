@@ -459,6 +459,15 @@ export function planSectionMutation(
   const shown: string[] = [];
   if (targetEntry) {
     shown.push(`L${targetEntry.line} ${targetEntry.text}  ← TARGET (mutate ONLY this)`);
+  } else {
+    // Fallback: if target not found by predicate, try exact name match
+    const fallbackTarget = outlineEntries.find(entry => 
+      entry.text.includes(section.name) || 
+      (section.kind === "class" && entry.text.includes(`${section.name} `))
+    );
+    if (fallbackTarget) {
+      shown.push(`L${fallbackTarget.line} ${fallbackTarget.text}  ← TARGET (mutate ONLY this)`);
+    }
   }
 
   const entriesToShow = nonTargetEntries.slice(0, MAX_OUTLINE_ENTRIES);
