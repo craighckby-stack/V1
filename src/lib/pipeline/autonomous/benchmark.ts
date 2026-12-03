@@ -145,6 +145,9 @@ function confidenceFor(minArmN: number): BenchmarkResult["confidence"] {
 
 /** A verdict string from the delta + confidence. */
 function verdictFor(name: string, deltaPct: number, confidence: BenchmarkResult["confidence"]): string {
+  if (!confidence) {
+    return `Error: Confidence data is missing for ${name}. Cannot provide a verdict. Check upstream data collection.`;
+  }
   if (confidence === "insufficient") {
     return `Insufficient data — need ${MIN_N_FOR_DELTA}+ attempts in each arm to call it. Accumulating as the loop runs.`;
   }
