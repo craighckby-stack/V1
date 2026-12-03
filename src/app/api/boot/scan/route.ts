@@ -80,13 +80,9 @@ async function diskScarCount(): Promise<number> {
           count += 1;
         }
       }
-    } catch (e) {
+    } catch {
       // Catch errors during directory read (e.g., directory doesn't exist or permissions denied)
-      if (e instanceof Error) {
-        console.error(`Error reading directory ${dirPath}: ${e.message}`);
-      } else {
-        console.error(`Unknown error reading directory ${dirPath}:`, e);
-      }
+      console.error(`Error reading directory ${dirPath}`);
       // Continue to next entry/directory on failure, adhering to Honesty rule (don't crash the whole scan)
     }
   }
