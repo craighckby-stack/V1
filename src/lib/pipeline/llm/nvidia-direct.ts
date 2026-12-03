@@ -155,7 +155,6 @@ export async function getNvidiaConfigPublic(): Promise<{
   configured: boolean;
   model?: string;
   lastUsedAt?: string | null;
-  lastError?: string | null;
 }> {
   if (!SINGLETON_ID) return { configured: false };
   const row = await db.llmConfig.findUnique({ where: { id: SINGLETON_ID } });
@@ -164,7 +163,6 @@ export async function getNvidiaConfigPublic(): Promise<{
     configured: true,
     model: row.nvidiaModel,
     lastUsedAt: row.nvidiaLastUsedAt ? row.nvidiaLastUsedAt.toISOString() : null,
-    lastError: row.nvidiaLastError,
   };
 }
 
