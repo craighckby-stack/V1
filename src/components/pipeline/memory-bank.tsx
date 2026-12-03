@@ -115,6 +115,7 @@ export function MemoryBank() {
   }, [isMounted]);
 
   const validEntries = entries.filter(entry => {
+    // Validate each entry to prevent crashes on malformed data
     return entry && 
            typeof entry === 'object' && 
            'id' in entry && 
