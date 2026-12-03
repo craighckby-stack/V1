@@ -184,13 +184,14 @@ export function deriveLogPaths(
   const ext = extMap[format];
   
   // Clean basePath if provided, otherwise use DEFAULT_BASE_PATH
-  const inputBase = basePath && basePath.trim().length > 0 ? basePath.trim() : DEFAULT_BASE_PATH;
+  const inputBase = (basePath && basePath.trim().length > 0) ? basePath.trim() : DEFAULT_BASE_PATH;
   
   // Ensure no leading slashes are present for consistent path manipulation
   const cleanBase = inputBase.replace(/^\/+/, '');
   
   const lastSlash = cleanBase.lastIndexOf('/');
-  // Ensure dir is correctly set, even if cleanBase is just a filename (lastSlash = -1)
+  
+  // Determine directory and file stem based on lastSlash
   const dir = lastSlash >= 0 ? cleanBase.slice(0, lastSlash + 1) : '';
   const file = lastSlash >= 0 ? cleanBase.slice(lastSlash + 1) : cleanBase;
   
