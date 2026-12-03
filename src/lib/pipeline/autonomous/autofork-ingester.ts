@@ -345,7 +345,7 @@ export async function getAutoForkStatus(): Promise<{
         });
       } catch (error) {
         console.error("Failed to fetch autofork lessons from DB during status check. Context: DB connection or query failed.", error);
-        return []; // Return empty array on failure instead of throwing/leaving undefined
+        return [];
       }
     })()
   ]);
@@ -371,7 +371,7 @@ export async function getAutoForkStatus(): Promise<{
     seeds: allSeeds.map((s) => ({ repo: s.repo, enabled: s.enabled !== false, reason: s.reason })),
     ingestedFiles,
     candidateLessons,
-    bySystem: [...bySystemMap.entries()]
+    bySystem: Array.from(bySystemMap.entries())
       .map(([system, lessons]) => ({ system, lessons }))
       .sort((a, b) => b.lessons - a.lessons),
   };
