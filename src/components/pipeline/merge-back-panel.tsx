@@ -195,10 +195,13 @@ export function MergeBackPanel({ open, onClose }: Props) {
 
             const data = await response.json();
 
-            if (data.ok) {
+            if (data && data.ok) {
                 setPlan(data.plan);
+            } else if (data && data.error) {
+                setError(data.error);
             } else {
-                setError(data.error || "Failed to load merge plan from API.");
+                // Handle case where response is OK but body is malformed or missing expected structure
+                setError("Failed to load merge plan: API response was successful but data structure was invalid.");
             }
         } catch (e) {
             if (e instanceof Error && e.name === 'AbortError') {

@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "mini-services/fleet-harvester/src/lib/aiOrchestrator.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 23 → evolved 25), no behavioral signal, 10 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "ecc1c1670d44e7282ff0b562e9a97eefc0920d6f73ba0d02a7626a39fac901b1",
   "hash": "3c5279394473cf42e7ec9178dc9e1e140483a72a4a0164ca90f117431f74fe8e",
   "lastAttemptAt": "2026-12-03T01:28:15.532Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T08:56:01.348Z",
   "createdAt": "2026-11-26T06:45:07.377Z",
-  "updatedAt": "2026-12-03T01:28:15.532Z",
+  "updatedAt": "2026-12-03T08:56:01.348Z",
   "schema": 2
 }
