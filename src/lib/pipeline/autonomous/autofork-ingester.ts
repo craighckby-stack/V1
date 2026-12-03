@@ -335,30 +335,33 @@ export async function getAutoForkStatus(): Promise<{
   const allSeeds = readSeeds() || [];
   const enabledSeeds = allSeeds.filter((s) => s.enabled !== false);
 
-  const manifest = readManifest();
+  const [manifest, dbLessons] = await Promise.all([
+    Promise.resolve(readManifest()),
+    (async () => {
+      try {
+        return db.lesson.findMany({
+          where: { source: "autofork" },
+          select: { system: true, active: true },
+        });
+      } catch (error) {
+        console.error("Failed to fetch autofork lessons from DB during status check. Context: DB connection or query failed.", error);
+        return []; // Return empty array on failure instead of throwing/leaving undefined
+      }
+    })()
+  ]);
+
   const ingestedFiles = Object.keys(manifest).length;
 
   let candidateLessons = 0;
   const bySystemMap = new Map<string, number>();
 
-  try {
-    const lessons = await db.lesson.findMany({
-      where: { source: "autofork" },
-      select: { system: true, active: true },
-    });
-
-    // Process lessons directly without intermediate reduce
-    for (const lesson of lessons) {
-      const sys = lesson.system ?? "unknown";
-      bySystemMap.set(sys, (bySystemMap.get(sys) ?? 0) + 1);
-      if (lesson.active) {
-        candidateLessons++;
-      }
+  // Process lessons from the successful DB fetch
+  for (const lesson of dbLessons) {
+    const sys = lesson.system ?? "unknown";
+    bySystemMap.set(sys, (bySystemMap.get(sys) ?? 0) + 1);
+    if (lesson.active) {
+      candidateLessons++;
     }
-
-  } catch (error) {
-    console.error("Failed to fetch autofork lessons from DB during status check. Context: DB connection or query failed.", error);
-    // DB unavailable, candidateLessons remains 0, bySystemMap remains empty
   }
 
   return {
