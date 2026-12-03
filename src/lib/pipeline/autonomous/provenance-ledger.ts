@@ -105,7 +105,11 @@ function delegate(): ProvenanceDelegate | undefined {
 
 function bounded(value: unknown, max = 500): string | null {
   if (typeof value !== "string") return null;
-  const trimmed = value.trim();
+  const trimmed = value.trim()
+    .replace(/gh[pousr]_[A-Za-z0-9_]{20,}/g, "[REDACTED_TOKEN]")
+    .replace(/sk-[A-Za-z0-9_-]{20,}/g, "[REDACTED_TOKEN]")
+    .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_TOKEN]")
+    .replace(/Bearer\\s+[A-Za-z0-9._~+\\/-]{16,}/gi, "Bearer [REDACTED_TOKEN]");
   return trimmed ? trimmed.slice(0, max) : null;
 }
 
