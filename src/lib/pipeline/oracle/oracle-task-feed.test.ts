@@ -37,13 +37,14 @@ import type { Prophecy } from "@prisma/client";
  * assertions so "queued" / "not-actionable" / "db-error" can never
  * silently collapse into one boolean again.
  *
- * This file lives in src/lib/pipeline/oracle/ — NOT a protected
- * prefix. The loop could technically edit this test. But the module
- * under test (oracle-task-feed.ts) and the evaluator wiring are also
- * not protected — they're advisory, not gate machinery. The
- * convergent-move guard (commit 9584575) defends against the loop
- * weakening this test with defensive no-ops; the protected path
- * defense isn't needed for advisory code.
+ * This file lives in src/lib/pipeline/oracle/ — a PROTECTED prefix
+ * since the 2026-12-02 hard-floor audit (src/lib/pipeline/oracle/ is
+ * now in PROTECTED_PREFIXES). The loop cannot edit this test. The
+ * module under test (oracle-task-feed.ts) is also under that prefix;
+ * the convergent-move guard (commit 9584575) additionally defends
+ * against defensive no-ops, and the fixtures below deliberately use
+ * NON-protected file paths (fitness.ts) — the claim-time protected-path
+ * filter (audit 2026-12-04) must not refuse legitimate queueing.
  */
 
 /** The exact claim strings this suite creates (mirrors the marker set
@@ -55,8 +56,9 @@ const TEST_PROPHECY_CLAIMS = [
   "Broken-snapshot prophecy.",
   "No-filePath prophecy.",
   "Idempotency-check prophecy.",
+  "Protected-path refusal prophecy.",
   "The next push to GitHub will include a dependency install step.",
-  "The next refactor mutation attempt on src/lib/pipeline/oracle/oracle-events.ts will pass all gates.",
+  "The next refactor mutation attempt on src/lib/pipeline/fitness.ts will pass all gates.",
 ] as const;
 
 /** Delete every Prophecy row this test family could have created
@@ -97,7 +99,7 @@ async function deleteTaskFor(prophecyId: string): Promise<void> {
   await db.selfTask.deleteMany({
     where: {
       kind: ORACLE_FAILED_PROPHECY_KIND,
-      filePath: "src/lib/pipeline/oracle/oracle-events.ts",
+      filePath: "src/lib/pipeline/fitness.ts",
       line,
     },
   });
@@ -126,9 +128,10 @@ describe("oracle-task-feed", () => {
   // ── Integration: queue a task for a failed self-prophecy ─────────
 
   test("queueTaskForFailedProphecy creates a SelfTask on the prophecy's file", async () => {
-    // Create a self-prophecy about a real file path.
+    // Create a self-prophecy about a real, NON-protected file path.
+    // (Protected fixtures are covered by the refusal test below.)
     const prophecy = await createProphecy({
-      claim: "The next refactor mutation attempt on src/lib/pipeline/oracle/oracle-events.ts will pass all gates.",
+      claim: "The next refactor mutation attempt on src/lib/pipeline/fitness.ts will pass all gates.",
       confidence: 0.72,
       rationale: "self-model prediction (no LLM): file has no recent failures",
       falsifiabilityCriterion:
@@ -137,7 +140,7 @@ describe("oracle-task-feed", () => {
       contextSha: null,
       historySnapshot: JSON.stringify({
         selfProphecy: true,
-        filePath: "src/lib/pipeline/oracle/oracle-events.ts",
+        filePath: "src/lib/pipeline/fitness.ts",
         cycleNumber: 100,
         mode: "refactor",
       }),
@@ -157,14 +160,14 @@ describe("oracle-task-feed", () => {
         where: {
           kind_filePath_line: {
             kind: ORACLE_FAILED_PROPHECY_KIND,
-            filePath: "src/lib/pipeline/oracle/oracle-events.ts",
+            filePath: "src/lib/pipeline/fitness.ts",
             line,
           },
         },
       });
       expect(task).not.toBeNull();
       expect(task!.kind).toBe(ORACLE_FAILED_PROPHECY_KIND);
-      expect(task!.filePath).toBe("src/lib/pipeline/oracle/oracle-events.ts");
+      expect(task!.filePath).toBe("src/lib/pipeline/fitness.ts");
       expect(task!.evidence).toContain("Oracle self-prophecy FAILED by deadline");
       expect(task!.evidence).toContain(prophecy!.claim.slice(0, 40));
       expect(task!.evidence).toContain("0.72");
@@ -189,7 +192,7 @@ describe("oracle-task-feed", () => {
       evaluateBy: new Date(Date.now() - 1000),
       historySnapshot: JSON.stringify({
         selfProphecy: true,
-        filePath: "src/lib/pipeline/oracle/oracle-events.ts",
+        filePath: "src/lib/pipeline/fitness.ts",
         cycleNumber: 200,
         mode: "refactor",
       }),
@@ -208,11 +211,59 @@ describe("oracle-task-feed", () => {
       const count = await db.selfTask.count({
         where: {
           kind: ORACLE_FAILED_PROPHECY_KIND,
-          filePath: "src/lib/pipeline/oracle/oracle-events.ts",
+          filePath: "src/lib/pipeline/fitness.ts",
           line,
         },
       });
       expect(count).toBe(1); // upsert, not insert
+    } finally {
+      if (prophecy) {
+        await deleteTaskFor(prophecy.id);
+        await db.prophecy.deleteMany({ where: { id: prophecy.id } });
+      }
+    }
+  });
+
+  test("queueTaskForFailedProphecy refuses to queue a task for a protected path (claim-time filter, audit 2026-12-04)", async () => {
+    // A failed self-prophecy about a PROTECTED file must NOT feed a
+    // mutation task — that path previously produced the claim→reject
+    // livelock (tasks queued for files the executor must always reject)
+    // plus a deterministic-path write hole. The refusal is at claim
+    // time: nothing may land in the queue at all.
+    const prophecy = await createProphecy({
+      claim: "Protected-path refusal prophecy.",
+      confidence: 0.7,
+      rationale: "test",
+      falsifiabilityCriterion: "test",
+      evaluateBy: new Date(Date.now() - 1000),
+      historySnapshot: JSON.stringify({
+        selfProphecy: true,
+        filePath: "src/lib/pipeline/oracle/oracle-events.ts",
+        cycleNumber: 300,
+        mode: "refactor",
+      }),
+      domain: "self-prediction",
+    });
+    expect(prophecy).not.toBeNull();
+
+    try {
+      const fed = await queueTaskForFailedProphecy(prophecy as Prophecy);
+      expect(fed.status).toBe("not-actionable");
+      if (fed.status === "not-actionable") {
+        expect(fed.reason).toBe("protected-path");
+      }
+      // Nothing may have been queued — the refusal is pre-upsert.
+      const line = stableHashLine(prophecy!.id);
+      const task = await db.selfTask.findUnique({
+        where: {
+          kind_filePath_line: {
+            kind: ORACLE_FAILED_PROPHECY_KIND,
+            filePath: "src/lib/pipeline/oracle/oracle-events.ts",
+            line,
+          },
+        },
+      });
+      expect(task).toBeNull();
     } finally {
       if (prophecy) {
         await deleteTaskFor(prophecy.id);
