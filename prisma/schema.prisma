@@ -896,11 +896,16 @@ model ProvenanceEvent {
   summary            String
   metadataJson       String   @default("{}")
   supersedesEventId  String?
+  /// Optional caller-supplied idempotency key. A duplicate event is rejected, never updated.
+  dedupeKey          String?  @unique
   createdAt          DateTime @default(now())
 
   @@index([createdAt])
   @@index([actorType, createdAt])
   @@index([provider, createdAt])
   @@index([taskId])
+  @@index([activity, createdAt])
+  @@index([commitSha])
+  @@index([sourceUrl])
   @@index([artifactPath, createdAt])
 }
