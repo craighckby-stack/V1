@@ -146,28 +146,35 @@ function sanitizeVerdicts(items: unknown, modelName: string): LlmVerdict[] {
  */
 async function withRetry<T>(fn: () => Promise<T>, retries = 3): Promise<T> {
   let attempt = 0;
-  let lastError: Error | unknown = new Error("Retry mechanism failed to execute function.");
+  let lastError: Error | undefined = undefined;
   while (attempt <= retries) {
     try {
       return await fn();
     } catch (err) {
-      lastError = err;
-      const msg = err instanceof Error ? err.message : String(err);
+      if (err instanceof Error) {
+        lastError = err;
+      } else {
+        // Wrap non-Error objects immediately to ensure lastError is always an Error instance for consistent handling
+        lastError = new Error(`Operation failed with non-Error input during attempt ${attempt + 1}: ${String(err)}`);
+      }
+
+      const msg = lastError.message;
       const retryable = /429|500|502|503|504|temporarily|timeout|econnreset|fetch failed/i.test(
         msg,
       );
       if (!retryable || attempt === retries) break;
+      
       const cooldownMs = computeAiBatchCooldownMs(attempt);
       await sleepWithAbort(cooldownMs);
     }
     attempt += 1;
   }
 
-  if (lastError instanceof Error) {
+  if (lastError) {
     throw lastError;
   }
-  // If lastError is not an Error instance, wrap it with context for better debugging
-  throw new Error(`Operation failed after ${retries + 1} attempts. Original error was not an Error instance: ${String(lastError)}`);
+  // This path should theoretically be unreachable if fn always returns a Promise<T>
+  throw new Error(`Operation failed after ${retries + 1} attempts, but no error was captured.`);
 }
 
 /**
