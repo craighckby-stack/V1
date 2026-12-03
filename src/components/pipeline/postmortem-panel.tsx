@@ -43,6 +43,10 @@ const FAILURE_COLOR: Record<string, string> = {
   OTHER: cn("bg-slate-500/15 text-slate-300 border-slate-500/40"),
 };
 
+function getFailureColor(failureType: string): string {
+  return FAILURE_COLOR[failureType] ?? FAILURE_COLOR.OTHER;
+}
+
 export function PostmortemPanel() {
   const { toast } = useToast();
   const [postmortems, setPostmortems] = useState<PostmortemRecord[]>([]);
@@ -184,7 +188,7 @@ export function PostmortemPanel() {
                             variant="outline"
                             className={cn(
                               "text-[9px] uppercase tracking-widest",
-                              FAILURE_COLOR[pm.failureType] ?? FAILURE_COLOR.OTHER
+                              getFailureColor(pm.failureType)
                             )}
                           >
                             {pm.failureType.replace(/_/g, " ")}
