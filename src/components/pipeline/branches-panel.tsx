@@ -179,13 +179,15 @@ export function BranchesPanel({ open, onClose }: Props) {
                 try {
                   const r = await fetch("/api/branches?details=1", { cache: "no-store" });
                   if (!r.ok) {
-                    throw new Error(`API fetch failed with status ${r.status}: ${r.statusText}`);
+                    const errorText = await r.text();
+                    throw new Error(`API fetch failed with status ${r.status} (${r.statusText}): ${errorText.substring(0, 100)}`);
                   }
                   const j: BranchesData = await r.json();
                   setData(j);
                   setLastFetchAt(Date.now());
                 } catch (e) {
-                  setError((e as Error).message || "An unknown error occurred during branch fetching.");
+                  const errorMessage = (e as Error).message || "An unknown error occurred during branch fetching.";
+                  setError(`Failed to load branches: ${errorMessage}`);
                 } finally {
                   setLoading(false);
                 }
