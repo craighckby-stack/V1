@@ -867,3 +867,40 @@ model ExternalGraft {
   @@index([status, createdAt])
   @@index([systemId])
 }
+
+/// Append-only attribution ledger. Records human, external AI, open-source,
+/// platform and LOOP contributions separately. Raw prompts, responses,
+/// credentials and browser session data are deliberately never stored here.
+model ProvenanceEvent {
+  id                 String   @id @default(cuid())
+  actorType          String   // human | external_ai | loop | open_source | platform | unknown
+  actorId            String
+  actorDisplay       String
+  role               String   // direction | architecture | design | prompting | reasoning | code_generation | review | testing | verification | research | integration | operation | maintenance
+  activity           String   // llm_response_received | llm_call_failed | loop_mutation_verdict | ...
+  taskId             String?
+  artifactPath       String?
+  repository         String?
+  branch             String?
+  commitSha          String?
+  provider           String?
+  model              String?
+  sourceUrl          String?
+  sourceTitle        String?
+  sourceVersion      String?
+  sourceLicence      String?
+  inputHash          String?
+  outputHash         String?
+  evidenceHash       String?
+  verificationStatus String   @default("unverified") // unverified | tested | verified | rejected | rolled_back | not_applicable
+  summary            String
+  metadataJson       String   @default("{}")
+  supersedesEventId  String?
+  createdAt          DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorType, createdAt])
+  @@index([provider, createdAt])
+  @@index([taskId])
+  @@index([artifactPath, createdAt])
+}
