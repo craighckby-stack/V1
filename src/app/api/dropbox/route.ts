@@ -41,9 +41,8 @@ async function getDropboxStatusSafe() {
     return status;
   } catch (err) {
     // Ensure we throw a proper Error object with context, regardless of what 'err' is.
-    const errorString = err instanceof Error ? err.message : `Unknown error during Dropbox status retrieval: ${String(err)}`;
-    // Throwing a specific error with context is better than relying on the caller to parse the generic error.
-    throw new Error(`Dropbox status retrieval failed: ${errorString}`);
+    const error = err instanceof Error ? err : new Error(String(err));
+    throw new Error(`Dropbox status retrieval failed: ${error.message}`);
   }
 }
 
@@ -53,7 +52,7 @@ async function getDropboxStatusSafe() {
  *     candidateLessons, bySystem: [{ system, lessons }] }
  * Read-only.
  */
-export async function GET() : Promise<NextResponse<unknown>> {
+export async function GET() {
   try {
     const status = await getDropboxStatusSafe();
     return NextResponse.json(status);
@@ -68,7 +67,7 @@ export async function GET() : Promise<NextResponse<unknown>> {
  *   Returns the IngestResult. The operator uses this via the
  *   `dropbox scan` console command.
  */
-export async function POST() : Promise<NextResponse<unknown>> {
+export async function POST() {
   try {
     const result = await ingestDropbox();
     return NextResponse.json(result);
