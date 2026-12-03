@@ -54,7 +54,7 @@ export function computeGitHubCooldown(input: GitHubRateInput | undefined): Coold
   const canWaitFromReset = !Number.isNaN(waitMsFromReset) && waitMsFromReset <= MAX_AUTO_WAIT_MS;
 
   // Hard rate-limit or secondary abuse response
-  if (input.status === 403 || input.status === 429) {
+  if (typeof input.status === 'number' && (input.status === 403 || input.status === 429)) {
     if (retryAfterSec > 0 && !Number.isNaN(retryAfterSec)) {
       const waitMs = Math.ceil(retryAfterSec * 1000) + 250;
       if (waitMs <= MAX_AUTO_WAIT_MS) {
