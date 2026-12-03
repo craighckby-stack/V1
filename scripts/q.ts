@@ -39,18 +39,15 @@ async function main() {
   for (const t of p2) console.log(`  [${t.kind}] ${t.filePath}:${t.line} deferred=${t.deferred}`);
 }
 main().catch(e => {
-  let errorMessage = 'Unknown error occurred during pipeline execution.';
-  let stack = 'N/A';
-
+  const errorContext = e instanceof Error ? e.message : `Non-Error object encountered: ${String(e)}`;
+  
+  console.error(`Error executing main pipeline function (Database/Query Logic Failure): ${errorContext}. Check database connection or query logic.`);
+  
   if (e instanceof Error) {
-    errorMessage = e.message;
-    stack = e.stack || 'N/A';
+    console.error(`Stack Trace: ${e.stack}`);
   } else {
-    // Handle non-Error objects gracefully, converting them to string for logging
-    errorMessage = `Non-Error object encountered: ${String(e)}`;
-    stack = String(e);
+    console.error(`Raw Error Data: ${String(e)}`);
   }
   
-  console.error(`Error executing main pipeline function (Database/Query Logic Failure): ${errorMessage}. Check database connection or query logic. Stack: ${stack}`);
   process.exit(1);
 });
