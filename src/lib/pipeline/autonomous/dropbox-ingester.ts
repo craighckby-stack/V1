@@ -286,7 +286,6 @@ export async function seedCandidateLesson(
       data: {
         content: content.slice(0, MAX_LESSON_CONTENT_LENGTH),
         sourceType: source,
-        source,
         system: systemTag,
         kind: "judgment",
         sourceCount: 1,
@@ -299,7 +298,7 @@ export async function seedCandidateLesson(
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error(
-      `Failed to seed candidate lesson from source ${source} with system tag ${systemTag}. Check database connection or schema constraints. Error: ${errorMessage}`,
+      `Failed to seed candidate lesson from source ${source} (Tag: ${systemTag}, ContentLen: ${content.length}). Check database connection or schema constraints. Error: ${errorMessage}`,
     );
     return null;
   }
