@@ -30,12 +30,12 @@ function getGitCommandOutput(err: unknown): { stdout: string; stderr: string } {
 async function validateGitRepoState() {
   try {
     // Check if there are uncommitted changes
-    const status = execSync("git status --porcelain", {
+    const _status = execSync("git status --porcelain", {
       cwd: PROJECT_ROOT,
       stdio: "pipe",
     });
-    if (status.length > 0) {
-      const changes = String(status).trim();
+    if (_status.length > 0) {
+      const changes = String(_status).trim();
       console.error(`[push-main] Error: Working directory is not clean. Found uncommitted changes:\n${changes}`);
       return false;
     }

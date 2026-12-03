@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/check-llm.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The Security Reviewer's finding regarding the direct handling and logging of `row.geminiApiKey` constitutes a critical security flaw (information disclosure/key exposure) that overrides the architectural endorsement. While the validation logic improvement is clean, this security risk requires immediate remediation before approval. The change is not worth approving as-is; it requires a rewrite to sanitize key handling.",
@@ -12,8 +12,8 @@
   "parentHash": "3adc148bc20722083de1a0a3195b810a7776512d6531eab680e35b4251b4dee9",
   "hash": "e3cfb4efbd6d81005cc27c6af1dd15c35820da86c348426df87f22d3e27bcb93",
   "lastAttemptAt": "2026-12-02T22:58:06.660Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T00:34:25.126Z",
   "createdAt": "2026-11-23T20:41:26.451Z",
-  "updatedAt": "2026-12-02T22:58:06.660Z",
+  "updatedAt": "2026-12-03T00:34:25.126Z",
   "schema": 2
 }
