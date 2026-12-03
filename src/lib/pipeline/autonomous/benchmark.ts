@@ -148,6 +148,9 @@ function verdictFor(name: string, deltaPct: number, confidence: BenchmarkResult[
   if (confidence === "insufficient") {
     return `Insufficient data — need ${MIN_N_FOR_DELTA}+ attempts in each arm to call it. Accumulating as the loop runs.`;
   }
+  if (deltaPct === 0) {
+    return `${name} shows no measurable effect (0.0pp, ${confidence}). The complexity is perfectly neutral on this axis.`;
+  }
   const absDelta = Math.abs(deltaPct);
   const sign = deltaPct > 0 ? "+" : "";
   const absFormatted = absDelta.toFixed(1);
