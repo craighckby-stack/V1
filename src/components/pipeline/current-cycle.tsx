@@ -29,6 +29,19 @@ const getConsensusClass = (consensus: string): string => {
   return consensusClassMap[consensus] || "bg-rose-500/15 text-rose-300 border-rose-500/40";
 };
 
+const getCycleStatusDisplay = (status: string | "unknown"): string => {
+    switch (status) {
+        case "running":
+            return "RUNNING";
+        case "completed":
+            return "COMPLETED";
+        case "halted":
+            return "HALTED";
+        default:
+            return "UNKNOWN";
+    }
+};
+
 export function CurrentCycle() {
   const cycle = usePipelineStore((s) => s.loopState?.currentCycle);
 
@@ -111,9 +124,9 @@ export function CurrentCycle() {
               "uppercase text-[10px] tracking-widest px-3 py-1 transition-colors",
               cardBadgeClass
             )}
-            aria-label={`Current cycle status: ${status}`}
+            aria-label={`Current cycle status: ${getCycleStatusDisplay(status)}`}
           >
-            {status}
+            {getCycleStatusDisplay(status)}
           </Badge>
         </div >
         <div className="text-xs text-slate-500 font-mono mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-800/60 pt-3">
