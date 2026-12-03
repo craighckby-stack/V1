@@ -14,6 +14,7 @@
 import ZAI from "z-ai-web-dev-sdk";
 import { geminiComplete } from "./gemini-direct";
 import { nvidiaComplete } from "./nvidia-direct";
+import { hashProvenanceText, recordProvenanceEvent } from "../autonomous/provenance-ledger";
 
 // The SDK's default export has a private constructor, so derive the instance
 // type from the async create() factory instead.
@@ -309,6 +310,10 @@ export interface LlmCallOptions {
    *  debate tribunal passes the verdict schema here for ~3/3 schema
    *  adherence vs prompt-only ~70%. */
   guidedJson?: Record<string, unknown>;
+  /** Provenance correlation supplied by the calling workflow. */
+  taskId?: string;
+  artifactPath?: string;
+  purpose?: string;
   /** Fired before each retry backoff. Lets callers surface the retry in
    *  real time instead of going silent for the full ~150s 429 backoff
    *  window (10s + 20s + 40s + 80s). The live view stays honest about
@@ -340,6 +345,8 @@ export interface LlmCallResult {
    *  honest provenance for the task engine's records; undefined only
    *  if the provider omits the field). */
   modelUsed?: string;
+  /** Explicit serving provider; model names are not consistently provider-prefixed. */
+  providerUsed?: string;
   /** Present when a fallback provider served the call after a higher
    *  tier failed: records WHICH errorKind triggered the fallthrough —
    *  honest provenance for why a call landed on the fallback. Formats:
@@ -363,6 +370,45 @@ export function llmComplete(opts: LlmCallOptions): Promise<LlmCallResult> {
   // time, process-wide, across every module instance.
   const gs0 = gateState();
   const run = gs0.llmCallQueue.then(() => performLlmComplete(opts));
+  // Record provider attribution out-of-band: provenance must not add
+  // latency to the serialized LLM queue or become a new failure gate.
+  // Only hashes and bounded metadata are persisted; prompt/response text
+  // is never copied into the attribution ledger.
+  void run.then((result) => {
+    const modelUsed = result.modelUsed ?? "";
+    const separator = modelUsed.indexOf(":");
+    const provider = result.providerUsed ?? (separator > 0
+      ? modelUsed.slice(0, separator)
+      : result.ok ? (result.fallbackFrom ? "zai" : "unknown") : "provider-chain");
+    const model = separator > 0
+      ? modelUsed.slice(separator + 1)
+      : modelUsed || null;
+    return recordProvenanceEvent({
+      actorType: "external_ai",
+      actorId: modelUsed || provider,
+      actorDisplay: provider === "provider-chain" ? "External LLM provider chain" : provider,
+      role: opts.purpose?.includes("research") ? "research" : "reasoning",
+      activity: result.ok ? "llm_response_received" : "llm_call_failed",
+      taskId: opts.taskId ?? null,
+      artifactPath: opts.artifactPath ?? null,
+      dedupeKey: undefined,
+      provider,
+      model,
+      inputHash: hashProvenanceText(`${opts.systemPrompt}\n\n${opts.userPrompt}`),
+      outputHash: result.ok ? hashProvenanceText(result.content) : null,
+      verificationStatus: "not_applicable",
+      summary: result.ok
+        ? `External LLM response received from ${modelUsed || provider}`
+        : `External LLM call did not return a response (${provider})`,
+      metadata: {
+        attempts: result.attempts,
+        latencyMs: result.latencyMs,
+        fallbackFrom: result.fallbackFrom ?? null,
+        rateLimited: result.rateLimited ?? false,
+        purpose: opts.purpose ?? null,
+      },
+    });
+  }).catch(() => undefined);
   // Advance the chain regardless of outcome; the queue itself never fails.
   gs0.llmCallQueue = run.then(
     () => undefined,
@@ -424,6 +470,7 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
       attempts: 1,
       latencyMs: Math.round(performance.now() - started),
       modelUsed: `nvidia:${nv.model}`,
+      providerUsed: "nvidia",
     };
   }
   // NVIDIA failed (or wasn't configured) — record why and fall through
@@ -455,6 +502,7 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
       attempts: 1,
       latencyMs: Math.round(performance.now() - started),
       modelUsed: `gemini:${gem.model}`,
+      providerUsed: "gemini",
     };
   }
   const fallbackNote = `gemini:${gem.errorKind ?? "error"}`;
@@ -489,6 +537,7 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
       attempts: 0,
       latencyMs: Math.round(performance.now() - started),
       fallbackFrom: gem.errorKind === "not-configured" ? nvFallbackNote : combinedFallback,
+      providerUsed: "provider-chain",
     };
   }
 
@@ -587,6 +636,7 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
         attempts: attempt,
         latencyMs: Math.round(performance.now() - started),
         modelUsed: (completion as { model?: string }).model,
+        providerUsed: "zai",
         // Z.AI served after NVIDIA + Gemini both failed (or were
         // unconfigured). Use combinedFallback to record the full
         // cascade. When NVIDIA wasn't configured and Gemini was, this
@@ -674,6 +724,7 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
     attempts: maxAttempts,
     latencyMs: Math.round(performance.now() - started),
     fallbackFrom: combinedFallback,
+    providerUsed: "provider-chain",
   };
 }
 

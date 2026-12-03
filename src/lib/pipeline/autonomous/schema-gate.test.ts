@@ -14,8 +14,9 @@ describe("SCHEMA_PROTECTED_MODELS", () => {
     expect(SCHEMA_PROTECTED_MODELS.has("LlmConfig")).toBe(true);
   });
 
-  test("must have exactly 9 protected models", () => {
-    expect(SCHEMA_PROTECTED_MODELS.size).toBe(9);
+  test("must have exactly 10 protected models", () => {
+    expect(SCHEMA_PROTECTED_MODELS.has("ProvenanceEvent")).toBe(true);
+    expect(SCHEMA_PROTECTED_MODELS.size).toBe(10);
   });
 
   test("must not contain 'UnprotectedModel'", () => {

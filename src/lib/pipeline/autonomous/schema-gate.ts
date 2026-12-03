@@ -62,6 +62,7 @@ export const SCHEMA_PROTECTED_MODELS = new Set([
   // schema proposal could drop the goal loop's substrate (same class as
   // MetaParam: the loop must not be able to edit its own governance).
   "LoopGoal",
+  "ProvenanceEvent", // attribution ledger: LOOP must not rewrite its own audit trail
 ]);
 
 export interface SchemaCheckResult {

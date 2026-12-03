@@ -104,6 +104,7 @@ import {
 } from "./mutation-freeze";
 import { buildEnhanceContext } from "./prompt-context";
 import { applySchemaMutation } from "./schema-gate";
+import { hashProvenanceText, recordProvenanceEvent } from "./provenance-ledger";
 import { PROJECT_ROOT } from "../core/paths";
 import { recoverCrashedTestGate } from "../core/test-gate-journal";
 // Atomic file writes (tmp + rename) — the guarded live write of a gated
@@ -2022,6 +2023,9 @@ ${systemTail}`;
       const llmResult = await llmComplete({
         systemPrompt: activeSystem,
         userPrompt: activeUser,
+        taskId: `cycle-${this.stats.cyclesCompleted + 1}:${relPath}:${sha16(originalCode)}`,
+        artifactPath: relPath,
+        purpose: `self-enhancement:${mode}`,
         // Stage-graded temperature (operator, 2026-11-30): this is the IDEA
         // stage — the one call site where the loop's curiosity lives. The
         // temperature is a MetaParam (IDEA_TEMPERATURE) the loop's own run-
@@ -2641,9 +2645,13 @@ ${schemaSystemTail}`;
 
       const user = `Current prisma/schema.prisma:\n\n\`\`\`prisma\n${original}\n\`\`\`\n\nPropose an additive-only improvement, or return it unchanged if none is genuinely useful.`;
 
+      const schemaTaskId = `schema-cycle-${this.stats.cyclesCompleted + 1}`;
       const llmResult = await llmComplete({
         systemPrompt: system,
         userPrompt: user,
+        taskId: schemaTaskId,
+        artifactPath: "prisma/schema.prisma",
+        purpose: "schema-evolution-proposal",
         temperature: 0.2,
         onRetry: (info) => {
           this.log(`LLM retry ${info.attempt}/${info.maxAttempts} (${info.isRateLimit ? "429" : "err"}) for schema mutation`, "info");
@@ -2711,6 +2719,15 @@ ${schemaSystemTail}`;
           constraints: `The previous schema change was rejected by the debate tribunal. Only propose models the pipeline genuinely needs.`,
         });
         result.reason = `Rejected by debate (${debate.verdict})`;
+        void recordProvenanceEvent({
+          actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
+          role: "verification", activity: "schema_candidate_rejected",
+          taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "self",
+          inputHash: hashProvenanceText(original), outputHash: hashProvenanceText(proposed),
+          verificationStatus: "rejected",
+          summary: `Schema proposal rejected by debate: ${debate.reason.slice(0, 240)}`,
+          dedupeKey: `${schemaTaskId}:debate-rejected`,
+        }).catch(() => undefined);
         return result;
       }
 
@@ -2732,6 +2749,15 @@ ${schemaSystemTail}`;
           constraints: `The previous schema proposal was rejected by the additive-only gate. Only NEW models or NEW defaulted/nullable fields on non-protected models are allowed. Never remove, rename, or retype anything.`,
         });
         result.reason = `Rejected by schema gate (${gate.reason.slice(0, 80)})`;
+        void recordProvenanceEvent({
+          actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
+          role: "verification", activity: "schema_candidate_rejected",
+          taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "self",
+          inputHash: hashProvenanceText(original), outputHash: hashProvenanceText(proposed),
+          verificationStatus: "rejected",
+          summary: `Schema proposal rejected by additive schema gate: ${gate.reason.slice(0, 240)}`,
+          dedupeKey: `${schemaTaskId}:schema-gate-rejected`,
+        }).catch(() => undefined);
         return result;
       }
       result.compiled = true; // gate chain (validate+push+canary) passed
@@ -2753,6 +2779,29 @@ ${schemaSystemTail}`;
       const pushResult = await this.gitPush(commitMessage);
       result.pushed = pushResult.pushed;
       result.commitSha = pushResult.commitSha;
+      void recordProvenanceEvent({
+        actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
+        role: "integration", activity: "schema_mutation_adopted",
+        taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "self",
+        inputHash: hashProvenanceText(original), outputHash: hashProvenanceText(proposed),
+        verificationStatus: "tested",
+        summary: "LOOP applied the additive schema proposal after debate, Prisma validation, database push and canary checks passed.",
+        dedupeKey: `${schemaTaskId}:schema-adopted`,
+      }).catch(() => undefined);
+      if (pushResult.commitSha) {
+        void recordProvenanceEvent({
+          actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
+          role: "verification", activity: pushResult.pushed ? "artifact_commit_pushed" : "artifact_commit_local",
+          taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "self",
+          commitSha: pushResult.commitSha, inputHash: hashProvenanceText(original),
+          outputHash: hashProvenanceText(proposed), verificationStatus: "verified",
+          summary: pushResult.pushed
+            ? `Verified schema commit ${pushResult.commitSha} was pushed.`
+            : `Verified schema commit ${pushResult.commitSha} exists locally; remote push is not confirmed.`,
+          dedupeKey: `${schemaTaskId}:commit:${pushResult.commitSha}`,
+          metadata: { pushed: pushResult.pushed },
+        }).catch(() => undefined);
+      }
       if (pushResult.pushed) {
         this.stats.totalPushed++;
         // Bump the lifetime tally (decoupled from the slot — same as
@@ -3167,6 +3216,33 @@ ${schemaSystemTail}`;
               continue;
             }
             const push = { pushed: writeOutcome.pushed, commitSha: writeOutcome.commitSha };
+            const taskInputHash = hashProvenanceText(exec.baseCode ?? "");
+            const taskOutputHash = hashProvenanceText(candidate);
+            void recordProvenanceEvent({
+              actorType: "loop", actorId: "loop-self-task", actorDisplay: "LOOP",
+              role: "integration", activity: "self_task_adopted", taskId: task.id,
+              artifactPath: relPath, repository: "self", branch: this.currentCycleBranch,
+              inputHash: taskInputHash, outputHash: taskOutputHash,
+              verificationStatus: "tested",
+              summary: `LOOP applied SelfTask ${kind} to ${relPath}; in-memory syntax/type verification passed.`,
+              dedupeKey: `${task.id}:adopted`,
+              metadata: { taskKind: kind, method: exec.method, pushed: push.pushed, testFilesRun: 0 },
+            }).catch(() => undefined);
+            if (push.commitSha) {
+              void recordProvenanceEvent({
+                actorType: "loop", actorId: "loop-self-task", actorDisplay: "LOOP",
+                role: "verification", activity: push.pushed ? "artifact_commit_pushed" : "artifact_commit_local",
+                taskId: task.id, artifactPath: relPath, repository: "self",
+                branch: this.currentCycleBranch, commitSha: push.commitSha,
+                inputHash: taskInputHash, outputHash: taskOutputHash,
+                verificationStatus: "verified",
+                summary: push.pushed
+                  ? `Verified SelfTask commit ${push.commitSha} was pushed.`
+                  : `Verified SelfTask commit ${push.commitSha} exists locally; remote push is not confirmed.`,
+                dedupeKey: `${task.id}:commit:${push.commitSha}`,
+                metadata: { pushed: push.pushed },
+              }).catch(() => undefined);
+            }
             if (push.pushed) {
               this.stats.totalEnhanced++;
               this.stats.totalPushed++;
@@ -3237,6 +3313,15 @@ ${schemaSystemTail}`;
               // Commit didn't land (push failed). Revert the live write
               // so the working tree doesn't drift from the committed state.
               try { execSync(`git checkout -- ${relPath}`); } catch { /* best-effort */ }
+              void recordProvenanceEvent({
+                actorType: "loop", actorId: "loop-self-task", actorDisplay: "LOOP",
+                role: "verification", activity: "self_task_rolled_back", taskId: task.id,
+                artifactPath: relPath, repository: "self",
+                inputHash: taskInputHash, outputHash: taskOutputHash,
+                verificationStatus: "rolled_back",
+                summary: `SelfTask ${kind} for ${relPath} was reverted because its commit/push path failed.`,
+                dedupeKey: `${task.id}:rolled-back`,
+              }).catch(() => undefined);
               await this.updateTask(task.id, { status: "pending", lastError: `push failed: ${exec.summary.slice(0, 100)}` });
               this.log(`SelfTask[${kind}] push failed for ${relPath} — reverted, task re-queued`, "warn");
             }
@@ -3907,6 +3992,10 @@ ${schemaSystemTail}`;
             mutatedSha: attemptInfo.mutatedSha,
             lessonIdsInjected: ids,
             transformSummary: attemptInfo.transformSummary,
+            taskId: `cycle-${this.stats.cyclesCompleted + 1}:${relPath}:${attemptInfo.originalSha}`,
+            commitSha: result.commitSha ?? null,
+            pushed: result.pushed,
+            testFilesRun: result.testFilesRun ?? 0,
           }).catch(() => {
             /* corpus is an amplifier, not a gate */
           });

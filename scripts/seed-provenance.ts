@@ -1,0 +1,48 @@
+/**
+ * Idempotent, evidence-limited bootstrap of historical project provenance.
+ * Run only after Prisma client generation and the additive schema push.
+ */
+import { db } from "../src/lib/db";
+import { recordProvenanceEvent } from "../src/lib/pipeline/autonomous/provenance-ledger";
+
+async function main() {
+  const events = [
+    {
+      actorType: "human" as const,
+      actorId: process.env.LOOP_OPERATOR_ID || "craighckby-stack",
+      actorDisplay: process.env.LOOP_OPERATOR_DISPLAY || "Project originator (craighckby-stack)",
+      role: "direction",
+      activity: "project_origin_recorded",
+      verificationStatus: "not_applicable" as const,
+      summary: "Human-originated project direction, goals, architecture decisions, integration, operation and acceptance are attributed to the project originator. This is a project-level record, not a claim that the human authored every line.",
+      dedupeKey: "bootstrap:human-project-origin:v1",
+    },
+    {
+      actorType: "external_ai" as const,
+      actorId: "historical-models-unspecified",
+      actorDisplay: "External AI systems (historical assistance; model-level attribution unavailable)",
+      role: "design",
+      activity: "historical_ai_assistance_recorded",
+      verificationStatus: "not_applicable" as const,
+      summary: "Historical development involved substantial assistance from external large language models and AI systems. Individual provider/model-to-file attribution is not established by the available historical records and is intentionally left unspecified.",
+      dedupeKey: "bootstrap:historical-ai-assistance:v1",
+    },
+  ];
+
+  let saved = 0;
+  for (const event of events) {
+    if (await recordProvenanceEvent(event)) saved++;
+  }
+  const d = (db as unknown as { provenanceEvent?: { count?: () => Promise<number> } }).provenanceEvent;
+  const count = d?.count ? await d.count() : null;
+  process.stdout.write(JSON.stringify({ inserted: saved, totalEvents: count, note: "Duplicate bootstrap events are left unchanged." }) + "\n");
+}
+
+main()
+  .catch((error) => {
+    console.error("[provenance-seed] failed:", error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await db.$disconnect().catch(() => undefined);
+  });
