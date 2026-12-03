@@ -1,6 +1,6 @@
 # LOOP Provenance & Attribution
 
-**Status:** Architecture contract / implementation plan  
+**Status:** Implemented foundation and runtime integration on `provenance-attribution-foundation`; validation/deployment pending  
 **Project:** LOOP — `craighckby-stack/V1`  
 **Project originator and human direction:** `craighckby-stack`  
 **Purpose:** Preserve an honest, inspectable record of how LOOP was conceived, built, assisted, extended and independently verified.
@@ -95,7 +95,7 @@ These are valuable but are not yet a complete collaboration ledger. In particula
 - Add a read-only API for filtering by task, actor, provider, artifact and date.
 - Add indexes for the main query paths.
 - Protect the ledger model, writer and integrity checks from LOOP self-mutation.
-- Add tests for validation, append-only behavior, filtering and malformed metadata.
+- Add automated tests for validation, append-only behavior, filtering and malformed metadata (still pending).
 
 ### Phase 2 — connect existing pipelines
 
@@ -173,11 +173,18 @@ every human/open-source source automatically, identify the exact task purpose
 for every LLM call, or link a final pushed commit to its preceding proposal
 event. Those are subsequent integration steps.
 
-The writer is append-only through the application interface; this first
-version is not a cryptographically tamper-evident database chain. A database
-administrator can still alter or delete rows directly. Do not describe this
-version as immutable or tamper-proof. A later integrity layer can add
-canonical event hashes, chain verification and externally anchored checkpoints.
+The writer is append-only through the application interface; this version is not a cryptographically tamper-evident database chain. A database administrator can still alter or delete rows directly. Idempotency keys prevent duplicate event insertion but do not provide immutability. Do not describe this version as immutable or tamper-proof. A later integrity layer can add canonical event hashes, chain verification and externally anchored checkpoints.
 
 No existing hot-swap, rollback, mutation gate or verifier behavior has been
 changed.
+
+
+### Additional implementation details
+
+- Human events are accepted only by authenticated `POST /api/provenance-ledger`; the global API middleware requires the existing `x-loop-key`. Actor identity is assigned server-side and callers cannot label themselves as LOOP or an external provider.
+- LLM call records carry optional `taskId`, `artifactPath` and `purpose` fields. Provider identification uses the actual response model prefix when supplied; failed multi-provider cascades are recorded as `provider-chain`, not falsely attributed to the last fallback.
+- External siphon studies create source-attribution and LOOP-synthesis events linked by one study ID. Source code is not copied into provenance metadata.
+- Mutation records distinguish a gate-passed candidate, a local commit, and a confirmed pushed commit. A local commit without a confirmed push is not represented as remotely published.
+- Event metadata is scalar-only, size-bounded and filters common secret/prompt/response key names. It is not a substitute for a full secret-scanning review.
+- `dedupeKey` is unique when supplied. Duplicate inserts are rejected; the original event is never updated.
+- Historical bootstrap is idempotent and deliberately records only project-level human origin and historical AI assistance; it does not invent specific provider/model credits.
