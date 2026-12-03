@@ -14,9 +14,16 @@ export const runtime = "nodejs";
 function createErrorResponse(error: unknown, context: string, status: number = 500): NextResponse {
   const errorMessage = error instanceof Error ? error.message : String(error);
   console.error(`Error during ${context}:`, errorMessage);
-  // Improved error message clarity: state what failed, not just a generic action.
+  
+  // Context-specific error message replacements
+  const contextReplacements: Record<string, string> = {
+    "retrieving Dropbox status": "retrieve status",
+    "triggering Dropbox ingestion scan": "trigger ingestion scan"
+  };
+  
+  const formattedContext = contextReplacements[context] || context.toLowerCase();
   return NextResponse.json(
-    { error: `Failed to ${context.toLowerCase().replace(/retrieving dropbox status/g, 'retrieve status').replace(/triggering dropbox ingestion scan/g, 'trigger ingestion scan')}. Details: ${errorMessage}` },
+    { error: `Failed to ${formattedContext}. Details: ${errorMessage}` },
     { status: status },
   );
 }
