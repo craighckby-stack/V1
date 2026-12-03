@@ -373,8 +373,10 @@ export function llmComplete(opts: LlmCallOptions): Promise<LlmCallResult> {
     const separator = modelUsed.indexOf(":");
     const provider = separator > 0
       ? modelUsed.slice(0, separator)
-      : result.ok ? "unknown" : "provider-chain";
-    const model = separator > 0 ? modelUsed.slice(separator + 1) : null;
+      : result.fallbackFrom ? "zai" : result.ok ? "unknown" : "provider-chain";
+    const model = separator > 0
+      ? modelUsed.slice(separator + 1)
+      : modelUsed || null;
     return recordProvenanceEvent({
       actorType: "external_ai",
       actorId: modelUsed || provider,
