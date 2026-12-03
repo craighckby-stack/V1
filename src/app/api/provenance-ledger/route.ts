@@ -120,8 +120,8 @@ export async function POST(req: Request) {
   };
   const saved = await recordProvenanceEvent({
     actorType: "human",
-    actorId: process.env.LOOP_OPERATOR_ID || "operator",
-    actorDisplay: process.env.LOOP_OPERATOR_DISPLAY || "Project operator",
+    actorId: process.env.LOOP_OPERATOR_ID || "craighckby-stack",
+    actorDisplay: process.env.LOOP_OPERATOR_DISPLAY || "Project originator (craighckby-stack)",
     role,
     activity,
     summary,
