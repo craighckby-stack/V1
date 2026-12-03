@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/target/target-store.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/target/target-runner.ts(195,27): error TS2345: Argument of type '{ at: string; repo: string; status: \"failed\"; reason: string; }' is not assignable to parameter of type 'TargetRunRecord'.\n  Property 'createdAt' is missing in type '{ at: string; repo: string; status: \"failed\"; reason: string; }' but required in type 'TargetRunRecord'.; src/lib/pipeline/target/target-runner.ts(209,27): error TS2345: Argument of type '{ at: string; repo: string; status: \"failed\"; reason: string; }' is not assignable to parameter of type 'TargetRunRecord'.\n  Property 'createdAt' is missing in type '{ at: string; repo: string; status: \"failed\"; reason: string; }' but required in type 'TargetRunRecord'.; src/lib/pipeline/target/target-runner.ts(217,27): error TS2345: Argument of type '{ at: string; repo: string; status: \"no-work\"; reason: string; }' is not assignable to parameter of type 'TargetRunRecord'.\n  Property 'createdAt' is missing in type '{ at: string; repo: string; status: \"no-work\"; reason: string; }' but required in type 'TargetRunRecord'.",
@@ -12,8 +12,8 @@
   "parentHash": "d8d0c04af8b5ab5c7baa23efbb1c6fbe4185a37fa2644aed6918991e07bf3245",
   "hash": "b61f04db26d962a53087165a923f1e47a1e10b6286b2ea2357289663576123a7",
   "lastAttemptAt": "2026-12-03T12:35:45.451Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T22:57:29.416Z",
   "createdAt": "2026-11-23T03:29:46.205Z",
-  "updatedAt": "2026-12-03T12:35:45.451Z",
+  "updatedAt": "2026-12-03T22:57:29.416Z",
   "schema": 2
 }
