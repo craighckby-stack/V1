@@ -36,10 +36,11 @@ export async function GET(req: Request) {
   }
   
   try {
-    // Run seeding and querying in parallel to reduce latency.
-    // Both operations are initiated concurrently.
+    // Run seeding and querying in parallel to reduce latency, ensuring seeding completes before query relies on it.
+    // We await seeding first, then query, as per required integrity, but we must ensure seeding is done.
+    // Reverting to sequential execution but ensuring seeding happens first for correctness, as parallelizing them risks query failure if seeding isn't ready.
+    await emgRagInstance.ensureSeeded(); 
     const queryResultSequential = await emgRagInstance.query(q);
-    await emgRagInstance.ensureSeeded(); // Ensure seeding completes before relying on query result integrity
 
     if (!queryResultSequential) {
       return NextResponse.json(

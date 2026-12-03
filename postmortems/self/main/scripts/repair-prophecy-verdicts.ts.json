@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/repair-prophecy-verdicts.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/scripts/repair-prophecy-verdicts.ts:30:10 'getProphecyIdFromMeta' is defined but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "8014e2be4102f08930fe32f5ae7910b6870a6db7003719fbc5f1bb919da48b85",
   "hash": "2080b44c0a9e1fb9e66d94cc1f0a1537ec5d1f7d0b640b90a09bc7ce1232ed85",
   "lastAttemptAt": "2026-12-03T09:20:21.828Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T11:59:29.436Z",
   "createdAt": "2026-11-23T03:29:46.529Z",
-  "updatedAt": "2026-12-03T09:20:21.828Z",
+  "updatedAt": "2026-12-03T11:59:29.436Z",
   "schema": 2
 }
