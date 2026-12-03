@@ -142,9 +142,6 @@ async function cmdImport(srcArg?: string): Promise<number> {
   }
 
   const prepared: Array<{ table: TableName; pkField: string; rows: Record<string, unknown>[] }> = [];
-
-  // PRE-FLIGHT: validate every file and checksum before opening/upserting
-  // any table. This prevents a partial snapshot from modifying the working DB.
   const manifestPath = path.join(src, "manifest.json");
   let manifest: StateManifest | null = null;
 
@@ -161,10 +158,16 @@ async function cmdImport(srcArg?: string): Promise<number> {
     }
   }
 
+  // Validate all snapshot files before opening the write transaction.
   for (const table of LEARNING_TABLES) {
-    const file = manifest ? manifest.tables[table]?.file : `${table}.json`;
-    if (!file) {
-      console.error(`[loop-state] import missing manifest entry: ${table}`);
+    const entry = manifest?.tables[table];
+    const file = manifest ? entry?.file : `${table}.json`;
+    if (!file || file !== `${table}.json`) {
+      console.error(`[loop-state] import missing or invalid manifest entry: ${table}`);
+      return 1;
+    }
+    if (manifest && (!Number.isSafeInteger(entry?.count) || entry!.count < 0 || !/^[a-f0-9]{64}$/.test(entry!.sha256))) {
+      console.error(`[loop-state] import invalid manifest metadata for ${table}`);
       return 1;
     }
 
@@ -177,22 +180,19 @@ async function cmdImport(srcArg?: string): Promise<number> {
     try {
       const content = readFileSync(jsonPath, "utf8");
       if (manifest) {
-        const expected = manifest.tables[table];
         const actual = createHash("sha256").update(content).digest("hex");
-        if (expected.sha256 !== actual) {
-          throw new Error(`checksum mismatch for ${file}: expected ${expected.sha256}, got ${actual}`);
-        }
+        if (entry!.sha256 !== actual) throw new Error(`checksum mismatch for ${file}`);
       }
 
-      const parsed = JSON.parse(content, reviver);
+      const parsed: unknown = JSON.parse(content, reviver);
       if (!Array.isArray(parsed)) throw new Error(`${file} is not a JSON array`);
-      if (manifest && manifest.tables[table].count !== parsed.length) {
-        throw new Error(`row-count mismatch for ${file}: expected ${manifest.tables[table].count}, got ${parsed.length}`);
+      if (manifest && entry!.count !== parsed.length) {
+        throw new Error(`row-count mismatch for ${file}: expected ${entry!.count}, got ${parsed.length}`);
       }
 
       const rows: Record<string, unknown>[] = [];
       for (const row of parsed as unknown[]) {
-        if (!row || typeof row !== "object") throw new Error(`${file} contains a malformed row`);
+        if (!row || typeof row !== "object" || Array.isArray(row)) throw new Error(`${file} contains a malformed row`);
         const record = row as Record<string, unknown>;
         const pkValue = record[PK_FIELD[table]];
         if (typeof pkValue !== "string" && typeof pkValue !== "number") {
@@ -201,7 +201,6 @@ async function cmdImport(srcArg?: string): Promise<number> {
         rows.push(record);
       }
       prepared.push({ table, pkField: PK_FIELD[table], rows });
-      console.log(`[loop-state] preflight ${table}: ${rows.length} rows valid`);
     } catch (err) {
       console.error(`[loop-state] import preflight FAILED for ${table}:`, err instanceof Error ? err.message : err);
       return 1;
@@ -226,14 +225,14 @@ async function cmdImport(srcArg?: string): Promise<number> {
           });
         }
       }
-    });
+    }, { maxWait: 10_000, timeout: 300_000 });
   } catch (err) {
-    await db.$disconnect();
     console.error(`[loop-state] transaction import FAILED:`, err instanceof Error ? err.message : err);
     return 1;
+  } finally {
+    await db.$disconnect();
   }
 
-  await db.$disconnect();
   console.log(`[loop-state] import complete: ${prepared.reduce((n, item) => n + item.rows.length, 0)} rows committed atomically`);
   return 0;
 }
@@ -320,17 +319,20 @@ async function cmdRecordRun(): Promise<number> {
       consecutiveSuccesses = 0;
     }
 
+    const streakValue = JSON.stringify({
+      consecutiveFailures,
+      consecutiveSuccesses,
+      lastOk: ok,
+      lastRunAt: new Date().toISOString(),
+      lastCyclesAttempted: attempted,
+      lastCyclesCompleted: completed,
+      lastError: error || null,
+    });
+
     await metaParam.upsert({
       where: { key: "loop.runStreak" },
-      create: {
-        key: "loop.runStreak",
-        value: JSON.stringify({ consecutiveFailures, consecutiveSuccesses, lastOk: ok, lastRunAt: new Date().toISOString(), lastCyclesAttempted: attempted, lastCyclesCompleted: completed, lastError: error || null }),
-        valueType: "string",
-        provenance: "meta-tuned",
-      },
-      update: {
-        value: JSON.stringify({ consecutiveFailures, consecutiveSuccesses, lastOk: ok, lastRunAt: new Date().toISOString(), lastCyclesAttempted: attempted, lastCyclesCompleted: completed, lastError: error || null }),
-      },
+      create: { key: "loop.runStreak", value: streakValue, valueType: "string", provenance: "meta-tuned" },
+      update: { value: streakValue },
     });
 
     const clamps = { seed: 0.4, min: 0.2, max: 1.4, step: 0.15 };
