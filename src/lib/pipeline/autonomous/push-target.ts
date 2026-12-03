@@ -223,6 +223,15 @@ export interface PushOutcome {
   error?: string;
   /** True when a fetch-first rejection was auto-healed (merge -s ours + retry). */
   divergenceHealed?: boolean;
+  /** Post-push read-back result (operator, 2026-12-03 — Bugs.md finding #16):
+   *  true = the remote ref was queried after the push and matches local
+   *  HEAD; false = queried and MISMATCHES (the push command exited 0 but
+   *  the remote did not advance as claimed — verify manually);
+   *  undefined = read-back could not run (ls-remote failed — the push
+   *  itself still succeeded; the gap is logged). A successful exit code
+   *  proves the REMOTE accepted the pack; only reading the ref back
+   *  proves the ref actually moved. */
+  remoteVerified?: boolean;
   /** True when the push was NOT attempted (or failed) because of a
    *  NETWORK-level outage — the commit still landed locally when
    *  commitSha is set. Network failures are EXEMPT from the push-failure
@@ -1565,14 +1574,56 @@ export async function pushCurrentState(opts?: {
       execSync("git rev-parse HEAD", { cwd: PROJECT_ROOT, encoding: "utf-8", timeout: 5000 })
         .trim()
         .slice(0, 7);
-    await record({ lastPushSha: headSha, lastPushError: null });
+
+    // ── POST-PUSH READ-BACK (operator, 2026-12-03 — Bugs.md finding #16) ─
+    // The push command exiting 0 means GitHub accepted the pack — it does
+    // NOT prove the ref we targeted actually advanced to HEAD. Every
+    // OTHER read-back in this file (token tiers, PAT purge) is
+    // load-bearing; the push itself was the one write that trusted its
+    // own exit code. Query the exact refspec target and compare against
+    // local HEAD. A mismatch does NOT roll the push back (the command
+    // succeeded; the mutation already landed locally) — it records the
+    // discrepancy loudly so the operator/loop can see that the recorded
+    // lastPushSha is UNVERIFIED, and surfaces it in PushOutcome.
+    let remoteVerified: boolean | undefined;
+    let remoteHeadSha: string | undefined;
+    try {
+      const lsOut = execSync(`git ls-remote origin refs/heads/${pushBranch}`, {
+        cwd: PROJECT_ROOT,
+        encoding: "utf-8",
+        timeout: 20000,
+        stdio: "pipe",
+        env: pushEnv,
+      }).trim();
+      remoteHeadSha = lsOut ? lsOut.split(/\s+/)[0] : "";
+      const localFullSha = execSync("git rev-parse HEAD", {
+        cwd: PROJECT_ROOT,
+        encoding: "utf-8",
+        timeout: 5000,
+        stdio: "pipe",
+      }).trim();
+      remoteVerified = Boolean(remoteHeadSha) && remoteHeadSha.toLowerCase() === localFullSha.toLowerCase();
+    } catch (verifyErr) {
+      // Read-back failure is NOT a push failure — log the gap, keep the
+      // success verdict honest (remoteVerified stays undefined = unknown).
+      const verifyMsg = verifyErr instanceof Error ? verifyErr.message : String(verifyErr);
+      console.warn(`[PUSH-TARGET] post-push read-back unavailable for ${pushBranch}: ${verifyMsg.slice(0, 160)}`);
+    }
+
+    await record({
+      lastPushSha: headSha,
+      lastPushError:
+        remoteVerified === false
+          ? `post-push read-back MISMATCH: remote ${pushBranch} at ${(remoteHeadSha ?? "?").slice(0, 12)}, local HEAD ${headSha} — verify manually`
+          : null,
+    });
     // ── Duress anomaly detection (GRAFT 2) ── a successful push resets the
     // consecutive-auth-failure counter. A single success clears the suspicion.
     recordPushSuccess();
     // ── Circuit breaker (audit 3, F8) ── a successful push also resets the
     // consecutive-push-failure counter.
     consecutivePushFailures = 0;
-    return { pushed: true, commitSha: headSha, hadChanges: Boolean(commitSha), repo: target.repo };
+    return { pushed: true, commitSha: headSha, hadChanges: Boolean(commitSha), repo: target.repo, remoteVerified };
   } catch (err) {
     const msg = scrub((err as Error).message, target.token);
     // Network-class exceptions (git child failing to reach the network,

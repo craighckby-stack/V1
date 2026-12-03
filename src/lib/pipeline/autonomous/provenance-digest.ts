@@ -86,6 +86,14 @@ function parseLessonIds(jsonString: string | undefined): string[] | null {
     }
 }
 
+/** Safely extracts the date from a git log entry's 'at' field. */
+function getCommitDate(at: string | undefined): string {
+    if (!at) return "N/A";
+    // Assumes format like "YYYY-MM-DD HH:MM:SS" and extracts YYYY-MM-DD
+    const dateMatch = at.match(/^(\d{4}-\d{2}-\d{2})/);
+    return dateMatch ? dateMatch[1] : "N/A";
+}
+
 /** Build the provenance digest block for the enhance prompt. Returns
  *  "" on any error or when there's no provenance data (a fresh file the
  *  loop has never touched + no git history → no block, no cost). The
@@ -171,7 +179,7 @@ export async function buildProvenanceDigestForPrompt(filePath: string): Promise<
     const operatorCommits = gitLog.filter((c) => classifyCommitActor(c.message) === "operator");
     if (operatorCommits.length > 0) {
       const lastOp = operatorCommits[0]; // git log is newest-first
-      const date = lastOp.at.split(" ")[0]; // "2026-11-03"
+      const date = getCommitDate(lastOp.at); // Use safe helper
       const msg = lastOp.message.split("\n")[0].slice(0, MAX_OPERATOR_MSG_LENGTH);
       lines.push(`Operator's last change: "${msg}" (${date}).`);
     }

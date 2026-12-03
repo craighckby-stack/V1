@@ -2899,6 +2899,14 @@ ${schemaSystemTail}`;
     }
     this.running = true;
     this.currentFile = null;
+    // Cycle wall-clock start (operator, 2026-12-03): the CYCLE RECORD at
+    // the tail of this function previously omitted startedAt, so the row
+    // defaulted startedAt to the INSERT time — which is ≥ finishedAt
+    // (captured earlier in the body), producing rows where the cycle
+    // "finished before it started" (observed: finishedAt < startedAt by
+    // ~1ms on every recorded cycle). Capturing here gives the record a
+    // true start and restores the invariant startedAt ≤ finishedAt.
+    const cycleStartedAt = new Date();
     // Audit fix: a cycle that THROWS mid-body can leave a stashed
     // _selfTaskResults behind (the cooldown-abort path deletes it; the
     // crash path doesn't). The next cycle would then re-merge the
@@ -4495,6 +4503,7 @@ ${schemaSystemTail}`;
               filesScanned: results.length,
               filesCommitted: enhancedCount,
               status: "completed",
+              startedAt: cycleStartedAt,
               finishedAt: new Date(),
             },
           })
