@@ -138,7 +138,7 @@ function sanitizeVerdicts(items: unknown, modelName: string): LlmVerdict[] {
         model: modelName,
       };
     })
-    .filter((v) => Boolean(v.sha));
+    .filter((v) => v.sha.length > 0);
 }
 
 /**
