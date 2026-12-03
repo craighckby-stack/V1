@@ -160,6 +160,7 @@ export async function buildProvenanceDigestForPrompt(filePath: string): Promise<
       }
 
       // ── 3. KNOWLEDGE TRAIL ──────────────────────────────────
+      // Find the first attempt (newest-first) that has valid lesson IDs
       const lastWithLessons = attempts.find((a) => parseLessonIds(a.lessonIdsInjected) !== null);
 
       if (lastWithLessons) {

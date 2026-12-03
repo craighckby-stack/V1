@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/auto-runner.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/components/pipeline/auto-runner.tsx(253,21): error TS18048: 'pickData.pick' is possibly 'undefined'.; src/components/pipeline/auto-runner.tsx(256,17): error TS18048: 'pickData.pick' is possibly 'undefined'.; src/components/pipeline/auto-runner.tsx(346,26): error TS18048: 'pickResult.pick' is possibly 'undefined'.",
@@ -12,8 +12,8 @@
   "parentHash": "70042a99c5b8b342abb8ad9f2c5c7f950de5a30cab25dd8af4283c41e876c920",
   "hash": "dc81e8b8685c1812e83ffe2242665f7a128009d3f0d8a549033123c7d508b216",
   "lastAttemptAt": "2026-12-03T09:07:43.221Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T11:45:37.699Z",
   "createdAt": "2026-11-26T06:45:07.481Z",
-  "updatedAt": "2026-12-03T09:07:43.221Z",
+  "updatedAt": "2026-12-03T11:45:37.699Z",
   "schema": 2
 }
