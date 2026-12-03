@@ -111,6 +111,7 @@ export async function listTargetTree(
     return { ok: false, error: 'skipMetaDirs must be a boolean' };
   }
 
+  // Use provided maxTreeFiles if positive, otherwise use default. Handle undefined gracefully.
   const cap = (typeof maxTreeFiles === 'number' && maxTreeFiles > 0) ? maxTreeFiles : MAX_TREE_FILES;
   if (cap <= 0) {
     return { ok: false, error: 'maxTreeFiles must be a positive number or omitted' };
@@ -131,10 +132,10 @@ export async function listTargetTree(
         
         // Handle rate limiting specifically
         if (res.status === 403 && body?.message?.includes('rate limit')) {
-          retryCount++;
-          if (retryCount > maxRetries) {
+          if (retryCount === maxRetries) {
             return { ok: false, error: 'GitHub API rate limit exceeded. Check usage limits.' };
           }
+          retryCount++;
           // Exponential backoff
           await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, retryCount)));
           continue;
@@ -150,7 +151,9 @@ export async function listTargetTree(
       };
 
       const files: TargetTreeFile[] = [];
-      for (const entry of data.tree ?? []) {
+      const treeEntries = data.tree ?? [];
+      
+      for (const entry of treeEntries) {
         if (entry.type !== "blob" || !entry.path || !entry.sha) continue;
         
         if (skipMetaDirs) {
@@ -167,7 +170,7 @@ export async function listTargetTree(
         tree: {
           files,
           defaultBranch: "",
-          truncated: Boolean(data.truncated) || (data.tree?.length ?? 0) >= cap,
+          truncated: Boolean(data.truncated) || (treeEntries.length ?? 0) >= cap,
         },
       };
     } catch (err) {
