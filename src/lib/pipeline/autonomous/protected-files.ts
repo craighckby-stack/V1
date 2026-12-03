@@ -113,6 +113,7 @@ export const PROTECTED_FILES = new Set([
   // this module's clamped API; the governance itself is operator-only.
   "src/lib/pipeline/autonomous/goal-engine.ts",
   "src/lib/pipeline/autonomous/mutation-corpus.ts", // D4: the audit trail of every attempt
+  "src/lib/pipeline/autonomous/provenance-ledger.ts", // attribution ledger writer and integrity boundary
   "src/lib/pipeline/autonomous/lessons-markdown.ts", // D6: writes a file that gets committed and pushed
   // audit 5 — protect the retention + merge-back + task-execution path.
   // retention.ts: the bounded-growth helpers; a corrupted version could
