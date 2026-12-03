@@ -172,11 +172,25 @@ function verdictFor(name: string, deltaPct: number, confidence: BenchmarkResult[
 export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
   try {
     // ── 1. READ THE MUTATION CORPUS ──────────────────────────────
-    const rows = await db.mutationCorpus.findMany({
-      orderBy: { createdAt: "desc" },
-      take: CORPUS_FETCH_LIMIT,
-      select: { gateOutcome: true, lessonIdsInjected: true, createdAt: true, filePath: true, cycleNumber: true },
-    });
+    const [rows, activeScarFiles] = await Promise.all([
+      db.mutationCorpus.findMany({
+        orderBy: { createdAt: "desc" },
+        take: CORPUS_FETCH_LIMIT,
+        select: { gateOutcome: true, lessonIdsInjected: true, createdAt: true, filePath: true, cycleNumber: true },
+      }),
+      (async () => {
+        try {
+          const active = await db.postmortem.findMany({
+            where: { status: "active", source: "autonomous" },
+            select: { filePath: true },
+          });
+          return new Set(active.map((a) => a.filePath));
+        } catch (e) {
+          console.error("Failed to read active postmortem files for benchmark report:", e instanceof Error ? e.message : "Unknown error");
+          return new Set<string>();
+        }
+      })()
+    ]);
 
     if (rows.length === 0) {
       return {
@@ -202,10 +216,8 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
     const recentArm = armFromOutcomes(recent20);
 
     // Trend: second half vs first half of the recent 20.
-    // Ensure we only calculate if we have at least 2 items for comparison, otherwise default to FLAT.
     let trend: "FLAT" | "IMPROVING" | "DECLINING" = "FLAT";
     if (resolvable.length >= 2) {
-      // Correct slicing for trend: first half (0 to floor(N/2)-1) vs second half (floor(N/2) to N-1)
       const mid = Math.floor(resolvable.length / 2);
       const firstHalfOutcomes = resolvable.slice(0, mid).map((r) => r.gateOutcome);
       const secondHalfOutcomes = resolvable.slice(mid).map((r) => r.gateOutcome);
@@ -247,18 +259,6 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
     const provDelta = provB.passRatePct - provA.passRatePct;
 
     // ── 5. POSTMORTEM A/B (CONFOUNDED) ─────────────────────────
-    // Run postmortem fetch concurrently with other calculations if possible, but since it's async, we await it here.
-    let activeScarFiles = new Set<string>();
-    try {
-      const active = await db.postmortem.findMany({
-        where: { status: "active", source: "autonomous" },
-        select: { filePath: true },
-      });
-      activeScarFiles = new Set(active.map((a) => a.filePath));
-    } catch (e) {
-      console.error("Failed to read active postmortem files for benchmark report:", e instanceof Error ? e.message : "Unknown error");
-      // activeScarFiles remains empty, skipping this experiment gracefully.
-    }
     const withScar = rows
       .filter((r) => activeScarFiles.has(r.filePath))
       .map((r) => r.gateOutcome);
