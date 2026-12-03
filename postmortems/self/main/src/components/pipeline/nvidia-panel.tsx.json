@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/nvidia-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security risk associated with transmitting the user-provided NVIDIA API key over the network without guaranteed HTTPS is critical and outweighs the architectural improvements. The error handling improvement is positive, but it does not mitigate the secret exposure risk. The change must be rewritten to ensure the API key is never sent to the backend, likely by using a secure, server-side proxy or ensuring the client-side code only interacts with an authenticated, non-secret-requiring endpoint. The error body logging also needs sanitization.",
@@ -12,8 +12,8 @@
   "parentHash": "9cd754dd07eaa197ca4a366c6484e4a1dda5561503406d7bc87cb84df74c6473",
   "hash": "060fdaaa8aa9afcc400d53d69ce908d2e025cca1f53faf11e2a09ed3f0f79df2",
   "lastAttemptAt": "2026-12-03T11:25:15.323Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T12:36:33.904Z",
   "createdAt": "2026-11-26T06:45:07.502Z",
-  "updatedAt": "2026-12-03T11:25:15.323Z",
+  "updatedAt": "2026-12-03T12:36:33.904Z",
   "schema": 2
 }

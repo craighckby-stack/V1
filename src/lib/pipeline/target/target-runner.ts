@@ -107,7 +107,7 @@ export interface TargetRunResult {
 }
 
 function kindSummary(findings: TargetFinding[], max = KINDS_TO_SHOW_IN_SUMMARY): string {
-  if (findings.length === 0) {
+  if (findings.length === 0 || max <= 0) {
     return "";
   }
   const kinds = Array.from(new Set(findings.map((f) => f.kind)))
