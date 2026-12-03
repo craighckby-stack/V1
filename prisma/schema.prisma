@@ -898,9 +898,12 @@ model ProvenanceEvent {
   supersedesEventId  String?
   /// Optional caller-supplied idempotency key. A duplicate event is rejected, never updated.
   dedupeKey          String?  @unique
+  /// Original event time when backfilling externally timestamped evidence.
+  occurredAt         DateTime?
   createdAt          DateTime @default(now())
 
   @@index([createdAt])
+  @@index([occurredAt])
   @@index([actorType, createdAt])
   @@index([provider, createdAt])
   @@index([taskId])
