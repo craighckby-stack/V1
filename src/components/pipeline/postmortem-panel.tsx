@@ -9,7 +9,6 @@ import {
   X,
   ChevronDown,
   ChevronRight,
-  History,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -250,8 +249,7 @@ export function PostmortemPanel() {
                         className="mt-3 pt-3 border-t border-slate-800/60 space-y-2"
                       >
                         <div>
-                          <div className="text-[10px] uppercase tracking-widest text-rose-400 mb-1 flex items-center gap-1">
-                            <History className="h-3 w-3" />
+                          <div className="text-[10px] uppercase tracking-widest text-rose-400 mb-1">
                             Evidence
                           </div>
                           <pre className="text-[10px] font-mono text-slate-400 bg-slate-950/60 border border-slate-800/60 rounded px-2 py-1.5 overflow-x-auto whitespace-pre-wrap max-h-32 overflow-y-auto">
