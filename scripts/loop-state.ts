@@ -1,7 +1,6 @@
-/**
- * loop-state.ts — durable learning-state export/import for local and GitHub Actions runs.
- */
+// loop-state.ts — durable learning-state export/import
 
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,6 +34,12 @@ const PK_FIELD: Record<TableName, string> = {
   ExternalGraft: "id",
 };
 
+interface StateManifest {
+  version: 1;
+  createdAt: string;
+  tables: Record<string, { file: string; count: number; sha256: string }>;
+}
+
 function reviver(_key: string, value: unknown): unknown {
   if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value)) {
     return new Date(value);
@@ -58,26 +63,23 @@ async function cmdExport(destArg?: string): Promise<number> {
 
   const db = await getDb();
   const summary: Record<string, number> = {};
+  const manifestTables: StateManifest["tables"] = {};
 
   for (const table of LEARNING_TABLES) {
     try {
       const model = (db as unknown as Record<string, { findMany: (args?: Record<string, unknown>) => Promise<unknown[]> }>)[
         table.charAt(0).toLowerCase() + table.slice(1)
       ];
-      if (!model) {
-        console.error(`[loop-state] no Prisma model for ${table} — skipping`);
-        summary[table] = -1;
-        continue;
-      }
+      if (!model) throw new Error(`no Prisma model for ${table}`);
 
-      const EXPORT_ROW_CAPS: Record<string, number> = {
+      const caps: Record<string, number> = {
         Prophecy: 1000,
         SelfPrediction: 1000,
         MutationCorpus: 1000,
         SelfModelFile: 500,
         ExternalGraft: 500,
       };
-      const cap = EXPORT_ROW_CAPS[table];
+      const cap = caps[table];
       let rows: unknown[];
 
       if (cap) {
@@ -95,10 +97,19 @@ async function cmdExport(destArg?: string): Promise<number> {
       }
 
       if (!Array.isArray(rows)) throw new Error("findMany did not return an array");
-      const jsonPath = path.join(dbDir, `${table}.json`);
-      atomicWriteFileSync(jsonPath, JSON.stringify(rows, null, 2) + "\n");
+
+      const file = `${table}.json`;
+      const jsonPath = path.join(dbDir, file);
+      const content = JSON.stringify(rows, null, 2) + "\n";
+      atomicWriteFileSync(jsonPath, content);
+
+      manifestTables[table] = {
+        file,
+        count: rows.length,
+        sha256: createHash("sha256").update(content).digest("hex"),
+      };
       summary[table] = rows.length;
-      console.log(`[loop-state] exported ${table}: ${rows.length} rows → ${path.relative(PROJECT_ROOT, jsonPath)}${cap ? ` (cap ${cap})` : ""}`);
+      console.log(`[loop-state] exported ${table}: ${rows.length} rows${cap ? ` (cap ${cap})` : ""}`);
     } catch (err) {
       console.error(`[loop-state] export ${table} FAILED:`, err instanceof Error ? err.message : err);
       summary[table] = -1;
@@ -111,6 +122,13 @@ async function cmdExport(destArg?: string): Promise<number> {
     console.error(`[loop-state] export FAILED for: ${failedTables.map(([table]) => table).join(", ")} — refusing success`);
     return 1;
   }
+
+  const manifest: StateManifest = {
+    version: 1,
+    createdAt: new Date().toISOString(),
+    tables: manifestTables,
+  };
+  atomicWriteFileSync(path.join(dest, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
   return 0;
 }
 
@@ -123,71 +141,100 @@ async function cmdImport(srcArg?: string): Promise<number> {
     return 0;
   }
 
-  const db = await getDb();
-  const failedTables: string[] = [];
-  let malformedRows = 0;
+  const prepared: Array<{ table: TableName; pkField: string; rows: Record<string, unknown>[] }> = [];
+
+  // PRE-FLIGHT: validate every file and checksum before opening/upserting
+  // any table. This prevents a partial snapshot from modifying the working DB.
+  const manifestPath = path.join(src, "manifest.json");
+  let manifest: StateManifest | null = null;
+
+  if (existsSync(manifestPath)) {
+    try {
+      const parsed = JSON.parse(readFileSync(manifestPath, "utf8")) as StateManifest;
+      if (parsed.version !== 1 || !parsed.tables || typeof parsed.tables !== "object") {
+        throw new Error("unsupported or malformed manifest");
+      }
+      manifest = parsed;
+    } catch (err) {
+      console.error(`[loop-state] import manifest FAILED:`, err instanceof Error ? err.message : err);
+      return 1;
+    }
+  }
 
   for (const table of LEARNING_TABLES) {
-    const jsonPath = path.join(dbDir, `${table}.json`);
+    const file = manifest ? manifest.tables[table]?.file : `${table}.json`;
+    if (!file) {
+      console.error(`[loop-state] import missing manifest entry: ${table}`);
+      return 1;
+    }
+
+    const jsonPath = path.join(dbDir, file);
     if (!existsSync(jsonPath)) {
-      console.log(`[loop-state] ${table}: no export file — skipping`);
-      continue;
+      console.error(`[loop-state] import missing table file: ${file}`);
+      return 1;
     }
 
     try {
-      const raw = readFileSync(jsonPath, "utf8");
-      const parsed = JSON.parse(raw, reviver);
-      if (!Array.isArray(parsed)) {
-        throw new Error(`${table}.json is not a JSON array`);
+      const content = readFileSync(jsonPath, "utf8");
+      if (manifest) {
+        const expected = manifest.tables[table];
+        const actual = createHash("sha256").update(content).digest("hex");
+        if (expected.sha256 !== actual) {
+          throw new Error(`checksum mismatch for ${file}: expected ${expected.sha256}, got ${actual}`);
+        }
       }
 
-      const pkField = PK_FIELD[table];
-      const model = (db as unknown as Record<string, {
-        upsert: (args: { where: Record<string, unknown>; create: Record<string, unknown>; update: Record<string, unknown> }) => Promise<unknown>;
-      }>)[table.charAt(0).toLowerCase() + table.slice(1)];
+      const parsed = JSON.parse(content, reviver);
+      if (!Array.isArray(parsed)) throw new Error(`${file} is not a JSON array`);
+      if (manifest && manifest.tables[table].count !== parsed.length) {
+        throw new Error(`row-count mismatch for ${file}: expected ${manifest.tables[table].count}, got ${parsed.length}`);
+      }
 
-      if (!model) throw new Error(`no Prisma model for ${table}`);
-
-      let imported = 0;
-      let skipped = 0;
+      const rows: Record<string, unknown>[] = [];
       for (const row of parsed as unknown[]) {
-        if (!row || typeof row !== "object") {
-          skipped++;
-          malformedRows++;
-          continue;
-        }
+        if (!row || typeof row !== "object") throw new Error(`${file} contains a malformed row`);
         const record = row as Record<string, unknown>;
-        const pkValue = record[pkField];
+        const pkValue = record[PK_FIELD[table]];
         if (typeof pkValue !== "string" && typeof pkValue !== "number") {
-          skipped++;
-          malformedRows++;
-          continue;
+          throw new Error(`${file} contains a row without primary key ${PK_FIELD[table]}`);
         }
-        await model.upsert({
-          where: { [pkField]: pkValue },
-          create: record,
-          update: record,
-        });
-        imported++;
+        rows.push(record);
       }
-
-      console.log(`[loop-state] imported ${table} (pk=${pkField}): ${imported} upserted, ${skipped} skipped`);
+      prepared.push({ table, pkField: PK_FIELD[table], rows });
+      console.log(`[loop-state] preflight ${table}: ${rows.length} rows valid`);
     } catch (err) {
-      failedTables.push(table);
-      console.error(`[loop-state] import ${table} FAILED:`, err instanceof Error ? err.message : err);
+      console.error(`[loop-state] import preflight FAILED for ${table}:`, err instanceof Error ? err.message : err);
+      return 1;
     }
   }
 
-  await db.$disconnect();
+  const db = await getDb();
+  try {
+    await db.$transaction(async (tx: unknown) => {
+      const models = tx as unknown as Record<string, {
+        upsert: (args: { where: Record<string, unknown>; create: Record<string, unknown>; update: Record<string, unknown> }) => Promise<unknown>;
+      }>;
+      for (const snapshot of prepared) {
+        const model = models[snapshot.table.charAt(0).toLowerCase() + snapshot.table.slice(1)];
+        if (!model) throw new Error(`no Prisma model for ${snapshot.table}`);
+        for (const row of snapshot.rows) {
+          const pkValue = row[snapshot.pkField];
+          await model.upsert({
+            where: { [snapshot.pkField]: pkValue },
+            create: row,
+            update: row,
+          });
+        }
+      }
+    });
+  } catch (err) {
+    await db.$disconnect();
+    console.error(`[loop-state] transaction import FAILED:`, err instanceof Error ? err.message : err);
+    return 1;
+  }
 
-  if (failedTables.length > 0) {
-    console.error(`[loop-state] import FAILED for: ${failedTables.join(", ")} — refusing success`);
-    return 1;
-  }
-  if (malformedRows > 0) {
-    console.error(`[loop-state] import rejected ${malformedRows} malformed row(s) — refusing success`);
-    return 1;
-  }
+  await db.$disconnect();
+  console.log(`[loop-state] import complete: ${prepared.reduce((n, item) => n + item.rows.length, 0)} rows committed atomically`);
   return 0;
 }
 
@@ -209,12 +256,11 @@ async function cmdStatus(dirArg?: string): Promise<number> {
     }
   }
 
+  const manifest = path.join(dir, "manifest.json");
+  console.log(`  manifest.json: ${existsSync(manifest) ? "present" : "absent (legacy snapshot)"}`);
+
   const heartbeat = path.join(dir, "last-run.json");
-  if (existsSync(heartbeat)) {
-    console.log(`  last-run.json: ${readFileSync(heartbeat, "utf8").slice(0, 200)}...`);
-  } else {
-    console.log("  last-run.json: absent (no batch has run yet)");
-  }
+  console.log(`  last-run.json: ${existsSync(heartbeat) ? "present" : "absent (no batch has run yet)"}`);
   return 0;
 }
 
@@ -245,10 +291,14 @@ async function cmdRecordRun(): Promise<number> {
   const db = await getDb();
 
   try {
-    const existing = await (db as unknown as {
-      metaParam: { findUnique: (args: { where: { key: string } }) => Promise<{ value: string } | null> };
-    }).metaParam.findUnique({ where: { key: "loop.runStreak" } });
+    const metaParam = (db as unknown as {
+      metaParam: {
+        findUnique: (args: { where: { key: string } }) => Promise<{ value: string } | null>;
+        upsert: (args: unknown) => Promise<unknown>;
+      };
+    }).metaParam;
 
+    const existing = await metaParam.findUnique({ where: { key: "loop.runStreak" } });
     let consecutiveFailures = 0;
     let consecutiveSuccesses = 0;
     if (existing) {
@@ -270,30 +320,24 @@ async function cmdRecordRun(): Promise<number> {
       consecutiveSuccesses = 0;
     }
 
-    const value = JSON.stringify({
-      consecutiveFailures,
-      consecutiveSuccesses,
-      lastOk: ok,
-      lastRunAt: new Date().toISOString(),
-      lastCyclesAttempted: attempted,
-      lastCyclesCompleted: completed,
-      lastError: error || null,
-    });
-
-    await (db as unknown as { metaParam: { upsert: (args: unknown) => Promise<unknown> } }).metaParam.upsert({
+    await metaParam.upsert({
       where: { key: "loop.runStreak" },
-      create: { key: "loop.runStreak", value, valueType: "string", provenance: "meta-tuned" },
-      update: { value },
+      create: {
+        key: "loop.runStreak",
+        value: JSON.stringify({ consecutiveFailures, consecutiveSuccesses, lastOk: ok, lastRunAt: new Date().toISOString(), lastCyclesAttempted: attempted, lastCyclesCompleted: completed, lastError: error || null }),
+        valueType: "string",
+        provenance: "meta-tuned",
+      },
+      update: {
+        value: JSON.stringify({ consecutiveFailures, consecutiveSuccesses, lastOk: ok, lastRunAt: new Date().toISOString(), lastCyclesAttempted: attempted, lastCyclesCompleted: completed, lastError: error || null }),
+      },
     });
 
     const clamps = { seed: 0.4, min: 0.2, max: 1.4, step: 0.15 };
-    const curRow = await (db as unknown as {
-      metaParam: { findUnique: (args: { where: { key: string } }) => Promise<{ value: string } | null> };
-    }).metaParam.findUnique({ where: { key: "IDEA_TEMPERATURE" } });
-
+    const currentRow = await metaParam.findUnique({ where: { key: "IDEA_TEMPERATURE" } });
     let current = clamps.seed;
-    if (curRow) {
-      const parsed = parseFloat(curRow.value);
+    if (currentRow) {
+      const parsed = parseFloat(currentRow.value);
       if (Number.isFinite(parsed)) current = parsed;
     }
 
@@ -302,14 +346,14 @@ async function cmdRecordRun(): Promise<number> {
     else if (consecutiveSuccesses >= 1) next = Math.max(clamps.seed, current - clamps.step);
 
     if (Math.abs(next - current) >= 1e-9) {
-      await (db as unknown as { metaParam: { upsert: (args: unknown) => Promise<unknown> } }).metaParam.upsert({
+      await metaParam.upsert({
         where: { key: "IDEA_TEMPERATURE" },
         create: { key: "IDEA_TEMPERATURE", value: String(next), valueType: "float", provenance: "meta-tuned" },
         update: { value: String(next) },
       });
     }
 
-    console.log(`[loop-state] record-run: ok=${ok} streak F=${consecutiveFailures}/S=${consecutiveSuccesses}, IDEA_TEMPERATURE=${next.toFixed(2)} `);
+    console.log(`[loop-state] record-run: ok=${ok} streak F=${consecutiveFailures}/S=${consecutiveSuccesses}, IDEA_TEMPERATURE=${next.toFixed(2)}`);
     return 0;
   } catch (err) {
     console.error(`[loop-state] record-run FAILED (non-fatal):`, err instanceof Error ? err.message : err);
