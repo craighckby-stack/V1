@@ -132,10 +132,10 @@ function readSeeds(): SeedEntry[] {
     return parsed.filter((s): s is SeedEntry => typeof s.repo === "string" && s.enabled !== false);
   } catch (error) {
     if (error instanceof SyntaxError) {
-      console.error(`[autofork-ingester] Failed to parse JSON from seeds file ${SEEDS_PATH}. Check file syntax:`, error.message);
+      console.error(`[autofork-ingester] Failed to parse JSON from seeds file ${SEEDS_PATH}. Check file syntax: ${error.message}`);
     } else {
       const errorMessage = (error instanceof Error) ? error.message : String(error);
-      console.error(`[autofork-ingester] Failed to read seeds file ${SEEDS_PATH}. Check file existence, permissions, or read access. Error: ${errorMessage}`);
+      console.error(`[autofork-ingester] Failed to read seeds file ${SEEDS_PATH}. Check file existence or permissions. Error: ${errorMessage}`);
     }
     return [];
   }
