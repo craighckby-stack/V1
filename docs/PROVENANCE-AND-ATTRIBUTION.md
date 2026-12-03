@@ -173,11 +173,14 @@ concept-level synthesis; mutation gate verdicts and adoption; schema gate
 rejections and acceptance; and local versus confirmed pushed commits. The
 authenticated POST endpoint records human direction, requirements, decisions,
 approvals, reviews, tests, source recommendations and operations. Historical
-project-level attribution can be seeded with `bun run provenance:seed`;
+project-level attribution can be seeded with `bun run provenance:seed`; Git commit
+history can be backfilled with `bun run provenance:backfill-git` (non-loop authors
+remain `unknown` unless `LOOP_OPERATOR_GIT_AUTHOR` is configured).
 individual historical provider/model-to-file attribution remains unknown
 unless supported by records. The query API supports task, activity, commit,
 provider, actor, artifact and date filters. `bun run provenance:export`
-generates `docs/GENERATED-CREDITS.md` from the recorded events.
+generates `docs/GENERATED-CREDITS.md` from the recorded events. Historical Git
+records retain their original author date separately from the ingestion time.
 
 The writer is append-only through the application interface; this version is not a cryptographically tamper-evident database chain. A database administrator can still alter or delete rows directly. Idempotency keys prevent duplicate event insertion but do not provide immutability. Do not describe this version as immutable or tamper-proof. A later integrity layer can add canonical event hashes, chain verification and externally anchored checkpoints.
 
