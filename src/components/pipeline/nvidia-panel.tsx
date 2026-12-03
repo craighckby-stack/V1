@@ -142,7 +142,7 @@ export function NvidiaPanel({ open, onClose }: Props) {
       }
     } catch (error) {
       // Log error with context, but do not crash or overwrite existing state on transient API failure.
-      console.error("Error during LLM config polling:", error instanceof Error ? error.message : "Unknown error");
+      console.error("Error during LLM config polling for /api/self-enhance/llm-config:", error instanceof Error ? error.message : "Unknown error");
     }
   }, []);
 
