@@ -206,7 +206,6 @@ function isTransientBody(errText: string): boolean {
 /** Classify an error into a kind. Mirrors gemini-direct.ts. */
 function classifyError(status: number | null, errText: string): NvidiaCallResult["errorKind"] {
   if (status === null) return "network";
-  if (errText == null) return "http";
   if (status === MODEL_NOT_FOUND_STATUS || MODEL_NOT_FOUND_ERROR_TEXT_PATTERN.test(errText) || status === 404) return "model-not-found";
   if (status === 401 || status === 403) return "auth";
   if (status === 429) return "quota";
