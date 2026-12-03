@@ -121,8 +121,18 @@ export async function isTargetConfigPresent(): Promise<boolean> {
 
 /** Check if target config exists but has no valid repository defined. */
 export async function isTargetConfigEmpty(): Promise<boolean> {
-    const config = await getTargetConfig();
-    return config !== null && !config.repo;
+    const row = await db.systemFlag.findUnique({ where: { key: CONFIG_KEY } });
+    if (!row || !row.value) return false;
+    
+    try {
+        const config = JSON.parse(row.value) as TargetRepoConfig;
+        // Check for existence of repo after successful parsing
+        return !config || typeof config !== 'object' || !config.repo || !validTargetRepoFormat(config.repo);
+    } catch (e) {
+        // If parsing fails, it's not a valid configuration, so it's effectively "empty" or invalid
+        console.error(`Failed to parse target config JSON for key ${CONFIG_KEY} during emptiness check.`, e);
+        return true; 
+    }
 }
 
 /** Validate + persist the target config. Throws with an honest message. */
@@ -197,6 +207,9 @@ export async function clearTargetConfig(): Promise<boolean> {
 /** Append-only audit trail: the outcome of the last run attempt. */
 export async function recordTargetRun(rec: TargetRunRecord): Promise<void> {
   // Validate 'at' field
+  if (!rec.at) {
+    throw new Error(`Target run record must include an 'at' field (ISO date string)`);
+  }
   const date = new Date(rec.at);
   if (isNaN(date.getTime())) {
     throw new Error(`Invalid date format in 'at' field: ${rec.at} — must be ISO date string`);

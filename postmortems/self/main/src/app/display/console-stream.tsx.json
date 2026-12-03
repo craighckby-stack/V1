@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: src/app/display/console-stream.tsx(255,48): error TS2339: Property 'onScroll' does not exist on type 'ConsoleStreamProps'.; src/app/page.tsx(3589,11): error TS2322: Type '{ lines: ConsoleLine[]; logRef: RefObject<HTMLDivElement | null>; onScroll: () => void; }' is not assignable to type 'IntrinsicAttributes & ConsoleStreamProps'.\n  Property 'onScroll' does not exist on type 'IntrinsicAttributes & ConsoleStreamProps'.",
   "evidence": "Original: 12151 bytes, Refactored: 11748 bytes. Errors: src/app/display/console-stream.tsx(255,48): error TS2339: Property 'onScroll' does not exist on type 'ConsoleStreamProps'.\nsrc/app/page.tsx(3589,11): error TS2322: Type '{ lines: ConsoleLine[]; logRef: RefObject<HTMLDivElement | null>; onScroll: () => void; }' is not assignable to type 'IntrinsicAttributes & ConsoleStreamProps'.\n  Property 'onScroll' does not exist on type 'IntrinsicAttributes & ConsoleStreamProps'.",
   "constraints": "The previous refactor of src/app/display/console-stream.tsx did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 21,
-  "parentHash": "217c87b624b68a064238878c8e6adb3ed6019020b3e90b4f7390b770652b3b3f",
-  "hash": "1825cb8dc78ca584f5d2e1217a8ff79924cd8436261f3370910fd0ae87122af4",
-  "lastAttemptAt": "2026-12-03T09:43:07.846Z",
+  "attempts": 22,
+  "parentHash": "341dbc2089f133228c4c408d96a57269a9459bf42c7eaa4c82482c4d163ea28d",
+  "hash": "fa0aec7232b4ef791c0b4bca49922a38febdbe1b7058db3b4096335f19685a68",
+  "lastAttemptAt": "2026-12-03T11:33:59.343Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.344Z",
-  "updatedAt": "2026-12-03T09:43:07.846Z",
+  "updatedAt": "2026-12-03T11:33:59.343Z",
   "schema": 2
 }
