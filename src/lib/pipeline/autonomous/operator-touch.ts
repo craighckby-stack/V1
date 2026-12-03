@@ -151,8 +151,9 @@ export function markOperatorTouch(by: string, now: Date = new Date()): void {
     mkdirSync(dirPath, { recursive: true });
     
     // Create the touch state
+    const at = isValidDate(now) ? now.toISOString() : new Date().toISOString();
     const entry: OperatorTouchState = { 
-      at: isValidDate(now) ? now.toISOString() : new Date().toISOString(),
+      at,
       by 
     };
     
@@ -199,12 +200,8 @@ export function isDeadMansTripped(
   thresholdMs: number = DEFAULT_DEAD_MANS_THRESHOLD_MS,
   now: Date = new Date()
 ): boolean {
-  // Number.isNaN check (operator, 2026-11-24): NaN < 0 evaluates false,
-  // so a NaN threshold previously escaped this guard and fell through
-  // to `nowTime - lastTouchTime > NaN` → always false — the exact
-  // INVERSE of the documented fail-closed contract. NaN is invalid.
+  // Fail-closed: if threshold is invalid, treat as tripped to prevent runaway loop
   if (typeof thresholdMs !== "number" || Number.isNaN(thresholdMs) || thresholdMs < 0) {
-    // Fail-closed: if threshold is invalid, treat as tripped to prevent runaway loop
     console.error(`isDeadMansTripped: Invalid 'thresholdMs' provided. Treating as tripped to enforce safety for ${OPERATOR_TOUCH_FILE}.`);
     return true;
   }
