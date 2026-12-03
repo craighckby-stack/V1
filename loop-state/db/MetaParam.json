@@ -1,7 +1,7 @@
 [
   {
     "key": "loop.runStreak",
-    "value": "{\"consecutiveFailures\":1,\"consecutiveSuccesses\":0,\"lastOk\":false,\"lastRunAt\":\"2026-12-02T13:25:07.083Z\",\"lastCyclesAttempted\":0,\"lastCyclesCompleted\":0,\"lastError\":\"pre-flight failed: eslint exited 1: /home/runner/work/V1/V1/src/app/api/healthz/route.test.ts 15:9 error 'originalEnv' is assigned a value but never used. Allowed unused vars must match /^_/u @typescript-eslint/no-unused-vars /home/runner/work/V1/V1/src/app/api/hot-swap/status/route.test.ts 2:10 err\"}",
+    "value": "{\"consecutiveFailures\":2,\"consecutiveSuccesses\":0,\"lastOk\":false,\"lastRunAt\":\"2026-12-03T16:00:28.221Z\",\"lastCyclesAttempted\":0,\"lastCyclesCompleted\":0,\"lastError\":\"pre-flight failed: eslint exited 1: /home/runner/work/V1/V1/mini-services/fleet-harvester/src/lib/classifier.test.ts 3:3 error 'reconcileDualVerdicts' is defined but never used. Allowed unused vars must match /^_/u @typescript-eslint/no-unused-vars 4:3 error 'DEFAULT_FAIL_PATTERN' is defined but nev\"}",
     "valueType": "string",
     "provenance": "meta-tuned",
     "baselineValue": null,
@@ -10,7 +10,7 @@
     "trialPassRate": null,
     "baselinePassRate": null,
     "createdAt": "2026-11-30T03:07:16.373Z",
-    "updatedAt": "2026-12-02T13:25:07.084Z"
+    "updatedAt": "2026-12-03T16:00:28.222Z"
   },
   {
     "key": "DISTILL_INTERVAL",

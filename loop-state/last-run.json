@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-02T13:25:07.004Z",
+  "at": "2026-12-03T16:00:28.138Z",
   "ok": false,
   "cyclesAttempted": 0,
   "cyclesCompleted": 0,
@@ -9,8 +9,8 @@
   "preflight": {
     "typecheck": true,
     "lint": false,
-    "reason": "eslint exited 1: \n/home/runner/work/V1/V1/src/app/api/healthz/route.test.ts\n  15:9  error  'originalEnv' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars\n\n/home/runner/work/V1/V1/src/app/api/hot-swap/status/route.test.ts\n   2:10   error  'GET' is defined but never used. Allowed unused vars must match /^_/u                                      @typescript-eslint/no-unused-vars\n   5:7    error  'mockGetSwapCount' is assigned a value but never used. Allowed"
+    "reason": "eslint exited 1: \n/home/runner/work/V1/V1/mini-services/fleet-harvester/src/lib/classifier.test.ts\n    3:3  error  'reconcileDualVerdicts' is defined but never used. Allowed unused vars must match /^_/u                              @typescript-eslint/no-unused-vars\n    4:3  error  'DEFAULT_FAIL_PATTERN' is defined but never used. Allowed unused vars must match /^_/u                               @typescript-eslint/no-unused-vars\n    5:3  error  'DEFAULT_OK_PATTERN' is defined but never used. Allowed unused vars "
   },
-  "durationMs": 27369,
-  "error": "pre-flight failed: eslint exited 1: \n/home/runner/work/V1/V1/src/app/api/healthz/route.test.ts\n  15:9  error  'originalEnv' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars\n\n/home/runner/work/V1/V1/src/app/api/hot-swap/status/route.test.ts\n   2:10   error  'GET' is defined but never used. Allowed unused vars must match /^_/u                                      @typescript-eslint/no-unused-vars\n   5:7    error  'mockGetSwapCount' is assigned a value but never used. Allowed"
+  "durationMs": 24567,
+  "error": "pre-flight failed: eslint exited 1: \n/home/runner/work/V1/V1/mini-services/fleet-harvester/src/lib/classifier.test.ts\n    3:3  error  'reconcileDualVerdicts' is defined but never used. Allowed unused vars must match /^_/u                              @typescript-eslint/no-unused-vars\n    4:3  error  'DEFAULT_FAIL_PATTERN' is defined but never used. Allowed unused vars must match /^_/u                               @typescript-eslint/no-unused-vars\n    5:3  error  'DEFAULT_OK_PATTERN' is defined but never used. Allowed unused vars "
 }
