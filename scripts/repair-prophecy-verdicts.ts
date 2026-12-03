@@ -9,6 +9,18 @@ interface ProphecyMeta {
 }
 
 /**
+ * Parses the historySnapshot into a ProphecyMeta object with error handling
+ */
+function parseHistorySnapshot(historySnapshot: string | null): ProphecyMeta {
+  if (!historySnapshot) return {};
+  try {
+    return JSON.parse(historySnapshot) as ProphecyMeta;
+  } catch (e) {
+    throw new Error(`Failed to parse historySnapshot: ${(e as Error).message}`);
+  }
+}
+
+/**
  * Finds the relevant attempt record from the mutation corpus based on prophecy context.
  * Prioritizes sameAttempt semantics if applicable, otherwise performs a general search.
  */
@@ -19,33 +31,23 @@ async function getAttemptFromCorpus(
 ): Promise<{ cycleNumber: number; gateOutcome: string } | null> {
   if (meta.sameAttempt === true && typeof meta.cycleNumber === "number" && meta.cycleNumber > 0) {
     // Same lookup semantics as the evaluator's retroactive check.
-    const sameAttemptPromise = db.mutationCorpus.findFirst({
+    const sameAttemptResult = await db.mutationCorpus.findFirst({
       where: { filePath: filePath, cycleNumber: meta.cycleNumber },
       orderBy: { createdAt: "desc" },
       select: { cycleNumber: true, gateOutcome: true },
     });
 
-    const generalAttemptPromise = db.mutationCorpus.findFirst({
-      where: { filePath: filePath, createdAt: { gte: pCreatedAt } },
-      orderBy: { createdAt: "asc" },
-      select: { cycleNumber: true, gateOutcome: true },
-    });
-
-    const [sameAttemptResult, generalAttemptResult] = await Promise.all([
-      sameAttemptPromise,
-      generalAttemptPromise,
-    ]);
-
-    // Prioritize sameAttemptResult if found, otherwise use generalAttemptResult
-    return sameAttemptResult || generalAttemptResult;
-  } else {
-    // If sameAttempt is false or cycleNumber is missing/invalid, fall back to general search
-    return db.mutationCorpus.findFirst({
-      where: { filePath: filePath, createdAt: { gte: pCreatedAt } },
-      orderBy: { createdAt: "asc" },
-      select: { cycleNumber: true, gateOutcome: true },
-    });
+    if (sameAttemptResult) {
+      return sameAttemptResult;
+    }
   }
+
+  // If sameAttempt is false or cycleNumber is missing/invalid, or sameAttempt not found, fall back to general search
+  return db.mutationCorpus.findFirst({
+    where: { filePath: filePath, createdAt: { gte: pCreatedAt } },
+    orderBy: { createdAt: "asc" },
+    select: { cycleNumber: true, gateOutcome: true },
+  });
 }
 
 async function main(): Promise<void> {
@@ -69,9 +71,9 @@ async function main(): Promise<void> {
   let skippedUnparseable = 0;
 
   for (const p of mislabeled) {
-    let meta: ProphecyMeta = {};
+    let meta: ProphecyMeta;
     try {
-      meta = p.historySnapshot ? (JSON.parse(p.historySnapshot) as ProphecyMeta) : {};
+      meta = parseHistorySnapshot(p.historySnapshot);
     } catch (e) {
       skippedUnparseable++;
       console.error(`  Skipped prophecy ID ${p.id}: Failed to parse historySnapshot. Error: ${(e as Error).message}`);

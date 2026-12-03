@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "mini-services/fleet-harvester/src/harvest/atomic-write.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/triage] newly-introduced dangerous token: dynamic import() (occurrences 0 → 1)",
@@ -12,8 +12,8 @@
   "parentHash": "f4e85ca623ee6d61bd803eb2c5f984af7914d086867e0e8887b4622c75d1cc30",
   "hash": "55f7bf6bc322b560d6190b6553a086a9c4e197e4b43d08fa96aa7328a8f3e1a3",
   "lastAttemptAt": "2026-12-02T21:37:26.759Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T00:43:25.634Z",
   "createdAt": "2026-11-23T03:29:46.548Z",
-  "updatedAt": "2026-12-02T21:37:26.759Z",
+  "updatedAt": "2026-12-03T00:43:25.634Z",
   "schema": 2
 }
