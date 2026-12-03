@@ -23,6 +23,7 @@ async function main() {
     orderBy: { createdAt: "asc" },
     take: 10000,
   });
+  events.sort((a, b) => new Date(a.occurredAt ?? a.createdAt).getTime() - new Date(b.occurredAt ?? b.createdAt).getTime());
   const groups = new Map<string, Event[]>();
   for (const event of events) {
     const key = event.actorType + " — " + event.actorDisplay;
