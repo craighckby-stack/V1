@@ -14,6 +14,7 @@
 import ZAI from "z-ai-web-dev-sdk";
 import { geminiComplete } from "./gemini-direct";
 import { nvidiaComplete } from "./nvidia-direct";
+import { hashProvenanceText, recordProvenanceEvent } from "../autonomous/provenance-ledger";
 
 // The SDK's default export has a private constructor, so derive the instance
 // type from the async create() factory instead.
@@ -363,6 +364,39 @@ export function llmComplete(opts: LlmCallOptions): Promise<LlmCallResult> {
   // time, process-wide, across every module instance.
   const gs0 = gateState();
   const run = gs0.llmCallQueue.then(() => performLlmComplete(opts));
+  // Record provider attribution out-of-band: provenance must not add
+  // latency to the serialized LLM queue or become a new failure gate.
+  // Only hashes and bounded metadata are persisted; prompt/response text
+  // is never copied into the attribution ledger.
+  void run.then((result) => {
+    const modelUsed = result.modelUsed ?? "";
+    const separator = modelUsed.indexOf(":");
+    const provider = separator > 0
+      ? modelUsed.slice(0, separator)
+      : result.ok ? "unknown" : "provider-chain";
+    const model = separator > 0 ? modelUsed.slice(separator + 1) : null;
+    return recordProvenanceEvent({
+      actorType: "external_ai",
+      actorId: modelUsed || provider,
+      actorDisplay: provider === "provider-chain" ? "External LLM provider chain" : provider,
+      role: "reasoning",
+      activity: result.ok ? "llm_response_received" : "llm_call_failed",
+      provider,
+      model,
+      inputHash: hashProvenanceText(`${opts.systemPrompt}\n\n${opts.userPrompt}`),
+      outputHash: result.ok ? hashProvenanceText(result.content) : null,
+      verificationStatus: "not_applicable",
+      summary: result.ok
+        ? `External LLM response received from ${modelUsed || provider}`
+        : `External LLM call did not return a response (${provider})`,
+      metadata: {
+        attempts: result.attempts,
+        latencyMs: result.latencyMs,
+        fallbackFrom: result.fallbackFrom ?? null,
+        rateLimited: result.rateLimited ?? false,
+      },
+    });
+  }).catch(() => undefined);
   // Advance the chain regardless of outcome; the queue itself never fails.
   gs0.llmCallQueue = run.then(
     () => undefined,
