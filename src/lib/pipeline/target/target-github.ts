@@ -107,6 +107,9 @@ export async function listTargetTree(
   if (!ref || typeof ref !== 'string') {
     return { ok: false, error: 'Invalid ref parameter' };
   }
+  if (typeof skipMetaDirs !== 'boolean') {
+    return { ok: false, error: 'skipMetaDirs must be a boolean' };
+  }
 
   const cap = maxTreeFiles ?? MAX_TREE_FILES;
   let retryCount = 0;
@@ -183,7 +186,7 @@ export async function listTargetTree(
       return { ok: false, error: errorMessage };
     }
   }
-
+  
   return { ok: false, error: 'Tree listing failed after maximum retries' };
 }
 
