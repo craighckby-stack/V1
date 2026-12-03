@@ -42,7 +42,7 @@ export async function GET(req: Request) {
 
   const result = await listProvenanceEvents({
     take: parsedTake,
-    actorType: rawActor as ProvenanceActorType | undefined,
+    actorType: rawActor ? rawActor as ProvenanceActorType : undefined,
     provider: url.searchParams.get("provider") ?? undefined,
     artifactPath: url.searchParams.get("artifactPath") ?? undefined,
   });
