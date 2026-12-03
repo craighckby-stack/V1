@@ -162,6 +162,7 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 3): Promise<T> {
     }
     attempt += 1;
   }
+
   if (lastError instanceof Error) {
     throw lastError;
   }
