@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/benchmark.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/autonomous/benchmark.ts(135,58): error TS2339: Property 'confidence' does not exist on type 'BenchmarkResult'.; src/lib/pipeline/autonomous/benchmark.ts(143,81): error TS2339: Property 'confidence' does not exist on type 'BenchmarkResult'.; src/lib/pipeline/autonomous/benchmark.ts(273,9): error TS2353: Object literal may only specify known properties, and 'deltaPct' does not exist in type 'BenchmarkResult'.",
@@ -12,8 +12,8 @@
   "parentHash": "286bc2302d786a8ed917659eee196d36e4c7fd75a2bc565e458714c334164a15",
   "hash": "eb358bf2987faed0a281d6abd645e4f2f1d65ccdbd946923ce064a3dd21685c4",
   "lastAttemptAt": "2026-12-02T22:55:35.417Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T00:02:40.159Z",
   "createdAt": "2026-11-26T06:45:07.403Z",
-  "updatedAt": "2026-12-02T22:55:35.417Z",
+  "updatedAt": "2026-12-03T00:02:40.159Z",
   "schema": 2
 }

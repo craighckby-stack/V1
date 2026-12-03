@@ -100,6 +100,10 @@ export function BranchesPanel({ open, onClose }: Props) {
         }
         const json = (await res.json()) as BranchesData;
         
+        if (!json.branches || json.branches.length === 0) {
+          throw new Error("No branches data received from API");
+        }
+        
         if (!cancelled) {
           setData(json);
           setLastFetchAt(Date.now());
