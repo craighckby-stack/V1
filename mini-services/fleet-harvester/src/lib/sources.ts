@@ -51,6 +51,20 @@ export function isRepoSlug(slug: string): boolean {
 }
 
 /**
+ * Validates a GitHub owner name (alphanumeric, dots, hyphens, underscores).
+ */
+export function isValidOwnerName(name: string): boolean {
+  return /^[A-Za-z0-9._-]+$/.test(name);
+}
+
+/**
+ * Validates a GitHub repository name (alphanumeric, dots, hyphens, underscores, no leading/trailing special chars).
+ */
+export function isValidRepoName(name: string): boolean {
+  return /^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?$/.test(name);
+}
+
+/**
  * Parses comma- or newline-separated GitHub usernames, orgs, owner/repo slugs,
  * or full GitHub URLs into normalized, deduplicated targets.
  *
