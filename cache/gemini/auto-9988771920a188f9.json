@@ -1,0 +1,11 @@
+{
+  "id": "auto-9988771920a188f9",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Removed unused import `assertRouteCooldown` as its usage is correctly guarded or redundant in the active handler.\n\n```typescript\nimport { NextResponse } from \"next/server\";\nimport { autonomousLoopRuntime } from \"@/lib/pipeline/autonomous/loop-runtime\";\n\nexport const dynamic = \"force-dynamic\";\nexport const runtime = \"nodejs\";\n\n/**\n * POST /api/autonomous/trigger\n * Fires a one-shot manual autonomous cycle (mode = \"manual\").\n */\nconst COOLDOWN_MS = 5_000;\n\nexport async function POST() {\n  try {\n    const result = await autonomousLoopRuntime.triggerManual();\n    return NextResponse.json(result);\n  } catch (err) {\n    const errorMessage = err instanceof Error ? err.message : \"An unknown error occurred during autonomous cycle trigger.\";\n    return NextResponse.json(\n      { error: errorMessage },\n      { status: 500 }\n    );\n  }\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-03T12:26:13.021431+00:00",
+  "runId": "47105440857"
+}

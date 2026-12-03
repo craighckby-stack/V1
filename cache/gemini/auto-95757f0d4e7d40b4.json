@@ -1,0 +1,11 @@
+{
+  "id": "auto-95757f0d4e7d40b4",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Restored `dynamic` and `runtime` configuration exports to prevent build/runtime misconfiguration of the route handler.\n\n```typescript\nimport { NextResponse } from \"next/server\";\nimport { autonomousLoopRuntime, LoopState } from \"@/lib/pipeline/autonomous/loop-runtime\";\n\nexport const dynamic = \"force-dynamic\";\nexport const runtime = \"nodejs\";\n\n/**\n * GET /api/autonomous/status\n * Returns the full LoopState of the autonomous self-enhancement loop.\n */\nexport async function GET() {\n  try {\n    const state: LoopState = autonomousLoopRuntime.getState();\n    return NextResponse.json(state);\n  } catch (err) {\n    const errorMessage = err instanceof Error ? err.message : \"An unknown error occurred while fetching loop state.\";\n    return NextResponse.json(\n      { error: `Failed to retrieve autonomous loop status: ${errorMessage}` },\n      { status: 500 }\n    );\n  }\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-03T12:26:31.543142+00:00",
+  "runId": "47105440857"
+}

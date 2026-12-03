@@ -1,0 +1,11 @@
+{
+  "id": "auto-6475c2b18c49516d",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "```json\n{\n  \"stance\": \"OPPOSE\",\n  \"points\": [\n    \"The change adds a defensive type and range check for the optional `mode` parameter in an already-guarded function.\",\n    \"This represents low-value churn: runtime inputs to internal utility functions are already constrained by TypeScript types, and adding redundant guards without advancing active system goals (such as reducing polling latency, back-pressure, or state efficiency) adds unnecessary noise.\",\n    \"Does not align with operator-directed value density: defensive hardening on top of existing guards is rated below design or performance improvements.\"\n  ],\n  \"cognitiveFriction\": 0.2,\n  \"citations\": [\n    \"src/lib/pipeline/core/atomic-file.ts\"\n  ]\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-03T12:26:16.020164+00:00",
+  "runId": "47105440857"
+}

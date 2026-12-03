@@ -1,0 +1,11 @@
+{
+  "id": "auto-a092881f7fc8bc29",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "{\n  \"stance\": \"ENDORSE\",\n  \"points\": [\n    \"Input validation added for the `mode` parameter ensures it is a non-negative number, preventing runtime errors or unexpected file system behavior.\",\n    \"No hardcoded secrets, API keys, or high-entropy credentials detected.\",\n    \"No dynamic code execution (`eval`, `new Function`) or unsafe deserialization/prototype pollution risks.\",\n    \"Proper use of atomic file patterns (tmp + rename in the same directory) prevents race conditions and torn files without introducing path traversal vectors beyond standard file system access.\"\n  ],\n  \"cognitiveFriction\": 0.0,\n  \"citations\": [\n    \"src/lib/pipeline/core/atomic-file.ts\"\n  ]\n}",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-03T12:26:14.203664+00:00",
+  "runId": "47105440857"
+}
