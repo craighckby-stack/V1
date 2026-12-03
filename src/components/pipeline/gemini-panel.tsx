@@ -257,29 +257,29 @@ export function GeminiPanel({ open, onClose }: Props) {
     setMsg(null);
     try {
       const rb = await fetch("/api/self-enhance/reboot", { method: "POST" });
+      
       if (!rb.ok) {
-        // Concurrently attempt to read text for error context without blocking on sequential await
-        const [errorText] = await Promise.all([rb.text()]);
+        const errorText = await rb.text();
         throw new Error(`HTTP error! Status: ${rb.status}. Response body snippet: ${errorText.substring(0, 100)}`);
       }
       
-      // Run JSON parsing concurrently with other potential reads if needed, but here we just await JSON
       const rbData = await rb.json();
       
       if (!rbData) {
           throw new Error("API returned a successful status but no parsable JSON body.");
       }
 
+      const isRebooted = rbData.rebooted === true;
+      
       setMsg({
-        kind: rbData.rebooted === true ? "ok" : "err",
-        text: rbData.rebooted
+        kind: isRebooted ? "ok" : "err",
+        text: isRebooted
           ? `Loop rebooted — ${rbData.message ?? "running with the new provider chain."}`
           : `Reboot failed: ${rbData.error ?? "unknown error from API response"}`,
       });
-      // SMELL-12 fix: refresh the panel's status after a successful reboot.
-      if (rbData.rebooted === true) void poll();
+      
+      if (isRebooted) void poll();
     } catch (e) {
-      // Provide more actionable context on the failure
       setMsg({ kind: "err", text: `Failed to initiate reboot request to /api/self-enhance/reboot. Check network or API availability. Details: ${(e as Error).message}` });
     } finally {
       setRebooting(false);
