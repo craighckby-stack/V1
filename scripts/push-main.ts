@@ -48,6 +48,28 @@ async function validateGitRepoState() {
   }
 }
 
+async function checkRemoteDivergence(): Promise<boolean> {
+    try {
+        // Check if local main is ahead of or equal to origin/main
+        const status = execSync("git status -uno", {
+            cwd: PROJECT_ROOT,
+            stdio: "pipe",
+        });
+        const statusStr = String(status);
+
+        // Check for divergence or being behind (e.g., "Your branch is behind 'origin/main' by X commits, and can be fast-forwarded.")
+        if (statusStr.includes("Your branch is behind") || statusStr.includes("Diverged")) {
+            console.error("[push-main] Error: Local main branch is behind or diverged from origin/main. Please pull/rebase first.");
+            return false;
+        }
+        return true;
+    } catch (err) {
+        const { stderr } = getGitCommandOutput(err);
+        console.error(`[push-main] Error checking remote divergence: ${stderr}`);
+        return false;
+    }
+}
+
 async function main() {
   const target = await getStoredTarget();
   if (!target?.token) {
@@ -59,6 +81,13 @@ async function main() {
   const isClean = await validateGitRepoState();
   if (!isClean) {
     console.error("[push-main] Aborting push due to uncommitted changes.");
+    process.exit(1);
+  }
+
+  // Check for remote divergence before pushing
+  const isDiverged = await checkRemoteDivergence();
+  if (!isDiverged) {
+    console.error("[push-main] Aborting push due to remote divergence. Resolve conflicts locally.");
     process.exit(1);
   }
 

@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/display/console-stream.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/page.tsx(3588,11): error TS2322: Type 'RefObject<HTMLDivElement | null>' is not assignable to type 'RefObject<HTMLDivElement>'.\n  Type 'HTMLDivElement | null' is not assignable to type 'HTMLDivElement'.\n    Type 'null' is not assignable to type 'HTMLDivElement'.",
@@ -12,8 +12,8 @@
   "parentHash": "18cbeadf91d2f07e68c9230f650250f62411a4a7e8bbc72a978116ed52df0c69",
   "hash": "1360a8a431160246f9b2132e26bf80eb2e62aa949ef5ff11c0c80bb044047842",
   "lastAttemptAt": "2026-12-02T23:02:09.737Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T09:05:21.318Z",
   "createdAt": "2026-11-23T03:29:46.344Z",
-  "updatedAt": "2026-12-02T23:02:09.737Z",
+  "updatedAt": "2026-12-03T09:05:21.318Z",
   "schema": 2
 }
