@@ -293,8 +293,9 @@ const clear = async () => {
     await clearNvidiaConfig();
     setMsg({ kind: "ok", text: "NVIDIA config cleared — provider chain is Gemini → Z.AI again." });
     await poll();
-  } catch {
-    setMsg({ kind: "err", text: `Clear request failed due to network or parsing error — the key may still be stored.` });
+  } catch (error) {
+    // Provide context on failure instead of a generic message
+    setMsg({ kind: "err", text: `Failed to clear NVIDIA config. Error: ${error instanceof Error ? error.message : 'Unknown error'}. The key may still be stored.` });
   } finally {
     setLoading(false);
   }
