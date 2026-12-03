@@ -95,7 +95,7 @@ These are valuable but are not yet a complete collaboration ledger. In particula
 - Add a read-only API for filtering by task, actor, provider, artifact and date.
 - Add indexes for the main query paths.
 - Protect the ledger model, writer and integrity checks from LOOP self-mutation.
-- Add automated tests for validation, append-only behavior, filtering and malformed metadata (still pending).
+- Add automated tests for hashing, validation, idempotency, credential redaction and task filtering.
 
 ### Phase 2 — connect existing pipelines
 
@@ -136,10 +136,10 @@ The provenance system is not complete until:
 - Existing mutation gates, hot-swap behavior and rollback semantics remain unchanged.
 
 
-## Implementation state — foundation branch
+## Implementation state — merged to main
 
-The following runtime foundation has now been added on the
-`provenance-attribution-foundation` branch:
+The provenance foundation has been merged into `main` (PR #2). The merge adds
+the following runtime foundation:
 
 - `ProvenanceEvent` is an additive Prisma model with actor, role, activity,
   provider/model, artifact, source, hashes, verification status and bounded
@@ -160,14 +160,16 @@ The following runtime foundation has now been added on the
 
 ### Deployment and remaining work
 
-This branch has not been merged or deployed. The live process and its
-database have not been changed. After review and merge, the deployment must
-run the repository's normal Prisma client generation and additive schema
-push, then restart the relevant server/worker processes. Until that happens,
-the old generated client may not expose the delegate and the ledger reports
-itself unavailable rather than breaking LOOP.
+The implementation is merged to `main`, but it has not yet been activated in
+the running deployment. No production database migration, Prisma client
+generation on the host, process restart or worker restart has been performed
+from this change. The deployment must run the repository's normal Prisma
+client generation and additive schema push, then restart the relevant
+server/worker processes. Until that happens, the old generated client may not
+expose the delegate and the ledger reports itself unavailable rather than
+breaking LOOP.
 
-The current implementation records external API LLM calls with task,
+The merged implementation records external API LLM calls with task,
 artifact and purpose correlation; external siphon sources and LOOP's
 concept-level synthesis; mutation gate verdicts and adoption; schema gate
 rejections and acceptance; and local versus confirmed pushed commits. The
@@ -183,6 +185,11 @@ generates `docs/GENERATED-CREDITS.md` from the recorded events. Historical Git
 records retain their original author date separately from the ingestion time.
 
 The writer is append-only through the application interface; this version is not a cryptographically tamper-evident database chain. A database administrator can still alter or delete rows directly. Idempotency keys prevent duplicate event insertion but do not provide immutability. Do not describe this version as immutable or tamper-proof. A later integrity layer can add canonical event hashes, chain verification and externally anchored checkpoints.
+
+The focused GitHub Actions validation passed before merge: Prisma schema
+validation, Prisma client generation, isolated SQLite schema push, TypeScript
+typecheck and the provenance/schema-gate tests. The full repository suite has
+not been rerun after the CI workflow was narrowed to those focused tests.
 
 No existing hot-swap, rollback, mutation gate or verifier behavior has been
 changed.
