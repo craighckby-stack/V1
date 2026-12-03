@@ -11,6 +11,29 @@ interface DebateRequest {
 }
 
 /**
+ * Validates the structure and content of the incoming debate request body.
+ * Throws an Error if validation fails.
+ */
+function validateDebateRequest(json: unknown): DebateRequest {
+    if (typeof json !== 'object' || json === null || !('filePath' in json) || !('candidateCode' in json)) {
+        throw new Error("Request body structure is invalid or missing required fields: 'filePath' and 'candidateCode' are required.");
+    }
+    
+    const req = json as { filePath: unknown; candidateCode: unknown; topic?: unknown };
+
+    if (typeof req.filePath !== "string" || req.filePath.trim().length === 0 || 
+        typeof req.candidateCode !== "string" || req.candidateCode.trim().length === 0) {
+        throw new Error("filePath and candidateCode must be non-empty strings.");
+    }
+
+    if (req.topic !== undefined && (typeof req.topic !== "string" || req.topic.trim().length === 0)) {
+        throw new Error("If provided, topic must be a non-empty string.");
+    }
+
+    return req as DebateRequest;
+}
+
+/**
  * POST /api/evolution/debate
  * Runs the LLM-driven dual-perspective review tribunal (Security +
  * Architecture in parallel, then Lead synthesis). If any LLM call fails,
@@ -22,25 +45,7 @@ export async function POST(req: Request) {
 
   try {
     const json = await req.json();
-    
-    // Validate structure and cast in one step
-    if (typeof json !== 'object' || json === null || !('filePath' in json) || !('candidateCode' in json)) {
-        throw new Error("Request body structure is invalid or missing required fields: 'filePath' and 'candidateCode' are required.");
-    }
-    
-    // Perform strict type checking before casting to DebateRequest
-    if (typeof json.filePath !== "string" || json.filePath.trim().length === 0 || 
-        typeof json.candidateCode !== "string" || json.candidateCode.trim().length === 0) {
-        throw new Error("filePath and candidateCode must be non-empty strings.");
-    }
-
-    // Validate optional topic field
-    if (json.topic !== undefined && (typeof json.topic !== "string" || json.topic.trim().length === 0)) {
-        throw new Error("If provided, topic must be a non-empty string.");
-    }
-
-    body = json as DebateRequest;
-
+    body = validateDebateRequest(json);
   } catch (e) {
     // Handle JSON parsing errors or structural/validation errors thrown above
     if (e instanceof SyntaxError) {

@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: mini-services/fleet-harvester/src/harvest/runner.ts(197,5): error TS2322: Type 'number' is not assignable to type 'Date'.; mini-services/fleet-harvester/src/harvest/runner.ts(198,5): error TS2322: Type 'number' is not assignable to type 'Date'.; mini-services/fleet-harvester/src/harvest/runner.ts(304,7): error TS2322: Type 'number' is not assignable to type 'Date'.",
   "evidence": "Original: 21982 bytes, Refactored: 21978 bytes. Errors: mini-services/fleet-harvester/src/harvest/runner.ts(197,5): error TS2322: Type 'number' is not assignable to type 'Date'.\nmini-services/fleet-harvester/src/harvest/runner.ts(198,5): error TS2322: Type 'number' is not assignable to type 'Date'.\nmini-services/fleet-harvester/src/harvest/runner.ts(304,7): error TS2322: Type 'number' is not assignable to type 'Date'.\nmini-services/fleet-harvester/src/harvest/runner.ts(305,27): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.\nmini-services/fleet-harvester/src/harvest/runner.ts(554,5): error TS2322: Type 'number' is not assignable to type 'Date'.\nmini-services/fleet-harvester/src/harvest/runner.ts(555,25): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.\nmini-services/fleet-harvester/src/harvest/runner.ts(566,5): error TS2322: Type 'number' is not assignable to type 'Date'.\nmini-services/fleet-harvester/src/harvest/runner.ts(567,25): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.",
   "constraints": "The previous refactor of mini-services/fleet-harvester/src/harvest/runner.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 9,
-  "parentHash": "905ceccd907d2f9c573da5ee0c0b87bf4ac197413adb7ac45ded046b6eb41258",
-  "hash": "6d5a1867a415f14506e686495f76906379a070235a73813cfab7ee97a187f6b5",
-  "lastAttemptAt": "2026-12-02T15:43:52.798Z",
+  "attempts": 10,
+  "parentHash": "48dcc5d0a59ffb1b7f588643095ad982085faa34d50051020f717bed9fbc5090",
+  "hash": "99e0252335b717857cf56e3db5373801ef17c3ea0007c267f74f92fcc214a002",
+  "lastAttemptAt": "2026-12-03T13:06:53.070Z",
   "resolvedAt": null,
   "createdAt": "2026-11-26T06:45:07.381Z",
-  "updatedAt": "2026-12-02T15:43:52.798Z",
+  "updatedAt": "2026-12-03T13:06:53.070Z",
   "schema": 2
 }
