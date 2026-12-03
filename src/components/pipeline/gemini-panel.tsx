@@ -112,18 +112,26 @@ export function GeminiPanel({ open, onClose }: Props) {
         throw new Error(`Failed to fetch LLM config: HTTP status ${res.status} for endpoint /api/self-enhance/llm-config`);
       }
       const data = await res.json();
+      
+      if (typeof data !== 'object' || data === null) {
+        throw new Error("Received non-object data from LLM config endpoint.");
+      }
+
       const typedData = data as LlmConfigView;
 
-      setCfg(typedData);
-      if (!syncedModelRef.current && typedData.model && MODEL_OPTIONS.includes(typedData.model)) {
-        syncedModelRef.current = true;
-        setModel(typedData.model);
+      // Optimization: Only update state if configuration has actually changed
+      if (JSON.stringify(typedData) !== JSON.stringify(cfg)) {
+        setCfg(typedData);
+        if (!syncedModelRef.current && typedData.model && MODEL_OPTIONS.includes(typedData.model)) {
+          syncedModelRef.current = true;
+          setModel(typedData.model);
+        }
       }
     } catch (error) {
       // Poll failure is non-fatal — keep the last snapshot on screen, but log the error for debugging.
       console.error("Error during LLM config polling from /api/self-enhance/llm-config:", error instanceof Error ? error.message : String(error));
     }
-  }, []);
+  }, [cfg]);
 
   // Poll while open; tick every second so the geo-block countdown animates.
   useEffect(() => {
