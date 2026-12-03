@@ -3216,6 +3216,33 @@ ${schemaSystemTail}`;
               continue;
             }
             const push = { pushed: writeOutcome.pushed, commitSha: writeOutcome.commitSha };
+            const taskInputHash = hashProvenanceText(exec.baseCode ?? "");
+            const taskOutputHash = hashProvenanceText(candidate);
+            void recordProvenanceEvent({
+              actorType: "loop", actorId: "loop-self-task", actorDisplay: "LOOP",
+              role: "integration", activity: "self_task_adopted", taskId: task.id,
+              artifactPath: relPath, repository: "self", branch: this.currentCycleBranch,
+              inputHash: taskInputHash, outputHash: taskOutputHash,
+              verificationStatus: "tested",
+              summary: `LOOP applied SelfTask ${kind} to ${relPath}; in-memory syntax/type verification passed.`,
+              dedupeKey: `${task.id}:adopted`,
+              metadata: { taskKind: kind, method: exec.method, pushed: push.pushed, testFilesRun: 0 },
+            }).catch(() => undefined);
+            if (push.commitSha) {
+              void recordProvenanceEvent({
+                actorType: "loop", actorId: "loop-self-task", actorDisplay: "LOOP",
+                role: "verification", activity: push.pushed ? "artifact_commit_pushed" : "artifact_commit_local",
+                taskId: task.id, artifactPath: relPath, repository: "self",
+                branch: this.currentCycleBranch, commitSha: push.commitSha,
+                inputHash: taskInputHash, outputHash: taskOutputHash,
+                verificationStatus: "verified",
+                summary: push.pushed
+                  ? `Verified SelfTask commit ${push.commitSha} was pushed.`
+                  : `Verified SelfTask commit ${push.commitSha} exists locally; remote push is not confirmed.`,
+                dedupeKey: `${task.id}:commit:${push.commitSha}`,
+                metadata: { pushed: push.pushed },
+              }).catch(() => undefined);
+            }
             if (push.pushed) {
               this.stats.totalEnhanced++;
               this.stats.totalPushed++;
@@ -3286,6 +3313,15 @@ ${schemaSystemTail}`;
               // Commit didn't land (push failed). Revert the live write
               // so the working tree doesn't drift from the committed state.
               try { execSync(`git checkout -- ${relPath}`); } catch { /* best-effort */ }
+              void recordProvenanceEvent({
+                actorType: "loop", actorId: "loop-self-task", actorDisplay: "LOOP",
+                role: "verification", activity: "self_task_rolled_back", taskId: task.id,
+                artifactPath: relPath, repository: "self",
+                inputHash: taskInputHash, outputHash: taskOutputHash,
+                verificationStatus: "rolled_back",
+                summary: `SelfTask ${kind} for ${relPath} was reverted because its commit/push path failed.`,
+                dedupeKey: `${task.id}:rolled-back`,
+              }).catch(() => undefined);
               await this.updateTask(task.id, { status: "pending", lastError: `push failed: ${exec.summary.slice(0, 100)}` });
               this.log(`SelfTask[${kind}] push failed for ${relPath} — reverted, task re-queued`, "warn");
             }
