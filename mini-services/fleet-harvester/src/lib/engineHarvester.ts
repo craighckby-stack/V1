@@ -64,12 +64,11 @@ export function scoreEngineFilePath(filePath: string, size?: number): number {
   }
 
   const pathParts = clean.split('/');
-  // Robustly get filename: check if the last part is empty (due to trailing slash)
-  const fileName = pathParts.length > 0 && pathParts[pathParts.length - 1] !== ''
-    ? pathParts.pop()!
-    : pathParts.length > 0 ? pathParts[pathParts.length - 1] : '';
+  
+  // Robustly get filename: pop() handles trailing slashes correctly (returns undefined if path was empty or only slashes)
+  const fileName = pathParts.pop();
 
-  // Guard against empty fileName which could occur with malformed paths
+  // Guard against empty fileName or if the original path was empty/only slashes
   if (!fileName) {
     return 0;
   }
@@ -101,10 +100,9 @@ export function scoreEngineFilePath(filePath: string, size?: number): number {
     else if (numericSize >= 600) score += 8;
   }
 
-  // Slightly prefer shallower canonical modules over deeply nested leaves
-  // Depth is the number of directory separators, which is pathParts.length - 1 if fileName exists, or pathParts.length if it's just a file name in root.
-  // Since pathParts includes the filename, depth is pathParts.length - 1 if pathParts.length > 0.
-  const depth = pathParts.length > 0 ? pathParts.length - 1 : 0;
+  // Depth is the number of directory separators. Since pathParts now contains only directories 
+  // (as fileName was popped), depth is pathParts.length. If pathParts is empty, depth is 0.
+  const depth = pathParts.length;
   score -= Math.max(0, depth - 3) * 3;
 
   return score;
