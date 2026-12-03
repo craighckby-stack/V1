@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { validateStructure, type StructureIssue, type StructureResult } from "./structural-validator";
+import { validateStructure, type StructureResult } from "./structural-validator";
 
 describe("validateStructure", () => {
   const originalCodeSimple = "export function foo() {}";

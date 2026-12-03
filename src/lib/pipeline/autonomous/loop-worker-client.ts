@@ -19,9 +19,27 @@ import * as path from 'path';
 
 const WORKER_URL = process.env.LOOP_WORKER_URL ?? "http://localhost:3004";
 
-let lastSpawnAt = 0;
-let isSpawning = false;
-let healthCheckSuccessful = false; // Track actual health status
+// ── Multi-instance spawn guard (audit 2026-12-04) ──────────────────────
+// Module-level `let` state is PER-MODULE-INSTANCE under Turbopack dev
+// (the same file loads once per route boundary; a hot-swap re-evaluates
+// it fresh). The comment below used to claim "all callers live in this
+// same server process" — false across module graphs, so two instances
+// could both believe they were the only spawner and double-spawn the
+// worker (two mutation loops). The guard state lives on globalThis —
+// one object per PROCESS no matter how many module instances exist
+// (same pattern as agent-llm.ts's gateState and hot-swap.ts's slot).
+interface WorkerSpawnGuardState {
+  lastSpawnAt: number;
+  isSpawning: boolean;
+  healthCheckSuccessful: boolean;
+}
+const spawnGuard: WorkerSpawnGuardState = (() => {
+  const g = globalThis as unknown as { __loopWorkerSpawnGuard?: WorkerSpawnGuardState };
+  if (!g.__loopWorkerSpawnGuard) {
+    g.__loopWorkerSpawnGuard = { lastSpawnAt: 0, isSpawning: false, healthCheckSuccessful: false };
+  }
+  return g.__loopWorkerSpawnGuard;
+})();
 
 export interface WorkerResult<T = unknown> {
   ok: boolean;
@@ -122,7 +140,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   // Check for empty or undefined URL configuration
   if (!WORKER_URL || WORKER_URL.trim() === "") {
     console.error("WORKER_URL is not configured or is empty. Cannot ensure worker is running.");
-    healthCheckSuccessful = false;
+    spawnGuard.healthCheckSuccessful = false;
     return false;
   }
 
@@ -135,7 +153,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
     });
     clearTimeout(timeoutId);
     if (probe.ok) {
-      healthCheckSuccessful = true;
+      spawnGuard.healthCheckSuccessful = true;
       return true;
     }
   } catch {
@@ -143,11 +161,11 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   }
 
   // Respawn guard: at most one spawn attempt per 10s per server process.
-  if (Date.now() - lastSpawnAt < 10_000 || isSpawning) return healthCheckSuccessful;
+  if (Date.now() - spawnGuard.lastSpawnAt < 10_000 || spawnGuard.isSpawning) return spawnGuard.healthCheckSuccessful;
   
-  lastSpawnAt = Date.now();
-  isSpawning = true;
-  healthCheckSuccessful = false; // Reset health status before attempting spawn
+  spawnGuard.lastSpawnAt = Date.now();
+  spawnGuard.isSpawning = true;
+  spawnGuard.healthCheckSuccessful = false; // Reset health status before attempting spawn
 
   let outFd: number | "ignore" = "ignore";
 
@@ -181,7 +199,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
     child.unref();
   } catch (error) {
     console.error("Failed to spawn loop worker:", error);
-    isSpawning = false;
+    spawnGuard.isSpawning = false;
     return false;
   } finally {
     // AUDIT FIX: close the parent's copy of the log fd. The child dups
@@ -198,7 +216,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
       }
     }
     // FIX: Ensure isSpawning is reset regardless of subsequent health check outcome
-    isSpawning = false;
+    spawnGuard.isSpawning = false;
   }
 
   // Wait up to ~5s for boot (pipeline import graph: Prisma + TS compiler
@@ -214,7 +232,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
       });
       clearTimeout(timeoutId);
       if (probe.ok) {
-        healthCheckSuccessful = true;
+        spawnGuard.healthCheckSuccessful = true;
         return true;
       }
     } catch {
@@ -223,7 +241,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   }
   
   // Return final health status after waiting period
-  return healthCheckSuccessful;
+  return spawnGuard.healthCheckSuccessful;
 }
 
 /** Fire-and-forget self-heal for read paths (status polls): never blocks
@@ -238,5 +256,5 @@ export function healWorkerInBackground(): void {
  * is missing or if the last known check failed and no spawn is active.
  */
 export function isWorkerRunning(): boolean {
-    return healthCheckSuccessful || isSpawning;
+    return spawnGuard.healthCheckSuccessful || spawnGuard.isSpawning;
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import {
   listProvenanceEvents,
+  provenanceAvailable,
   recordProvenanceEvent,
   type ProvenanceActorType,
 } from "@/lib/pipeline/autonomous/provenance-ledger";
@@ -118,6 +119,15 @@ export async function POST(req: Request) {
       ? value.trim().slice(0, max)
       : null;
   };
+  // Distinguish "ledger down" (503) from "duplicate/invalid" (409): the
+  // writer returns a bare boolean, so availability is probed first. POSTs
+  // are rare human events — one extra cheap query is irrelevant here.
+  if (!(await provenanceAvailable())) {
+    return NextResponse.json({
+      saved: false,
+      error: "provenance ledger is not ready (generate the Prisma client and push the schema, then restart)",
+    }, { status: 503 });
+  }
   const saved = await recordProvenanceEvent({
     actorType: "human",
     actorId: process.env.LOOP_OPERATOR_ID || "craighckby-stack",
@@ -136,7 +146,7 @@ export async function POST(req: Request) {
   if (!saved) {
     return NextResponse.json({
       saved: false,
-      error: "event was not written (ledger unavailable, invalid event, or duplicate idempotency key)",
+      error: "event was not written (invalid event or duplicate idempotency key)",
     }, { status: 409 });
   }
   return NextResponse.json({ saved: true }, { status: 201 });

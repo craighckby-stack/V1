@@ -105,13 +105,26 @@ function delegate(): ProvenanceDelegate | undefined {
     : undefined;
 }
 
+const SECRET_PATTERNS: [RegExp, string][] = [
+  [/gh[pousr]_[A-Za-z0-9_]{20,}/g, "[REDACTED_TOKEN]"],
+  [/sk-[A-Za-z0-9_-]{20,}/g, "[REDACTED_TOKEN]"],
+  [/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_TOKEN]"],
+  [/nvapi-[A-Za-z0-9_-]{20,}/g, "[REDACTED_TOKEN]"],
+  [/Bearer\s+[A-Za-z0-9._~+.-]{16,}/gi, "Bearer [REDACTED_TOKEN]"],
+];
+
+/** Strip common credential shapes from free text. Applies to summaries
+ *  AND metadata values — a secret under an innocuous metadata key must
+ *  not survive into the ledger either. */
+function redactText(value: string): string {
+  let out = value;
+  for (const [pattern, replacement] of SECRET_PATTERNS) out = out.replace(pattern, replacement);
+  return out;
+}
+
 function bounded(value: unknown, max = 500): string | null {
   if (typeof value !== "string") return null;
-  const trimmed = value.trim()
-    .replace(/gh[pousr]_[A-Za-z0-9_]{20,}/g, "[REDACTED_TOKEN]")
-    .replace(/sk-[A-Za-z0-9_-]{20,}/g, "[REDACTED_TOKEN]")
-    .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_TOKEN]")
-    .replace(/Bearer\s+[A-Za-z0-9._~+.-]{16,}/gi, "Bearer [REDACTED_TOKEN]");
+  const trimmed = redactText(value.trim());
   return trimmed ? trimmed.slice(0, max) : null;
 }
 
@@ -120,6 +133,8 @@ export function hashProvenanceText(value: string | null | undefined): string | n
   if (!value) return null;
   return createHash("sha256").update(value, "utf8").digest("hex");
 }
+
+let writeFailureWarned = false;
 
 /**
  * Append one contribution event. This is intentionally best-effort:
@@ -158,7 +173,7 @@ export async function recordProvenanceEvent(
       const safe: Record<string, string | number | boolean | null> = {};
       for (const [key, value] of Object.entries(event.metadata).slice(0, 40)) {
         if (/token|secret|password|cookie|authorization|prompt|response|credential|session|api.?key/i.test(key)) continue;
-        if (typeof value === "string") safe[key.slice(0, 80)] = value.slice(0, 500);
+        if (typeof value === "string") safe[key.slice(0, 80)] = redactText(value.slice(0, 500));
         else if (typeof value === "number" && Number.isFinite(value)) safe[key.slice(0, 80)] = value;
         else if (typeof value === "boolean" || value === null) safe[key.slice(0, 80)] = value;
       }
@@ -198,10 +213,24 @@ export async function recordProvenanceEvent(
       },
     });
     return true;
-  } catch {
-    // A missing table/client during staged deployment is non-fatal.
+  } catch (err) {
+    // A missing table/client during staged deployment is non-fatal, but a
+    // ledger that silently drops events for weeks is worse than a loud one.
+    // Warn once per process until a write succeeds again.
+    if (!writeFailureWarned) {
+      writeFailureWarned = true;
+      console.warn(
+        "[provenance-ledger] first failed write — events are NOT being recorded:",
+        err instanceof Error ? err.message.slice(0, 200) : String(err).slice(0, 200),
+      );
+    }
     return false;
   }
+}
+
+/** Cheap availability probe for the read/write API surface (503 vs 409). */
+export async function provenanceAvailable(): Promise<boolean> {
+  return delegate() !== undefined;
 }
 
 export interface ProvenanceListFilters {

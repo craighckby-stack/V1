@@ -124,6 +124,7 @@ import {
   pruneOldLessons,
   pruneProphecies,
   pruneCodebaseHealth,
+  pruneProvenanceHighVolumeEvents,
   pruneOperatorQuestions,
   reapStaleSelfTasks,
   pruneAutonomousCycles,
@@ -536,6 +537,9 @@ class SelfEnhanceLoop {
   private running = false;
   private continuous = false;
   private currentFile: string | null = null;
+  /** Wall-clock start of the in-flight cycle — lets the continuous-loop
+   *  error path record an honest startedAt for error-cycle rows. */
+  private inFlightCycleStartedAt: Date | null = null;
   // Per-enhancement branch: when set, ALL gitPush calls in this enhanceFile
   // (test pin + enhancement) push to this branch instead of the configured
   // seed branch. Computed at enhanceFile start from lastBranchNumber + 1.
@@ -2722,7 +2726,7 @@ ${schemaSystemTail}`;
         void recordProvenanceEvent({
           actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
           role: "verification", activity: "schema_candidate_rejected",
-          taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "self",
+          taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "craighckby-stack/V1",
           inputHash: hashProvenanceText(original), outputHash: hashProvenanceText(proposed),
           verificationStatus: "rejected",
           summary: `Schema proposal rejected by debate: ${debate.reason.slice(0, 240)}`,
@@ -2752,7 +2756,7 @@ ${schemaSystemTail}`;
         void recordProvenanceEvent({
           actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
           role: "verification", activity: "schema_candidate_rejected",
-          taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "self",
+          taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "craighckby-stack/V1",
           inputHash: hashProvenanceText(original), outputHash: hashProvenanceText(proposed),
           verificationStatus: "rejected",
           summary: `Schema proposal rejected by additive schema gate: ${gate.reason.slice(0, 240)}`,
@@ -2782,7 +2786,7 @@ ${schemaSystemTail}`;
       void recordProvenanceEvent({
         actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
         role: "integration", activity: "schema_mutation_adopted",
-        taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "self",
+        taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "craighckby-stack/V1",
         inputHash: hashProvenanceText(original), outputHash: hashProvenanceText(proposed),
         verificationStatus: "tested",
         summary: "LOOP applied the additive schema proposal after debate, Prisma validation, database push and canary checks passed.",
@@ -2792,7 +2796,7 @@ ${schemaSystemTail}`;
         void recordProvenanceEvent({
           actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
           role: "verification", activity: pushResult.pushed ? "artifact_commit_pushed" : "artifact_commit_local",
-          taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "self",
+          taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "craighckby-stack/V1",
           commitSha: pushResult.commitSha, inputHash: hashProvenanceText(original),
           outputHash: hashProvenanceText(proposed), verificationStatus: "verified",
           summary: pushResult.pushed
@@ -2924,6 +2928,52 @@ ${schemaSystemTail}`;
   /**
    * Run one cycle: scan files, enhance each one sequentially.
    */
+  /** One AutonomousCycle row per finished cycle, fire-and-forget, with a
+   *  MONOTONIC cycleNumber: the in-memory counter increment is guarded by
+   *  `myRun === this.runId`, but completed cycles and this record were NOT
+   *  — under dev-mode multi-instance loops and stop/restart churn the
+   *  counter stalls while rows keep being written (observed 2026-12-03:
+   *  three consecutive rows at cycleNumber 1459). Deriving from the newest
+   *  recorded self row keeps numbering honest without trusting the stat.
+   *  Best-effort: never throws. */
+  private async writeCycleRecord(input: {
+    status: "completed" | "error";
+    filesScanned: number;
+    filesCommitted: number;
+    startedAt: Date;
+    error?: string;
+  }): Promise<void> {
+    try {
+      const last = await db.autonomousCycle
+        .findFirst({
+          where: { targetRepo: "self" },
+          orderBy: { cycleNumber: "desc" },
+          select: { cycleNumber: true },
+        })
+        .catch(() => null);
+      const recordNumber = Math.max(
+        this.stats.cyclesCompleted,
+        (last?.cycleNumber ?? 0) + 1,
+      );
+      await db.autonomousCycle.create({
+        data: {
+          cycleNumber: recordNumber,
+          mode: this.continuous ? "continuous" : "manual",
+          targetRepo: "self",
+          branch: this.currentCycleBranch ?? "main",
+          filesScanned: input.filesScanned,
+          filesCommitted: input.filesCommitted,
+          status: input.status,
+          error: input.error?.slice(0, 400) ?? null,
+          startedAt: input.startedAt,
+          finishedAt: new Date(),
+        },
+      });
+    } catch {
+      /* cycle record is best-effort */
+    }
+  }
+
   async runCycle(): Promise<{ filesScanned: number; filesEnhanced: number; results: SelfEnhanceResult[] }> {
     if (this.running) {
       // Don't log — the continuous runner polls runCycle and this is normal
@@ -2956,6 +3006,7 @@ ${schemaSystemTail}`;
     // ~1ms on every recorded cycle). Capturing here gives the record a
     // true start and restores the invariant startedAt ≤ finishedAt.
     const cycleStartedAt = new Date();
+    this.inFlightCycleStartedAt = cycleStartedAt;
     // Audit fix: a cycle that THROWS mid-body can leave a stashed
     // _selfTaskResults behind (the cooldown-abort path deletes it; the
     // crash path doesn't). The next cycle would then re-merge the
@@ -3229,7 +3280,7 @@ ${schemaSystemTail}`;
             void recordProvenanceEvent({
               actorType: "loop", actorId: "loop-self-task", actorDisplay: "LOOP",
               role: "integration", activity: "self_task_adopted", taskId: task.id,
-              artifactPath: relPath, repository: "self", branch: this.currentCycleBranch,
+              artifactPath: relPath, repository: "craighckby-stack/V1", branch: this.currentCycleBranch,
               inputHash: taskInputHash, outputHash: taskOutputHash,
               verificationStatus: "tested",
               summary: `LOOP applied SelfTask ${kind} to ${relPath}; in-memory syntax/type verification passed.`,
@@ -3240,7 +3291,7 @@ ${schemaSystemTail}`;
               void recordProvenanceEvent({
                 actorType: "loop", actorId: "loop-self-task", actorDisplay: "LOOP",
                 role: "verification", activity: push.pushed ? "artifact_commit_pushed" : "artifact_commit_local",
-                taskId: task.id, artifactPath: relPath, repository: "self",
+                taskId: task.id, artifactPath: relPath, repository: "craighckby-stack/V1",
                 branch: this.currentCycleBranch, commitSha: push.commitSha,
                 inputHash: taskInputHash, outputHash: taskOutputHash,
                 verificationStatus: "verified",
@@ -3320,11 +3371,31 @@ ${schemaSystemTail}`;
             } else {
               // Commit didn't land (push failed). Revert the live write
               // so the working tree doesn't drift from the committed state.
-              try { execSync(`git checkout -- ${relPath}`); } catch { /* best-effort */ }
+              // Audit 2026-12-04: a FAILED revert here used to vanish — the
+              // tree would silently keep diverging from HEAD while every
+              // surface said "reverted". Fail loudly: log and record the
+              // failed rollback so the next push-target safe-mode check or
+              // operator review can see the drift instead of trusting it.
+              try {
+                execSync(`git checkout -- ${relPath}`);
+              } catch (revertErr) {
+                const revertMsg = revertErr instanceof Error ? revertErr.message : String(revertErr);
+                this.log(`SelfTask[${kind}] ROLLBACK FAILED for ${relPath} — working tree still diverges from HEAD: ${revertMsg.slice(0, 200)}`, "error");
+                void recordProvenanceEvent({
+                  actorType: "loop", actorId: "loop-self-task", actorDisplay: "LOOP",
+                  role: "operation", activity: "rollback_failed", taskId: task.id,
+                  artifactPath: relPath, repository: "craighckby-stack/V1",
+                  inputHash: taskInputHash, outputHash: taskOutputHash,
+                  verificationStatus: "rolled_back",
+                  summary: `Attempted rollback of ${relPath} FAILED; working tree diverges from HEAD (push had failed).`,
+                  dedupeKey: `${task.id}:rollback-failed`,
+                  metadata: { taskKind: kind, revertError: revertMsg.slice(0, 300) },
+                }).catch(() => undefined);
+              }
               void recordProvenanceEvent({
                 actorType: "loop", actorId: "loop-self-task", actorDisplay: "LOOP",
                 role: "verification", activity: "self_task_rolled_back", taskId: task.id,
-                artifactPath: relPath, repository: "self",
+                artifactPath: relPath, repository: "craighckby-stack/V1",
                 inputHash: taskInputHash, outputHash: taskOutputHash,
                 verificationStatus: "rolled_back",
                 summary: `SelfTask ${kind} for ${relPath} was reverted because its commit/push path failed.`,
@@ -4441,6 +4512,18 @@ ${schemaSystemTail}`;
           .catch(() => {
             /* retention is best-effort */
           });
+        // ProvenanceEvent: only the per-LLM-call telemetry class is
+        // time-bounded (7d); human/mutation/commit attribution events are
+        // kept indefinitely — they ARE the ledger's purpose.
+        void pruneProvenanceHighVolumeEvents(7)
+          .then((p) => {
+            if (p && p.pruned > 0) {
+              this.log(`🧹 Pruned ${p.pruned} old provenance LLM-call event(s) (>7d)`, "info");
+            }
+          })
+          .catch(() => {
+            /* retention is best-effort */
+          });
       }
       // P3: every 10th distill. The counter increments ONLY on a distill
       // cycle (cycleNow % DISTILL_INTERVAL === 0), so this fires roughly
@@ -4582,23 +4665,12 @@ ${schemaSystemTail}`;
       // same for its own rows).
       {
         const enhancedCount = results.filter((r) => r.enhanced).length;
-        void db.autonomousCycle
-          .create({
-            data: {
-              cycleNumber: cycleNow,
-              mode: this.continuous ? "continuous" : "manual",
-              targetRepo: "self",
-              branch: this.currentCycleBranch ?? "main",
-              filesScanned: results.length,
-              filesCommitted: enhancedCount,
-              status: "completed",
-              startedAt: cycleStartedAt,
-              finishedAt: new Date(),
-            },
-          })
-          .catch(() => {
-            /* cycle record is best-effort */
-          });
+        void this.writeCycleRecord({
+          status: "completed",
+          filesScanned: results.length,
+          filesCommitted: enhancedCount,
+          startedAt: cycleStartedAt,
+        });
       }
 
       // Oracle auto-prophecy (fire-and-forget): the cycle is done, the
@@ -4682,6 +4754,16 @@ ${schemaSystemTail}`;
           `Cycle threw (continuous loop survived): ${(cycleErr as Error).message}`,
           "error"
         );
+        // Audit 2026-12-04: thrown cycles previously vanished from the
+        // AutonomousCycle history entirely (survivor-biased telemetry —
+        // oracle calibration and the UI only ever saw "completed").
+        void this.writeCycleRecord({
+          status: "error",
+          filesScanned: 0,
+          filesCommitted: 0,
+          startedAt: this.inFlightCycleStartedAt ?? new Date(),
+          error: (cycleErr as Error).message,
+        });
       }
       if (onUpdate) onUpdate();
       if (!(this.continuous && myRun === this.runId)) break;

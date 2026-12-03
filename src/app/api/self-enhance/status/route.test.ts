@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { GET, dynamic, runtime } from "./route";
+import { dynamic, runtime } from "./route";
 
 // Mock dependencies to isolate the GET function's logic
 // In a real scenario, these mocks would replace the actual imports

@@ -27,7 +27,16 @@ interface RouteCooldownEntry {
   lastFired: number;
 }
 
-const routeCooldowns = new Map<string, RouteCooldownEntry>();
+// globalThis slot (audit 2026-12-04): a module-level Map is PER-MODULE-
+// INSTANCE under Turbopack dev — every route boundary gets a fresh Map
+// after a hot-swap, silently resetting every cooldown and letting the
+// double-trigger this guard exists to prevent right back through. One
+// object per PROCESS via globalThis (same pattern as loop-worker-client).
+const routeCooldowns: Map<string, RouteCooldownEntry> = (() => {
+  const g = globalThis as unknown as { __routeCooldowns?: Map<string, RouteCooldownEntry> };
+  if (!g.__routeCooldowns) g.__routeCooldowns = new Map<string, RouteCooldownEntry>();
+  return g.__routeCooldowns;
+})();
 
 /** Check + arm a route cooldown. Returns ok:true if the caller may
  *  proceed (and arms the cooldown for minIntervalMs); ok:false with

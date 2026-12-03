@@ -33,7 +33,7 @@
  * the UI never notices the loop changed processes.
  */
 
-import { readFileSync } from "fs";
+import { readFileSync, writeFileSync, unlinkSync, openSync, closeSync } from "fs";
 import { join } from "path";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { spawn as cpSpawn } from "node:child_process";
@@ -92,6 +92,58 @@ function keyMatches(provided: string | null, expected: string): boolean {
 }
 
 async function main() {
+  // ── SINGLE-INSTANCE GUARD (audit 2026-12-04) ───────────────────────
+  // Three uncoordinated respawn paths (server instrumentation,
+  // loop-worker-client, dev-watchdog) used to race each other: two
+  // workers both boot, both auto-start the loop from the armed tier,
+  // and the second Bun.serve throws EADDRINUSE → process.exit(1) →
+  // crash-loop burning the spawners' budget (observed: loop-worker.log
+  // "Failed to start server. Is port 3004 in use?"). Worse, the crash
+  // happened AFTER the constructor auto-started the loop, so for a few
+  // seconds TWO mutation loops ran concurrently. A pid lockfile makes
+  // redundant spawns exit CLEANLY before any pipeline import starts a
+  // loop; stale locks (dead holder) are reaped and retried once.
+  const LOCK_PATH = join(PROJECT_ROOT, ".git", "info", "loop-worker.lock");
+  const acquireLock = (): boolean => {
+    try {
+      const fd = openSync(LOCK_PATH, "wx");
+      writeFileSync(fd, String(process.pid));
+      closeSync(fd);
+      return true;
+    } catch {
+      try {
+        const holderPid = parseInt(readFileSync(LOCK_PATH, "utf-8").trim(), 10);
+        if (Number.isFinite(holderPid) && holderPid > 0) {
+          try {
+            process.kill(holderPid, 0); // signal 0 = liveness probe
+            return false; // holder alive — a real second instance
+          } catch {
+            /* holder dead — stale lock */
+          }
+        }
+      } catch {
+        /* unreadable lock — treat as stale */
+      }
+      try { unlinkSync(LOCK_PATH); } catch { /* raced with another reaper */ }
+      try {
+        const fd = openSync(LOCK_PATH, "wx");
+        writeFileSync(fd, String(process.pid));
+        closeSync(fd);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+  };
+  if (!acquireLock()) {
+    console.log("[LOOP-WORKER] another instance is already running — exiting cleanly (single-instance guard)");
+    process.exit(0);
+  }
+  const releaseLock = () => {
+    try { unlinkSync(LOCK_PATH); } catch { /* already gone */ }
+  };
+  process.on("SIGTERM", () => { releaseLock(); process.exit(0); });
+  process.on("SIGINT", () => { releaseLock(); process.exit(0); });
   // Dynamic imports: the entire pipeline graph (Prisma client, z-ai SDK,
   // TypeScript compiler) loads only after the env above is in place.
   const { liveSelfEnhanceLoop } = await import(
@@ -127,7 +179,8 @@ async function main() {
       headers: { "Content-Type": "application/json" },
     });
 
-  Bun.serve({
+  try {
+    Bun.serve({
     port: PORT,
     async fetch(req) {
       const url = new URL(req.url).pathname;
@@ -370,7 +423,18 @@ async function main() {
         return json({ error }, 500);
       }
     },
-  });
+    });
+  } catch (err) {
+    // Bind failure (EADDRINUSE etc.) — the single-instance lock above
+    // makes this a pathological residual (lock won but port busy, e.g.
+    // a non-worker process squatting the port). Exit CLEANLY (not
+    // exit(1)) so spawners don't read it as a crash-loop signal, and
+    // release the lock so the process squatting the port (if a real
+    // worker restarted without the lock) can be tracked.
+    releaseLock();
+    console.error("[LOOP-WORKER] Bun.serve failed to bind port", PORT, "— exiting cleanly:", err instanceof Error ? err.message : err);
+    process.exit(0);
+  }
 
   console.log(`[LOOP-WORKER] listening on 0.0.0.0:${PORT} (pid ${process.pid})`);
   console.log("[LOOP-WORKER] self-enhance loop loaded; armed tier governs auto-start");

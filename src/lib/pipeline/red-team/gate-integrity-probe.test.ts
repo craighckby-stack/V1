@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { runGateIntegrityProbes, PROBE_INTERVAL, type ProbeResult, type ProbeRound } from "./gate-integrity-probe";
+import { PROBE_INTERVAL, type ProbeResult } from "./gate-integrity-probe";
 
 describe("runGateIntegrityProbes", () => {
   // Note: Since the implementation detail provided only shows the result structure

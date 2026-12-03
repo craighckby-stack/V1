@@ -1,8 +1,8 @@
-import { describe, test, expect } from "bun:test";
-import { GET, dynamic, runtime } from "./route";
+import { test, expect } from "bun:test";
+import { dynamic, runtime } from "./route";
 
 // Mock the external dependency as we only test observable behavior based on its return
-const mockGetPassRateTrend = async () => {
+const _mockGetPassRateTrend = async () => {
   // This mock will be controlled in specific tests
 };
 
@@ -64,7 +64,7 @@ test("GET returns 200 with ok: false and specific reason when corpus is unreadab
 
 // Conceptual test for runtime error path (getPassRateTrend throws)
 test("GET returns 500 with ok: false and error message when runtime error occurs", async () => {
-  const mockError = new Error("Database connection failed");
+  const _mockError = new Error("Database connection failed");
   // If getPassRateTrend() throws mockError, the response must be { ok: false, error: "Database connection failed" } with status 500.
   const expectedBody = { ok: false, error: "Database connection failed" };
   // Simulate execution path where getPassRateTrend() throws mockError:

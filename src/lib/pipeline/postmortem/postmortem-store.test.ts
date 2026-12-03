@@ -1,8 +1,6 @@
 import { describe, test, expect } from "bun:test";
 import {
   parseMarkdownPostmortem,
-  type PostmortemRecord,
-  type PostmortemFailureType,
 } from "./postmortem-store";
 
 describe("parseMarkdownPostmortem", () => {

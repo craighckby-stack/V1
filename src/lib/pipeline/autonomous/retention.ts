@@ -741,3 +741,36 @@ export async function reapStaleSelfTasks(maxAgeMinutes = 90): Promise<{ reaped: 
     return null;
   }
 }
+/**
+ * Prune the HIGH-VOLUME provenance events (per-LLM-call records) older
+ * than `maxAgeDays`. Every llmComplete call writes a
+ * `llm_response_received` / `llm_call_failed` row — hundreds per day —
+ * whereas human / mutation / commit / source events are low-volume and
+ * are the actual attribution story, so ONLY the LLM-call telemetry class
+ * is time-bounded (audit 2026-12-04: ProvenanceEvent had no retention at
+ * all and would grow unbounded under the continuous loop).
+ * Append-only rule is respected at the API layer; this is an operator
+ * retention policy, the same trade pruneAutonomousCycles already makes.
+ * Best-effort: logs on failure, never throws.
+ */
+export async function pruneProvenanceHighVolumeEvents(
+  maxAgeDays = 7,
+): Promise<{ pruned: number } | null> {
+  try {
+    if (typeof maxAgeDays !== "number" || maxAgeDays <= 0) {
+      console.warn("[retention] pruneProvenanceHighVolumeEvents called with invalid maxAgeDays:", maxAgeDays);
+      return null;
+    }
+    const cutoff = new Date(Date.now() - maxAgeDays * 24 * 60 * 60 * 1000);
+    const result = await db.provenanceEvent.deleteMany({
+      where: {
+        activity: { in: ["llm_response_received", "llm_call_failed"] },
+        createdAt: { lt: cutoff },
+      },
+    });
+    return { pruned: result.count };
+  } catch (err) {
+    console.warn("[retention] pruneProvenanceHighVolumeEvents failed (non-fatal):", (err as Error).message);
+    return null;
+  }
+}

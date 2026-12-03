@@ -56,6 +56,7 @@
 import { db } from "@/lib/db";
 import type { Prophecy } from "@prisma/client";
 import { TASK_KINDS } from "../autonomous/self-task-generator";
+import { isProtectedPath } from "../autonomous/protected-files";
 
 /** The new task kind. Registered in TASK_KINDS at the bottom of this
  *  file's import chain — priority 7 (lowest, advisory). The loop
@@ -151,7 +152,8 @@ export type TaskFeedResult =
         | "not-self-prediction"
         | "unparseable-snapshot"
         | "missing-filePath"
-        | "kind-unregistered";
+        | "kind-unregistered"
+        | "protected-path";
     }
   | { status: "db-error"; error: string };
 
@@ -205,6 +207,17 @@ export async function queueTaskForFailedProphecy(
   if (!taskKind) {
     console.error(`[OracleTaskFeed] Task kind ${ORACLE_FAILED_PROPHECY_KIND} is not registered in TASK_KINDS. Cannot queue task.`);
     return { status: "not-actionable", reason: "kind-unregistered" };
+  }
+
+  // Protection guard (audit 2026-12-04): this upsert revives a task as
+  // `pending` for an ARBITRARY prophecy filePath, ignoring the protected
+  // set. If it were ever re-wired, it would recreate the claim→gate-reject
+  // livelock for files that became protected after the prophecy was made.
+  // The function is currently dormant (only its test calls it) — keep it
+  // that way for arbitrary paths, or an operator can explicitly allowlist.
+  if (isProtectedPath(filePath)) {
+    console.warn(`[OracleTaskFeed] refusing to queue task for protected path: ${filePath}`);
+    return { status: "not-actionable", reason: "protected-path" };
   }
 
   // hashProphecyIdToLine is a pure FNV-1a over a validated non-empty

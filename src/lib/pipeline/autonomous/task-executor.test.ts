@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { executeTask, type TaskExecutionResult } from "./task-executor";
+import { type TaskExecutionResult } from "./task-executor";
 
 describe("TaskExecutionResult Interface Structure", () => {
   // Note: Since TaskExecutionResult is an interface, we cannot test its runtime values directly.

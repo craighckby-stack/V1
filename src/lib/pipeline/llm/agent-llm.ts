@@ -379,7 +379,11 @@ export function llmComplete(opts: LlmCallOptions): Promise<LlmCallResult> {
     const separator = modelUsed.indexOf(":");
     const provider = result.providerUsed ?? (separator > 0
       ? modelUsed.slice(0, separator)
-      : result.ok ? (result.fallbackFrom ? "zai" : "unknown") : "provider-chain");
+      // Rule 1 (never invent attribution): without providerUsed or a
+      // provider-prefixed model we cannot know which leg served a
+      // fallback success (it could be gemini OR zai) — record unknown
+      // instead of guessing the last chain leg.
+      : result.ok ? "unknown" : "provider-chain");
     const model = separator > 0
       ? modelUsed.slice(separator + 1)
       : modelUsed || null;

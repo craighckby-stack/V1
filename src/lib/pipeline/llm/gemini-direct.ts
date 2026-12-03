@@ -51,6 +51,7 @@
  */
 
 import { db } from "@/lib/db";
+import { openToken } from "../crypto/token-vault";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "fs";
 import { join } from "path";
 import { createHash } from "crypto";
@@ -174,6 +175,7 @@ function breakerClear(model: string): boolean {
  * Returns null when no usable hint is present (caller falls back to the
  * 15s default). The result is NOT capped here — capping happens in
  * `tripBreaker` so the cap stays co-located with the breaker state. */
+let retryAfterParseWarned = false;
 function parseRetryAfterMs(
   retryAfterHeader: string | null,
   errText: string
@@ -215,7 +217,13 @@ function parseRetryAfterMs(
         }
       }
     } catch {
-      /* body wasn't JSON — ignore */
+      // Non-JSON body (proxy HTML error page etc.) — expected for the
+      // Retry-After parser, but a BOUNDED log keeps upstream 429/proxy
+      // diagnostics visible instead of vanishing (audit 2026-12-04).
+      if (!retryAfterParseWarned) {
+        retryAfterParseWarned = true;
+        console.warn("[gemini] retry-delay body was not JSON — subsequent parse failures stay silent");
+      }
     }
   }
   return null;
@@ -286,7 +294,13 @@ export async function getGeminiConfig(): Promise<GeminiConfig | null> {
     const row = await db.llmConfig.findUnique({ where: { id: SINGLETON_ID } });
     if (!row) return null;
     if (!row.geminiApiKey) return null;
-    return { apiKey: row.geminiApiKey, model: row.geminiModel };
+    // openToken unwraps sealed envelopes; legacy plaintext passes through
+    // unchanged (the llm-config GET migrates it to sealed at rest). An
+    // envelope that fails to open (missing/corrupt vault key) yields "" —
+    // treat that as not-configured rather than calling with an empty key.
+    const apiKey = openToken(row.geminiApiKey);
+    if (!apiKey) return null;
+    return { apiKey, model: row.geminiModel };
   } catch (err: unknown) {
     // Surface DB read failure so operators can distinguish from genuinely unconfigured keys.
     console.error("[gemini] getGeminiConfig: DB read failed — treating as not-configured:", err instanceof Error ? err.message : String(err));
@@ -507,7 +521,10 @@ async function callGeminiOnce(
   started: number,
   model: string,
 ): Promise<{ result: GeminiCallResult; transient: boolean; overload: boolean; retryAfterMs: number | null }> {
-  const url = `${GEMINI_BASE}/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+  // Key goes in the x-goog-api-key HEADER, not the query string (audit
+  // 2026-12-04: ?key=... leaks the credential into every proxy/access log
+  // on the path; the header form is Google's documented alternative).
+  const url = `${GEMINI_BASE}/v1beta/models/${model}:generateContent`;
   const body = {
     systemInstruction: { parts: [{ text: opts.systemPrompt }] },
     contents: [{ role: "user", parts: [{ text: opts.userPrompt }] }],
@@ -523,7 +540,9 @@ async function callGeminiOnce(
   try {
     const res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      // Key in the header (x-goog-api-key), not the query string —
+      // ?key=... leaks the credential into every proxy/access log.
+      headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.apiKey },
       body: JSON.stringify(body),
       // Hard 120s deadline (see GEMINI_CALL_TIMEOUT_MS): on abort the
       // fetch rejects, the catch below classifies it as network/transient,
@@ -659,7 +678,7 @@ async function callGeminiOnce(
  * interval). Returns ok:true if the upstream is reachable.
  */
 async function probeGemini(cfg: GeminiConfig, model: string): Promise<{ ok: boolean; error?: string }> {
-  const url = `${GEMINI_BASE}/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+  const url = `${GEMINI_BASE}/v1beta/models/${model}:generateContent`;
   const body = {
     contents: [{ role: "user", parts: [{ text: "hi" }] }],
     generationConfig: { temperature: 0, maxOutputTokens: 1 },
@@ -667,7 +686,8 @@ async function probeGemini(cfg: GeminiConfig, model: string): Promise<{ ok: bool
   try {
     const res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      // Key in the header, not the query string (see callGeminiOnce note).
+      headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.apiKey },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(GEMINI_PROBE_TIMEOUT_MS),
     });

@@ -1,8 +1,5 @@
 import { describe, test, expect } from "bun:test";
 import {
-  reconcileDualVerdicts,
-  DEFAULT_FAIL_PATTERN,
-  DEFAULT_OK_PATTERN,
   type ReconcileResult,
 } from "./classifier";
 
@@ -181,12 +178,12 @@ describe("reconcileDualVerdicts", () => {
   const mockTieBreaker: LlmVerdict = { classification: "feature", confidence: "high", model: "TieBreaker", reason: "Tie broken" };
 
   test("throws error for invalid commit input", () => {
-    // @ts-ignore testing invalid input
+    // @ts-expect-error testing invalid input
     expect(() => mockReconcileDualVerdicts(null, mockHeuristic, undefined, undefined, 'consensus')).toThrow('Invalid commit: must be an object with sha and message properties');
   });
 
   test("throws error for invalid strategy input", () => {
-    // @ts-ignore testing invalid input
+    // @ts-expect-error testing invalid input
     expect(() => mockReconcileDualVerdicts(mockCommit, mockHeuristic, undefined, undefined, 'unknown_strategy')).toThrow('Invalid strategy: must be one of "consensus", "specialist", "gemini_only" or "nvidia_only", got "unknown_strategy"');
   });
 

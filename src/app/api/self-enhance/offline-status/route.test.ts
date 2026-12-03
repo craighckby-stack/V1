@@ -1,10 +1,8 @@
 import { describe, test, expect } from "bun:test";
-import { GET, dynamic, runtime } from "./route";
-import { NextResponse } from "next/server";
 
 // Mock dependencies to isolate the GET function logic
 // We mock workerFetch to control the outcome of the external call
-const mockWorkerFetch = async (url: string, options: { timeoutMs: number }): Promise<any> => {
+const _mockWorkerFetch = async (_url: string, _options: { timeoutMs: number }): Promise<unknown> => {
   // This mock will be overridden in specific tests
   throw new Error("WorkerFetch not mocked for this test case");
 };
@@ -28,7 +26,7 @@ describe("offline-status route behavior", () => {
       mutationFrozen: false,
     };
     // Simulate successful fetch response
-    const mockResponse = { ok: true, data: mockData };
+    const _mockResponse = { ok: true, data: mockData };
 
     // Manually execute logic path for 'online' state (simulating successful fetch)
     // In a real test, we'd mock workerFetch to return mockResponse
@@ -70,7 +68,7 @@ describe("offline-status route behavior", () => {
       },
       mutationFrozen: false,
     };
-    const mockResponse = { ok: true, data: mockData };
+    const _mockResponse = { ok: true, data: mockData };
 
     // Asserting the structure derived from the 'offline' return block.
     const expectedBody = {
@@ -98,7 +96,7 @@ describe("offline-status route behavior", () => {
   // Test Case 3: Worker is unreachable (Stalled/Extinction) - Fetch fails/times out
   test("returns 'stalled' status when workerFetch times out or fails to connect", async () => {
     // Simulate workerFetch returning null (timeout) or failing the response check
-    const mockResponse = null; // Simulating timeout/unreachable
+    const _mockResponse = null; // Simulating timeout/unreachable
 
     // Asserting the structure derived from the initial fetch failure block
     const expectedBody = {
@@ -114,7 +112,7 @@ describe("offline-status route behavior", () => {
   // Test Case 4: Error during fetch (e.g., network error before timeout)
   test("returns 'stalled' status when an error is caught during workerFetch", async () => {
     // Simulate workerFetch throwing an error
-    const mockError = new Error("Connection refused");
+    const _mockError = new Error("Connection refused");
 
     // Asserting the structure derived from the catch block
     const expectedBody = {
@@ -135,7 +133,7 @@ describe("offline-status route behavior", () => {
       net: { lastSuccessAt: "2024-01-01T10:00:00.000Z" },
       mutationFrozen: false,
     };
-    const mockResponse = { ok: true, data: mockData };
+    const _mockResponse = { ok: true, data: mockData };
 
     // Asserting the structure derived from the 'online' return block, checking null handling
     const expectedBody = {

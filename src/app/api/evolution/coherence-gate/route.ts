@@ -92,8 +92,17 @@ export async function POST(req: Request) {
       
   const passed = structuralDriftRatio < 0.7;
   
-  // Calculate saturationScore: max(0, 1 - ratio)
-  const saturationScore = Math.max(0, 1 - structuralDriftRatio);
+  // saturationScore is a derived DIAGNOSTIC mirror of the drift ratio
+  // (1 - ratio), reported for dashboards; the gate decision uses the
+  // ratio directly. Audit 2026-12-04: on the defensive Infinity path
+  // (empty original) this used to compute max(0, 1 - Infinity) = 0 —
+  // fine — but the formula's plain form reads as "max drift → 0%
+  // headroom"... while some readers inverted it. Pin the Infinity case
+  // explicitly so the semantics are unambiguous: maximal drift consumes
+  // ALL similarity headroom.
+  const saturationScore = structuralDriftRatio === Infinity
+    ? 0
+    : Math.max(0, 1 - structuralDriftRatio);
   
   const status: CoherenceStatus = passed ? "COHERENT" : "EXCESSIVE_DRIFT";
 

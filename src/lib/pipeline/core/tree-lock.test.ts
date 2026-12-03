@@ -8,11 +8,11 @@ import { isTreeLocked, treeLockInfo, withTreeLock } from "./tree-lock";
 
 // Mock process.pid for predictable testing, though the actual implementation uses real PID
 const MOCK_PID = 12345;
-const originalPid = process.pid;
+const _originalPid = process.pid;
 Object.defineProperty(process, 'pid', { value: MOCK_PID, writable: true });
 
 // Mock environment variable for holderName()
-const originalLoopWorker = process.env.LOOP_WORKER;
+const _originalLoopWorker = process.env.LOOP_WORKER;
 process.env.LOOP_WORKER = "1"; // Simulate loop-worker context
 
 describe("tree-lock module behavior", () => {
@@ -42,7 +42,7 @@ describe("tree-lock module behavior", () => {
         lockAcquired = true;
         return "locked";
       });
-    } catch (_e) {
+    } catch {
       // Ignore expected timeout errors in isolated tests if file system mocks fail
     }
     
@@ -60,7 +60,7 @@ describe("tree-lock module behavior", () => {
   });
 
   test("withTreeLock queues subsequent in-process callers (FIFO)", async () => {
-    let executionOrder: number[] = [];
+    const executionOrder: number[] = [];
     let executionCount = 0;
 
     const fn1 = async () => {

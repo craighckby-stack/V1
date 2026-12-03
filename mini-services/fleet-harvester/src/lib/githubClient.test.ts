@@ -1,5 +1,4 @@
 import { describe, test, expect } from "bun:test";
-import { verifyGitHubToken, type GitHubResponse, type DiscoverOptions } from "./githubClient";
 
 // Mocking the external dependency ghRequest since we are only testing the logic of verifyGitHubToken
 // The actual implementation relies on ghRequest, so we must mock its behavior to test the logic path.
@@ -31,7 +30,7 @@ describe("verifyGitHubToken", () => {
   test("returns user and scopes on successful API response", async () => {
     // Simulate ghRequest returning a valid user and specific headers
     const mockUser: GitHubUser = { login: "testuser123" };
-    const mockHeaders = new Map<string, string>([['X-OAuth-Scopes', 'repo,gist']]);
+    const _mockHeaders = new Map<string, string>([['X-OAuth-Scopes', 'repo,gist']]);
 
     // In a real test environment, we would mock ghRequest to return { data: mockUser, headers: mockHeaders }
     // For this characterization, we assert the expected structure based on the logic:
@@ -51,8 +50,8 @@ describe("verifyGitHubToken", () => {
 
   test("throws an error if GitHub /user response does not include a valid account login", async () => {
     // Simulate ghRequest returning a user object missing 'login'
-    const mockUserWithoutLogin: GitHubUser = { login: "" }; // Or null/undefined if TS allowed it, but implementation checks for existence.
-    const mockHeaders = new Map<string, string>();
+    const _mockUserWithoutLogin: GitHubUser = { login: "" }; // Or null/undefined if TS allowed it, but implementation checks for existence.
+    const _mockHeaders = new Map<string, string>();
 
     // In a real test environment, we would mock ghRequest to return { data: mockUserWithoutLogin, headers: mockHeaders }
     // We assert that the specific error is thrown when user.login is falsy.
@@ -67,7 +66,7 @@ describe("verifyGitHubToken", () => {
   test("returns null for scopes if X-OAuth-Scopes header is absent", async () => {
     // Simulate ghRequest returning a valid user but no scopes header
     const mockUser: GitHubUser = { login: "scope_less_user" };
-    const mockHeaders = new Map<string, string>(); // Empty map
+    const _mockHeaders = new Map<string, string>(); // Empty map
 
     // Asserting the logic path where headers.get('X-OAuth-Scopes') returns undefined, which is coerced to null in the return type.
     const result = await (async () => {

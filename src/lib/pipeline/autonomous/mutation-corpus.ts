@@ -142,12 +142,12 @@ export async function recordMutationAttempt(params: RecordAttemptParams): Promis
       actorDisplay: "LOOP",
       role: "verification",
       activity: "mutation_gate_verdict",
-      taskId: params.taskId ?? `cycle-${params.cycleNumber}`,
+      taskId: params.taskId ?? `cycle-${params.cycleNumber}:${params.filePath}:${params.originalSha}`,
       artifactPath: params.filePath,
-      repository: "self",
+      repository: "craighckby-stack/V1",
       branch: params.branchNumber === null ? null : `loop-${params.branchNumber}`,
       commitSha: params.commitSha ?? null,
-      dedupeKey: params.taskId ? `${params.taskId}:gate-verdict` : null,
+      dedupeKey: params.taskId ? `${params.taskId}:gate-verdict:${params.mutatedSha ?? "none"}` : null,
       inputHash: params.originalSha,
       outputHash: params.mutatedSha ?? null,
       verificationStatus: params.gateOutcome === "enhanced"
@@ -167,7 +167,7 @@ export async function recordMutationAttempt(params: RecordAttemptParams): Promis
       void recordProvenanceEvent({
         actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
         role: "integration", activity: "mutation_adopted", taskId,
-        artifactPath: params.filePath, repository: "self",
+        artifactPath: params.filePath, repository: "craighckby-stack/V1",
         branch: params.branchNumber === null ? null : `loop-${params.branchNumber}`,
         inputHash: params.originalSha, outputHash: params.mutatedSha ?? null,
         verificationStatus: (params.testFilesRun ?? 0) > 0 ? "tested" : "unverified",
@@ -180,7 +180,7 @@ export async function recordMutationAttempt(params: RecordAttemptParams): Promis
         void recordProvenanceEvent({
           actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
           role: "verification", activity: params.pushed ? "artifact_commit_pushed" : "artifact_commit_local",
-          taskId, artifactPath: params.filePath, repository: "self",
+          taskId, artifactPath: params.filePath, repository: "craighckby-stack/V1",
           branch: params.branchNumber === null ? null : `loop-${params.branchNumber}`,
           commitSha: params.commitSha, inputHash: params.originalSha,
           outputHash: params.mutatedSha ?? null,

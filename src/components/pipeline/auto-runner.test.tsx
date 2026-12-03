@@ -1,5 +1,4 @@
 import { describe, test, expect } from "bun:test";
-import { AutoPipelineRunner } from "./auto-runner";
 
 // Mock dependencies required by the implementation logic for testing pure flow
 // Since we cannot mock the entire environment (fetch, toast, state setters),
@@ -7,8 +6,8 @@ import { AutoPipelineRunner } from "./auto-runner";
 // In a real setup, these would be mocked globally or via dependency injection.
 
 // Mocking the necessary external state/functions for this specific path:
-const mockToast = (options: { title: string; description: string; variant: string }) => options;
-const mockForm = {
+const _mockToast = (options: { title: string; description: string; variant: string }) => options;
+const _mockForm = {
   repo: "", // Test case 1: Empty string
   branch: "main",
   token: "token123",
@@ -34,7 +33,7 @@ describe("AutoPipelineRunner.runAuto", () => {
     const _form = { repo: "", branch: "main", token: "token123", prompt: "test prompt", autoPush: true };
     
     // Mocking toast to capture the call arguments instead of executing side effects
-    const toastSpy = (options: { title: string; description: string; variant: string }) => options;
+    const _toastSpy = (options: { title: string; description: string; variant: string }) => options;
 
     // We must assume AutoPipelineRunner.runAuto can be executed in a controlled environment
     // where 'form' is set to _form and 'toast' is the spy.

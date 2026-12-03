@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 // we must mock the environment to test the logic flow.
 
 // Mock implementation of fetch for predictable testing
-const mockFetch = async (url: string, options: RequestInit): Promise<Response> => {
+const _mockFetch = async (url: string, _options: RequestInit): Promise<Response> => {
   if (url.includes("http://127.0.0.1:3015")) {
     // Simulate a successful upstream response
     return new Response("{\"status\": \"ok\"}", {

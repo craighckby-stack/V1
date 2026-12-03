@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { runRedTeamSuite, getLastRedTeamRun, type ProbeRunResult, type RedTeamRunSummary, type ProbeVerdict } from "./red-team-runner";
+import { type ProbeRunResult, type ProbeVerdict } from "./red-team-runner";
 
 // Since ProbeRunResult is an interface, we test its structure by creating an object
 // that conforms to it and asserting its properties match the definition.

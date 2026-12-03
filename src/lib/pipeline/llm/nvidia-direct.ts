@@ -44,6 +44,7 @@
  *   - "not-configured" — no NVIDIA key saved; tier 1 is a no-op
  */
 import { db } from "@/lib/db";
+import { openToken } from "../crypto/token-vault";
 
 const SINGLETON_ID = "singleton";
 
@@ -143,7 +144,12 @@ export async function getNvidiaConfig(): Promise<NvidiaConfig | null> {
     // Empty key = not configured (the column has @default("")). Treat the
     // same as no row — agent-llm.ts falls through to the next provider.
     if (!row.nvidiaApiKey) return null;
-    return { apiKey: row.nvidiaApiKey, model: row.nvidiaModel || "nvidia/nemotron-3.5-bolt-e4b" };
+    // openToken unwraps sealed envelopes; legacy plaintext passes through
+    // unchanged. A failed open (missing/corrupt vault key) yields "" —
+    // treat as not-configured rather than calling with an empty key.
+    const apiKey = openToken(row.nvidiaApiKey);
+    if (!apiKey) return null;
+    return { apiKey, model: row.nvidiaModel || "nvidia/nemotron-3.5-bolt-e4b" };
   } catch (error) {
     // Throw a contextual error on DB failure with full error information
     throw new Error(`Database error retrieving NVIDIA configuration for ID ${SINGLETON_ID}: ${error instanceof Error ? error.message : String(error)}`);

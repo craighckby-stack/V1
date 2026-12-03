@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { geminiHealthSnapshot } from "@/lib/pipeline/llm/gemini-direct";
 import { nvidiaHealthSnapshot, verifyNvidiaKey } from "@/lib/pipeline/llm/nvidia-direct";
+import { isSealedEnvelope, sealToken } from "@/lib/pipeline/crypto/token-vault";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -29,6 +30,28 @@ export async function GET() {
 
   const nvidiaConfigured = !!row.nvidiaApiKey;
   const geminiConfigured = !!row.geminiApiKey;
+
+  // Lazy at-rest migration (audit 2026-12-04): LLM provider keys were
+  // historically stored plaintext. sealToken is idempotent (envelope in →
+  // unchanged), so rewriting here converts legacy plaintext to sealed
+  // envelopes on the first GET after deployment. The call path reads via
+  // openToken, which passes legacy plaintext through unchanged either way.
+  try {
+    const needsMigration =
+      (row.nvidiaApiKey && !isSealedEnvelope(row.nvidiaApiKey)) ||
+      (row.geminiApiKey && !isSealedEnvelope(row.geminiApiKey));
+    if (needsMigration) {
+      await db.llmConfig.update({
+        where: { id: SINGLETON_ID },
+        data: {
+          nvidiaApiKey: sealToken(row.nvidiaApiKey),
+          geminiApiKey: sealToken(row.geminiApiKey),
+        },
+      });
+    }
+  } catch {
+    /* migration is best-effort — plaintext passthrough still works */
+  }
 
   // Live provider chain order. The actual call path in agent-llm.ts
   // always tries NVIDIA first when configured, then Gemini, then Z.AI.
@@ -124,7 +147,7 @@ async function handleNvidiaPost(body: {
   if (verify.ok) {
     await db.llmConfig.upsert({
       where: { id: SINGLETON_ID },
-      update: { nvidiaApiKey: key, nvidiaModel: model, nvidiaLastError: null },
+      update: { nvidiaApiKey: sealToken(key), nvidiaModel: model, nvidiaLastError: null },
       // geminiApiKey: "" — the schema's @default("") only applies on
       // fresh databases; an existing db (pre-NVIDIA) has geminiApiKey
       // as a NOT NULL column with no default. The first NVIDIA-only
@@ -133,7 +156,7 @@ async function handleNvidiaPost(body: {
       create: {
         id: SINGLETON_ID,
         geminiApiKey: "",
-        nvidiaApiKey: key,
+        nvidiaApiKey: sealToken(key),
         nvidiaModel: model,
       },
     });
@@ -145,8 +168,8 @@ async function handleNvidiaPost(body: {
   if (verify.status === 429) {
     await db.llmConfig.upsert({
       where: { id: SINGLETON_ID },
-      update: { nvidiaApiKey: key, nvidiaModel: model, nvidiaLastError: `429 quota cooling (key valid)` },
-      create: { id: SINGLETON_ID, geminiApiKey: "", nvidiaApiKey: key, nvidiaModel: model, nvidiaLastError: `429 quota cooling (key valid)` },
+      update: { nvidiaApiKey: sealToken(key), nvidiaModel: model, nvidiaLastError: `429 quota cooling (key valid)` },
+      create: { id: SINGLETON_ID, geminiApiKey: "", nvidiaApiKey: sealToken(key), nvidiaModel: model, nvidiaLastError: `429 quota cooling (key valid)` },
     });
     return NextResponse.json({
       ok: true,
@@ -166,8 +189,8 @@ async function handleNvidiaPost(body: {
     if (forceSave) {
       await db.llmConfig.upsert({
         where: { id: SINGLETON_ID },
-        update: { nvidiaApiKey: key, nvidiaModel: model, nvidiaLastError: msg },
-        create: { id: SINGLETON_ID, geminiApiKey: "", nvidiaApiKey: key, nvidiaModel: model, nvidiaLastError: msg },
+        update: { nvidiaApiKey: sealToken(key), nvidiaModel: model, nvidiaLastError: msg },
+        create: { id: SINGLETON_ID, geminiApiKey: "", nvidiaApiKey: sealToken(key), nvidiaModel: model, nvidiaLastError: msg },
       });
       return NextResponse.json({ ok: true, kind: "nvidia", model, verified: false, forceSaved: true, warning: msg });
     }
@@ -183,8 +206,8 @@ async function handleNvidiaPost(body: {
     if (forceSave) {
       await db.llmConfig.upsert({
         where: { id: SINGLETON_ID },
-        update: { nvidiaApiKey: key, nvidiaModel: model, nvidiaLastError: msg },
-        create: { id: SINGLETON_ID, geminiApiKey: "", nvidiaApiKey: key, nvidiaModel: model, nvidiaLastError: msg },
+        update: { nvidiaApiKey: sealToken(key), nvidiaModel: model, nvidiaLastError: msg },
+        create: { id: SINGLETON_ID, geminiApiKey: "", nvidiaApiKey: sealToken(key), nvidiaModel: model, nvidiaLastError: msg },
       });
       return NextResponse.json({ ok: true, kind: "nvidia", model, verified: false, forceSaved: true, warning: msg });
     }
@@ -197,8 +220,8 @@ async function handleNvidiaPost(body: {
   if (forceSave) {
     await db.llmConfig.upsert({
       where: { id: SINGLETON_ID },
-      update: { nvidiaApiKey: key, nvidiaModel: model, nvidiaLastError: `Verify failed (${verify.status ?? "network"}): ${verify.error ?? ""}`.slice(0, 200) },
-      create: { id: SINGLETON_ID, geminiApiKey: "", nvidiaApiKey: key, nvidiaModel: model, nvidiaLastError: `Verify failed (${verify.status ?? "network"}): ${verify.error ?? ""}`.slice(0, 200) },
+      update: { nvidiaApiKey: sealToken(key), nvidiaModel: model, nvidiaLastError: `Verify failed (${verify.status ?? "network"}): ${verify.error ?? ""}`.slice(0, 200) },
+      create: { id: SINGLETON_ID, geminiApiKey: "", nvidiaApiKey: sealToken(key), nvidiaModel: model, nvidiaLastError: `Verify failed (${verify.status ?? "network"}): ${verify.error ?? ""}`.slice(0, 200) },
     });
     return NextResponse.json({
       ok: true,
@@ -357,8 +380,8 @@ async function handleGeminiPost(body: {
 
   await db.llmConfig.upsert({
     where: { id: SINGLETON_ID },
-    update: { geminiApiKey: key, geminiModel: model, lastError: locationBlocked ? `Location not supported by Google Gemini API (key is valid; will work from a supported region)` : verifyError },
-    create: { id: SINGLETON_ID, geminiApiKey: key, geminiModel: model, lastError: locationBlocked ? `Location not supported by Google Gemini API (key is valid; will work from a supported region)` : verifyError },
+    update: { geminiApiKey: sealToken(key), geminiModel: model, lastError: locationBlocked ? `Location not supported by Google Gemini API (key is valid; will work from a supported region)` : verifyError },
+    create: { id: SINGLETON_ID, geminiApiKey: sealToken(key), geminiModel: model, lastError: locationBlocked ? `Location not supported by Google Gemini API (key is valid; will work from a supported region)` : verifyError },
   });
 
   if (locationBlocked) {

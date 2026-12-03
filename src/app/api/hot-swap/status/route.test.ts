@@ -1,10 +1,10 @@
 import { describe, test, expect } from "bun:test";
-import { GET, dynamic, runtime } from "./route";
+import { dynamic, runtime } from "./route";
 
 // Mock dependencies to isolate the module's logic
-const mockGetSwapCount = () => 10;
-const mockRunningPipelineFingerprint = () => "abc123xyz";
-const mockGetSwapHistory = () => [{ id: 1, status: "success" }];
+const _mockGetSwapCount = () => 10;
+const _mockRunningPipelineFingerprint = () => "abc123xyz";
+const _mockGetSwapHistory = () => [{ id: 1, status: "success" }];
 
 // Mock the entire module's dependencies for testing GET
 // Since we cannot easily mock imports in this isolated test context without mocking the file system/module resolution,
@@ -13,7 +13,7 @@ const mockGetSwapHistory = () => [{ id: 1, status: "success" }];
 
 // Helper to simulate the GET execution environment (NextResponse.json)
 // In a real Next.js environment, GET returns a Response object. Here we check the JSON payload structure.
-async function executeGet(): Promise<{ ok: boolean; swapCount?: number; runningFingerprint?: string; history?: any; error?: string; status?: number }> {
+async function executeGet(): Promise<{ ok: boolean; swapCount?: number; runningFingerprint?: string; history?: Array<{ id: number; status: string }>; error?: string; status?: number }> {
   // NOTE: Since we cannot mock Next.js NextResponse easily in bun:test without mocking the entire module,
   // we must simulate the successful return structure based on the implementation logic.
   // We assume getSwapCount, runningPipelineFingerprint, and getSwapHistory return values that lead to the success path.

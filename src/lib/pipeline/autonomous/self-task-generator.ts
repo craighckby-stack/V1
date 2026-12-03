@@ -450,10 +450,37 @@ function taskClaimQuery(onlyDeterministic: boolean) {
  * when the LLM is rate-limited so the loop still has executable work. */
 export async function claimNextTask(onlyDeterministic = false) {
   try {
-    const next = await db.selfTask.findFirst(taskClaimQuery(onlyDeterministic));
-    if (!next) return null;
+    // Claim-time protection check (audit 2026-12-04): protection used to be
+    // generation-time only, so a task queued BEFORE its file was added to
+    // PROTECTED_FILES stayed claimable forever — claim → gate-reject →
+    // re-queue churn (and the deterministic execution path bypassed the
+    // protected-path gate entirely, writing live). Filter here: protected
+    // candidates are marked skipped permanently (they leave the queue, so
+    // the scan is bounded) and the first non-protected candidate wins.
+    const candidates = await db.selfTask.findMany({
+      ...taskClaimQuery(onlyDeterministic),
+      take: 10,
+    });
+    let winner: typeof candidates[number] | null = null;
+    for (const candidate of candidates) {
+      if (isProtectedPath(candidate.filePath)) {
+        await db.selfTask
+          .update({
+            where: { id: candidate.id },
+            data: {
+              status: "skipped",
+              lastError: "protected path — unclaimable (claim-time guard)",
+            },
+          })
+          .catch(() => undefined);
+        continue;
+      }
+      winner = candidate;
+      break;
+    }
+    if (!winner) return null;
     return db.selfTask.update({
-      where: { id: next.id },
+      where: { id: winner.id },
       data: { status: "in_progress", attempts: { increment: 1 } },
     });
   } catch (error) {
