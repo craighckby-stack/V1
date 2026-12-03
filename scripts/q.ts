@@ -8,9 +8,9 @@ async function main() {
     p2,
   ] = await Promise.all([
     // Fetch aggregates first to understand the landscape quickly
-    db.selfTask.groupBy({ by: ["kind"], where: { status: "pending" }, _count: true, orderBy: { _count: { kind: "desc" } } }),
+    db.selfTask.groupBy({ by: ["kind"], where: { status: "pending" }, _count: true }),
     // Fetch aggregates by priority next
-    db.selfTask.groupBy({ by: ["priority"], where: { status: "pending" }, _count: true, orderBy: { priority: "asc" } }),
+    db.selfTask.groupBy({ by: ["priority"], where: { status: "pending" }, _count: true }),
     // Fetch specific deferred tasks (top 5)
     db.selfTask.findMany({ 
       where: { status: "pending", deferred: { gt: 0 } }, 
@@ -39,8 +39,18 @@ async function main() {
   for (const t of p2) console.log(`  [${t.kind}] ${t.filePath}:${t.line} deferred=${t.deferred}`);
 }
 main().catch(e => {
-  const errorMessage = e instanceof Error ? e.message : `Unknown error: ${String(e)}`;
-  const stack = e instanceof Error ? e.stack || 'N/A' : 'N/A';
+  let errorMessage = 'Unknown error occurred during pipeline execution.';
+  let stack = 'N/A';
+
+  if (e instanceof Error) {
+    errorMessage = e.message;
+    stack = e.stack || 'N/A';
+  } else {
+    // Handle non-Error objects gracefully, converting them to string for logging
+    errorMessage = `Non-Error object encountered: ${String(e)}`;
+    stack = String(e);
+  }
+  
   console.error(`Error executing main pipeline function: ${errorMessage}. Check database connection or query logic. Stack: ${stack}`);
   process.exit(1);
 });
