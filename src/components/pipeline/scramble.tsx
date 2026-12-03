@@ -76,7 +76,7 @@ export function Scramble({ text, start, ms, className }: { text: string; start: 
 
     raf = requestAnimationFrame(tick);
     return () => {
-      if (raf !== undefined) {
+      if (raf) {
         cancelAnimationFrame(raf);
       }
     };
