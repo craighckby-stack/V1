@@ -47,14 +47,9 @@ export async function workerFetch<T = unknown>(
   }
   
   // Merge defaults with provided init, ensuring provided values take precedence
-  const defaultInit: RequestInit & { timeoutMs?: number } = {
+  const effectiveInit: RequestInit & { timeoutMs?: number } = {
     method: "GET",
     timeoutMs: 5000,
-  };
-  
-  // Merge defaults with provided init. Spread init last to override defaults.
-  const effectiveInit: RequestInit & { timeoutMs?: number } = {
-    ...defaultInit,
     ...(init as RequestInit & { timeoutMs?: number }),
   };
   

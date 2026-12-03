@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/gemini-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/components/pipeline/gemini-panel.tsx:280:16 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "4e5006213680f0110ce1463970be855bc8683f418f8e21e99f60dad51cdc1af2",
   "hash": "284743148d64f9b613bd45db97b90c9792d0b1dccacb072f5a3cf59637a31546",
   "lastAttemptAt": "2026-12-02T21:59:54.106Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-03T00:31:02.933Z",
   "createdAt": "2026-11-26T06:45:07.498Z",
-  "updatedAt": "2026-12-02T21:59:54.106Z",
+  "updatedAt": "2026-12-03T00:31:02.933Z",
   "schema": 2
 }
