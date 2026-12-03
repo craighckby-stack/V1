@@ -128,21 +128,25 @@ export function NvidiaPanel({ open, onClose }: Props) {
     try {
       const res = await fetch("/api/self-enhance/llm-config", { cache: "no-store" });
       if (!res.ok) {
-        throw new Error(`Failed to fetch LLM config: HTTP status ${res.status} for endpoint /api/self-enhance/llm-config`);
+        // Throw with specific context for better debugging/logging downstream
+        throw new Error(`Failed to fetch LLM config from /api/self-enhance/llm-config: HTTP status ${res.status}`);
       }
       const data = await res.json();
       const llmConfig = data as LlmConfigView;
 
+      // Update state based on fetched configuration
       setCfg(llmConfig);
       setNvCfg(llmConfig.nvidia ?? null);
 
+      // Only update model if not already synced and the model is in the allowed options
       if (!syncedModelRef.current && llmConfig.nvidia?.model && MODEL_OPTIONS.includes(llmConfig.nvidia.model)) {
         syncedModelRef.current = true;
         setModel(llmConfig.nvidia.model);
       }
     } catch (error) {
-      // Log error with context, but do not crash or overwrite existing state on transient API failure.
-      console.error("Error during LLM config polling for /api/self-enhance/llm-config:", error instanceof Error ? error.message : "Unknown error");
+      // Log error with full context. Do not crash or overwrite existing state on transient API failure.
+      const errorMessage = error instanceof Error ? error.message : "Unknown error during LLM config polling";
+      console.error("Error polling /api/self-enhance/llm-config:", errorMessage);
     }
   }, []);
 
