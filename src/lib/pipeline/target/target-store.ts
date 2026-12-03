@@ -149,7 +149,7 @@ export async function setTargetConfig(
   }
   
   let branchValue: string | null = null;
-  if (branch !== null && typeof branch === 'string') {
+  if (typeof branch === 'string') {
     const b = branch.trim();
     if (b.length > 0) {
       if (!validTargetBranchFormat(b)) {
