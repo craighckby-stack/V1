@@ -18,13 +18,22 @@ export const runtime = "nodejs";
  * `benchmark` console command renders this for the operator.
  */
 export async function GET() {
-  const report = await buildBenchmarkReport();
-  if (report === null) {
-    // Explicitly 503 if the report generation logic returns null, indicating data unavailability.
+  try {
+    const report = await buildBenchmarkReport();
+    if (report === null) {
+      // Explicitly 503 if the report generation logic returns null, indicating data unavailability.
+      return NextResponse.json(
+        { error: "benchmark unavailable: corpus read failed or report generation returned null" },
+        { status: 503 },
+      );
+    }
+    return NextResponse.json(report);
+  } catch (error) {
+    // Handle unexpected errors during report generation with context.
+    console.error("Error generating benchmark report:", error);
     return NextResponse.json(
-      { error: "benchmark unavailable: corpus read failed or report generation returned null" },
-      { status: 503 },
+      { error: "internal server error while generating benchmark report" },
+      { status: 500 },
     );
   }
-  return NextResponse.json(report);
 }
