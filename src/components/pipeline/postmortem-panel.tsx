@@ -87,7 +87,9 @@ export function PostmortemPanel() {
       });
       if (!res.ok) {
         const errorBody = await res.text();
-        throw new Error(`Failed to dismiss postmortem (Status: ${res.status}). Server details: ${errorBody.substring(0, 100)}`);
+        // Robustly handle errorBody which might not be a string or might be empty
+        const serverDetails = typeof errorBody === 'string' ? errorBody.substring(0, 100) : String(errorBody).substring(0, 100);
+        throw new Error(`Failed to dismiss postmortem (Status: ${res.status}). Server details: ${serverDetails}`);
       }
       setPostmortems((prev) => prev.filter((p) => p.id !== id));
       toast({
