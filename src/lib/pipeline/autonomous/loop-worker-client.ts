@@ -15,7 +15,6 @@
  * instrumentation boot AND from every control route without racing
  * doubles — all callers live in this same server process.
  */
-import * as path from 'path';
 
 const WORKER_URL = process.env.LOOP_WORKER_URL ?? "http://localhost:3004";
 
@@ -112,7 +111,11 @@ export async function workerFetch<T = unknown>(
       data = (await res.json()) as T;
     } catch (e) {
       // Non-JSON body on this status (shouldn't happen if worker is correct)
-      console.error(`Failed to parse JSON response from ${WORKER_URL}${pathname} (Status: ${res.status}):`, e);
+      if (e instanceof SyntaxError) {
+        console.error(`Failed to parse JSON response from ${WORKER_URL}${pathname} (Status: ${res.status}): Body was not valid JSON.`);
+      } else {
+        console.error(`Failed to parse JSON response from ${WORKER_URL}${pathname} (Status: ${res.status}):`, e);
+      }
     }
     // Callers use res.ok / res.status for decisions; data now carries the
     // worker's payload on BOTH success and refusal.
@@ -174,7 +177,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
     try {
       const fs = await import("fs");
       outFd = fs.openSync(
-        path.join("mini-services", "loop-worker", "worker.log"),
+        "mini-services/loop-worker/worker.log",
         "a"
       );
     } catch (error) {
@@ -185,7 +188,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
     // Use imported modules directly since we imported them at the top level
     const { spawn } = await import("child_process");
     
-    const workerIndexPath = path.join("mini-services", "loop-worker", "index.ts");
+    const workerIndexPath = "mini-services/loop-worker/index.ts";
 
     const child = spawn(
       "bun",
