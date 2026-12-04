@@ -66,11 +66,11 @@ function getProjectRootSafely(): string | null {
 
 /** Count *.json scar files under postmortems/ (recursive DFS, async). */
 async function diskScarCount(): Promise<number> {
-  const root = join(getProjectRootSafely() || "", "postmortems");
-
-  if (!getProjectRootSafely()) {
+  const projectRoot = getProjectRootSafely();
+  if (!projectRoot) {
     return 0; // Honesty rule: return 0 if path is invalid, do not throw.
   }
+  const root = join(projectRoot, "postmortems");
 
   // Iterative DFS using a stack to prevent stack overflow on deep directories
   const stack: string[] = [root];
