@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/engines/catalog/route.ts(79,11): error TS2339: Property 'validSources' does not exist on type 'unknown'.; src/app/api/engines/catalog/route.ts(79,25): error TS2339: Property 'invalidSources' does not exist on type 'unknown'.; src/app/api/engines/catalog/route.ts(83,9): error TS18046: 'acc' is of type 'unknown'.",
   "evidence": "Original: 3395 bytes, Refactored: 3458 bytes. Errors: src/app/api/engines/catalog/route.ts(79,11): error TS2339: Property 'validSources' does not exist on type 'unknown'.\nsrc/app/api/engines/catalog/route.ts(79,25): error TS2339: Property 'invalidSources' does not exist on type 'unknown'.\nsrc/app/api/engines/catalog/route.ts(83,9): error TS18046: 'acc' is of type 'unknown'.\nsrc/app/api/engines/catalog/route.ts(85,9): error TS18046: 'acc' is of type 'unknown'.",
   "constraints": "The previous refactor of src/app/api/engines/catalog/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 44,
-  "parentHash": "34531c1e03090047259a9094c96bffe7c2b4925ff01fdab4945f822ec4499545",
-  "hash": "1d02113157d50bd11207c5739fd10ccfd838f75465e87b3f6ff6e7782e9a7ec1",
-  "lastAttemptAt": "2026-12-04T02:20:22.145Z",
+  "attempts": 45,
+  "parentHash": "b1e0666ea3fecd3b24a80f591b5412d0dc772e59041a0c6ba910d623e801002e",
+  "hash": "2665a92ac479a8e14eb8c56b4976caec6e3cc0952ab8ff4d313eda5d2898ea0d",
+  "lastAttemptAt": "2026-12-04T03:47:47.415Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.406Z",
-  "updatedAt": "2026-12-04T02:20:22.145Z",
+  "updatedAt": "2026-12-04T03:47:47.415Z",
   "schema": 2
 }

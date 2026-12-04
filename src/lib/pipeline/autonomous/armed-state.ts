@@ -1,4 +1,4 @@
-import { readFileSync, mkdirSync, existsSync } from "fs";
+import { readFileSync, mkdirSync } from "fs";
 import { atomicWriteFileSync } from "../core/atomic-file";
 import { join } from "path";
 import { PROJECT_ROOT } from "../core/paths";
@@ -97,10 +97,6 @@ function isStateValid(state: Partial<ArmedState>): boolean {
  *  a bad read. This is the dual-layer fail-closed contract: the boot
  *  auto-arm only proceeds when the disk EXPLICITLY says armed:true. */
 export function readArmedState(): ArmedState | null {
-  if (!existsSync(ARMED_STATE_FILE)) {
-    return null; // File absent, expected on first run, treated as not armed.
-  }
-
   try {
     const raw = readFileSync(ARMED_STATE_FILE, "utf8");
 
@@ -127,8 +123,12 @@ export function readArmedState(): ArmedState | null {
 
     return state as ArmedState;
   } catch (error) {
-    // Catch I/O errors other than ENOENT (which is handled by existsSync check)
+    // Catch I/O errors (including ENOENT if file doesn't exist)
     const errorMessage = error instanceof Error ? error.message : String(error);
+    // If the error is 'file not found', we treat it as absent (null), which is the fail-closed contract.
+    if (errorMessage.includes("ENOENT")) {
+        return null;
+    }
     console.error(`readArmedState: Failed to read armed state from ${ARMED_STATE_FILE}. Check file permissions or disk integrity. Error: ${errorMessage}`);
     return null;
   }
