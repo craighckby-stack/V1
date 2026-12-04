@@ -97,10 +97,6 @@ const SCROLL_CONTAINER_STYLE: React.CSSProperties = {
   flex: 1,
   overflowY: "auto",
   paddingRight: "4px",
-  // contain: content isolates the scrollback's layout from the rest
-  // of the page — a reflow inside a log line can't trigger a re-lay
-  // of the header or prompt. Combined with per-line contain: content,
-  // a single line changing never reflows the whole 2000-line buffer.
   contain: "content",
 };
 
