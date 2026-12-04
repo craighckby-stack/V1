@@ -55,6 +55,7 @@ export async function POST(req: Request) {
         );
     }
     
+    // If it's an Error object (thrown by validateDebateRequest) or a string, use its message.
     let errorMessage: string;
     if (e instanceof Error) {
         errorMessage = e.message;
@@ -64,6 +65,7 @@ export async function POST(req: Request) {
         errorMessage = "Unknown input error during request parsing.";
     }
     
+    // Return 400 for validation/input errors, not 500.
     return NextResponse.json(
       { error: `Invalid request body: ${errorMessage}` },
       { status: 400 }

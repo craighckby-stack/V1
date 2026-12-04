@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/citygame/[...path]/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: .next/dev/types/validator.ts(153,31): error TS2344: Type 'typeof import(\"/home/z/my-project/src/app/api/citygame/[...path]/route\")' does not satisfy the constraint 'RouteHandlerConfig<\"/api/citygame/[...path]\">'.\n  Types of property 'GET' are incompatible.\n    Type '(req: NextRequest, ctx: { params: { path: string[]; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ path: string[]; }>; }) => void | Response | Promise<void | Response>'.\n      Types of parameters 'ctx' and 'context' are incompatible.\n        Type '{ params: Promise<{ path: string[]; }>; }' is not assignable to type '{ params: { path: string[]; }; }'.\n          Types of property 'params' are incompatible.\n            Property 'path' is missing in type 'Promise<{ path: string[]; }>' but required in type '{ path: string[]; }'.; src/app/api/citygame/[...path]/route.test.ts(59,37): error TS2345: Argument of type '{ params: Promise<{ path: string[]; }>; }' is not assignable to parameter of type '{ params: { path: string[]; }; }'.\n  Types of property 'params' are incompatible.\n    Property 'path' is missing in type 'Promise<{ path: string[]; }>' but required in type '{ path: string[]; }'.; src/app/api/citygame/[...path]/route.test.ts(68,38): error TS2345: Argument of type '{ params: Promise<{ path: string[]; }>; }' is not assignable to parameter of type '{ params: { path: string[]; }; }'.\n  Types of property 'params' are incompatible.\n    Property 'path' is missing in type 'Promise<{ path: string[]; }>' but required in type '{ path: string[]; }'.",
@@ -12,8 +12,8 @@
   "parentHash": "ba802c8c4616e6d3f775396906d4d00af66c7d9a4994c044fc92c4c850a8ac51",
   "hash": "cd816d088742b9eb00c1c26b0c026f53dc289cb578a753e3a9aaf0d8ab82c3a6",
   "lastAttemptAt": "2026-12-04T01:04:50.847Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T01:14:39.793Z",
   "createdAt": "2026-11-30T07:33:24.559Z",
-  "updatedAt": "2026-12-04T01:04:50.847Z",
+  "updatedAt": "2026-12-04T01:14:39.793Z",
   "schema": 2
 }
