@@ -33,7 +33,7 @@
  * the UI never notices the loop changed processes.
  */
 
-import { readFileSync, writeFileSync, unlinkSync, openSync, closeSync } from "fs";
+import { readFileSync, writeFileSync, unlinkSync, openSync, closeSync, readlinkSync } from "fs";
 import { join } from "path";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { spawn as cpSpawn } from "node:child_process";
@@ -103,7 +103,41 @@ async function main() {
   // seconds TWO mutation loops ran concurrently. A pid lockfile makes
   // redundant spawns exit CLEANLY before any pipeline import starts a
   // loop; stale locks (dead holder) are reaped and retried once.
+  //
+  // IDENTITY, not liveness (fix 2026-12-04 post-reboot): kill(pid, 0)
+  // only proves *something* answers for that number. After a machine
+  // reboot the stale lock's PID gets recycled — observed live: the old
+  // worker's PID 1220 landed on a V8Worker THREAD of the freshly
+  // booted `next dev` (threads answer kill(0) too, and ps hides them),
+  // so every respawn attempt saw "holder alive" and exited cleanly
+  // forever. The holder now only counts when /proc shows a process
+  // leader whose cmdline/cwd actually belongs to this worker.
   const LOCK_PATH = join(PROJECT_ROOT, ".git", "info", "loop-worker.lock");
+  const holderIsLoopWorker = (pid: number): boolean => {
+    try {
+      const stat = readFileSync(`/proc/${pid}/status`, "utf-8");
+      const tgid = Number(/Tgid:\s+(\d+)/.exec(stat)?.[1] ?? pid);
+      if (tgid !== pid) return false; // non-leader thread → recycled TID
+      const cmdline = readFileSync(`/proc/${pid}/cmdline`, "utf-8");
+      if (!cmdline.replace(/\0/g, "").trim()) return false; // zombie/kernel
+      if (cmdline.includes("loop-worker")) return true; // bun mini-services/loop-worker/index.ts
+      try {
+        const cwd = readlinkSync(`/proc/${pid}/cwd`); // bun index.ts run from the worker dir
+        return cwd === import.meta.dir || cwd.startsWith(import.meta.dir + "/");
+      } catch {
+        return false;
+      }
+    } catch {
+      // /proc entry gone (holder dead) — or a non-Linux host without
+      // /proc, where kill(0) is the best available probe.
+      try {
+        process.kill(pid, 0);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+  };
   const acquireLock = (): boolean => {
     try {
       const fd = openSync(LOCK_PATH, "wx");
@@ -113,13 +147,8 @@ async function main() {
     } catch {
       try {
         const holderPid = parseInt(readFileSync(LOCK_PATH, "utf-8").trim(), 10);
-        if (Number.isFinite(holderPid) && holderPid > 0) {
-          try {
-            process.kill(holderPid, 0); // signal 0 = liveness probe
-            return false; // holder alive — a real second instance
-          } catch {
-            /* holder dead — stale lock */
-          }
+        if (Number.isFinite(holderPid) && holderPid > 0 && holderIsLoopWorker(holderPid)) {
+          return false; // a live loop-worker holds it — real second instance
         }
       } catch {
         /* unreadable lock — treat as stale */

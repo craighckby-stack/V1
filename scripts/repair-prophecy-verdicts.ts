@@ -21,6 +21,17 @@ function parseHistorySnapshot(historySnapshot: string | null): ProphecyMeta {
 }
 
 /**
+ * Safely extracts and validates the filePath from ProphecyMeta.
+ * @returns The filePath if valid, otherwise null.
+ */
+function getProphecyFilePath(meta: ProphecyMeta): string | null {
+    if (typeof meta.filePath === "string" && meta.filePath.length > 0) {
+        return meta.filePath;
+    }
+    return null;
+}
+
+/**
  * Finds the relevant attempt record from the mutation corpus based on prophecy context.
  * Prioritizes sameAttempt semantics if applicable, otherwise performs a general search.
  */
@@ -81,7 +92,9 @@ async function main(): Promise<void> {
       console.error(`  Skipped prophecy ID ${p.id}: Failed to parse historySnapshot. Error: ${(e as Error).message}`);
       continue;
     }
-    if (typeof meta.filePath !== "string" || meta.filePath.length === 0) {
+    
+    const filePath = getProphecyFilePath(meta);
+    if (!filePath) {
       skippedUnparseable++;
       console.error(`  Skipped prophecy ID ${p.id}: Missing or invalid filePath in snapshot.`);
       continue;
@@ -96,9 +109,9 @@ async function main(): Promise<void> {
 
     let attempt: { cycleNumber: number; gateOutcome: string } | null = null;
     try {
-      attempt = await getAttemptFromCorpus(p.createdAt, meta.filePath, meta);
+      attempt = await getAttemptFromCorpus(p.createdAt, filePath, meta);
     } catch (e) {
-      console.error(`  DB error looking up corpus for prophecy ID ${p.id} (File: ${meta.filePath}): ${(e as Error).message}`);
+      console.error(`  DB error looking up corpus for prophecy ID ${p.id} (File: ${filePath}): ${(e as Error).message}`);
       leftAsIs++;
       continue;
     }
@@ -119,7 +132,7 @@ async function main(): Promise<void> {
     const evaluation =
       `Retroactive repair (operator, 2026-11-22): the pre-fix evaluator failed this ` +
       `prophecy at its deadline claiming "no attempt occurred", but the MutationCorpus ` +
-      `proves the predicted ${modeDisplay} attempt on ${meta.filePath} at ` +
+      `proves the predicted ${modeDisplay} attempt on ${filePath} at ` +
       `cycle ${attempt.cycleNumber} DID run — recorded gateOutcome="${attempt.gateOutcome}". ` +
       `Re-adjudicated deterministically from the corpus (no LLM): the claim "will pass all ` +
       `gates and be enhanced" is ${verdict === "fulfilled" ? "FULFILLED" : "FAILED"} by that ` +
