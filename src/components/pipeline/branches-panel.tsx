@@ -100,8 +100,8 @@ export function BranchesPanel({ open, onClose }: Props) {
         }
         const json = (await res.json()) as BranchesData;
         
-        if (!json.branches || json.branches.length === 0) {
-          throw new Error("No branches data received from API");
+        if (!json.branches || !Array.isArray(json.branches) || json.branches.length === 0) {
+          throw new Error("No valid or empty branches data received from API");
         }
         
         if (!cancelled) {
@@ -111,7 +111,7 @@ export function BranchesPanel({ open, onClose }: Props) {
       } catch (err) {
         if (!cancelled) {
           const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during fetch";
-          setError(`Error fetching branches: ${errorMessage}`);
+          setError(`Error fetching branches from /api/branches: ${errorMessage}`);
         }
       } finally {
         if (!cancelled) {

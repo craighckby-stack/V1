@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/gemini-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The Architecture Reviewer endorses the minor cleanup (removing redundant void), aligning with efficiency goals. However, the Security Reviewer explicitly OPPOSEs due to the client-side handling and transmission of a user-provided secret (API key). Since security takes precedence, the change cannot be approved as is. The refactor itself is low-value churn (removing a redundant void) and does not address the fundamental security concern of secret transmission. The change must be rejected until the security concern is mitigated (e.g., moving secret handling entirely server-side or using secure token exchange instead of raw API keys in the body).",
@@ -12,8 +12,8 @@
   "parentHash": "5df0d1f8d574955b3743f1b337712741404e3024f58132d0a8b3a468fa75ed10",
   "hash": "3856c8ed2ab646dfa95bfad8c88e3875319ca5fd78189d0689d02f5c17e68898",
   "lastAttemptAt": "2026-12-04T02:43:35.206Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T20:20:12.931Z",
   "createdAt": "2026-11-26T06:45:07.498Z",
-  "updatedAt": "2026-12-04T02:43:35.206Z",
+  "updatedAt": "2026-12-04T20:20:12.931Z",
   "schema": 2
 }
