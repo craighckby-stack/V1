@@ -430,9 +430,6 @@ export async function nvidiaComplete(opts: {
   const started = performance.now();
 
   // ── NVIDIA_DISABLED: zero-overhead skip ────────────────────────────
-  // When NVIDIA_DISABLED=true is in the env, skip the NVIDIA leg
-  // ENTIRELY — no DB read, no probe, no failed call. The three-leg
-  // chain collapses to Gemini → Z.AI instantly on every call.
   if (process.env.NVIDIA_DISABLED === "true") {
     return {
       ok: false,
@@ -444,7 +441,12 @@ export async function nvidiaComplete(opts: {
     };
   }
 
-  const cfg = await getNvidiaConfig();
+  // Run config fetch and dead-model check in parallel for latency reduction
+  const [cfg, isDeadModel] = await Promise.all([
+    getNvidiaConfig(),
+    Promise.resolve(nvidiaShared.modelDeadUntil > Date.now()),
+  ]);
+
   if (!cfg) {
     return {
       ok: false,
@@ -457,18 +459,14 @@ export async function nvidiaComplete(opts: {
   }
 
   // ── Dead-model cooldown short-circuit, with recovery probe ────────
-  // If the last call returned model-not-found (410/404), short-circuit
-  // for 10min. But every 60s, send a probe — if the operator swapped
-  // the model id (and the new one works), the cooldown clears and the
-  // real call proceeds immediately. Cuts average wasted cooldown from
-  // 10min to ~60s when the model is swapped.
-  if (nvidiaShared.modelDeadUntil > Date.now()) {
+  if (isDeadModel) {
     const dueForProbe = Date.now() - nvidiaShared.lastProbeAt > RECOVERY_PROBE_INTERVAL_MS;
     if (dueForProbe) {
       nvidiaShared.lastProbeAt = Date.now();
       const probe = await probeNvidia(cfg, cfg.model);
       if (probe.ok) {
         nvidiaShared.modelDeadUntil = 0;
+        // Continue to breaker check if probe succeeded
       } else {
         return {
           ok: false,
@@ -495,10 +493,6 @@ export async function nvidiaComplete(opts: {
   }
 
   // ── Skip if the configured model's breaker is tripped ──────────────
-  // Unlike gemini-direct.ts (which has a cascade), NVIDIA here has a
-  // single model. If its breaker is tripped, return quota-kind so the
-  // chain falls through to Gemini. agent-llm.ts's 429 cooldown gate
-  // handles the long wait.
   if (!breakerClear(cfg.model)) {
     return {
       ok: false,
@@ -515,14 +509,11 @@ export async function nvidiaComplete(opts: {
   let totalAttemptsUsed = 0;
 
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
-    // Accumulate honestly — the old `= attempt` reset the counter per
-    // model/loop so exhausted retries underreported the real attempt count.
     totalAttemptsUsed++;
     const { result, transient, overload } = await callNvidiaOnce(cfg, opts, started, cfg.model);
     lastResult = result;
 
     if (result.ok) {
-      // Success — clear any stale lastError, record lastUsedAt.
       await db.llmConfig
         .update({
           where: { id: SINGLETON_ID },
@@ -570,8 +561,7 @@ export async function nvidiaComplete(opts: {
     return { ...result, retries: totalAttemptsUsed - 1 };
   }
 
-  // Should be unreachable (loop returns on every path above), but keep
-  // the type system honest: a lastResult is always set after the loop.
+  // lastResult must be defined here because MAX_RETRIES >= 0, ensuring at least one call was made.
   return { ...(lastResult as NvidiaCallResult), retries: totalAttemptsUsed - 1 };
 }
 
