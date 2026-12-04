@@ -4,6 +4,8 @@ import { getDropboxStatus, ingestDropbox } from "@/lib/pipeline/autonomous/dropb
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+const INTERNAL_SERVER_ERROR_STATUS = 500;
+
 /**
  * Helper function to standardize error responses.
  * @param error The error object or message.
@@ -11,7 +13,7 @@ export const runtime = "nodejs";
  * @param status HTTP status code.
  * @returns NextResponse.
  */
-function createErrorResponse(error: unknown, context: string, status: number = 500): NextResponse {
+function createErrorResponse(error: unknown, context: string, status: number = INTERNAL_SERVER_ERROR_STATUS): NextResponse {
   const errorMessage = error instanceof Error ? error.message : String(error);
   console.error(`Error during ${context}:`, errorMessage);
   
@@ -44,7 +46,7 @@ export async function GET() {
     const status = await getDropboxStatusSafe();
     return NextResponse.json(status);
   } catch (err) {
-    return createErrorResponse(err, "retrieving Dropbox status", 500);
+    return createErrorResponse(err, "retrieving Dropbox status", INTERNAL_SERVER_ERROR_STATUS);
   }
 }
 
@@ -59,6 +61,6 @@ export async function POST() {
     const result = await ingestDropbox();
     return NextResponse.json(result);
   } catch (err) {
-    return createErrorResponse(err, "triggering Dropbox ingestion scan", 500);
+    return createErrorResponse(err, "triggering Dropbox ingestion scan", INTERNAL_SERVER_ERROR_STATUS);
   }
 }
