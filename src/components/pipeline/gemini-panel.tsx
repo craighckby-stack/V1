@@ -281,9 +281,12 @@ export function GeminiPanel({ open, onClose }: Props) {
           : `Reboot failed: ${rbData.error ?? "unknown error from API response"}`,
       });
       
-      if (isRebooted) void poll();
+      if (isRebooted) {
+        poll();
+      }
     } catch (e) {
-      setMsg({ kind: "err", text: `Failed to initiate reboot request to /api/self-enhance/reboot. Check network or API availability. Details: ${(e as Error).message}` });
+      const errorMessage = e instanceof Error ? (e as Error).message : "An unknown error occurred during the reboot request.";
+      setMsg({ kind: "err", text: `Failed to initiate reboot request to /api/self-enhance/reboot. Check network or API availability. Details: ${errorMessage}` });
     } finally {
       setRebooting(false);
     }
