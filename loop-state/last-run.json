@@ -1,16 +1,14 @@
 {
-  "at": "2026-12-03T17:40:39.946Z",
-  "ok": false,
-  "cyclesAttempted": 0,
-  "cyclesCompleted": 0,
-  "branchesBefore": 0,
-  "branchesAfter": 0,
+  "at": "2026-12-04T18:55:55.235Z",
+  "ok": true,
+  "cyclesAttempted": 1,
+  "cyclesCompleted": 1,
+  "branchesBefore": 57,
+  "branchesAfter": 55,
   "frozen": false,
   "preflight": {
     "typecheck": true,
-    "lint": false,
-    "reason": "eslint exited 1: \n/home/runner/work/V1/V1/mini-services/fleet-harvester/src/lib/classifier.test.ts\n    3:3  error  'reconcileDualVerdicts' is defined but never used. Allowed unused vars must match /^_/u                              @typescript-eslint/no-unused-vars\n    4:3  error  'DEFAULT_FAIL_PATTERN' is defined but never used. Allowed unused vars must match /^_/u                               @typescript-eslint/no-unused-vars\n    5:3  error  'DEFAULT_OK_PATTERN' is defined but never used. Allowed unused vars "
+    "lint": true
   },
-  "durationMs": 25160,
-  "error": "pre-flight failed: eslint exited 1: \n/home/runner/work/V1/V1/mini-services/fleet-harvester/src/lib/classifier.test.ts\n    3:3  error  'reconcileDualVerdicts' is defined but never used. Allowed unused vars must match /^_/u                              @typescript-eslint/no-unused-vars\n    4:3  error  'DEFAULT_FAIL_PATTERN' is defined but never used. Allowed unused vars must match /^_/u                               @typescript-eslint/no-unused-vars\n    5:3  error  'DEFAULT_OK_PATTERN' is defined but never used. Allowed unused vars "
+  "durationMs": 2448876
 }

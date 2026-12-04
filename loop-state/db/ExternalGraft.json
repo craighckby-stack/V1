@@ -1,5 +1,44 @@
 [
   {
+    "id": "cmx9b0nn50000nrz0c3n2egwc",
+    "studyId": "siphon-20261204181524-b529",
+    "systemId": "dodo",
+    "repoUrl": "https://github.com/jonnyparris/dodo",
+    "licence": "MIT",
+    "lesson": "Session state is persisted across service restarts via a durable, transactional mechanism. This allows task resumption without re-execution of completed steps.",
+    "evidence": "[{\"path\":\"README.md\",\"why\":\"The documentation explicitly states a deploy or restart mid-turn resumes the session without restarting from the beginning.\"}]",
+    "targetHints": "[\"state persistence across runs\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-04T18:55:21.424Z",
+    "createdAt": "2026-12-04T18:15:29.202Z"
+  },
+  {
+    "id": "cmx9b0nn60002nrz0nkpgjwk7",
+    "studyId": "siphon-20261204181524-b529",
+    "systemId": "dodo",
+    "repoUrl": "https://github.com/jonnyparris/dodo",
+    "licence": "MIT",
+    "lesson": "Work isolation is achieved at the session level via dedicated Durable Objects, preventing state bleed between independent agent runs.",
+    "evidence": "[{\"path\":\"CONTEXT.md\",\"why\":\"Each session maps to a distinct `CodingAgent` Durable Object, which encapsulates its workspace and state.\"}]",
+    "targetHints": "[\"worktree or sandbox isolation\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-04T18:55:21.424Z",
+    "createdAt": "2026-12-04T18:15:29.202Z"
+  },
+  {
+    "id": "cmx9b0nn60003nrz0wu05h657",
+    "studyId": "siphon-20261204181524-b529",
+    "systemId": "dodo",
+    "repoUrl": "https://github.com/jonnyparris/dodo",
+    "licence": "MIT",
+    "lesson": "Long-running asynchronous operations are managed using evictable fibers that utilize checkpoints to survive underlying service eviction.",
+    "evidence": "[{\"path\":\"CONTEXT.md\",\"why\":\"The system uses fibers with `stashFiber()` checkpoints to ensure long prompts survive Durable Object eviction.\"}]",
+    "targetHints": "[\"state persistence across runs\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-04T18:55:21.424Z",
+    "createdAt": "2026-12-04T18:15:29.202Z"
+  },
+  {
     "id": "cmx4hghbz000221zu0rxoxr22",
     "studyId": "siphon-20261201091649-b5ef",
     "systemId": "sigil",
@@ -9,7 +48,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It defines pre_hooks (failure aborts) and post_hooks (failure retries) in configuration.\"},{\"path\":\".claude/skills/commit-review/SKILL.md\",\"why\":\"The skill uses pre-commit checks and decision rules (Blocker/Warning) to gate commits.\"}]",
     "targetHints": "[\"mutation gating\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:18.478Z",
+    "injectedAt": "2026-12-04T18:55:45.670Z",
     "createdAt": "2026-12-01T09:16:54.335Z"
   },
   {
@@ -22,7 +61,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It states code changes happen in isolated git worktrees, never the main working tree.\"},{\"path\":\".sigil/worktrees/\",\"why\":\"This directory is designated for temporary isolated execution sandboxes.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\",\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:18.478Z",
+    "injectedAt": "2026-12-04T18:55:45.670Z",
     "createdAt": "2026-12-01T09:16:54.334Z"
   },
   {
@@ -35,7 +74,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It explicitly mentions updating knowledge and saving ideas to .sigil/.\"},{\"path\":\".sigil/ideas/\",\"why\":\"This directory is designated for overflow ideas saved for future runs.\"}]",
     "targetHints": "[\"state persistence across runs\",\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:18.478Z",
+    "injectedAt": "2026-12-04T18:55:45.670Z",
     "createdAt": "2026-12-01T09:16:54.332Z"
   },
   {
@@ -48,7 +87,7 @@
     "evidence": "[{\"path\":\"/ README.md\",\"why\":\"It describes Harbor mode which runs tasks in sandboxed containers and reads verifier rewards.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:37.239Z",
+    "injectedAt": "2026-12-04T18:54:35.450Z",
     "createdAt": "2026-12-01T06:01:31.349Z"
   },
   {
@@ -61,7 +100,7 @@
     "evidence": "[{\"path\":\"/ README.md\",\"why\":\"It states skills are packaged as reusable folders with instructions and metadata, compatible with many coding agents.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:37.239Z",
+    "injectedAt": "2026-12-04T18:54:35.450Z",
     "createdAt": "2026-12-01T06:01:31.340Z"
   },
   {
@@ -74,7 +113,7 @@
     "evidence": "[{\"path\":\"/ .claude/skills/skill-creator/SKILL.md\",\"why\":\"The file details a three-level loading system: Metadata, SKILL.md body, and Bundled resources.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:37.239Z",
+    "injectedAt": "2026-12-04T18:54:35.450Z",
     "createdAt": "2026-12-01T06:01:31.330Z"
   },
   {
@@ -87,7 +126,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The `dgm_metadata.jsonl` file is loaded to reconstruct the `archive` and `generation` count for continuation.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:53.725Z",
+    "injectedAt": "2026-12-04T18:54:49.033Z",
     "createdAt": "2026-12-01T05:48:10.477Z"
   },
   {
@@ -100,7 +139,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The function `choose_selfimproves` implements methods like 'score_child_prop' which weight score by children count.\"}]",
     "targetHints": "[\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:53.725Z",
+    "injectedAt": "2026-12-04T18:54:49.033Z",
     "createdAt": "2026-12-01T05:48:10.475Z"
   },
   {
@@ -113,7 +152,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The initialization logic loads a previous run's archive to determine the starting point for the current generation.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:53.725Z",
+    "injectedAt": "2026-12-04T18:54:49.033Z",
     "createdAt": "2026-12-01T05:48:10.473Z"
   }
 ]
