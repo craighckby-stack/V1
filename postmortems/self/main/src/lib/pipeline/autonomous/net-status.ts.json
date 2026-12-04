@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): PROBE_MAX_INTERVAL_MS",
   "evidence": "Original: 10619 bytes, Refactored: 10566 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): PROBE_MAX_INTERVAL_MS",
   "constraints": "The previous refactor of src/lib/pipeline/autonomous/net-status.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 6,
-  "parentHash": "b0d16c6e14f7faef88bdcafca4fcc9895e6a8eeb617ef99f179cbbd88cb710c4",
-  "hash": "fa81e5a47c9f0a434649122d7673fcfe7a9897763b9a53cb030deec284e2cbb7",
-  "lastAttemptAt": "2026-12-04T19:53:40.523Z",
+  "attempts": 7,
+  "parentHash": "d618ff31632046c85a731eb2f82120ec2c18c7655547a0b6689c0eb3ba39ecd0",
+  "hash": "1127a9d7eb6a5dcf9ceca8d67d99db3fab28ae981acd6ab6174049238e56238d",
+  "lastAttemptAt": "2026-12-04T20:35:19.455Z",
   "resolvedAt": null,
   "createdAt": "2026-12-02T21:24:19.147Z",
-  "updatedAt": "2026-12-04T19:53:40.523Z",
+  "updatedAt": "2026-12-04T20:35:19.455Z",
   "schema": 2
 }

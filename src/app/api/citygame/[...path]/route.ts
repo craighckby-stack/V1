@@ -19,7 +19,7 @@ async function proxy(
   req: NextRequest,
   segments: string[] | undefined
 ): Promise<NextResponse> {
-  if (!segments || segments.length === 0) {
+  if (!Array.isArray(segments) || segments.length === 0) {
     return NextResponse.json(
       { error: "No path segments provided" },
       { status: 400 }
