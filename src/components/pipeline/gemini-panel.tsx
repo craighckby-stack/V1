@@ -120,7 +120,7 @@ export function GeminiPanel({ open, onClose }: Props) {
       const typedData = data as LlmConfigView;
 
       // Optimization: Only update state if configuration has actually changed
-      if (JSON.stringify(typedData) !== JSON.stringify(cfg)) {
+      if (cfg && JSON.stringify(typedData) !== JSON.stringify(cfg)) {
         setCfg(typedData);
         if (!syncedModelRef.current && typedData.model && MODEL_OPTIONS.includes(typedData.model)) {
           syncedModelRef.current = true;
