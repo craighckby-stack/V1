@@ -344,7 +344,8 @@ export async function getAutoForkStatus(): Promise<{
           select: { system: true, active: true },
         });
       } catch (error) {
-        console.error("Failed to fetch autofork lessons from DB during status check. Context: DB connection or query failed.", error);
+        // Provide actionable context on DB failure
+        console.error("Failed to fetch autofork lessons from DB during status check. Check DB connection or 'autofork' source filter. Error:", error instanceof Error ? error.message : String(error));
         return [];
       }
     })()
