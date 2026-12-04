@@ -6,11 +6,8 @@ import { db } from "@/lib/db";
  * @param prefix The output prefix for this specific log section.
  */
 function getTaskSummary(t: { kind: string, filePath: string, line: number, deferred: number, priority?: number }, prefix: string) {
-  if (t.priority !== undefined) {
-    console.log(`${prefix} P${t.priority} [${t.kind}] ${t.filePath}:${t.line} deferred=${t.deferred}`);
-  } else {
-    console.log(`${prefix} [${t.kind}] ${t.filePath}:${t.line} deferred=${t.deferred}`);
-  }
+  const priorityPrefix = t.priority !== undefined ? ` P${t.priority}` : '';
+  console.log(`${prefix}${priorityPrefix} [${t.kind}] ${t.filePath}:${t.line} deferred=${t.deferred}`);
 }
 
 async function main() {
@@ -53,14 +50,12 @@ async function main() {
   for (const t of p2) getTaskSummary(t, "  ");
 }
 main().catch(e => {
-  const errorContext = e instanceof Error ? e.message : `Non-Error object encountered: ${String(e)}`;
+  const errorString = e instanceof Error ? e.message : String(e);
   
-  console.error(`Error executing main pipeline function (Database/Query Logic Failure): ${errorContext}. Check database connection or query logic.`);
+  console.error(`Error executing main pipeline function (Database/Query Logic Failure): ${errorString}. Check database connection or query logic.`);
   
   if (e instanceof Error) {
     console.error(`Stack Trace: ${e.stack}`);
-  } else {
-    console.error(`Raw Error Data: ${String(e)}`);
   }
   
   process.exit(1);
