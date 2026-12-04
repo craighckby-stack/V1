@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/autonomous/benchmark.ts(135,58): error TS2339: Property 'confidence' does not exist on type 'BenchmarkResult'.; src/lib/pipeline/autonomous/benchmark.ts(143,81): error TS2339: Property 'confidence' does not exist on type 'BenchmarkResult'.; src/lib/pipeline/autonomous/benchmark.ts(279,9): error TS2353: Object literal may only specify known properties, and 'deltaPct' does not exist in type 'BenchmarkResult'.",
   "evidence": "Original: 13957 bytes, Refactored: 13761 bytes. Errors: src/lib/pipeline/autonomous/benchmark.ts(135,58): error TS2339: Property 'confidence' does not exist on type 'BenchmarkResult'.\nsrc/lib/pipeline/autonomous/benchmark.ts(143,81): error TS2339: Property 'confidence' does not exist on type 'BenchmarkResult'.\nsrc/lib/pipeline/autonomous/benchmark.ts(279,9): error TS2353: Object literal may only specify known properties, and 'deltaPct' does not exist in type 'BenchmarkResult'.\nsrc/lib/pipeline/autonomous/benchmark.ts(289,9): error TS2353: Object literal may only specify known properties, and 'deltaPct' does not exist in type 'BenchmarkResult'.\nsrc/lib/pipeline/autonomous/benchmark.ts(299,9): error TS2353: Object literal may only specify known properties, and 'deltaPct' does not exist in type 'BenchmarkResult'.",
   "constraints": "The previous refactor of src/lib/pipeline/autonomous/benchmark.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 15,
-  "parentHash": "4f8073c5be24fca5ccd77de369a766c00d8f6c3952d4a8b476c3cb708c3800ec",
-  "hash": "be5dbe1b18612396bd25e26796193b2a3f08edb6b3666abc0ad4602dfcd91bbd",
-  "lastAttemptAt": "2026-12-04T01:33:10.737Z",
+  "attempts": 16,
+  "parentHash": "12a98cd2c0336ad1780490ee5087b7a09e9cdf713ee50910eee08b6c460e2796",
+  "hash": "1edb005c1bbd20a69e018f767296025306cd44319b63cd9b1b26f2e14d6bca07",
+  "lastAttemptAt": "2026-12-04T02:17:38.522Z",
   "resolvedAt": null,
   "createdAt": "2026-11-26T06:45:07.403Z",
-  "updatedAt": "2026-12-04T01:33:10.737Z",
+  "updatedAt": "2026-12-04T02:17:38.522Z",
   "schema": 2
 }
