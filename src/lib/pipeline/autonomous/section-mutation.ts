@@ -186,21 +186,18 @@ export function extractSections(
 
   const memberName = (member: ts.ClassElement): string | null => {
     if (ts.isConstructorDeclaration(member)) return "constructor";
-    if (
-      (ts.isMethodDeclaration(member) ||
-        ts.isPropertyDeclaration(member) ||
-        ts.isGetAccessorDeclaration(member) ||
-        ts.isSetAccessorDeclaration(member)) &&
-      member.name
-    ) {
-      if (ts.isIdentifier(member.name)) {
-        return member.name.text;
-      }
-      // If it's not an identifier, it must be another name type (e.g., StringLiteral)
-      // Since 'sf' is not in scope, we rely on the structure provided by ts.ClassElement
-      // and assume getText is not needed or available here without context.
-      // We return null if it's not a simple identifier, as getText requires context (sf).
-      return null;
+    
+    const isMember = ts.isMethodDeclaration(member) ||
+                      ts.isPropertyDeclaration(member) ||
+                      ts.isGetAccessorDeclaration(member) ||
+                      ts.isSetAccessorDeclaration(member);
+
+    if (isMember && member.name) {
+        if (ts.isIdentifier(member.name)) {
+            return member.name.text;
+        }
+        // Not a simple identifier, cannot reliably extract name without external context (sf).
+        return null;
     }
     return null;
   };
