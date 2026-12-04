@@ -104,18 +104,20 @@ function formatDate(iso: string | null): string {
 }
 
 function timeUntil(iso: string): string {
-  try {
-    const d = new Date(iso).getTime();
-    const now = Date.now();
-    const diff = d - now;
-    if (diff <= 0) return "due";
-    const min = Math.round(diff / 60000);
-    if (min < 60) return `in ${min}m`;
-    const hr = Math.floor(min / 60);
-    return `in ${hr}h${min % 60}m`;
-  } catch {
+  if (!iso || typeof iso !== 'string') {
     return "?";
   }
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) {
+    return "?";
+  }
+  const now = Date.now();
+  const diff = d.getTime() - now;
+  if (diff <= 0) return "due";
+  const min = Math.round(diff / 60000);
+  if (min < 60) return `in ${min}m`;
+  const hr = Math.floor(min / 60);
+  return `in ${hr}h${min % 60}m`;
 }
 
 interface ChainStatus {
