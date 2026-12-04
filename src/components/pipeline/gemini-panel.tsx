@@ -235,7 +235,10 @@ export function GeminiPanel({ open, onClose }: Props) {
           `Key verified and saved — the loop calls ${data.model ?? model} FIRST and falls back to Z.AI on any failure.`) +
           "\n\nThe loop picks up the new provider on its next cycle. Press [REBOOT LOOP NOW] to apply immediately.",
       });
-      void poll();
+      
+      // Run poll asynchronously to avoid blocking UI state updates
+      void poll(); 
+      
       // H2: auto-close after 2s. BUG-4 fix: capture the timer so a stale
       // one can't close a re-opened panel.
       if (autoCloseTimer.current) clearTimeout(autoCloseTimer.current);
