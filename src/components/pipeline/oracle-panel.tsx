@@ -155,26 +155,51 @@ export function OraclePanel({ open, onClose }: Props) {
       if (!mounted) return;
 
       // Handle Status
-      if (sRes.status === 'fulfilled' && sRes.value.ok) {
-        const s = (await sRes.value.json()) as OracleStatus;
-        setStatus(s);
+      if (sRes.status === 'fulfilled') {
+        if (sRes.value.ok) {
+          try {
+            const s = (await sRes.value.json()) as OracleStatus;
+            setStatus(s);
+          } catch (e) {
+            console.error("Failed to parse oracle status JSON from /api/oracle/status:", e);
+          }
+        } else {
+          console.error(`Failed to fetch oracle status from /api/oracle/status. Status: ${sRes.value.status}`);
+        }
       } else {
-        console.error("Failed to fetch oracle status:", sRes.status === 'rejected' ? sRes.reason : sRes.value.status);
+        console.error("Failed to fetch oracle status (network error):", sRes.reason);
       }
 
       // Handle Prophecies
-      if (pRes.status === 'fulfilled' && pRes.value.ok) {
-        const p = (await pRes.value.json()) as { prophecies: Prophecy[] };
-        setProphecies(p.prophecies ?? []);
+      if (pRes.status === 'fulfilled') {
+        if (pRes.value.ok) {
+          try {
+            const p = (await pRes.value.json()) as { prophecies: Prophecy[] };
+            setProphecies(p.prophecies ?? []);
+          } catch (e) {
+            console.error("Failed to parse prophecies JSON from /api/oracle/prophecies?limit=30:", e);
+          }
+        } else {
+          console.error("Failed to fetch prophecies from /api/oracle/prophecies?limit=30. Status:", pRes.value.status);
+        }
       } else {
-        console.error("Failed to fetch prophecies:", pRes.status === 'rejected' ? pRes.reason : pRes.value.status);
+        console.error("Failed to fetch prophecies (network error):", pRes.reason);
       }
 
       // Handle Chain Status
-      if (cRes.status === 'fulfilled' && cRes.value.ok) {
-        setChain((await cRes.value.json()) as ChainStatus);
+      if (cRes.status === 'fulfilled') {
+        if (cRes.value.ok) {
+          try {
+            const c = (await cRes.value.json()) as ChainStatus;
+            setChain(c);
+          } catch (e) {
+            console.error("Failed to parse chain status JSON from /api/postmortems/chain:", e);
+          }
+        } else {
+          console.error("Failed to fetch chain status from /api/postmortems/chain. Status:", cRes.value.status);
+        }
       } else {
-        console.error("Failed to fetch chain status:", cRes.status === 'rejected' ? cRes.reason : cRes.value.status);
+        console.error("Failed to fetch chain status (network error):", cRes.reason);
       }
     }
 
