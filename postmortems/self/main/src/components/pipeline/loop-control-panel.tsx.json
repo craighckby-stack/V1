@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/loop-control-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security reviewer has identified hardcoded/sensitive information ('githubToken' default, high-entropy prompt) which constitutes a critical security violation, overriding the architectural endorsement of the null-check improvement. The null-check itself is low-value churn given the security risks present. The change must be rewritten to remove all hardcoded secrets and ensure configuration/tokens are loaded securely, not defaulted internally.",
@@ -12,8 +12,8 @@
   "parentHash": "dac7402dad8654820660ac62821e01c958773248b3d9895a5f0a4adc4ae94521",
   "hash": "6c8bbd00d27d6d0c36a22704ba4a0b5c43d164ed4ced1fbd269f7d7acfa746d0",
   "lastAttemptAt": "2026-12-03T22:51:46.057Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T01:31:39.402Z",
   "createdAt": "2026-11-26T06:45:07.503Z",
-  "updatedAt": "2026-12-03T22:51:46.057Z",
+  "updatedAt": "2026-12-04T01:31:39.402Z",
   "schema": 2
 }

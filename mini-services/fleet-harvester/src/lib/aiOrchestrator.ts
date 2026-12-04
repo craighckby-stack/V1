@@ -251,12 +251,12 @@ async function callZaiBatch(
     ),
   );
 
-  const choice = completion?.choices?.[0];
-  if (!choice?.message?.content) {
+  if (!completion?.choices?.[0]?.message?.content) {
     // Handle case where completion succeeded but content is missing or structure is incomplete
-    return { verdicts: [], modelUsed: "unknown", parseError: "LLM returned a successful response but no content was present in the expected structure." };
+    return { verdicts: [], modelUsed: completion?.model || "unknown", parseError: "LLM returned a successful response but no content was present in the expected structure." };
   }
 
+  const choice = completion.choices[0];
   const rawText = choice.message.content.trim();
   const modelUsed = completion?.model || "zai-web-dev";
   const parsed = extractJsonArray(rawText);
