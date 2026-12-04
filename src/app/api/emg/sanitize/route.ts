@@ -32,9 +32,16 @@ async function parseSanitizeRequest(req: Request): Promise<NextResponse | Saniti
         { status: 400 }
       );
     }
-    // Handle other request reading errors (e.g., network issues during read)
+    // Handle other request reading errors (e.g., network issues during read) with specific context
+    if (e instanceof Error) {
+        return NextResponse.json(
+            { error: `Failed to read or parse request body: ${e.message}` },
+            { status: 500 }
+        );
+    }
+    // Fallback for non-Error objects caught during request reading
     return NextResponse.json(
-      { error: "Failed to read or parse request body due to an unexpected I/O error." },
+      { error: "Failed to read or parse request body due to an unexpected error." },
       { status: 500 }
     );
   }

@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/benchmark/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: dynamic, runtime. Public API must be preserved.",
@@ -12,8 +12,8 @@
   "parentHash": "2146f398b52491f4fb5dc0689a992a3f05191c0d9b20f79731aafd97dbce4870",
   "hash": "15b3055bbb321621e4da51d706d1d24e4ff7b9c9e7f5e7b9528d4916e6e040af",
   "lastAttemptAt": "2026-12-03T12:01:53.143Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T20:08:33.049Z",
   "createdAt": "2026-11-23T03:29:46.403Z",
-  "updatedAt": "2026-12-03T12:01:53.143Z",
+  "updatedAt": "2026-12-04T20:08:33.049Z",
   "schema": 2
 }
