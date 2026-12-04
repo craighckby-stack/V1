@@ -189,6 +189,11 @@ export function nextProbeDue(): boolean {
   return s.offline && Date.now() >= s.nextProbeAt;
 }
 
+/** True when offline AND the next probe is due. */
+export function isProbeDueAndOffline(): boolean {
+    return isOffline() && nextProbeDue();
+}
+
 /** Record a probe result: success recovers (and lets the caller log it);
  *  failure doubles the backoff (capped) and schedules the next probe. */
 export function recordProbeResult(ok: boolean): { recovered: boolean } {
@@ -233,7 +238,11 @@ export async function probeConnectivity(): Promise<boolean> {
     if (e instanceof DOMException && e.name === 'AbortError') {
       return false; // Timeout/Abort counts as failure for probe scheduling
     }
-    // All other errors (network failure, DNS, etc.) count as failure.
+    // Handle generic Error objects that might not be DOMException (e.g., in non-browser environments)
+    if (e instanceof Error) {
+        return false;
+    }
+    // If it's neither DOMException nor Error, treat as failure conservatively.
     return false;
   }
 }
