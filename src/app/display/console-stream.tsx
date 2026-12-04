@@ -48,6 +48,7 @@ export interface ConsoleLine {
 interface ConsoleStreamProps {
   lines: ConsoleLine[];
   logRef: RefObject<HTMLDivElement | null>;
+  isLogStream?: boolean;
   /** Optional onScroll forwarded to the scroll container. page.tsx uses
    *  this to drive "stick to bottom" tail-follow: when the user scrolls
    *  up to read history, the auto-scroll effect stops yanking them back
