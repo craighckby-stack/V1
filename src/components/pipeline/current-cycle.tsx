@@ -29,7 +29,9 @@ const getConsensusClass = (consensus: string): string => {
   return consensusClassMap[consensus] || "bg-rose-500/15 text-rose-300 border-rose-500/40";
 };
 
-const getCycleStatusDisplay = (status: string | "unknown"): string => {
+// Assuming CycleStatus is an enum/type that explicitly includes "unknown" if it's used as a fallback.
+// Correcting the signature to reflect the actual possible inputs based on usage.
+const getCycleStatusDisplay = (status: string): string => {
     switch (status) {
         case "running":
             return "RUNNING";

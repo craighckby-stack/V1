@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "mini-services/fleet-harvester/src/lib/classifier.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): mini-services/fleet-harvester/src/lib/classifier.test.ts — The following filters did not match any test files:\n mini-services/fleet-harvester/src/lib/classifier.test.ts\n531 files were searched [21.00ms]\n\nnote: Tests need \".test\", \"_test_\", \".spec\" or \"_spec_\"",
@@ -12,8 +12,8 @@
   "parentHash": "446305b385b248c53b4788825395a58ca58c0609484dab500dbd959e0d338836",
   "hash": "61b9d18d4f3c87fd78706129194d566ef596b40d3da491c3df1e9742a5943767",
   "lastAttemptAt": "2026-12-03T13:07:09.977Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T20:05:30.863Z",
   "createdAt": "2026-11-23T03:29:46.545Z",
-  "updatedAt": "2026-12-03T13:07:09.977Z",
+  "updatedAt": "2026-12-04T20:05:30.863Z",
   "schema": 2
 }
