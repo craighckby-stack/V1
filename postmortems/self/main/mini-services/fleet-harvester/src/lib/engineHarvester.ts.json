@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "mini-services/fleet-harvester/src/lib/engineHarvester.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 11 → evolved 13), no behavioral signal, 7 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "bc535e07cb00d28c6aa4eb550b56ff8e3789399babe25b2845e766eece9a3e8d",
   "hash": "13a61bc0605278d89b607bfe5e5c4c07a2b02d8c490cce9cb3e99b23d96c0f42",
   "lastAttemptAt": "2026-12-04T20:16:20.454Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T20:59:33.228Z",
   "createdAt": "2026-11-23T03:29:46.547Z",
-  "updatedAt": "2026-12-04T20:16:20.454Z",
+  "updatedAt": "2026-12-04T20:59:33.228Z",
   "schema": 2
 }

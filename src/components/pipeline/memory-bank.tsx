@@ -1,18 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { BrainCircuit, ShieldCheck, BookOpen } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { BrainCircuit, BookOpen } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { usePipelineStore } from "@/lib/pipeline-store";
 import { cn } from "@/lib/utils";
 
-const PROVENANCE_META: Record<string, { icon: typeof ShieldCheck; color: string; bg: string }> = {
-  clean: { icon: ShieldCheck, color: "text-emerald-300", bg: "bg-emerald-500/15 border-emerald-500/40" },
-  failure: { icon: ShieldCheck, color: "text-rose-300", bg: "bg-rose-500/15 border-rose-500/40" },
+const PROVENANCE_META: Record<string, { icon: typeof BrainCircuit; color: string; bg: string }> = {
+  clean: { icon: BookOpen, color: "text-emerald-300", bg: "bg-emerald-500/15 border-emerald-500/40" },
+  failure: { icon: BookOpen, color: "text-rose-300", bg: "bg-rose-500/15 border-rose-500/40" },
   synthesis: { icon: BrainCircuit, color: "text-cyan-300", bg: "bg-cyan-500/15 border-cyan-500/40" },
-  contradicted: { icon: ShieldCheck, color: "text-amber-300", bg: "bg-amber-500/15 border-amber-500/40" },
+  contradicted: { icon: BookOpen, color: "text-amber-300", bg: "bg-amber-500/15 border-amber-500/40" },
 };
 
 export function MemoryBank() {
@@ -20,14 +20,11 @@ export function MemoryBank() {
   const setEntries = usePipelineStore((s) => s.setMemoryEntries);
   const hasFetchedRef = useRef(false);
   const isFetchingRef = useRef(false);
-  const [isMounted, setIsMounted] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
 
   const isLoading = isFetchingRef.current && !hasFetchedRef.current;
 
   useEffect(() => {
-    setIsMounted(true);
-    
     return () => {
       // Cleanup on unmount
       if (abortControllerRef.current) {
@@ -37,8 +34,8 @@ export function MemoryBank() {
   }, []);
 
   useEffect(() => {
-    // Only run if mounted, not already fetched, and not currently fetching
-    if (!isMounted || hasFetchedRef.current || isFetchingRef.current) return;
+    // Only run if not already fetched and not currently fetching
+    if (hasFetchedRef.current || isFetchingRef.current) return;
 
     const fetchMemoryEntries = async () => {
       isFetchingRef.current = true;
