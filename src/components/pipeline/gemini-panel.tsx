@@ -309,9 +309,10 @@ export function GeminiPanel({ open, onClose }: Props) {
         return;
       }
       setMsg({ kind: "ok", text: "Gemini config cleared — provider chain is Z.AI-only again." });
-      void poll();
+      await poll();
     } catch (e) {
-      setMsg({ kind: "err", text: `Clear request failed: ${(e as Error).message} — the key may still be stored.` });
+      const errorMessage = e instanceof Error ? e.message : String(e);
+      setMsg({ kind: "err", text: `Clear request failed: ${errorMessage} — the key may still be stored.` });
     } finally {
       setLoading(false);
     }
