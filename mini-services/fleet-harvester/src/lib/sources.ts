@@ -56,6 +56,13 @@ export function isValidOwnerName(name: string): boolean {
 }
 
 /**
+ * Validates a GitHub owner name, specifically matching the structure expected for a single owner target.
+ */
+export function isOwnerSlug(name: string): boolean {
+  return /^[A-Za-z0-9._-]+$/.test(name);
+}
+
+/**
  * Validates a GitHub repository name (alphanumeric, dots, hyphens, underscores, no leading/trailing special chars).
  */
 export function isValidRepoName(name: string): boolean {
