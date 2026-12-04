@@ -168,7 +168,7 @@ export function NvidiaPanel({ open, onClose }: Props) {
     // The useState initializer is 0 to avoid the hydration mismatch
     // described above; this is where the real time enters the state.
     setNowTick(Date.now());
-    const pollIv = setInterval(() => void poll(), 5000);
+    const pollIv = setInterval(() => poll(), 5000);
     const tickIv = setInterval(() => setNowTick(Date.now()), 1000);
     return () => {
       clearInterval(pollIv);
