@@ -181,8 +181,7 @@ export function SelfModelPanel({ open, onClose }: Props) {
     }
 
     // Run initial fetches in parallel to reduce initial latency
-    poll();
-    pollGoals();
+    Promise.all([poll(), pollGoals()]);
 
     const timer = setInterval(poll, 8000);
     const goalsTimer = setInterval(pollGoals, 8000);

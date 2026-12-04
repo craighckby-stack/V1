@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): line",
   "evidence": "Original: 5937 bytes, Refactored: 6210 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): line",
   "constraints": "The previous refactor of scripts/test-target-dry.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 8,
-  "parentHash": "71a2ac779687198cf5ffc828f29f393badbb5fb8a64e08c08ff44d64dc407e8c",
-  "hash": "d7d133eae91c8f847abba801587be3bb8607d9d28975875a4c5e722e60f275fd",
-  "lastAttemptAt": "2026-12-03T12:58:10.673Z",
+  "attempts": 9,
+  "parentHash": "ea46d3ff8a908d7b25221b436299218855c9da80493f781c3b84dba471a798a9",
+  "hash": "ba7b0f0c073814bcf1acde25423309a7e39368601606d554c53bed2c21b98d8c",
+  "lastAttemptAt": "2026-12-04T19:54:08.240Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.531Z",
-  "updatedAt": "2026-12-03T12:58:10.673Z",
+  "updatedAt": "2026-12-04T19:54:08.240Z",
   "schema": 2
 }
