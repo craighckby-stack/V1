@@ -15,15 +15,15 @@ function getGitCommandOutput(err: unknown | null | undefined): { stdout: string;
     return { stdout: "", stderr: "" };
   }
   if (err instanceof Error) {
-    // If it's a standard Error, its message might contain output, but we prioritize object structure if present.
+    // Check if the error object itself carries stdout/stderr (common with stdio: 'pipe')
     const errorObj = err as { stderr?: string; stdout?: string };
     return {
       stdout: errorObj.stdout || err.message || "",
       stderr: errorObj.stderr || err.message || "",
     };
   }
-  if (typeof err === 'object' && err !== null) {
-    // execSync errors with stdio: 'pipe' often attach stdout/stderr directly to the error object.
+  if (typeof err === 'object') {
+    // Fallback for non-Error objects that might contain stdout/stderr properties
     const errorObj = err as { stderr?: string; stdout?: string };
     return {
       stdout: errorObj.stdout || "",
