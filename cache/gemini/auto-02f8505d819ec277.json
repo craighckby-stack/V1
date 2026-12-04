@@ -1,0 +1,11 @@
+{
+  "id": "auto-02f8505d819ec277",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Enhanced `renderGoalsBullets` to log fallback occurrences when `buildRendered()` fails, preventing silent error swallowing during cache misses and generation errors.\n\n```typescript\nexport async function renderGoalsBullets(): Promise<string> {\n  if (blockCache && Date.now() - blockCache.at < BLOCK_CACHE_TTL_MS) {\n    return blockCache.bullets;\n  }\n  try {\n    const rendered = await buildRendered();\n    blockCache = { ...rendered, at: Date.now() };\n    return rendered.bullets;\n  } catch (err) {\n    console.error(\"[goal-engine] renderGoalsBullets failed, falling back to seed bullets:\", err);\n    return seedBullets();\n  }\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-04T08:29:50.952715+00:00",
+  "runId": "47297953339"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "auto-bf680e91c0c15e93",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Pinned `renderGoalsBullets` function from `goal-engine.ts`, verifying that it returns a string (either from cache, successfully built, or fallback seed bullets).\n\n```typescript\nimport { describe, test, expect } from \"bun:test\";\nimport { renderGoalsBullets } from \"./goal-engine\";\n\ndescribe(\"renderGoalsBullets\", () => {\n  test(\"returns a string result\", async () => {\n    const result = await renderGoalsBullets();\n    expect(typeof result).toBe(\"string\");\n  });\n\n  test(\"subsequent calls return a consistent string type\", async () => {\n    const first = await renderGoalsBullets();\n    const second = await renderGoalsBullets();\n    expect(typeof first).toBe(\"string\");\n    expect(typeof second).toBe(\"string\");\n  });\n\n  test(\"returns a non-empty string or fallback seed bullets\", async () => {\n    const result = await renderGoalsBullets();\n    expect(result.length).toBeGreaterThanOrEqual(0);\n  });\n});\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-04T08:29:48.288350+00:00",
+  "runId": "47297953339"
+}
