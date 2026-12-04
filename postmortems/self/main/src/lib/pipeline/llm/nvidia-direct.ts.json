@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/llm/nvidia-direct.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/llm/agent-llm.ts(485,8): error TS2339: Property 'errorKind' does not exist on type 'NvidiaCallResult'.; src/lib/pipeline/llm/agent-llm.ts(485,66): error TS2339: Property 'errorKind' does not exist on type 'NvidiaCallResult'.; src/lib/pipeline/llm/nvidia-direct.test.ts(66,7): error TS2353: Object literal may only specify known properties, and 'errorKind' does not exist in type 'NvidiaCallResult'.",
@@ -12,8 +12,8 @@
   "parentHash": "309974225a0ec9c07264b064c62bbf2ba17a0e0931d5ebb2419c33b41816090f",
   "hash": "72e206fd072fdff9cbb9721ca1890d36e3e9b8acbb40c8b9612012e27b153e56",
   "lastAttemptAt": "2026-12-04T19:42:55.876Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T20:26:46.273Z",
   "createdAt": "2026-11-26T06:45:07.473Z",
-  "updatedAt": "2026-12-04T19:42:55.876Z",
+  "updatedAt": "2026-12-04T20:26:46.273Z",
   "schema": 2
 }

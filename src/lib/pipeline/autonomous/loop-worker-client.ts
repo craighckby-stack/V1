@@ -85,18 +85,20 @@ export async function workerFetch<T = unknown>(
     headers.set("x-loop-key", apiKey);
   }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  const fetchPromise = fetch(`${WORKER_URL}${pathname}`, {
+    method: effectiveInit.method,
+    headers,
+    body: effectiveInit.body,
+    signal: new AbortController().signal, // Signal is managed by Promise.race below
+  });
+
+  const timeoutPromise = new Promise<Response>((_, reject) =>
+    setTimeout(() => reject(new DOMException('Timeout', 'AbortError')), timeoutMs)
+  );
 
   try {
-    const res = await fetch(`${WORKER_URL}${pathname}`, {
-      method: effectiveInit.method,
-      headers,
-      body: effectiveInit.body,
-      signal: controller.signal,
-    });
-    clearTimeout(timeoutId);
-
+    const res = await Promise.race([fetchPromise, timeoutPromise]);
+    
     let data: T | null = null;
 
     // Parse whenever the body is JSON — INCLUDING non-2xx statuses. The
@@ -122,9 +124,8 @@ export async function workerFetch<T = unknown>(
 
     return { ok: res.ok, status: res.status, data };
   } catch (error) {
-    clearTimeout(timeoutId);
     // Catch specific network/timeout errors, but still return null as per contract
-    if (error instanceof DOMException && (error.name === 'AbortError')) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
         // Cripple-check F9: a chronically slow worker (always timing out)
         // used to produce ZERO log output anywhere — every route caller
         // silently mapped null to its fallback. Warn once per call site
