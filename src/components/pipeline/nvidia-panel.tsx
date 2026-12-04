@@ -162,7 +162,6 @@ export function NvidiaPanel({ open, onClose }: Props) {
 
   // Poll while open; tick every second so the breaker countdown animates.
   useEffect(() => {
-    if (!open) return;
     // Set the real wall-clock value NOW (before the first interval tick at
     // +1000ms) so the countdown is correct on the first visible frame.
     // The useState initializer is 0 to avoid the hydration mismatch
