@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/evolution/debate/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
@@ -12,8 +12,8 @@
   "parentHash": "61cb4362d1e1bf713760338d29a38378e90d15715af0918ca87742fc0b209f16",
   "hash": "ca8bd154d86a3fb6f5c96a974c92288b350372b457beda050bafaf1f0e0c070b",
   "lastAttemptAt": "2026-12-04T01:17:04.960Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T01:27:27.378Z",
   "createdAt": "2026-11-23T03:29:46.401Z",
-  "updatedAt": "2026-12-04T01:17:04.960Z",
+  "updatedAt": "2026-12-04T01:27:27.378Z",
   "schema": 2
 }

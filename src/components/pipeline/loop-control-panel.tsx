@@ -76,9 +76,7 @@ export function LoopControlPanel() {
     maxFilesPerCycle: loopState?.config?.maxFilesPerCycle ?? 5,
     autoPush: loopState?.config?.autoPush ?? true,
     siphonSourceId: loopState?.config?.siphonSourceId ?? "pattern-optimizer-helper",
-    userPrompt:
-      loopState?.config?.userPrompt ??
-      "Apply 5-pillar modular refactoring with AST retention and Shannon entropy sanitization.",
+    userPrompt: loopState?.config?.userPrompt ?? "Apply 5-pillar modular refactoring with AST retention and Shannon entropy sanitization.",
     githubToken: "",
   });
   const [saving, setSaving] = useState(false);
