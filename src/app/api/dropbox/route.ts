@@ -42,6 +42,9 @@ async function getDropboxStatusSafe() {
 async function getDropboxIngestionStatus() {
     const status = await getDropboxStatusSafe();
     // Assuming status object contains totalFiles, ingestedFiles, pendingFiles
+    if (typeof status.totalFiles === 'undefined' || typeof status.ingestedFiles === 'undefined' || typeof status.pendingFiles === 'undefined') {
+        throw new Error("Dropbox status object is missing required ingestion fields (totalFiles, ingestedFiles, pendingFiles).");
+    }
     return {
         totalFiles: status.totalFiles,
         ingestedFiles: status.ingestedFiles,
