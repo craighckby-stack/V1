@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/branches-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/components/pipeline/branches-panel.tsx:26:7 'ERROR_COLOR' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars); /home/z/my-project/src/components/pipeline/branches-panel.tsx:27:7 'WARN_COLOR' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars); /home/z/my-project/src/components/pipeline/branches-panel.tsx:28:7 'OK_COLOR' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "3071e8cde89c8877c34ef190e1728c5337ff2177497350c5d56b232a11a21f25",
   "hash": "6107f8988858da810c41502130f99ed5764587b7798a51695ab2ce8eeaf3dd52",
   "lastAttemptAt": "2026-12-04T20:03:52.877Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T20:20:50.340Z",
   "createdAt": "2026-11-26T06:45:07.493Z",
-  "updatedAt": "2026-12-04T20:03:52.877Z",
+  "updatedAt": "2026-12-04T20:20:50.340Z",
   "schema": 2
 }
