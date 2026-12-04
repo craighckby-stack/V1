@@ -220,7 +220,7 @@ export function LoopControlPanel() {
       
       if (!res.ok) {
         const errorMessage = data?.error ?? `API returned status ${res.status}`;
-        throw new Error(`Failed to trigger cycle: ${errorMessage}`);
+        throw new Error(`Failed to trigger cycle via /api/autonomous/trigger: ${errorMessage}`);
       }
       
       toast({
