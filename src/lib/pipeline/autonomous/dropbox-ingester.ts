@@ -424,15 +424,19 @@ export async function getDropboxStatus(): Promise<{
       select: { system: true, active: true },
     });
     
-    const activeLessons = lessons.filter((l) => l.active);
-    candidateLessons = activeLessons.length;
-
     for (const l of lessons) {
       const sys = l.system ?? "untitled";
+      const isActive = l.active ?? false; // Ensure l.active is treated as boolean if schema allows null
+      
+      if (isActive) {
+        candidateLessons++;
+      }
+      
       bySystemMap.set(sys, (bySystemMap.get(sys) ?? 0) + 1);
     }
   } catch (error) {
-    console.error("Error fetching Dropbox lessons from DB:", error instanceof Error ? error.message : String(error));
+    // Provide actionable context on DB failure instead of a generic log
+    console.error(`Failed to fetch Dropbox lessons from DB. Status report will be incomplete. Error: ${error instanceof Error ? error.message : String(error)}`);
   }
 
   return {
