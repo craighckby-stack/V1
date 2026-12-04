@@ -56,7 +56,7 @@ function validateCoherenceRequest(body: unknown): NextResponse | null {
  * whether a candidate refactoring should be queued for the full pipeline.
  * Passes when |propLen - origLen| / origLen < 0.7.
  */
-export async function POST(req: Request) {
+export async function POST(req: Request) : Promise<NextResponse<unknown>> {
   let body: unknown;
   try {
     body = await req.json();
