@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/self-model-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/components/pipeline/self-model-panel.tsx(485,31): error TS2551: Property 'failss' does not exist on type '{ attempts: number; passes: number; fails: number; zeroDiffs: number; }'. Did you mean 'fails'?",
@@ -12,8 +12,8 @@
   "parentHash": "686a9f78a3ef9e3d77a8cef2fef1e2cb29e03df7bb74a7f1d90b60c4355d9b2f",
   "hash": "bdb2e8fa67d08b195a0201440774342b4d218be7b97301c8b543edfce8bf4bb4",
   "lastAttemptAt": "2026-12-04T01:48:37.928Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T19:55:02.395Z",
   "createdAt": "2026-11-26T06:45:07.488Z",
-  "updatedAt": "2026-12-04T01:48:37.928Z",
+  "updatedAt": "2026-12-04T19:55:02.395Z",
   "schema": 2
 }

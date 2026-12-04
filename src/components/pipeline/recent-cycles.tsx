@@ -88,7 +88,7 @@ export function RecentCycles() {
   // Merge: in-memory recent from WS (most recent first) + DB fetch (dedup by id).
   const seen = new Map<string, AutonomousCycleSummary>();
   
-  // Process WS data first to ensure precedence
+  // Process WS data first to ensure precedence (most recent state)
   cyclesFromStore.forEach((c) => {
     if (c && c.id) { 
       seen.set(c.id, c);
@@ -96,6 +96,7 @@ export function RecentCycles() {
   });
   
   // Process API data, only adding if not already seen (i.e., not in WS store)
+  // This ensures WS data takes precedence for existing IDs.
   fetched.forEach((c) => {
     if (c && c.id && !seen.has(c.id)) {
       seen.set(c.id, c);
