@@ -17,7 +17,7 @@ const GAME_BASE = `http://127.0.0.1:${GAME_PORT}`;
 
 async function proxy(
   req: NextRequest,
-  segments: string[]
+  segments: string[] | undefined
 ): Promise<NextResponse> {
   if (!segments || segments.length === 0) {
     return NextResponse.json(
@@ -31,7 +31,7 @@ async function proxy(
 
   let body: string | undefined = undefined;
   if (req.method !== "GET" && req.method !== "HEAD") {
-    // Read body only if necessary, but await it before fetch if method requires it
+    // Read body only if necessary
     body = await req.text();
   }
 
