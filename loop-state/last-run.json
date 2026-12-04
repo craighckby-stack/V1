@@ -1,14 +1,15 @@
 {
-  "at": "2026-12-04T18:55:55.235Z",
-  "ok": true,
-  "cyclesAttempted": 1,
-  "cyclesCompleted": 1,
-  "branchesBefore": 57,
-  "branchesAfter": 55,
+  "at": "2026-12-04T20:06:31.903Z",
+  "ok": false,
+  "cyclesAttempted": 0,
+  "cyclesCompleted": 0,
+  "branchesBefore": 0,
+  "branchesAfter": 0,
   "frozen": false,
   "preflight": {
-    "typecheck": true,
-    "lint": true
+    "typecheck": false,
+    "lint": false
   },
-  "durationMs": 2448876
+  "durationMs": 752,
+  "error": "restore failed: 1"
 }
