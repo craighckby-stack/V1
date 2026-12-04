@@ -407,7 +407,7 @@ export function ManualPipelineRunner({
 
         <Button
           onClick={fetchFiles}
-          disabled={fetchingFiles || !form.repo.trim()}
+          disabled={fetchingFiles || !form.repo?.trim()}
           variant="outline"
           className="bg-slate-900/60 border-slate-700 hover:bg-slate-800 text-slate-200"
         >
@@ -465,7 +465,7 @@ export function ManualPipelineRunner({
         <div className="flex flex-wrap items-center gap-2">
           <Button
             onClick={runPipeline}
-            disabled={pipelineRunning || !code || !form.repo.trim()}
+            disabled={pipelineRunning || !code.trim() || !form.repo?.trim()}
             className="bg-cyan-600 hover:bg-cyan-500 text-white"
           >
             {pipelineRunning ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Play className="h-4 w-4 mr-2" />}
