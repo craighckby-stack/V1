@@ -6,6 +6,10 @@ import { db } from "@/lib/db";
  * @param prefix The output prefix for this specific log section.
  */
 function getTaskSummary(t: { kind: string, filePath: string, line: number, deferred: number, priority?: number }, prefix: string) {
+  if (!t || typeof t.kind !== 'string' || typeof t.filePath !== 'string' || typeof t.line !== 'number' || typeof t.deferred !== 'number') {
+    console.error(`[ERROR] Invalid task object provided to getTaskSummary. Skipping log. Input:`, t);
+    return;
+  }
   const priorityPrefix = t.priority !== undefined ? ` P${t.priority}` : '';
   console.log(`${prefix}${priorityPrefix} [${t.kind}] ${t.filePath}:${t.line} deferred=${t.deferred}`);
 }
@@ -50,12 +54,14 @@ async function main() {
   for (const t of p2) getTaskSummary(t, "  ");
 }
 main().catch(e => {
-  const errorString = e instanceof Error ? e.message : String(e);
+  const errorContext = e instanceof Error ? `Error: ${e.message}` : `Unknown Error: ${String(e)}`;
   
-  console.error(`Error executing main pipeline function (Database/Query Logic Failure): ${errorString}. Check database connection or query logic.`);
+  console.error(`Error executing main pipeline function (Database/Query Logic Failure): ${errorContext}. Check database connection or query logic.`);
   
   if (e instanceof Error) {
     console.error(`Stack Trace: ${e.stack}`);
+  } else {
+    console.error(`Raw Error Input: ${String(e)}`);
   }
   
   process.exit(1);
