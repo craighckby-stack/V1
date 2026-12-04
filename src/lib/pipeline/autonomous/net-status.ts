@@ -69,6 +69,7 @@ const OFFLINE_THRESHOLD = 3;
 const PROBE_BASE_MS = 15_000;
 const PROBE_MAX_MS = 5 * 60_000;
 const PROBE_MAX_INTERVAL_MS = PROBE_MAX_MS;
+const PROBE_TIMEOUT_MS = 4000;
 
 export interface NetStatusSnapshot {
   offline: boolean;
@@ -216,7 +217,7 @@ export function noteSuppressedPushFailure(): void {
  */
 export async function probeConnectivity(): Promise<boolean> {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 4000);
+  const timer = setTimeout(() => ctrl.abort(), PROBE_TIMEOUT_MS);
   try {
     await fetch("https://api.github.com", {
       method: "HEAD",
