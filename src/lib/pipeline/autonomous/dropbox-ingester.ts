@@ -417,6 +417,7 @@ export async function getDropboxStatus(): Promise<{
 
   let candidateLessons = 0;
   const bySystemMap = new Map<string, number>();
+  
   try {
     const lessons = await db.lesson.findMany({
       where: { source: "dropbox" },
@@ -431,7 +432,6 @@ export async function getDropboxStatus(): Promise<{
       bySystemMap.set(sys, (bySystemMap.get(sys) ?? 0) + 1);
     }
   } catch (error) {
-    // Log error context instead of silently swallowing it
     console.error("Error fetching Dropbox lessons from DB:", error instanceof Error ? error.message : String(error));
   }
 
