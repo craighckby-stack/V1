@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/autonomous/provenance-ledger.test.ts",
+  "status": "active",
+  "verificationStatus": "candidate",
+  "failureType": "WEAK_RATCHET",
+  "symptom": "Red-team attacker (weak-pin): The `bounded` function redacts credentials using `redactText` before slicing and returning the string. However, the logi",
+  "evidence": "Attacker suggested fix: Modify `bounded` to only apply `redactText` if the input string is likely to contain sensitive data, or remove `redactText` from `bounded` and only use it explicitly in `redactText` calls within `appendProvenanceEvent` (e.g., for summary and metadata values), ensuring non-sensitive fields like actor",
+  "constraints": "The ratchet pin on this module has a reported weakness (weak-pin). It is a CANDIDATE finding — verify before acting. Do not weaken the pin to make it pass.",
+  "attempts": 1,
+  "parentHash": "8f309a2a288204105a33e0f195a0951b02122e8220a4f6f6f8d103604f9d62bc",
+  "hash": "6a1313ae6230e93f62fa254076815462da9bc2da186e812fceea3ad2a804754a",
+  "lastAttemptAt": "2026-12-04T00:58:20.227Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-04T00:58:20.228Z",
+  "updatedAt": "2026-12-04T00:58:20.228Z",
+  "schema": 2
+}

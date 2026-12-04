@@ -112,7 +112,7 @@ export async function listTargetTree(
   }
 
   // Use provided maxTreeFiles if positive, otherwise use default. Handle undefined gracefully.
-  const cap = (typeof maxTreeFiles === 'number' && maxTreeFiles > 0) ? maxTreeFiles : MAX_TREE_FILES;
+  const cap = (typeof maxTreeFiles === 'number' && maxTreeFiles >= 0) ? maxTreeFiles : MAX_TREE_FILES;
   if (cap <= 0) {
     return { ok: false, error: 'maxTreeFiles must be a positive number or omitted' };
   }
