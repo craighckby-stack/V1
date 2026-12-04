@@ -58,7 +58,7 @@ export async function workerFetch<T = unknown>(
   }
 
   // Input validation: Ensure init is an object or undefined, not null
-  if (init !== undefined && (init === null || typeof init !== 'object')) {
+  if (init !== undefined && (typeof init !== 'object' || init === null)) {
     console.error("workerFetch called with invalid init object: must be an object or undefined.");
     return null;
   }
