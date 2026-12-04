@@ -94,6 +94,13 @@ function getCommitDate(at: string | undefined): string {
     return dateMatch ? dateMatch[1] : "N/A";
 }
 
+/** Safely extracts and truncates the first line of a commit message. */
+function getCommitSummary(message: string): string {
+    const lines = message.split("\n");
+    const firstLine = lines[0] || "";
+    return firstLine.slice(0, MAX_OPERATOR_MSG_LENGTH);
+}
+
 /** Build the provenance digest block for the enhance prompt. Returns
  *  "" on any error or when there's no provenance data (a fresh file the
  *  loop has never touched + no git history → no block, no cost). The
@@ -181,7 +188,7 @@ export async function buildProvenanceDigestForPrompt(filePath: string): Promise<
     if (operatorCommits.length > 0) {
       const lastOp = operatorCommits[0]; // git log is newest-first
       const date = getCommitDate(lastOp.at); // Use safe helper
-      const msg = lastOp.message.split("\n")[0].slice(0, MAX_OPERATOR_MSG_LENGTH);
+      const msg = getCommitSummary(lastOp.message); // Use safe helper
       lines.push(`Operator's last change: "${msg}" (${date}).`);
     }
 
