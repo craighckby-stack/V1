@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/gemini-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 22 → evolved 24), no behavioral signal, 21 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "63296231f64b889823a8f2964e47ac18ec7c171aab1a26cdb6857df384a7ac2a",
   "hash": "3cf4c404ab77b5c10f471482748a46bb52b5682217c2a0bd200d9babee3d1c6a",
   "lastAttemptAt": "2026-12-03T22:54:25.981Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T01:01:57.032Z",
   "createdAt": "2026-11-26T06:45:07.498Z",
-  "updatedAt": "2026-12-03T22:54:25.981Z",
+  "updatedAt": "2026-12-04T01:01:57.032Z",
   "schema": 2
 }

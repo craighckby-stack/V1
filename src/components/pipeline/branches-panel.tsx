@@ -116,9 +116,6 @@ export function BranchesPanel({ open, onClose }: Props) {
       } finally {
         if (!cancelled) {
           setLoading(false);
-        } else {
-          // Ensure loading is false if cancelled, to prevent stuck loading state on unmount
-          setLoading(false);
         }
       }
     };
