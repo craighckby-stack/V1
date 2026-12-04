@@ -1,5 +1,3 @@
-import type { ArchiveFormat } from '../types/git';
-
 export interface TopPreset {
   value: string;
   label: string;
@@ -188,14 +186,14 @@ export function validateDestination(repo: string, branch: string, filePath: stri
  */
 export function deriveLogPaths(
   basePath: string | null | undefined,
-  format: ArchiveFormat
+  format: string // Changed type from ArchiveFormat to string as ArchiveFormat is removed
 ): { successful: string; failed: string; engines: string } {
-  const extMap: Record<ArchiveFormat, string> = {
-    json: 'json',
-    markdown: 'md',
-    csv: 'csv',
+  const extMap: Record<string, string> = {
+    'json': 'json',
+    'md': 'md',
+    'csv': 'csv',
   };
-  const ext = extMap[format];
+  const ext = extMap[format] || 'json'; // Default to json if format is unrecognized
   
   // Clean basePath if provided, otherwise use DEFAULT_BASE_PATH
   const inputBase = (basePath && basePath.trim().length > 0) ? basePath.trim() : DEFAULT_BASE_PATH;
