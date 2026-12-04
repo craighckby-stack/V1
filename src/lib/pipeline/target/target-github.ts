@@ -465,18 +465,15 @@ export function nextTargetBranchNumber(branches: string[]): number {
 type DiffOp = { op: " " | "-" | "+"; text: string };
 
 function lcsDiff(a: string[] | undefined | null, b: string[] | undefined | null): DiffOp[] {
-  if (a === undefined || a === null || b === undefined || b === null) {
-    // Handle null/undefined input gracefully instead of crashing
-    if (a === undefined || a === null) return b ? b.map((t) => ({ op: "+" as const, text: t })) : [];
-    if (b === undefined || b === null) return a ? a.map((t) => ({ op: "-" as const, text: t })) : [];
-  }
+  const arrA = a || [];
+  const arrB = b || [];
 
-  if (a.length === 0 && b.length === 0) return [];
-  if (a.length === 0) return b.map((t) => ({ op: "+" as const, text: t }));
-  if (b.length === 0) return a.map((t) => ({ op: "-" as const, text: t }));
+  if (arrA.length === 0 && arrB.length === 0) return [];
+  if (arrA.length === 0) return arrB.map((t) => ({ op: "+" as const, text: t }));
+  if (arrB.length === 0) return arrA.map((t) => ({ op: "-" as const, text: t }));
 
-  const m = a.length;
-  const n = b.length;
+  const m = arrA.length;
+  const n = arrB.length;
   
   // dp[i][j] = LCS length of a[0..i-1] and b[0..j-1]
   // We use (m+1) x (n+1) size for 1-based indexing convenience in DP logic
@@ -485,7 +482,7 @@ function lcsDiff(a: string[] | undefined | null, b: string[] | undefined | null)
   for (let i = 1; i <= m; i++) {
     for (let j = 1; j <= n; j++) {
       const idx = i * (n + 1) + j;
-      if (a[i - 1] === b[j - 1]) {
+      if (arrA[i - 1] === arrB[j - 1]) {
         dp[idx] = dp[(i - 1) * (n + 1) + (j - 1)] + 1;
       } else {
         const idx_down = i * (n + 1) + (j - 1);
@@ -500,17 +497,17 @@ function lcsDiff(a: string[] | undefined | null, b: string[] | undefined | null)
   let j = n;
   
   while (i > 0 || j > 0) {
-    if (i > 0 && j > 0 && a[i - 1] === b[j - 1]) {
-      ops.push({ op: " ", text: a[i - 1] });
+    if (i > 0 && j > 0 && arrA[i - 1] === arrB[j - 1]) {
+      ops.push({ op: " ", text: arrA[i - 1] });
       i--;
       j--;
     } else if (j > 0 && (i === 0 || dp[i * (n + 1) + (j - 1)] >= dp[(i - 1) * (n + 1) + j])) {
       // Move left (insertion into a, or deletion from b perspective)
-      ops.push({ op: "+" as const, text: b[j - 1] });
+      ops.push({ op: "+" as const, text: arrB[j - 1] });
       j--;
     } else if (i > 0) {
       // Move up (deletion from a, or insertion into b perspective)
-      ops.push({ op: "-" as const, text: a[i - 1] });
+      ops.push({ op: "-" as const, text: arrA[i - 1] });
       i--;
     }
   }
