@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/manual-runner.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The Security Reviewer explicitly opposes the change due to potential path traversal risk and insecure token handling, which overrides the Architecture Reviewer's endorsement of improved error context. The security concerns are critical and require backend validation/sanitization, not just client-side refinement. The proposed change does not address high-priority system goals and introduces security debt. A rewrite is necessary to address the security findings before approval can be considered.",
@@ -12,8 +12,8 @@
   "parentHash": "9105948bd87691ca9268258b3c2e74955b5cd4cc32d9842990e8b7eb3075c6a1",
   "hash": "68b9d44feec19c84cce0d1a8601d21c678fa414fdb3dafbe1a9ba597dad84c55",
   "lastAttemptAt": "2026-12-03T12:54:40.272Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T02:28:25.008Z",
   "createdAt": "2026-11-26T06:45:07.497Z",
-  "updatedAt": "2026-12-03T12:54:40.272Z",
+  "updatedAt": "2026-12-04T02:28:25.008Z",
   "schema": 2
 }
