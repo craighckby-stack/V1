@@ -352,17 +352,17 @@ export async function getAutoForkStatus(): Promise<{
 
   const ingestedFiles = Object.keys(manifest).length;
 
-  let candidateLessons = 0;
-  const bySystemMap = new Map<string, number>();
-
-  // Process lessons from the successful DB fetch
-  for (const lesson of dbLessons) {
-    const sys = lesson.system ?? "unknown";
-    bySystemMap.set(sys, (bySystemMap.get(sys) ?? 0) + 1);
-    if (lesson.active) {
-      candidateLessons++;
-    }
-  }
+  const { candidateLessons, bySystemMap } = dbLessons.reduce(
+    (acc, lesson) => {
+      const sys = lesson.system ?? "unknown";
+      acc.bySystemMap.set(sys, (acc.bySystemMap.get(sys) ?? 0) + 1);
+      if (lesson.active) {
+        acc.candidateLessons++;
+      }
+      return acc;
+    },
+    { candidateLessons: 0, bySystemMap: new Map<string, number>() }
+  );
 
   return {
     configured: allSeeds.length > 0,
