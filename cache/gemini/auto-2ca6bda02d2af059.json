@@ -1,0 +1,11 @@
+{
+  "id": "auto-2ca6bda02d2af059",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n\nPinned the behavior of `pruneHighAttemptPostmortems` from `src/lib/pipeline/autonomous/retention.ts`, verifying that invalid parameters (non-numbers or non-positive numbers) return `null`.\n\n```typescript\nimport { describe, test, expect } from \"bun:test\";\nimport { pruneHighAttemptPostmortems } from \"./retention\";\n\ndescribe(\"pruneHighAttemptPostmortems\", () => {\n  test(\"returns null when maxAttempts is not a number\", async () => {\n    // @ts-expect-error testing invalid runtime type\n    const result = await pruneHighAttemptPostmortems(\"invalid\");\n    expect(result).toBeNull();\n  });\n\n  test(\"returns null when maxAttempts is zero\", async () => {\n    const result = await pruneHighAttemptPostmortems(0);\n    expect(result).toBeNull();\n  });\n\n  test(\"returns null when maxAttempts is negative\", async () => {\n    const result = await pruneHighAttemptPostmortems(-5);\n    expect(result).toBeNull();\n  });\n});\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-04T18:52:36.624833+00:00",
+  "runId": "47402251714"
+}

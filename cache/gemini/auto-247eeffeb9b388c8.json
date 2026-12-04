@@ -1,0 +1,11 @@
+{
+  "id": "auto-247eeffeb9b388c8",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Streamlined `getGeminiConfig` by leveraging optional chaining and concise conditional evaluation for the database result and API key.\n\n```typescript\nexport async function getGeminiConfig(): Promise<GeminiConfig | null> {\n  try {\n    const row = await db.llmConfig.findUnique({ where: { id: SINGLETON_ID } });\n    if (!row?.geminiApiKey) return null;\n    return { apiKey: row.geminiApiKey, model: row.geminiModel };\n  } catch (err: unknown) {\n    // Surface DB read failure so operators can distinguish from genuinely unconfigured keys.\n    console.error(\"[gemini] getGeminiConfig: DB read failed \u2014 treating as not-configured:\", err instanceof Error ? err.message : String(err));\n    return null;\n  }\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-04T18:52:17.943888+00:00",
+  "runId": "47402251714"
+}
