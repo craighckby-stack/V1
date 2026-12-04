@@ -117,15 +117,29 @@ export function ManualPipelineRunner({
   }
 
   async function fetchFiles() {
+    if (!form.repo || !form.branch) {
+        toast({ title: "Validation Error", description: "Repository and branch must be specified to scan files.", variant: "destructive" });
+        return;
+    }
     setFetchingFiles(true);
     try {
+      const bodyPayload: { repo: string; branch: string; token?: string } = { 
+        repo: form.repo, 
+        branch: form.branch, 
+        token: form.token || undefined 
+      };
       const res = await fetch("/api/github/repo-tree", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ repo: form.repo, branch: form.branch, token: form.token || undefined }),
+        body: JSON.stringify(bodyPayload),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data?.error ?? "Failed to fetch repo tree");
+      if (!res.ok) {
+        const errorMessage = data?.error 
+          ? `API Error (${res.status}): ${data.error}` 
+          : `Failed to fetch repo tree. Status: ${res.status}`;
+        throw new Error(errorMessage);
+      }
       setRepoFiles(data.files ?? []);
       toast({
         title: "Repository scanned",
