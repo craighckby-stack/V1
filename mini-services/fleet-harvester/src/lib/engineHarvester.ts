@@ -278,7 +278,7 @@ export function linkCommitsToEngine(
   functionNames: string[],
   repoCommits: RawCommit[]
 ): string[] {
-  if (!repoCommits || repoCommits.length === 0) {
+  if (!repoCommits || repoCommits.length === 0 || !filePath) {
     return [];
   }
 
@@ -304,7 +304,7 @@ export function linkCommitsToEngine(
     
     const msg = commit.message.toLowerCase();
     
-    // Check against the pre-built set of terms
+    // Check against the pre-built set of terms efficiently
     const isMatch = Array.from(terms).some(term => msg.includes(term));
     
     if (isMatch) {
