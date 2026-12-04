@@ -22,7 +22,7 @@ function getGitCommandOutput(err: unknown | null | undefined): { stdout: string;
       stderr: errorObj.stderr || err.message || "",
     };
   }
-  if (typeof err === 'object') {
+  if (typeof err === 'object' && err !== null) {
     // Fallback for non-Error objects that might contain stdout/stderr properties
     const errorObj = err as { stderr?: string; stdout?: string };
     return {
@@ -57,6 +57,12 @@ async function validateGitRepoState() {
 
 async function checkRemoteDivergence(): Promise<boolean> {
     try {
+        // First, check if origin/main exists to avoid errors on fresh repos
+        execSync("git ls-remote origin main", {
+            cwd: PROJECT_ROOT,
+            stdio: "pipe",
+        });
+
         // Check if local main is ahead of or equal to origin/main
         const status = execSync("git status -uno", {
             cwd: PROJECT_ROOT,

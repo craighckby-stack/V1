@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/check-llm.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): Both reviewers strongly oppose the current implementation because the stated bug fix (allowing `lastError` to be `null`) was not correctly implemented. The validation logic in `isConfigValid` still incorrectly enforces that `lastError` must be a non-empty string, directly contradicting the type definition and the intended fix. Furthermore, the reliance on non-null assertions in `getLLMConfigDetails` is brittle because the validation logic is flawed. This is not low-value churn; it is a fundamental correctness and type safety bug that must be fixed before proceeding. The change does not address any active system goals.",
@@ -12,8 +12,8 @@
   "parentHash": "64e9ee5c5c268c71180952744e9b92ffcf8ba95c593f1d66bcf6b601ef616cbf",
   "hash": "f26be9ec292786cb81b3859972f59cea56df56ae4eacea6b05ad4c2279cb1a70",
   "lastAttemptAt": "2026-12-04T20:28:06.993Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T21:06:11.628Z",
   "createdAt": "2026-11-23T20:41:26.451Z",
-  "updatedAt": "2026-12-04T20:28:06.993Z",
+  "updatedAt": "2026-12-04T21:06:11.628Z",
   "schema": 2
 }
