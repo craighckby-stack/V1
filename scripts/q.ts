@@ -53,7 +53,7 @@ async function main() {
   for (const t of p2) getTaskSummary(t, "  ");
 }
 main().catch(e => {
-  const errorContext = e && e instanceof Error ? e.message : `Non-Error object encountered: ${String(e)}`;
+  const errorContext = e instanceof Error ? e.message : `Non-Error object encountered: ${String(e)}`;
   
   console.error(`Error executing main pipeline function (Database/Query Logic Failure): ${errorContext}. Check database connection or query logic.`);
   
