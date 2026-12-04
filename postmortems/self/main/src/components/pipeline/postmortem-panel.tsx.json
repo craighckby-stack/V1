@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/postmortem-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/components/pipeline/postmortem-panel.tsx:57:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "30e514c013012c34bbe0b29a903c412091293568915024fe89e84bae9d8fb91e",
   "hash": "4d7bd989fad8e9639fd8c1eff47adbbd40eeb9370b8467ed9a2cfd58e41bfca0",
   "lastAttemptAt": "2026-12-04T20:38:01.050Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T21:15:49.961Z",
   "createdAt": "2026-11-23T03:29:46.449Z",
-  "updatedAt": "2026-12-04T20:38:01.050Z",
+  "updatedAt": "2026-12-04T21:15:49.961Z",
   "schema": 2
 }

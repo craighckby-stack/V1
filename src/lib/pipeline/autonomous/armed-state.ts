@@ -50,13 +50,6 @@ export function markArmed(armed: boolean, by: string): void {
     );
     return;
   }
-  // RUNTIME TYPE CHECK (the dead-guard lesson): the test passed null
-  // through a TS cast — a typeof check at the boundary is the only
-  // thing that makes the write path null-proof regardless of guards.
-  if (typeof armed !== "boolean") {
-    console.error(`markArmed: 'armed' must be a boolean (got ${typeof armed}). Persistence skipped.`);
-    return;
-  }
   // Validate the 'by' parameter to ensure only valid values are persisted
   if (!VALID_BY_VALUES.includes(by)) {
     console.error(`markArmed: Invalid 'by' value "${by}". Must be one of: ${VALID_BY_VALUES.join(", ")}`);
