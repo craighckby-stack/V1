@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/emg/sanitize/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/emg/sanitize/route.ts:14:15 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any); /home/z/my-project/src/app/api/emg/sanitize/route.ts:72:48 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
@@ -12,8 +12,8 @@
   "parentHash": "080b00a5ce041381e7bcb181c9529b173a4bfe60dd80ff9cec56c10783423df8",
   "hash": "10b397be43180dfbebe4c58fe8a0c1358fa1107e269a2167061450e1e53902be",
   "lastAttemptAt": "2026-12-03T23:01:57.885Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-04T20:09:16.842Z",
   "createdAt": "2026-11-23T03:29:46.357Z",
-  "updatedAt": "2026-12-03T23:01:57.885Z",
+  "updatedAt": "2026-12-04T20:09:16.842Z",
   "schema": 2
 }

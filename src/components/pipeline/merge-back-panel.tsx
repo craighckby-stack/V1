@@ -228,44 +228,46 @@ export function MergeBackPanel({ open, onClose }: Props) {
     setResult(null);
     setError(null);
     try {
-      const res = await fetch("/api/self-enhance/merge-back", {
+      const mergeResponse = await fetch("/api/self-enhance/merge-back", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ branch: selected, strategy }),
       });
 
-      if (!res.ok) {
-        const errorBody = await res.text();
-        throw new Error(`Merge back failed with status ${res.status} for branch ${selected}: ${errorBody.substring(0, 100)}`);
+      if (!mergeResponse.ok) {
+        const errorBody = await mergeResponse.text();
+        throw new Error(`Merge back failed with status ${mergeResponse.status} for branch ${selected}: ${errorBody.substring(0, 100)}`);
       }
 
-      const j: ExecResult = await res.json();
+      const j: ExecResult = await mergeResponse.json();
       setResult(j);
 
       if (j.committed) {
-        // Refresh candidates after a successful commit (commitsAhead changes).
+        // Run candidate refresh concurrently, but manage state updates sequentially for consistency.
         setLoadingCandidates(true);
         
-        // Run candidate refresh concurrently if possible, though we await it for state update consistency.
-        // The primary optimization here is ensuring the error handling within the refresh block is robust.
-        try {
-          const r = await fetch("/api/self-enhance/merge-back", { cache: "no-store" });
-          if (!r.ok) {
-            throw new Error(`Candidate refresh failed with status ${r.status} for branch ${selected}`);
+        const refreshPromise = (async () => {
+          try {
+            const r = await fetch("/api/self-enhance/merge-back", { cache: "no-store" });
+            if (!r.ok) {
+              throw new Error(`Candidate refresh failed with status ${r.status} for branch ${selected}`);
+            }
+            const jj: { ok: boolean; candidates: Candidate[] } = await r.json();
+            if (jj.ok) setCandidates(jj.candidates ?? []);
+          } catch (e) {
+            const errorMessage = e instanceof Error ? e.message : String(e);
+            console.error(`Failed to refresh candidates after merge for branch ${selected}: ${errorMessage}`);
+          } finally {
+            // This finally block ensures setLoadingCandidates(false) runs after the refresh attempt,
+            // regardless of success or failure within the refresh block.
+            setLoadingCandidates(false);
           }
-          const jj: { ok: boolean; candidates: Candidate[] } = await r.json();
-          // Use nullish coalescing for safety, though already present, this confirms robustness.
-          if (jj.ok) setCandidates(jj.candidates ?? []);
-        } catch (e) {
-          // Log candidate refresh error with context
-          const errorMessage = e instanceof Error ? e.message : String(e);
-          console.error(`Failed to refresh candidates after merge for branch ${selected}: ${errorMessage}`);
-        } finally {
-          setLoadingCandidates(false);
-        }
+        })();
+        
+        // Await the refresh process to ensure setLoadingCandidates(false) is called before the main try/catch block finishes its state updates.
+        await refreshPromise;
       }
     } catch (e) {
-      // Ensure error message is always a string and provides context
       const errorMessage = e instanceof Error ? e.message : `An unknown error occurred during merge execution for branch ${selected}.`;
       setError(errorMessage);
     } finally {
