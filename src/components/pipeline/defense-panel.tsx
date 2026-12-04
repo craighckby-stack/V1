@@ -245,18 +245,21 @@ export function DefensePanel({ open, onClose }: Props) {
 
       if (!res.ok) {
         const errorBody = await res.text();
-        setMsg(`CLEAR FAILED (HTTP ${res.status}): Could not clear duress. Server response: ${errorBody.substring(0, 150)}`);
+        // Include status code in the message for better debugging context
+        setMsg(`CLEAR FAILED (HTTP ${res.status}): Could not clear duress. Server response snippet: ${errorBody.substring(0, 150)}`);
         return;
       }
 
       const data = await res.json();
       if (!data || typeof data.ok !== 'boolean') {
-        setMsg(`CLEAR FAILED: Invalid API response - missing 'ok' field`);
+        // Provide clearer context on why the response was invalid
+        setMsg(`CLEAR FAILED: Invalid API response structure. Expected { ok: boolean }, received: ${JSON.stringify(data)}`);
         return;
       }
       setMsg(data.ok ? "SAFE-MODE CLEARED — autonomous loop may resume." : `CLEAR FAILED: ${data.error || "Unknown API error"}`);
     } catch (err) {
-      setMsg(`CLEAR ERROR: Failed to connect or parse response. ${(err as Error).message}`);
+      // Ensure error context is clear about connection/parsing failure
+      setMsg(`CLEAR ERROR: Failed to connect or parse response. Check network/server availability. Details: ${(err as Error).message}`);
     } finally {
       setBusy(false);
     }
