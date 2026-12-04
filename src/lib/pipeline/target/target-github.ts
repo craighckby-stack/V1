@@ -554,8 +554,6 @@ export function unifiedDiff(
   ];
 
   // Precompute the original/new file line number for EVERY op — hunk
-  // headers must count - and + lines independently once the sequences
-  // diverge (slice-index arithmetic alone drifts after the first hunk).
   const aNum: number[] = new Array(ops.length);
   const bNum: number[] = new Array(ops.length);
   let aLine = 1;
