@@ -154,16 +154,30 @@ export function ManualPipelineRunner({
 
   async function fetchFile(path: string) {
     setSelectedPath(path);
+    if (!form.repo || !form.branch) {
+        toast({ title: "Input Error", description: "Repository and branch must be set before fetching a file.", variant: "destructive" });
+        return;
+    }
     try {
       const res = await fetch("/api/github/fetch-file", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ repo: form.repo, path, branch: form.branch, token: form.token || undefined }),
       });
+      
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({ error: "Unknown API error" }));
+        throw new Error(`API fetch failed for ${path}: ${errorData.error || res.statusText}`);
+      }
+
       const data = await res.json();
-      if (!res.ok) throw new Error(data?.error ?? "Failed to fetch file");
-      setCode(data.content ?? "");
-      toast({ title: "File loaded", description: `${path} (${(data.content ?? "").length} bytes)` });
+      
+      if (data?.content !== undefined) {
+        setCode(data.content);
+        toast({ title: "File loaded", description: `${path} (${data.content.length} bytes)` });
+      } else {
+        throw new Error(`API response for ${path} was missing content.`);
+      }
     } catch (e) {
       toast({ title: "Fetch failed", description: (e as Error).message, variant: "destructive" });
     }
