@@ -98,7 +98,6 @@ export function BranchesPanel({ open, onClose }: Props) {
         if (!res.ok) {
           throw new Error(`Failed to fetch branches: HTTP status ${res.status} for endpoint /api/branches`);
         }
-        // Run JSON parsing concurrently with response status check (though status check is synchronous after await)
         const json = (await res.json()) as BranchesData;
         
         if (!json.branches || !Array.isArray(json.branches) || json.branches.length === 0) {
