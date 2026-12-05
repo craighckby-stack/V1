@@ -18,10 +18,7 @@ interface LogEntry {
 }
 
 const TYPE_ICON = {
-  info: Terminal, // Placeholder, actual icons are imported but only Terminal is needed based on usage review
-  warn: undefined, // Removed unused icons
-  success: undefined,
-  error: undefined,
+  info: Terminal,
 };
 
 const TYPE_COLOR = {
@@ -44,13 +41,7 @@ const LogEntryComponent = memo(({ entry }: { entry: LogEntry }) => {
   const typeKey = entry.type in TYPE_COLOR ? entry.type : 'info';
   
   // Retrieve Icon and Color based on the determined key
-  // Since only Terminal is explicitly used in the header and no other icons are used in the entry component logic, 
-  // we must ensure the icon retrieval is safe, defaulting to Terminal if the specific type icon isn't mapped/available.
-  // Based on the original code structure, it expected TYPE_ICON to hold the components. 
-  // Since the postmortem indicates missing imports, we rely on the fact that only Terminal is used in the header, 
-  // and for the entry, we must default safely. We will use a generic icon or rely on the structure if the original intent was to use the imported ones.
-  // Reverting to the original logic structure but ensuring type safety without relying on potentially incomplete TYPE_ICON mapping for all types.
-  const Icon = TYPE_ICON[typeKey as keyof typeof TYPE_ICON] || Terminal; // Fallback to Terminal if type icon is missing/undefined
+  const Icon = TYPE_ICON[typeKey as keyof typeof TYPE_ICON] || Terminal;
   const color = TYPE_COLOR[typeKey as keyof typeof TYPE_COLOR] || "text-slate-400";
   
   // Determine sourceKey safely
