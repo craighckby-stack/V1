@@ -38,19 +38,17 @@ async function main() {
       console.log("peekNextTask (deterministic-only, LLM-rate-limited mode): NONE");
     }
   } catch (e) {
-    let errorInfo: Error;
     if (e instanceof Error) {
-      errorInfo = e;
+      console.error(
+        `Error during task claim peek: Failed to retrieve next task state. Type: ${e.name}. Context: ${e.message}`
+      );
+      if (e.stack) {
+        console.error("Full stack trace:", e.stack);
+      }
     } else {
-      // Handle non-Error objects gracefully without assuming they have stack/name properties
-      errorInfo = new Error(`Non-Error object caught: ${String(e)}`);
-    }
-
-    console.error(
-      `Error during task claim peek: Failed to retrieve next task state. Type: ${errorInfo.name}. Context: ${errorInfo.message}`
-    );
-    if (errorInfo.stack) {
-      console.error("Full stack trace:", errorInfo.stack);
+      console.error(
+        `Error during task claim peek: Failed to retrieve next task state. Context: ${String(e)}`
+      );
     }
     process.exit(1);
   }
