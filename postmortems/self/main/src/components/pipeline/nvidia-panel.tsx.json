@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/nvidia-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/components/pipeline/nvidia-panel.tsx:271:16 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "6599428c2918ab240158232fe16f73fdc7b8d84da09763e74b573f62fb51a593",
   "hash": "f1ad199b8979c643d44d1b939f3899f316dc90c4497a340e7374e94411eaf3d3",
   "lastAttemptAt": "2026-12-04T20:47:15.914Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T06:34:13.059Z",
   "createdAt": "2026-11-26T06:45:07.502Z",
-  "updatedAt": "2026-12-04T20:47:15.914Z",
+  "updatedAt": "2026-12-05T06:34:13.059Z",
   "schema": 2
 }

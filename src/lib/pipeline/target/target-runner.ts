@@ -137,6 +137,7 @@ function mapFailureType(
   }
   if (gate === "syntax") return "COMPILE_ERROR";
   
+  // If gate is "OTHER" (from failedGate being null) or an unhandled gate, return "OTHER"
   return "OTHER";
 }
 
