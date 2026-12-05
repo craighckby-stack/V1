@@ -79,28 +79,21 @@ function validateCrashBudgetState(s: CrashBudgetState): void {
   }
 }
 
+/** Ensure the directory for the crash budget file exists */
+function ensureDirectoryExists(): void {
+  const dir = join(PROJECT_ROOT, ".git/info");
+  mkdirSync(dir, { recursive: true });
+}
+
 /** Read the persisted crash budget. null when absent, unreadable, or
  *  malformed — the caller treats null as "0 crashes, no wall" (the
  *  fresh-install state). Never fabricate a wall from a bad read. */
 export function readCrashBudget(): CrashBudgetState | null {
   try {
     const raw = readFileSync(CRASH_BUDGET_FILE, "utf8");
-    const parsed = JSON.parse(raw) as Partial<CrashBudgetState>;
-    if (
-      parsed &&
-      typeof parsed.count === "number" &&
-      typeof parsed.lastClass === "string" &&
-      typeof parsed.at === "string" &&
-      typeof parsed.crashWall === "boolean"
-    ) {
-      return {
-        count: parsed.count,
-        lastClass: parsed.lastClass,
-        at: parsed.at,
-        crashWall: parsed.crashWall,
-      };
-    }
-    return null;
+    const parsed = JSON.parse(raw) as CrashBudgetState;
+    validateCrashBudgetState(parsed);
+    return parsed;
   } catch {
     return null;
   }
@@ -112,9 +105,7 @@ export function writeCrashBudget(s: CrashBudgetState): void {
   validateCrashBudgetState(s);
 
   try {
-    // Ensure directory exists before writing file
-    const dir = join(PROJECT_ROOT, ".git/info");
-    mkdirSync(dir, { recursive: true });
+    ensureDirectoryExists();
     atomicWriteFileSync(CRASH_BUDGET_FILE, JSON.stringify(s, null, 2));
   } catch (error) {
     /* best-effort — same contract as the armed-state file */
@@ -133,13 +124,5 @@ export function resetCrashBudget(): void {
     crashWall: false,
   };
   
-  try {
-    writeCrashBudget(resetState);
-  } catch (error) {
-    // If writeCrashBudget throws (which it shouldn't per its contract),
-    // we still want to ensure the reset state is logged
-    console.error("Failed to reset crash budget:", error);
-    // Also log the reset state for debugging
-    console.error("Reset state that failed to write:", resetState);
-  }
+  writeCrashBudget(resetState);
 }
