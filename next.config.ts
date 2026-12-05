@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // DEV INDICATOR OFF (operator, 2026-12-05): Next's floating "N" badge
+  // (bottom-left in dev mode) overlapped the terminal prompt line on the
+  // dashboard. The badge is dev-only anyway; this app is always-previewed
+  // in dev, so disable it explicitly.
+  devIndicators: false,
   // OOM GUARD (2026-11-22): the self-enhancement loop mutates src/ files
   // every few minutes, and every mutation triggers Turbopack recompiles of
   // this dev server. Over ~2h of that, next-server's RSS grew past 1.5GB
@@ -13,8 +18,8 @@ const nextConfig: NextConfig = {
   // config-shared.d.ts: "A target memory limit for turbo, in bytes") —
   // 1 GiB on this 4 GiB box leaves headroom for the loop-worker,
   // gate child-processes (eslint/tsc spikes ~500MB), and the gateway.
-  // The dev-watchdog mini-service (port 3005) respawns the server if a
-  // restart ever exits instead of self-recovering — belt and suspenders.
+  // The in-app supervisor (src/lib/supervise/supervisor.ts) respawns the
+  // worker and guards server memory — belt and suspenders.
   experimental: {
     turbopackMemoryLimit: 1073741824,
   },

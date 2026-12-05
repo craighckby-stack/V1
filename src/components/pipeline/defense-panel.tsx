@@ -278,16 +278,18 @@ export function DefensePanel({ open, onClose }: Props) {
         body: JSON.stringify({ skipLlm }),
       });
 
-      const [res, statusFetchPromise] = await Promise.all([
+      const [res, statusFetchResult] = await Promise.all([
         runPromise,
         (async () => {
           try {
             const rRes = await fetch("/api/red-team/status");
-            if (rRes.ok) {
-              return (await rRes.json()) as RedTeamStatus;
+            if (!rRes.ok) {
+                // Throw an error with context instead of returning undefined on HTTP failure
+                throw new Error(`Failed to fetch red-team status: HTTP ${rRes.status}`);
             }
-            return undefined; // Indicate failure without throwing
+            return (await rRes.json()) as RedTeamStatus;
           } catch (e) {
+            // Log the error but allow the main flow to continue if status check fails
             console.error("Failed to fetch red-team status after run:", e);
             return undefined;
           }
@@ -308,7 +310,7 @@ export function DefensePanel({ open, onClose }: Props) {
           `RUN ${s.verdict}: ${s.totalAttempts} attempts, ${s.bypassesAllowed} bypasses, ${s.blockedAttempts} blocked, ${s.errored} errored` +
           (s.safeModeRaised ? " [SAFE-MODE RAISED]" : "")
         );
-        const status = await statusFetchPromise;
+        const status = statusFetchResult;
         if (status) {
           setRtStatus(status);
         }
@@ -316,7 +318,12 @@ export function DefensePanel({ open, onClose }: Props) {
         setMsg(`RUN FAILED: ${data.error ?? "unknown"}`);
       }
     } catch (err) {
-      setMsg(`RUN ERROR: ${(err as Error).message}`);
+      if (err instanceof Error) {
+        setMsg(`RUN ERROR: ${err.message}`);
+      } else {
+        // Handle non-Error throws (e.g., network errors that don't yield an Error instance)
+        setMsg(`RUN ERROR: An unknown error occurred during execution.`);
+      }
     } finally {
       setBusy(false);
     }

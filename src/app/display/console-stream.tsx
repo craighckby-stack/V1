@@ -286,6 +286,7 @@ export function ConsoleStream({ lines, logRef, onScroll }: ConsoleStreamProps) {
     <div
       ref={logRef}
       onScroll={onScroll}
+      className="loop-scroll"
       style={SCROLL_CONTAINER_STYLE}
     >
       {ordered.map((line) => {

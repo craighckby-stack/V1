@@ -347,11 +347,6 @@ export default function Home() {
   // polled) so it doesn't burn GitHub API quota. Opened from the
   // [BRANCHES] header button.
   const [branchesOpen, setBranchesOpen] = useState(false);
-  // City-game live view — the rules-level loop running inside SkyMetropolis.
-  // Fullscreen overlay (below boot splash) hosting the built game; the game
-  // boots hands-free via ?autostart=1 and its API rides the /api/citygame
-  // proxy to the game backend on port 3015.
-  const [gameOpen, setGameOpen] = useState(false);
   // MergeBackPanel — reviewed catch-up of a retained loop-NN branch into
   // the operator-curated main. The loop creates loop-NN branches but has
   // no path back to main; this panel is that path (typecheck-gated). On-
@@ -2847,6 +2842,36 @@ export default function Home() {
             50% { background: rgba(224, 224, 224, 0.06); }
           }
 
+          /* ── Visible scrollbars (.loop-scroll) ──────────────────────────
+             The unified console and the saturation panel scroll
+             INTERNALLY (flex column, overflow-hidden root), but overlay
+             scrollbars take zero layout space and paint dark-on-black —
+             invisible on this theme. Users read the cut-at-the-fold
+             console as "overlapping / can't scroll" because there is no
+             visible affordance. Classic webkit scrollbar styling (track
+             + thumb always painted). NOTE: deliberately NOT setting the
+             standard scrollbar-width/scrollbar-color — Chrome disables
+             ::-webkit-scrollbar styling when those are present, which
+             silently reverts the console to an invisible overlay bar. */
+          .loop-scroll::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+          }
+          .loop-scroll::-webkit-scrollbar-track {
+            background: #0a0a0a;
+          }
+          .loop-scroll::-webkit-scrollbar-thumb {
+            background: #3d3d3d;
+            border-radius: 5px;
+            border: 2px solid #0a0a0a;
+          }
+          .loop-scroll::-webkit-scrollbar-thumb:hover {
+            background: #5a5a5a;
+          }
+          .loop-scroll::-webkit-scrollbar-corner {
+            background: #0a0a0a;
+          }
+
           /* ── Header button system (.lbtn) ──────────────────────────────
              DOS chrome: square keys, 1px border, invert on press.
              Hierarchy: primary (START) brightest · danger (STOP) red alarm
@@ -3159,13 +3184,6 @@ export default function Home() {
             dialog
             active={mergeBackOpen}
           />
-          <HeaderBtn
-            label="CITY-GAME"
-            onClick={() => setGameOpen(true)}
-            title="CITY-GAME — watch the loop living inside SkyMetropolis: AI Mayor plays, the rules engine mutates the game's economy live"
-            dialog
-            active={gameOpen}
-          />
         </div>
       </div>
 
@@ -3460,6 +3478,7 @@ export default function Home() {
               overflowY: "auto",
               flexShrink: 0,
             }}
+            className="loop-scroll"
           >
             <span style={{ color: allLocked ? WARN_COLOR : DIM_COLOR, fontWeight: "bold" }}>
               {allLocked ? "🎯 PASS COMPLETE" : "SATURATION"}
@@ -3958,59 +3977,6 @@ export default function Home() {
           }}
         />
       )}
-
-      {/* City-game live view — fullscreen overlay BELOW the boot splash
-          (z-950). The iframe loads the built SkyMetropolis bundle from
-          /citygame/ with ?autostart=1 so the AI Mayor starts playing and
-          the rules mutation loop starts rewriting the game economy with
-          zero clicks. [EXIT GAME] returns to the HUD; the game keeps
-          running server-side regardless. */}
-      {gameOpen && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 950,
-            background: "#000",
-          }}
-          role="dialog"
-          aria-label="City-game live view — the loop playing SkyMetropolis"
-        >
-          <iframe
-            src="/citygame/index.html?autostart=1"
-            title="SkyMetropolis — autonomous AI mayor + rules mutation loop"
-            style={{
-              display: "block",
-              width: "100%",
-              height: "100%",
-              border: "none",
-            }}
-            allow="fullscreen"
-          />
-          <button
-            type="button"
-            onClick={() => setGameOpen(false)}
-            aria-label="Exit city-game live view"
-            style={{
-              position: "absolute",
-              top: 8,
-              right: 10,
-              zIndex: 960,
-              background: "rgba(0,0,0,0.75)",
-              border: "1px solid #f59e0b",
-              color: "#f59e0b",
-              fontFamily: "'Courier New', monospace",
-              fontSize: "12px",
-              padding: "4px 10px",
-              cursor: "pointer",
-              letterSpacing: "0.5px",
-            }}
-          >
-            [EXIT GAME]
-          </button>
-        </div>
-      )}
-
 
       {/* API unlock panel — listens for 401s from the patched fetch
           (auth middleware) and prompts for the API key. Fixed
