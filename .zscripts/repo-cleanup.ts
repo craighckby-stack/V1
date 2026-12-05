@@ -21,9 +21,9 @@
  *                 scan for basename + relative path; prose matches in
  *                 docs/worklog/memory/README are reported but non-blocking;
  *                 per-item allowlists absorb known false positives)
- *        check 3  NOT-IN-USE — not held open by any process (/proc/*/fd
- *                 scan), not named inside protected-files.ts, and not this
- *                 script's own data
+ *        check 3  NOT-IN-USE — not held open by any process (proc fd
+ *                 symlink scan), not named inside protected-files.ts, and
+ *                 not this script's own data
  *
  * Safety rails:
  *   - Dry-run by DEFAULT. Nothing is touched without --execute.
@@ -37,7 +37,7 @@
  *   bun .zscripts/repo-cleanup.ts --execute   snapshot, delete, cleanup commit
  */
 
-import { existsSync, statSync, unlinkSync, readdirSync, readlinkSync } from "node:fs";
+import { existsSync, statSync, unlinkSync, readdirSync, readlinkSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
@@ -97,7 +97,7 @@ function findReferences(itemRelPath: string): { live: string[]; prose: string[] 
   return { live: [...live].sort(), prose: [...prose].sort() };
 }
 
-/** Check 3a — is any process holding the file open? (readlink /proc/*/fd/*) */
+/** Check 3a — is any process holding the file open? (readlink of per-process fd symlinks) */
 function heldOpenBy(absPath: string): string[] {
   const holders: string[] = [];
   let pids: string[] = [];
