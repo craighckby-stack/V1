@@ -278,13 +278,13 @@ export function linkCommitsToEngine(
   functionNames: string[],
   repoCommits: RawCommit[]
 ): string[] {
-  if (!repoCommits || repoCommits.length === 0 || !filePath) {
+  if (!repoCommits || !Array.isArray(repoCommits) || repoCommits.length === 0 || !filePath) {
     return [];
   }
 
   const fileName = (filePath.split('/').pop() || filePath).toLowerCase();
   const stem = fileName.replace(/\.[a-z0-9]+$/i, '');
-  
+
   const terms = new Set<string>();
   terms.add(filePath.toLowerCase());
   terms.add(fileName);
@@ -301,12 +301,18 @@ export function linkCommitsToEngine(
   const matched: string[] = [];
   for (const commit of repoCommits) {
     if (!commit.message) continue;
-    
+
     const msg = commit.message.toLowerCase();
-    
+
     // Check against the pre-built set of terms efficiently
-    const isMatch = Array.from(terms).some(term => msg.includes(term));
-    
+    let isMatch = false;
+    for (const term of terms) {
+      if (msg.includes(term)) {
+        isMatch = true;
+        break;
+      }
+    }
+
     if (isMatch) {
       matched.push(commit.sha);
     }
