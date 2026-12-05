@@ -40,7 +40,7 @@ export function Scramble({ text, start, ms, className }: { text: string; start: 
 
     const total = text.length;
     const t0 = performance.now();
-    let raf: number | undefined; // raf must be defined or handled
+    let raf: number; 
 
     const tick = (now: DOMHighResTimeStamp) => {
       const p = Math.min(1, (now - t0) / ms);
@@ -77,9 +77,7 @@ export function Scramble({ text, start, ms, className }: { text: string; start: 
 
     raf = requestAnimationFrame(tick);
     return () => {
-      if (raf !== undefined) {
-        cancelAnimationFrame(raf);
-      }
+      cancelAnimationFrame(raf);
     };
   }, [start, text, ms]); // `out` is intentionally absent: state is read
   // through functional updates inside the rAF tick (see setOut((prev) => …)),
