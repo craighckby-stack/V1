@@ -85,20 +85,21 @@ export async function workerFetch<T = unknown>(
     headers.set("x-loop-key", apiKey);
   }
 
-  const fetchPromise = fetch(`${WORKER_URL}${pathname}`, {
-    method: effectiveInit.method,
-    headers,
-    body: effectiveInit.body,
-    signal: new AbortController().signal, // Signal is managed by Promise.race below
-  });
-
-  const timeoutPromise = new Promise<Response>((_, reject) =>
-    setTimeout(() => reject(new DOMException('Timeout', 'AbortError')), timeoutMs)
-  );
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await Promise.race([fetchPromise, timeoutPromise]);
+    const fetchPromise = fetch(`${WORKER_URL}${pathname}`, {
+      method: effectiveInit.method,
+      headers,
+      body: effectiveInit.body,
+      signal: controller.signal,
+    });
+
+    const res = await Promise.race([fetchPromise, new Promise<Response>((_, reject) => timeoutId.unref() && setTimeout(() => reject(new DOMException('Timeout', 'AbortError')), timeoutMs))]);
     
+    clearTimeout(timeoutId);
+
     let data: T | null = null;
 
     // Parse whenever the body is JSON — INCLUDING non-2xx statuses. The
@@ -124,6 +125,7 @@ export async function workerFetch<T = unknown>(
 
     return { ok: res.ok, status: res.status, data };
   } catch (error) {
+    clearTimeout(timeoutId);
     // Catch specific network/timeout errors, but still return null as per contract
     if (error instanceof DOMException && error.name === 'AbortError') {
         // Cripple-check F9: a chronically slow worker (always timing out)
