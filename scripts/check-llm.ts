@@ -46,7 +46,6 @@ async function checkLLMConfig() {
     return;
   }
 
-  // Input validation/safety check: Ensure essential fields exist before logging/using them
   if (isConfigValid(row)) {
     console.log("configured:", true);
     // Narrowed payload to essential configuration details
