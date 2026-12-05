@@ -114,10 +114,11 @@ function timeUntil(iso: string): string {
   const now = Date.now();
   const diff = d.getTime() - now;
   if (diff <= 0) return "due";
-  const min = Math.round(diff / 60000);
-  if (min < 60) return `in ${min}m`;
-  const hr = Math.floor(min / 60);
-  return `in ${hr}h${min % 60}m`;
+  const totalMinutes = Math.round(diff / 60000);
+  if (totalMinutes < 60) return `in ${totalMinutes}m`;
+  const hr = Math.floor(totalMinutes / 60);
+  const remainingMinutes = totalMinutes % 60;
+  return `in ${hr}h${remainingMinutes}m`;
 }
 
 interface ChainStatus {
