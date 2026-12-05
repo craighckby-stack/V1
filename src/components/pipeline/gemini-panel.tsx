@@ -150,12 +150,12 @@ export function GeminiPanel({ open, onClose }: Props) {
             try {
                 await poll();
             } catch (error) {
-                console.error('Poll failed:', error);
+                console.error('GeminiPanel poll failed:', error instanceof Error ? error.message : String(error));
             }
         };
         
         safePoll();
-        pollIv = setInterval(safePoll, 5000);
+        pollIv = setInterval(safePoll, 2500);
         tickIv = setInterval(() => setNowTick(Date.now()), 1000);
         
         return () => {

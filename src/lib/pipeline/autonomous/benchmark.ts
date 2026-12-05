@@ -151,6 +151,7 @@ function verdictFor(name: string, deltaPct: number, confidence: BenchmarkResult[
   if (deltaPct === 0) {
     return `${name} shows no measurable effect (0.0pp, ${confidence}). The complexity appears neutral on this axis within current precision.`;
   }
+
   const absDelta = Math.abs(deltaPct);
   const sign = deltaPct > 0 ? "+" : "";
   const absFormatted = absDelta.toFixed(1);
@@ -158,6 +159,7 @@ function verdictFor(name: string, deltaPct: number, confidence: BenchmarkResult[
   if (absDelta < 2) {
     return `${name} shows no measurable effect (${sign}${absFormatted}pp, ${confidence}). The complexity may be neutral here.`;
   }
+
   if (deltaPct > 0) {
     return `${name} HELPS — pass rate ${sign}${absFormatted}pp higher when active (${confidence}). The complexity earns its keep on this axis.`;
   }

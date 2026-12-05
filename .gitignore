@@ -67,3 +67,8 @@ mini-services/city-game/
 mirrors/
 dev.log.1
 dev.log
+
+# operator cleanup: root crash log kept reappearing; active log lives in mini-services/loop-worker/worker.log
+loop-worker.log
+# harvester runtime log (was accidentally tracked)
+mini-services/*/harvester.log

@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/gemini-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
@@ -12,8 +12,8 @@
   "parentHash": "7870b53f9027f108ec3943db40456f32c332c78065ff3834b2320813bd0142eb",
   "hash": "04453ec7b613f660e76652c33d2b00e551b2aa0c2545ef5fe172b03dce6f1da2",
   "lastAttemptAt": "2026-12-05T06:57:27.649Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T07:44:13.787Z",
   "createdAt": "2026-11-26T06:45:07.498Z",
-  "updatedAt": "2026-12-05T06:57:27.649Z",
+  "updatedAt": "2026-12-05T07:44:13.787Z",
   "schema": 2
 }
