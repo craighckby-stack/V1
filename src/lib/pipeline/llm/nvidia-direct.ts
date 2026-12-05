@@ -169,7 +169,7 @@ export async function getNvidiaConfigPublic(): Promise<{
     return {
       configured: true,
       model: row.nvidiaModel,
-      lastUsedAt: row.nvidiaLastUsedAt ? row.nvidiaLastUsedAt.toISOString() : null,
+      lastUsedAt: row.nvidiaLastUsedAt?.toISOString() ?? null,
     };
   } catch (error) {
     // Log the error contextually instead of failing silently or crashing
