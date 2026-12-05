@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/provenance-digest.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
@@ -12,8 +12,8 @@
   "parentHash": "89c08195f4157760cb47f37f4a70a46c3cd3274b37a1fb7a94903051684c546a",
   "hash": "29c7ab418513da368dc3bc1e85c2576ee41dbd44d1b1aca12d9dd73514ed6ed2",
   "lastAttemptAt": "2026-12-05T07:19:59.814Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T08:02:11.050Z",
   "createdAt": "2026-11-23T03:29:46.231Z",
-  "updatedAt": "2026-12-05T07:19:59.814Z",
+  "updatedAt": "2026-12-05T08:02:11.050Z",
   "schema": 2
 }

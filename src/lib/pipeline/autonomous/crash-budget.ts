@@ -59,6 +59,26 @@ export interface CrashBudgetState {
   crashWall: boolean;
 }
 
+/** Validates crash budget state structure. Throws if invalid. */
+function validateCrashBudgetState(s: CrashBudgetState): void {
+  if (!s) {
+    throw new Error("Crash budget state cannot be null or undefined");
+  }
+  
+  if (
+    typeof s !== "object" ||
+    typeof s.count !== "number" ||
+    s.count < 0 ||
+    typeof s.lastClass !== "string" ||
+    typeof s.at !== "string" ||
+    typeof s.crashWall !== "boolean"
+  ) {
+    throw new Error(
+      `Invalid crash budget state: ${JSON.stringify(s)}. Expected object with count (number >= 0), lastClass (string), at (string), and crashWall (boolean)`
+    );
+  }
+}
+
 /** Read the persisted crash budget. null when absent, unreadable, or
  *  malformed — the caller treats null as "0 crashes, no wall" (the
  *  fresh-install state). Never fabricate a wall from a bad read. */
@@ -89,23 +109,7 @@ export function readCrashBudget(): CrashBudgetState | null {
 /** Persist the crash budget. Never throws — a persistence failure must
  *  never fail a crash-count increment that already succeeded in memory. */
 export function writeCrashBudget(s: CrashBudgetState): void {
-  // Validate input state before writing
-  if (!s) {
-    throw new Error("Crash budget state cannot be null or undefined");
-  }
-  
-  if (
-    typeof s !== "object" ||
-    typeof s.count !== "number" ||
-    s.count < 0 ||
-    typeof s.lastClass !== "string" ||
-    typeof s.at !== "string" ||
-    typeof s.crashWall !== "boolean"
-  ) {
-    throw new Error(
-      `Invalid crash budget state: ${JSON.stringify(s)}. Expected object with count (number >= 0), lastClass (string), at (string), and crashWall (boolean)`
-    );
-  }
+  validateCrashBudgetState(s);
 
   try {
     // Ensure directory exists before writing file
