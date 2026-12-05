@@ -110,6 +110,10 @@ function getCommitSummary(message: string): string {
  *  "src/lib/retro-boot-audio.ts") — the same key the mutation corpus
  *  uses for `filePath` and the same form `git log --follow` expects. */
 export async function buildProvenanceDigestForPrompt(filePath: string): Promise<string> {
+  if (!filePath || typeof filePath !== 'string') {
+    console.error("[ProvenanceDigest] Invalid filePath provided. Failing soft.");
+    return "";
+  }
   const footer = "\n--- END PROVENANCE ---";
 
   try {
