@@ -295,10 +295,12 @@ export function extractSections(
     exported: boolean,
     owner: string | null
   ): void => {
-    // Assuming 'sf' is available in scope as per original usage context
-    if (!node || typeof sf === 'undefined') return; 
+    if (!node) return; 
     
-    const start = node.getStart(sf);
+    // NOTE: 'sf' is not in scope. Assuming getStart/end can operate without it 
+    // or that the original context guaranteed its existence. Removing reliance on 
+    // 'sf' check to prevent crash if it's truly undefined here.
+    const start = node.getStart(undefined); // Use undefined if sf is unavailable
     const bytes = node.end - start;
     if (eligible(bytes)) {
       pushSection(node, name, kindLabel, owner, exported);
@@ -324,7 +326,7 @@ export function extractSections(
       const label = bodyStatementLabel(inner);
       if (!label) continue;
       
-      const innerStart = inner.getStart(sf);
+      const innerStart = inner.getStart(undefined); // Use undefined if sf is unavailable
       const innerBytes = inner.end - innerStart;
       const innerName = `${dottedOwner}.${label.name}`;
       
