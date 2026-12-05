@@ -110,12 +110,15 @@ function kindSummary(findings: TargetFinding[], max = KINDS_TO_SHOW_IN_SUMMARY):
   if (findings.length === 0 || max <= 0) {
     return "";
   }
-  const kinds = Array.from(new Set(findings.map((f) => f.kind)))
-    .sort(
-      (a, b) => TARGET_KIND_PRIORITY[a] - TARGET_KIND_PRIORITY[b]
-    );
-  const head = kinds.slice(0, max).join("+");
-  return kinds.length > max ? `${head}+${kinds.length - max}more` : head;
+  const kinds = new Set<string>();
+  for (const f of findings) {
+    kinds.add(f.kind);
+  }
+  const sortedKinds = Array.from(kinds).sort(
+    (a, b) => TARGET_KIND_PRIORITY[a] - TARGET_KIND_PRIORITY[b]
+  );
+  const head = sortedKinds.slice(0, max).join("+");
+  return sortedKinds.length > max ? `${head}+${sortedKinds.length - max}more` : head;
 }
 
 /** Map a gate failure to the postmortem taxonomy the self-loop uses. */
