@@ -153,12 +153,14 @@ export async function listTargetTree(
       const files: TargetTreeFile[] = [];
       const treeEntries = data.tree ?? [];
       
+      const metaDirs = META_DIRS_TO_SKIP instanceof Set ? META_DIRS_TO_SKIP : new Set(META_DIRS_TO_SKIP as string[]);
+
       for (const entry of treeEntries) {
         if (entry.type !== "blob" || !entry.path || !entry.sha) continue;
         
         if (skipMetaDirs) {
           const segments = entry.path.split("/");
-          if (segments.some((s) => META_DIRS_TO_SKIP.has(s))) continue;
+          if (segments.some((s) => metaDirs.has(s))) continue;
         }
         
         files.push({ path: entry.path, size: entry.size ?? 0, sha: entry.sha });
