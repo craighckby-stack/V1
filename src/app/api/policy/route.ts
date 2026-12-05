@@ -28,6 +28,8 @@ export async function GET() {
     return NextResponse.json(report);
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : "An unknown error occurred during report generation.";
+    
+    // Log the error with context, ensuring the full error object is logged if available
     console.error(`[GET /api/policy] Error generating policy report. Message: ${errorMessage}. Full error object:`, error);
     
     // Return a standardized 500 error response to the client
