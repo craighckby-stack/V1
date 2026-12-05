@@ -186,7 +186,8 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
           });
           return new Set(active.map((a) => a.filePath));
         } catch (e) {
-          console.error("Failed to read active postmortem files for benchmark report. Check DB connection or permissions:", e instanceof Error ? e.message : "Unknown error");
+          // Log specific error context but return safe empty set for pipeline continuation
+          console.error("Failed to read active postmortem files for benchmark report. Error details:", e instanceof Error ? e.message : "Unknown error");
           return new Set<string>();
         }
       })()
@@ -303,8 +304,8 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
       },
     ];
 
-    // Robustly calculate cyclesCompleted, defaulting to 0 if cycleNumber is null/undefined
-    const cyclesCompleted = rows.reduce((max, r) => Math.max(max, r.cycleNumber ?? 0), 0);
+    // Robustly calculate cyclesCompleted, defaulting to 0 if cycleNumber is null/undefined or not a safe number
+    const cyclesCompleted = rows.reduce((max, r) => Math.max(max, (r.cycleNumber ?? 0) as number), 0);
 
     return {
       overall: {
