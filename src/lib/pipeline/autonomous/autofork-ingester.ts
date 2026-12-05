@@ -220,105 +220,112 @@ export async function ingestAutoFork(
   
   result.reposScanned = 1;
 
-  // Resolve the branch: explicit → default branch.
-  let branch = seed.branch ?? "";
-  if (!branch) {
-    // Run default branch fetch.
-    const defaultBranch = await getRepoDefaultBranch(seed.repo, token);
-    if (!defaultBranch) {
-        result.errors.push(`${seed.repo}: failed to retrieve default branch. Cannot proceed with tree fetch.`);
-        return result;
-    }
-    branch = defaultBranch;
-  }
-
-  // Fetch the tree. Auto-fork uses a LARGER cap (2000) + skipMetaDirs
-  // (skips .agents/, .github/, docs/, etc. before the cap) — big repos
-  // with large meta/docs directories (e.g. deepseek-ai/deepseek-harness
-  // has 2000+ .agents/notes/ markdown files) need both to see the
-  // actual source files. The gauntlet's default 400-cap + no-skip is
-  // for refactoring (TS/JS-only, smaller scope); auto-fork's 2000 +
-  // skip is for learning (any language, broader scope).
-  const treeRes = await listTargetTree(seed.repo, branch, token, TREE_FETCH_CAP, true);
-  if (!treeRes.ok) {
-    result.errors.push(`${seed.repo}: tree fetch failed — ${treeRes.error}`);
-    return result;
-  }
-
-  // Guard against empty or undefined tree files
-  if (!treeRes.tree.files || treeRes.tree.files.length === 0) {
-    result.skipped.push(`${seed.repo}: no files found in repository tree`);
-    return result;
-  }
-
-  // Rank + pick the highest-signal files (broad picker — accepts ANY
-  // source language: .ts/.tsx/.js/.jsx/.py/.go/.rs/.java/etc. — because
-  // auto-fork distills LESSONS from external repos, not refactors them.
-  // The gauntlet's TS/JS-only picker is for refactoring; auto-fork's
-  // broad picker is for learning. This is why a Python repo like
-  // deepseek-ai/deepseek-harness works with auto-fork but not the
-  // gauntlet's auto-pick).
-  const ranked = rankCandidateFilesBroad(treeRes.tree.files);
-  // Filter out already-ingested files (manifest dedupe by blobSha).
-  const newRanked = ranked.filter(
-    (r) => !manifest[`${seed.repo}/${r.path}`] ||
-           manifest[`${seed.repo}/${r.path}`].blobSha !== (treeRes.tree.files.find((f) => f.path === r.path)?.sha ?? ""),
-  );
-
-  if (newRanked.length === 0) {
-    result.skipped.push(`${seed.repo}: all candidate files already ingested (manifest up to date)`);
-    return result;
-  }
-
-  // Fetch + distill up to MAX_FILES_PER_REPO files.
-  const toFetch = newRanked.slice(0, MAX_FILES_PER_REPO);
-  
-  // Concurrently fetch all required files first to reduce I/O latency.
-  const fetchPromises = toFetch.map(candidate => 
-    fetchTargetFile(seed.repo, candidate.path, branch, token).then(fileRes => ({ candidate, fileRes }))
-  );
-  const fetchedResults = await Promise.all(fetchPromises);
-
-  for (const { candidate, fileRes } of fetchedResults) {
-    const fileKey = `${seed.repo}/${candidate.path}`;
-    
-    if (!fileRes.ok) {
-      result.skipped.push(`${fileKey}: fetch failed (${fileRes.status})`);
-      continue;
+  try {
+    // Resolve the branch: explicit → default branch.
+    let branch = seed.branch ?? "";
+    if (!branch) {
+      // Run default branch fetch.
+      const defaultBranch = await getRepoDefaultBranch(seed.repo, token);
+      if (!defaultBranch) {
+          result.errors.push(`${seed.repo}: failed to retrieve default branch. Cannot proceed with tree fetch.`);
+          return result;
+      }
+      branch = defaultBranch;
     }
 
-    // Distill candidate lessons from the fetched file. (The gauntlet's
-    // static scan would confirm real signal, but even a clean file has
-    // conventions worth extracting — so we distill regardless, not gate.)
-    const systemTag = seed.repo;
-    const lessons = await distillCandidateLessons(
-      fileRes.file.content,
-      systemTag,
-      candidate.path,
-      `the ${seed.repo} reference repo`,
+    // Fetch the tree. Auto-fork uses a LARGER cap (2000) + skipMetaDirs
+    // (skips .agents/, .github/, docs/, etc. before the cap) — big repos
+    // with large meta/docs directories (e.g. deepseek-ai/deepseek-harness
+    // has 2000+ .agents/notes/ markdown files) need both to see the
+    // actual source files. The gauntlet's default 400-cap + no-skip is
+    // for refactoring (TS/JS-only, smaller scope); auto-fork's 2000 +
+    // skip is for learning (any language, broader scope).
+    const treeRes = await listTargetTree(seed.repo, branch, token, TREE_FETCH_CAP, true);
+    if (!treeRes.ok) {
+      result.errors.push(`${seed.repo}: tree fetch failed — ${treeRes.error}`);
+      return result;
+    }
+
+    // Guard against empty or undefined tree files
+    if (!treeRes.tree.files || treeRes.tree.files.length === 0) {
+      result.skipped.push(`${seed.repo}: no files found in repository tree`);
+      return result;
+    }
+
+    // Rank + pick the highest-signal files (broad picker — accepts ANY
+    // source language: .ts/.tsx/.js/.jsx/.py/.go/.rs/.java/etc. — because
+    // auto-fork distills LESSONS from external repos, not refactors them.
+    // The gauntlet's TS/JS-only picker is for refactoring; auto-fork's
+    // broad picker is for learning. This is why a Python repo like
+    // deepseek-ai/deepseek-harness works with auto-fork but not the
+    // gauntlet's auto-pick).
+    const ranked = rankCandidateFilesBroad(treeRes.tree.files);
+    // Filter out already-ingested files (manifest dedupe by blobSha).
+    const newRanked = ranked.filter(
+      (r) => !manifest[`${seed.repo}/${r.path}`] ||
+             manifest[`${seed.repo}/${r.path}`].blobSha !== (treeRes.tree.files.find((f) => f.path === r.path)?.sha ?? ""),
     );
-    let seeded = 0;
-    for (const lesson of lessons) {
-      const id = await seedCandidateLesson(lesson.content, systemTag, "autofork");
-      if (id) seeded++;
+
+    if (newRanked.length === 0) {
+      result.skipped.push(`${seed.repo}: all candidate files already ingested (manifest up to date)`);
+      return result;
     }
-    result.lessonsDistilled += seeded;
-    result.filesIngested++;
 
-    // Update the manifest with the blob sha.
-    const treeFile = treeRes.tree.files.find((f) => f.path === candidate.path);
-    // Use fileRes.file.blobSha as fallback if treeFile is missing or sha is somehow missing, ensuring we record *something* from the successful fetch.
-    const blobSha = treeFile?.sha ?? fileRes.file.blobSha;
+    // Fetch + distill up to MAX_FILES_PER_REPO files.
+    const toFetch = newRanked.slice(0, MAX_FILES_PER_REPO);
     
-    manifest[fileKey] = {
-      blobSha,
-      ingestedAt: new Date().toISOString(),
-      lessonsDistilled: seeded,
-    };
-  }
+    // Concurrently fetch all required files first to reduce I/O latency.
+    const fetchPromises = toFetch.map(candidate => 
+      fetchTargetFile(seed.repo, candidate.path, branch, token).then(fileRes => ({ candidate, fileRes }))
+    );
+    const fetchedResults = await Promise.all(fetchPromises);
 
-  writeManifest(manifest);
-  return result;
+    for (const { candidate, fileRes } of fetchedResults) {
+      const fileKey = `${seed.repo}/${candidate.path}`;
+      
+      if (!fileRes.ok) {
+        result.skipped.push(`${fileKey}: fetch failed (${fileRes.status})`);
+        continue;
+      }
+
+      // Distill candidate lessons from the fetched file. (The gauntlet's
+      // static scan would confirm real signal, but even a clean file has
+      // conventions worth extracting — so we distill regardless, not gate.)
+      const systemTag = seed.repo;
+      const lessons = await distillCandidateLessons(
+        fileRes.file.content,
+        systemTag,
+        candidate.path,
+        `the ${seed.repo} reference repo`,
+      );
+      let seeded = 0;
+      for (const lesson of lessons) {
+        const id = await seedCandidateLesson(lesson.content, systemTag, "autofork");
+        if (id) seeded++;
+      }
+      result.lessonsDistilled += seeded;
+      result.filesIngested++;
+
+      // Update the manifest with the blob sha.
+      const treeFile = treeRes.tree.files.find((f) => f.path === candidate.path);
+      // Use fileRes.file.blobSha as fallback if treeFile is missing or sha is somehow missing, ensuring we record *something* from the successful fetch.
+      const blobSha = treeFile?.sha ?? fileRes.file.blobSha;
+      
+      manifest[fileKey] = {
+        blobSha,
+        ingestedAt: new Date().toISOString(),
+        lessonsDistilled: seeded,
+      };
+    }
+
+    writeManifest(manifest);
+    return result;
+
+  } catch (e) {
+    // Catching general errors from API calls (e.g., network, permission issues)
+    result.errors.push(`Critical error during auto-fork ingestion for ${seed.repo}: ${(e as Error).message}`);
+    return result;
+  }
 }
 
 /** Get the auto-fork status — the seed list, per-repo progress, candidate
