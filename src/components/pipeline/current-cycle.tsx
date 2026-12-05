@@ -44,6 +44,14 @@ const getCycleStatusDisplay = (status: string | undefined | null): string => {
     }
 };
 
+const getCycleSummary = (status: string, totalFiles: number, pushedFiles: number, firstProofHash: string | undefined): string => {
+    if (status === "UNKNOWN") return "Awaiting initial cycle data.";
+    if (status === "RUNNING") return `Processing ${totalFiles} files (${pushedFiles} pushed so far).`;
+    if (status === "COMPLETED") return `Cycle finished: ${pushedFiles}/${totalFiles} files pushed. Proof: ${firstProofHash ? firstProofHash.substring(0, 8) + '...' : 'N/A'}`;
+    if (status === "HALTED") return `Cycle halted. ${pushedFiles}/${totalFiles} files processed.`;
+    return "Status determined, but summary unavailable.";
+};
+
 export function CurrentCycle() {
   const cycle = usePipelineStore((s) => s.loopState?.currentCycle);
 
@@ -94,6 +102,8 @@ export function CurrentCycle() {
     cardBadgeClass = "bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/20";
     activityColor = "text-slate-400";
   }
+
+  const cycleSummary = getCycleSummary(status, totalFiles, pushedFiles, firstProofHash);
 
   return (
     <Card
@@ -192,8 +202,7 @@ export function CurrentCycle() {
         <div className="flex items-center gap-3 pt-4 mt-3 border-t border-slate-800/60 text-xs text-slate-500">
           <Cpu className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
           <span className="text-sm">
-            {totalFiles} file(s) processed · {pushedFiles} pushed
-            · proof {firstProofHash ? firstProofHash.substring(0, 8) + '...' : "—"}
+            {cycleSummary}
           </span>
         </div >
       </CardContent>

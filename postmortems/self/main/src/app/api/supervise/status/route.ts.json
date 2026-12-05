@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/supervise/status/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 34 to 22 lines (35% deletion). Refactoring must preserve the full file.",
@@ -12,8 +12,8 @@
   "parentHash": "f581a0358fcb39e7167086b77b6757239ca96ff73ecf139072b88523c2c0a900",
   "hash": "53b68dc4c378e7fa152f29a9bff8b503ea979ca8035c9fb1c4e85a1d49e04f1a",
   "lastAttemptAt": "2026-12-05T08:47:18.737Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T08:57:18.445Z",
   "createdAt": "2026-12-05T06:43:25.694Z",
-  "updatedAt": "2026-12-05T08:47:18.737Z",
+  "updatedAt": "2026-12-05T08:57:18.445Z",
   "schema": 2
 }
