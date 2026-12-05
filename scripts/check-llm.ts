@@ -1,6 +1,23 @@
 import { db } from "@/lib/db";
 
 /**
+ * Validates essential LLM configuration fields for presence and non-empty values.
+ * @param row The LLM configuration record.
+ * @returns {boolean} True if all essential fields are present and valid.
+ */
+function validateConfigFields(row: {
+  geminiModel?: string;
+  geminiApiKey?: string;
+  lastError?: string | null;
+}): boolean {
+  return (
+    typeof row.geminiModel === 'string' && row.geminiModel.length > 0 &&
+    typeof row.geminiApiKey === 'string' && row.geminiApiKey.length > 0 &&
+    row.lastError !== null
+  );
+}
+
+/**
  * Checks if the LLM configuration row contains all necessary, non-empty, and valid fields.
  * @param row The LLM configuration record.
  * @returns {boolean} True if all essential fields are present and valid.
@@ -10,11 +27,7 @@ function isConfigValid(row: {
   geminiApiKey?: string;
   lastError?: string | null;
 }): boolean {
-  return (
-    typeof row.geminiModel === 'string' && row.geminiModel.length > 0 &&
-    typeof row.geminiApiKey === 'string' && row.geminiApiKey.length > 0 &&
-    (row.lastError === null || (typeof row.lastError === 'string' && row.lastError.length > 0))
-  );
+  return validateConfigFields(row);
 }
 
 /**
@@ -27,11 +40,7 @@ function isConfigMissing(row: {
   geminiApiKey?: string;
   lastError?: string | null;
 }): boolean {
-  return (
-    typeof row.geminiModel !== 'string' || row.geminiModel.length === 0 ||
-    typeof row.geminiApiKey !== 'string' || row.geminiApiKey.length === 0 ||
-    (row.lastError === undefined || row.lastError === null)
-  );
+  return !validateConfigFields(row);
 }
 
 /**
@@ -50,12 +59,10 @@ async function checkLLMConfig() {
     console.log("configured:", true);
     // Narrowed payload to essential configuration details
     console.log("model:", row.geminiModel, "hasKey:", !!row.geminiApiKey, "lastError:", row.lastError);
+  } else if (isConfigMissing(row)) {
+    console.warn("LLM configuration record found, but essential fields (geminiModel, geminiApiKey, lastError) are entirely missing or empty for 'singleton'.");
   } else {
-    if (isConfigMissing(row)) {
-      console.warn("LLM configuration record found, but essential fields (geminiModel, geminiApiKey, lastError) are entirely missing or empty for 'singleton'.");
-    } else {
-      console.warn("LLM configuration record found, but essential fields are invalid (e.g., wrong type) for 'singleton'.");
-    }
+    console.warn("LLM configuration record found, but essential fields are invalid (e.g., wrong type) for 'singleton'.");
   }
 }
 
