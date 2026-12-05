@@ -1,0 +1,11 @@
+{
+  "id": "auto-c3aa657195ca7255",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Improved error resilience and efficiency in `mainTouchedSinceFork` by adding explicit validation for `mergeBase` and ensuring whitespace-trimmed file paths are accurately filtered into the returned set.\n\n```typescript\nfunction mainTouchedSinceFork(mergeBase: string): Set<string> {\n  if (!mergeBase || typeof mergeBase !== \"string\" || !mergeBase.trim()) {\n    return new Set();\n  }\n  try {\n    const out = execFileSync(\n      \"git\", [\"diff\", \"--name-only\", mergeBase.trim(), \"main\", \"--\", \"src/\"],\n      { cwd: PROJECT_ROOT, encoding: \"utf-8\", timeout: 10000, stdio: \"pipe\" },\n    ).trim();\n    return new Set(out.length > 0 ? out.split(\"\\n\").map((l) => l.trim()).filter(Boolean) : []);\n  } catch {\n    return new Set();\n  }\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-04T18:52:54.385248+00:00",
+  "runId": "47402251714"
+}

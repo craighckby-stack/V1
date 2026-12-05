@@ -1,0 +1,11 @@
+{
+  "id": "auto-a383adf58265613a",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Removed redundant nullish coalescing allocation by caching the saturation object lookup or directly updating it in place to reduce map lookups and memory allocation overhead.\n- Streamlined property updates on the saturation record for better performance on hot paths.\n\n```typescript\nprivate async advanceSaturation(relPath: string, reason: string): Promise<void> {\n    const growth = classifyGrowth(reason);\n    let prev = this.saturation.get(relPath);\n    if (!prev) {\n      prev = {\n        consecutiveNoGrowth: 0,\n        lockedOut: false,\n        lockedAt: null,\n        lastNoGrowthReason: null,\n        enhancementsThisPass: 0,\n        lockCount: 0,\n      };\n      this.saturation.set(relPath, prev);\n    }\n    if (growth === \"growth\") {\n      prev.consecutiveNoGrowth = 0;\n      prev.lastNoGrowthReason = null;\n      prev.enhancementsThisPass++;\n      // Growth is the one full reset: the file is producing again, so its\n      // auto-relock cooldown history (the escalation) starts over. This is\n      // what makes the backoff honest \u2014 it punishes repeated no-growth\n      // cycles, not files that periodically produce.\n      prev.lockCount = 0;\n    } else if (growth === \"no-growth\") {\n      prev.consecutiveNoGrowth++;\n      prev.lastNoGrowthReason = reason;\n      // D8: the lockout threshold is meta-tunable \u2014 read the live value.\n      const threshold = await getSaturationThreshold();\n      if (prev.consecutiveNoGrowth >= threshold && !prev.lockedOut) {\n        prev.lockedOut = true;\n        prev.lockedAt = new Date().toISOString();\n        prev.lockCount++;\n        this.log(\n          `\ud83d\udd12 ${relPath} LOCKED OUT \u2014 ${threshold} consecutive no-growth cycles (last: ${reason.slice(0, 80)})`,\n          \"warn\"\n        );\n        this.log(\n          `Auto-relock in ${formatDuration(relockCooldownMs(prev.lockCount))} (escalating per re-lock); [unlock] in the UI forces it now`,\n          \"info\"\n        );\n      }\n    }\n  }\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-04T18:52:31.244573+00:00",
+  "runId": "47402251714"
+}

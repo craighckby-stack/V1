@@ -1,0 +1,11 @@
+{
+  "id": "auto-6b1cbbbd464186d0",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Added optional diagnostic properties (`timestamp` and `gateVersion`) to `MutationGateResult` to improve audit trailing and state streaming for the Next.js dashboard.\n\n```typescript\nexport interface MutationGateResult {\n  /** True iff the mutation may proceed to the debate tribunal + commit. */\n  allowed: boolean;\n  /** Which layer produced the rejection (for the log + the stage detail). */\n  rejectedBy: \"triage\" | \"finalAuthority\" | null;\n  verdict: TriageVerdict;\n  triage: TriageResult;\n  finalAuthority: FinalAuthorityResult | null;\n  /** Combined reason list for the log message. */\n  reasons: string[];\n  /** Optional timestamp of when the gate evaluation completed. */\n  timestamp?: number;\n  /** Gate evaluation schema version for telemetry and dashboard tracing. */\n  gateVersion?: string;\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-05T03:29:20.251546+00:00",
+  "runId": "47473477459"
+}

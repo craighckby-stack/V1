@@ -1,0 +1,11 @@
+{
+  "id": "auto-1133994fc046c6b1",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Pinned `IDEA_TEMPERATURE_SEED` to equal `0.4`.\n- Pinned `getIdeaTemperature` to return a `Promise<number>` by asserting its asynchronous resolution.\n\n```typescript\nimport { describe, test, expect } from \"bun:test\";\nimport { getIdeaTemperature, IDEA_TEMPERATURE_SEED } from \"./temperature\";\n\ndescribe(\"temperature\", () => {\n  test(\"IDEA_TEMPERATURE_SEED is 0.4\", () => {\n    expect(IDEA_TEMPERATURE_SEED).toBe(0.4);\n  });\n\n  test(\"getIdeaTemperature returns a promise resolving to a number\", async () => {\n    const temp = await getIdeaTemperature();\n    expect(typeof temp).toBe(\"number\");\n  });\n\n  test(\"getIdeaTemperature returns a non-negative temperature value\", async () => {\n    const temp = await getIdeaTemperature();\n    expect(temp).toBeGreaterThanOrEqual(0);\n  });\n});\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-04T08:29:28.189973+00:00",
+  "runId": "47297953339"
+}

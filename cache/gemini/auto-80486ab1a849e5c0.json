@@ -1,0 +1,11 @@
+{
+  "id": "auto-80486ab1a849e5c0",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Optimized `fieldNames` to use a regular expression iterator (`matchAll`) on the entire body instead of line-by-line string splitting and iteration, reducing allocations on hot paths.\n\n```typescript\nfunction fieldNames(body: string): Set<string> {\n  if (!body || typeof body !== 'string') {\n    return new Set<string>();\n  }\n  const out = new Set<string>();\n  const matches = body.matchAll(/^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s+/gm);\n  for (const m of matches) {\n    const name = m[1];\n    if (name !== 'model' && name !== 'enum' && name !== 'type' && name !== 'datasource' && name !== 'generator') {\n      out.add(name);\n    }\n  }\n  return out;\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-04T18:52:45.198637+00:00",
+  "runId": "47402251714"
+}
