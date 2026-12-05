@@ -284,12 +284,10 @@ export function DefensePanel({ open, onClose }: Props) {
           try {
             const rRes = await fetch("/api/red-team/status");
             if (!rRes.ok) {
-                // Throw an error with context instead of returning undefined on HTTP failure
                 throw new Error(`Failed to fetch red-team status: HTTP ${rRes.status}`);
             }
             return (await rRes.json()) as RedTeamStatus;
           } catch (e) {
-            // Log the error but allow the main flow to continue if status check fails
             console.error("Failed to fetch red-team status after run:", e);
             return undefined;
           }
@@ -297,7 +295,6 @@ export function DefensePanel({ open, onClose }: Props) {
       ]);
 
       if (!res.ok) {
-        // Handle HTTP error status before attempting to parse body as JSON
         const errorText = await res.text();
         setMsg(`RUN FAILED (HTTP ${res.status}): ${errorText.substring(0, 100)}`);
         return;
@@ -310,9 +307,8 @@ export function DefensePanel({ open, onClose }: Props) {
           `RUN ${s.verdict}: ${s.totalAttempts} attempts, ${s.bypassesAllowed} bypasses, ${s.blockedAttempts} blocked, ${s.errored} errored` +
           (s.safeModeRaised ? " [SAFE-MODE RAISED]" : "")
         );
-        const status = statusFetchResult;
-        if (status) {
-          setRtStatus(status);
+        if (statusFetchResult) {
+          setRtStatus(statusFetchResult);
         }
       } else {
         setMsg(`RUN FAILED: ${data.error ?? "unknown"}`);
@@ -321,7 +317,6 @@ export function DefensePanel({ open, onClose }: Props) {
       if (err instanceof Error) {
         setMsg(`RUN ERROR: ${err.message}`);
       } else {
-        // Handle non-Error throws (e.g., network errors that don't yield an Error instance)
         setMsg(`RUN ERROR: An unknown error occurred during execution.`);
       }
     } finally {
