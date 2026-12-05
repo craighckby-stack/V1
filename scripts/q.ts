@@ -60,8 +60,6 @@ main().catch(e => {
   
   if (e instanceof Error) {
     console.error(`Stack Trace: ${e.stack}`);
-  } else {
-    console.error(`Raw Error Input: ${String(e)}`);
   }
   
   process.exit(1);

@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/merge-back-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/components/pipeline/merge-back-panel.tsx(84,32): error TS1183: An implementation cannot be declared in ambient contexts.; src/components/pipeline/merge-back-panel.tsx(85,12): error TS2683: 'this' implicitly has type 'any' because it does not have a type annotation.",
@@ -12,8 +12,8 @@
   "parentHash": "7151f33e84738a6297ff698ab7f973b2a4a054b00ed3d76c0bd23314199de3c1",
   "hash": "9a9a5dd7503be048e1934815820a03e2196b47d52aff3d2418b9ae6625665610",
   "lastAttemptAt": "2026-12-04T20:46:49.191Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T06:28:21.425Z",
   "createdAt": "2026-11-26T06:45:07.506Z",
-  "updatedAt": "2026-12-04T20:46:49.191Z",
+  "updatedAt": "2026-12-05T06:28:21.425Z",
   "schema": 2
 }
