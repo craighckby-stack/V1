@@ -33,6 +33,11 @@ export async function isTargetConfigured(): Promise<boolean> {
   return !!config;
 }
 
+export async function isRepoConfigured(repo: string): Promise<boolean> {
+    const config = await getTargetConfig();
+    return !!config && !!config[repo];
+}
+
 export async function GET() {
   const [config, lastRun] = await Promise.all([getTargetConfig(), getTargetLastRun()]);
   return NextResponse.json({ ok: true, config, lastRun });
