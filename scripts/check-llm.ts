@@ -18,6 +18,23 @@ function isConfigValid(row: {
 }
 
 /**
+ * Checks specifically if required fields are missing (null/undefined/empty string) without validating structure.
+ * @param row The LLM configuration record.
+ * @returns {boolean} True if any essential field is missing or empty.
+ */
+function isConfigMissing(row: {
+  geminiModel?: string;
+  geminiApiKey?: string;
+  lastError?: string | null;
+}): boolean {
+  return (
+    typeof row.geminiModel !== 'string' || row.geminiModel.length === 0 ||
+    typeof row.geminiApiKey !== 'string' || row.geminiApiKey.length === 0 ||
+    (row.lastError === undefined || row.lastError === null)
+  );
+}
+
+/**
  * Checks the LLM configuration record for the 'singleton' ID and logs status/errors.
  * @returns {Promise<void>}
  */
@@ -35,7 +52,11 @@ async function checkLLMConfig() {
     // Narrowed payload to essential configuration details
     console.log("model:", row.geminiModel, "hasKey:", !!row.geminiApiKey, "lastError:", row.lastError);
   } else {
-    console.warn("LLM configuration record found, but essential fields (geminiModel, geminiApiKey, lastError) are missing or invalid for 'singleton'.");
+    if (isConfigMissing(row)) {
+      console.warn("LLM configuration record found, but essential fields (geminiModel, geminiApiKey, lastError) are entirely missing or empty for 'singleton'.");
+    } else {
+      console.warn("LLM configuration record found, but essential fields are invalid (e.g., wrong type) for 'singleton'.");
+    }
   }
 }
 
