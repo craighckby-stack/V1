@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/target/target-scan.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/target/target-scan.test.ts — \nsrc/lib/pipeline/target/target-scan.test.ts:\n41 |     expect(kinds.has(\"magic-number\")).toBe(true);\n42 |     expect(kinds.has(\"non-null-assertion\")).toBe(true);\n43 |     expect(kinds.has(\"unused-impo",
@@ -12,8 +12,8 @@
   "parentHash": "cba5f4c0717d3e35cd704d5acd1a3fc41ecdaa7fc4956283a74d742aa89c090b",
   "hash": "7a98c9b230520a7483c26c92cd44800227b46377e9f272783a2c29e3420fde29",
   "lastAttemptAt": "2026-12-05T07:24:57.558Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T08:06:05.501Z",
   "createdAt": "2026-11-23T03:29:46.202Z",
-  "updatedAt": "2026-12-05T07:24:57.558Z",
+  "updatedAt": "2026-12-05T08:06:05.501Z",
   "schema": 2
 }

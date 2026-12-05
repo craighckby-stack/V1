@@ -59,6 +59,145 @@ interface TimelineEntry {
   details: Record<string, unknown>;
 }
 
+async function safeDbQuery<T>(query: Promise<T>, errorMessage: string): Promise<T> {
+  try {
+    return await query;
+  } catch (err) {
+    console.error(`[Provenance] ${errorMessage}:`, err);
+    return [] as unknown as T;
+  }
+}
+
+function getActorFromSource(source: string): "operator" | "loop" | "system" | "manual" | "auto" {
+  switch (source) {
+    case "manual":
+      return "manual";
+    case "auto":
+      return "auto";
+    case "system":
+      return "system";
+    case "autonomous":
+      return "loop";
+    default:
+      return "operator";
+  }
+}
+
+function createGitTimelineEntry(commit: { at: string; sha: string; author: string; message: string }): TimelineEntry {
+  const actor = classifyCommitActor(commit.message);
+  return {
+    at: commit.at,
+    atMs: Date.parse(commit.at) || 0,
+    kind: "git-commit",
+    actor,
+    title:
+      actor === "loop"
+        ? `loop self-enhancement commit ${commit.sha}`
+        : `${commit.author} · ${commit.message.split("\n")[0].slice(0, 80)}`,
+    details: { sha: commit.sha, author: commit.author, message: commit.message },
+  };
+}
+
+function createMutationTimelineEntry(mutation: {
+  cycleNumber: number;
+  branchNumber: number | null;
+  gateOutcome: string;
+  failureType: string | null;
+  originalSha: string;
+  mutatedSha: string | null;
+  transformSummary: string | null;
+  lessonIdsInjected: string | null;
+  createdAt: Date;
+}): TimelineEntry {
+  return {
+    at: mutation.createdAt.toISOString(),
+    atMs: mutation.createdAt.getTime(),
+    kind: "mutation",
+    actor: "loop",
+    title: `cycle ${mutation.cycleNumber} · ${mutation.gateOutcome}${mutation.branchNumber ? ` · loop-${mutation.branchNumber}` : ""}`,
+    details: {
+      cycle: mutation.cycleNumber,
+      branch: mutation.branchNumber,
+      outcome: mutation.gateOutcome,
+      failureType: mutation.failureType,
+      transform: mutation.transformSummary?.slice(0, 120) ?? null,
+      lessonsInjected: (() => {
+        try {
+          if (mutation.lessonIdsInjected) {
+            return JSON.parse(mutation.lessonIdsInjected) as string[];
+          }
+          return [];
+        } catch {
+          return [];
+        }
+      })(),
+    },
+  };
+}
+
+function createPostmortemTimelineEntry(postmortem: {
+  targetRepo: string;
+  branch: string;
+  status: string;
+  verificationStatus: string;
+  failureType: string;
+  symptom: string;
+  attempts: number;
+  source: string;
+  createdAt: Date;
+  updatedAt: Date;
+  resolvedAt: Date | null;
+}): TimelineEntry {
+  const actor = getActorFromSource(postmortem.source);
+  return {
+    at: postmortem.createdAt.toISOString(),
+    atMs: postmortem.createdAt.getTime(),
+    kind: "postmortem",
+    actor,
+    title:
+      `${postmortem.failureType} · ${postmortem.status}${postmortem.attempts > 1 ? ` (attempt #${postmortem.attempts})` : ""} · ${postmortem.targetRepo}/${postmortem.branch}`,
+    details: {
+      repo: postmortem.targetRepo,
+      branch: postmortem.branch,
+      failureType: postmortem.failureType,
+      symptom: postmortem.symptom.slice(0, 160),
+      status: postmortem.status,
+      verification: postmortem.verificationStatus,
+      attempts: postmortem.attempts,
+      source: postmortem.source,
+      resolvedAt: postmortem.resolvedAt?.toISOString() ?? null,
+    },
+  };
+}
+
+function createPipelineRunTimelineEntry(run: {
+  targetRepo: string;
+  targetBranch: string;
+  status: string;
+  astScore: number;
+  consensus: string;
+  proofHash: string;
+  triggeredBy: string;
+  createdAt: Date;
+}): TimelineEntry {
+  const actor = getActorFromSource(run.triggeredBy);
+  return {
+    at: run.createdAt.toISOString(),
+    atMs: run.createdAt.getTime(),
+    kind: "pipeline-run",
+    actor,
+    title: `${run.triggeredBy} gauntlet · ${run.status} · AST ${run.astScore} · ${run.consensus}`,
+    details: {
+      repo: run.targetRepo,
+      branch: run.targetBranch,
+      status: run.status,
+      astScore: run.astScore,
+      consensus: run.consensus,
+      proof: run.proofHash,
+    },
+  };
+}
+
 export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
@@ -69,7 +208,7 @@ export async function GET(req: Request) {
         { status: 400 }
       );
     }
-    
+
     let filePath = fileParam.trim();
     // Normalize: strip leading ./ and the project root, collapse // .
     filePath = filePath.replace(/^\.?\//, "");
@@ -81,8 +220,8 @@ export async function GET(req: Request) {
       gitLogForFile(projectRoot, filePath, 200),
       // MutationCorpus is the SELF-loop only (no repo field) — these
       // are the autonomous loop's attempts on this file.
-      db.mutationCorpus
-        .findMany({
+      safeDbQuery(
+        db.mutationCorpus.findMany({
           where: { filePath },
           select: {
             cycleNumber: true,
@@ -97,13 +236,11 @@ export async function GET(req: Request) {
           },
           orderBy: { createdAt: "desc" },
           take: 100,
-        })
-        .catch((err) => {
-          console.error(`[Provenance] Failed to fetch mutations for ${filePath}:`, err);
-          return [];
         }),
-      db.postmortem
-        .findMany({
+        `Failed to fetch mutations for ${filePath}`
+      ),
+      safeDbQuery(
+        db.postmortem.findMany({
           where: { filePath },
           select: {
             targetRepo: true,
@@ -120,13 +257,11 @@ export async function GET(req: Request) {
           },
           orderBy: { createdAt: "desc" },
           take: 50,
-        })
-        .catch((err) => {
-          console.error(`[Provenance] Failed to fetch postmortems for ${filePath}:`, err);
-          return [];
         }),
-      db.pipelineRun
-        .findMany({
+        `Failed to fetch postmortems for ${filePath}`
+      ),
+      safeDbQuery(
+        db.pipelineRun.findMany({
           where: { filePath },
           select: {
             targetRepo: true,
@@ -140,13 +275,11 @@ export async function GET(req: Request) {
           },
           orderBy: { createdAt: "desc" },
           take: 50,
-        })
-        .catch((err) => {
-          console.error(`[Provenance] Failed to fetch pipeline runs for ${filePath}:`, err);
-          return [];
         }),
-      db.lesson
-        .findMany({
+        `Failed to fetch pipeline runs for ${filePath}`
+      ),
+      safeDbQuery(
+        db.lesson.findMany({
           where: { active: true },
           select: {
             id: true,
@@ -158,121 +291,32 @@ export async function GET(req: Request) {
           },
           orderBy: { createdAt: "desc" },
           take: 20,
-        })
-        .catch((err) => {
-          console.error(`[Provenance] Failed to fetch lessons for ${filePath}:`, err);
-          return [];
         }),
+        `Failed to fetch lessons for ${filePath}`
+      ),
     ]);
 
     // ── Build the timeline ────────────────────────────────────────
     const entries: TimelineEntry[] = [];
 
     // Git commits (classify loop vs operator).
-    for (const c of gitLog) {
-      const actor = classifyCommitActor(c.message);
-      entries.push({
-        at: c.at,
-        atMs: Date.parse(c.at) || 0,
-        kind: "git-commit",
-        actor,
-        title:
-          actor === "loop"
-            ? `loop self-enhancement commit ${c.sha}`
-            : `${c.author} · ${c.message.split("\n")[0].slice(0, 80)}`,
-        details: { sha: c.sha, author: c.author, message: c.message },
-      });
+    for (const commit of gitLog) {
+      entries.push(createGitTimelineEntry(commit));
     }
 
     // Mutation corpus (autonomous loop attempts).
-    for (const m of mutationsResult as Array<{
-      cycleNumber: number; branchNumber: number | null; gateOutcome: string;
-      failureType: string | null; originalSha: string; mutatedSha: string | null;
-      transformSummary: string | null; lessonIdsInjected: string | null; createdAt: Date;
-    }>) {
-      entries.push({
-        at: m.createdAt.toISOString(),
-        atMs: m.createdAt.getTime(),
-        kind: "mutation",
-        actor: "loop",
-        title: `cycle ${m.cycleNumber} · ${m.gateOutcome}${m.branchNumber ? ` · loop-${m.branchNumber}` : ""}`,
-        details: {
-          cycle: m.cycleNumber,
-          branch: m.branchNumber,
-          outcome: m.gateOutcome,
-          failureType: m.failureType,
-          transform: m.transformSummary?.slice(0, 120) ?? null,
-          lessonsInjected: (() => {
-            try { 
-              if (m.lessonIdsInjected) {
-                return JSON.parse(m.lessonIdsInjected) as string[];
-              }
-              return [];
-            } catch { 
-              return []; 
-            }
-          })(),
-        },
-      });
+    for (const mutation of mutationsResult) {
+      entries.push(createMutationTimelineEntry(mutation));
     }
 
     // Postmortems (scars — actor from the source label).
-    for (const p of postmortemsResult as Array<{
-      targetRepo: string; branch: string; status: string; verificationStatus: string;
-      failureType: string; symptom: string; attempts: number; source: string;
-      createdAt: Date; updatedAt: Date; resolvedAt: Date | null;
-    }>) {
-      const actor =
-        p.source === "manual" ? "manual"
-        : p.source === "auto" ? "auto"
-        : p.source === "system" ? "system"
-        : "loop";
-      entries.push({
-        at: p.createdAt.toISOString(),
-        atMs: p.createdAt.getTime(),
-        kind: "postmortem",
-        actor,
-        title:
-          `${p.failureType} · ${p.status}${p.attempts > 1 ? ` (attempt #${p.attempts})` : ""} · ${p.targetRepo}/${p.branch}`,
-        details: {
-          repo: p.targetRepo,
-          branch: p.branch,
-          failureType: p.failureType,
-          symptom: p.symptom.slice(0, 160),
-          status: p.status,
-          verification: p.verificationStatus,
-          attempts: p.attempts,
-          source: p.source,
-          resolvedAt: p.resolvedAt?.toISOString() ?? null,
-        },
-      });
+    for (const postmortem of postmortemsResult) {
+      entries.push(createPostmortemTimelineEntry(postmortem));
     }
 
     // Pipeline runs (gauntlet — actor from triggeredBy).
-    for (const r of pipelineRunsResult as Array<{
-      targetRepo: string; targetBranch: string; status: string; astScore: number;
-      consensus: string; proofHash: string; triggeredBy: string; createdAt: Date;
-    }>) {
-      const actor =
-        r.triggeredBy === "manual" ? "manual"
-        : r.triggeredBy === "auto" ? "auto"
-        : r.triggeredBy === "autonomous" ? "loop"
-        : "operator";
-      entries.push({
-        at: r.createdAt.toISOString(),
-        atMs: r.createdAt.getTime(),
-        kind: "pipeline-run",
-        actor,
-        title: `${r.triggeredBy} gauntlet · ${r.status} · AST ${r.astScore} · ${r.consensus}`,
-        details: {
-          repo: r.targetRepo,
-          branch: r.targetBranch,
-          status: r.status,
-          astScore: r.astScore,
-          consensus: r.consensus,
-          proof: r.proofHash,
-        },
-      });
+    for (const run of pipelineRunsResult) {
+      entries.push(createPipelineRunTimelineEntry(run));
     }
 
     // Lessons are summary-only context (see the file header note): the
