@@ -163,13 +163,19 @@ export async function getNvidiaConfigPublic(): Promise<{
   lastUsedAt?: string | null;
 }> {
   if (!SINGLETON_ID) return { configured: false };
-  const row = await db.llmConfig.findUnique({ where: { id: SINGLETON_ID } });
-  if (!row || !row.nvidiaApiKey) return { configured: false };
-  return {
-    configured: true,
-    model: row.nvidiaModel,
-    lastUsedAt: row.nvidiaLastUsedAt ? row.nvidiaLastUsedAt.toISOString() : null,
-  };
+  try {
+    const row = await db.llmConfig.findUnique({ where: { id: SINGLETON_ID } });
+    if (!row || !row.nvidiaApiKey) return { configured: false };
+    return {
+      configured: true,
+      model: row.nvidiaModel,
+      lastUsedAt: row.nvidiaLastUsedAt ? row.nvidiaLastUsedAt.toISOString() : null,
+    };
+  } catch (error) {
+    // Log the error contextually instead of failing silently or crashing
+    console.error(`Failed to retrieve Nvidia configuration for ID ${SINGLETON_ID}:`, error);
+    return { configured: false };
+  }
 }
 
 export interface NvidiaCallResult {
