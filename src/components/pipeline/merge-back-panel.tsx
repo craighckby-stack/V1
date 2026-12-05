@@ -95,6 +95,7 @@ interface ExecResult {
   errorDetails: { code: string; message: string } | undefined;
   skippedProtected: string[] | undefined;
   skippedDiverged: string[] | undefined;
+  isSuccessful: boolean;
 }
 
 interface Props {
