@@ -283,3 +283,18 @@ export function getWorkerStatus(): WorkerStatus {
     // If not spawning and not healthy, it means the last check failed.
     return 'failed';
 }
+
+/**
+ * Returns the internal state of the worker spawn guard for diagnostic purposes.
+ */
+export function getSpawnGuardState(): {
+    lastSpawnAt: number;
+    isSpawning: boolean;
+    healthCheckSuccessful: boolean;
+} {
+    return {
+        lastSpawnAt: spawnGuard.lastSpawnAt,
+        isSpawning: spawnGuard.isSpawning,
+        healthCheckSuccessful: spawnGuard.healthCheckSuccessful,
+    };
+}
