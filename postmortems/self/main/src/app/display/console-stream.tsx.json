@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/display/console-stream.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "TOCTOU conflict on src/app/display/console-stream.tsx: disk content changed between read and gated write",
@@ -12,8 +12,8 @@
   "parentHash": "6b0014302219509ed7e8bec71afaa457ced9f0e32a04a26a3788cc0c5f12d76c",
   "hash": "16dfbe2ef37792b5671c104b37bc03d414570af70cb4493d149e50fb78920ce7",
   "lastAttemptAt": "2026-12-05T06:52:40.421Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T07:40:01.800Z",
   "createdAt": "2026-11-23T03:29:46.344Z",
-  "updatedAt": "2026-12-05T06:52:40.421Z",
+  "updatedAt": "2026-12-05T07:40:01.800Z",
   "schema": 2
 }

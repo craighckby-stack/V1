@@ -35,14 +35,13 @@ const nextConfig: NextConfig = {
   // test-attacker.ts all read files at runtime by design — that's the
   // self-rewriting part of this system), so these bulky non-runtime
   // directories must be excluded explicitly: uploaded repo snapshots
-  // (upload/), tool output dumps (tool-results/), downloads (download/),
-  // screenshots, and the build-record PDFs.
+  // (upload/) and tool output dumps (tool-results/). (download/,
+  // screenshots/ and the build-record PDFs were deleted in the 2026-12-05
+  // repo-hygiene cleanup; docs/screenshots keeps the README's hero image.)
   outputFileTracingExcludes: {
     "*": [
       "upload/**",
       "tool-results/**",
-      "download/**",
-      "screenshots/**",
       "docs/screenshots/**",
       "*.pdf",
     ],

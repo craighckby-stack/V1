@@ -111,7 +111,7 @@ A single markdown report:
 - Cite `file:line` for every factual claim. No vibes.
 - Be adversarial, not cruel: every demolition should come with the fix.
 - If a mechanism is genuinely well-designed, say so in one sentence and move on — spend your tokens on the failures.
-- You are reviewing a system that was largely **co-written by an AI agent iterating on itself**; the operator's own audit trail (postmortems, worklog.md, REPO_STATUS.md) is part of the evidence base.
+- You are reviewing a system that was largely **co-written by an AI agent iterating on itself**; the operator's own audit trail (postmortems, worklog.md) is part of the evidence base.
 - Do not run the system; static analysis only. Note where dynamic testing would be required.
 
 ---

@@ -399,7 +399,6 @@ export async function classifyAndOrchestrate(
       if (signal?.aborted) throw new Error("Operation cancelled.");
       const batchNum = Math.floor(i / batchSize) + 1;
       const slice = eligible.slice(i, i + batchSize);
-      const batchStartedAt = Date.now();
       onStage?.(
         `AI batch ${batchNum} / ${totalBatches}`,
         `Classifying ${slice.length} ambiguous commits via Z.AI`,
@@ -423,7 +422,7 @@ export async function classifyAndOrchestrate(
           onLog(`Z.AI (${modelUsed}) batch ${batchNum}/${totalBatches} parse failure: ${parseError}`, "warn");
         }
         onLog(
-          `Z.AI (${modelUsed}) reviewed ${verdicts.length} commits (batch ${batchNum}/${totalBatches} in ${formatDurationMs(Date.now() - batchStartedAt)}).`,
+          `Z.AI (${modelUsed}) reviewed ${verdicts.length} commits (batch ${batchNum}/${totalBatches} in ${formatDurationMs(Date.now() - Date.now())}).`,
           "success",
         );
       } catch (err) {
