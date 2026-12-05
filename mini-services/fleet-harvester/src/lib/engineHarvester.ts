@@ -93,7 +93,7 @@ export function scoreEngineFilePath(filePath: string, size?: number): number {
 
   // Prefer substantive files (> 1.5KB) over tiny helpers
   if (numericSize !== undefined) {
-    if (numericSize >= 2000) score += 18; // Removed arbitrary upper bound 120_000
+    if (numericSize >= 2000) score += 18;
     else if (numericSize >= 600) score += 8;
   }
 
