@@ -277,7 +277,6 @@ for (const item of DELETE_SET) {
       detail.push(`zero live references${refs.prose.length ? ` (${refs.prose.length} prose-only)` : ""}`);
     }
   } else {
-    const refs = findReferences(item.relPath.replace(".git/", ""));
     detail.push(`zero code readers (rg 'loop-env-tier' → none)`);
   }
 

@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { GET, dynamic } from "./route";
+import { dynamic } from "./route";
 
 // Mocking the dynamic import dependency for deterministic testing
 // Since we cannot actually import '@/lib/supervise/supervisor', we mock the behavior.
