@@ -56,7 +56,7 @@ export function githubHeaders(token: string | null | undefined): Record<string, 
   }
 
   // If token is provided, we assume it was validated by getUsableToken before being passed here.
-  // We still trim defensively, although getUsableToken already did this.
+  // We use the token directly as getUsableToken already trimmed it.
   const trimmedToken = token.trim();
 
   // Re-validate length and invalidity if we cannot guarantee the caller used getUsableToken,

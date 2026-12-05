@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/header-bar.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/components/pipeline/header-bar.tsx:10:25 'status' is defined but never used. Allowed unused args must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "9ec7f915c74ed5994e0fa597905bde4257698f6c3f2c758167eb4f7b3d561afb",
   "hash": "48033210251326675c7b0c3096757a6f28737d1e00c50796f7a6080349028a2c",
   "lastAttemptAt": "2026-12-04T02:14:53.955Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T07:29:46.688Z",
   "createdAt": "2026-11-23T03:29:46.417Z",
-  "updatedAt": "2026-12-04T02:14:53.955Z",
+  "updatedAt": "2026-12-05T07:29:46.688Z",
   "schema": 2
 }
