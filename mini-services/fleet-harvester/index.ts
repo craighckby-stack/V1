@@ -72,7 +72,7 @@ const server = createServer(async (req, res) => {
     }
 
     try {
-      // Execute dynamic import and connection test in parallel to reduce latency
+      // Execute dynamic import and connection test. Only proceed if cooldown passed.
       const { testLlmConnection } = await import("./src/lib/aiOrchestrator");
       const result = await testLlmConnection();
       
