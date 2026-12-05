@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/crash-budget.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): validateCrashBudgetState",
@@ -12,8 +12,8 @@
   "parentHash": "63ef2cde823d87385a03dc92ee99ff13427a0eb8fd13190e0be93ea6de9b7ae8",
   "hash": "d0744c622b2587cbd5923d8409d24f2599393be1adfcfb91d6b069a256c0c948",
   "lastAttemptAt": "2026-12-05T10:37:15.413Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T10:52:20.517Z",
   "createdAt": "2026-11-23T03:29:46.319Z",
-  "updatedAt": "2026-12-05T10:37:15.413Z",
+  "updatedAt": "2026-12-05T10:52:20.517Z",
   "schema": 2
 }

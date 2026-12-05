@@ -58,7 +58,7 @@ export async function GET(request: Request) {
           ok: false, 
           error: `Keyword exceeds maximum length of ${MAX_KEYWORD_LENGTH} characters.` 
         },
-        { status: 400 }
+        { status: BAD_REQUEST_STATUS }
       );
     }
 
@@ -79,7 +79,7 @@ export async function GET(request: Request) {
       console.error("Corpus API Error: searchEngines did not return an array for keyword:", keyword);
       return NextResponse.json(
         { ok: false, error: "Internal error: Corpus search returned invalid data structure." },
-        { status: 500 }
+        { status: INTERNAL_SERVER_ERROR_STATUS }
       );
     }
 
@@ -91,7 +91,10 @@ export async function GET(request: Request) {
     console.error("Corpus API Error:", error.message, error.stack);
     return NextResponse.json(
       { ok: false, error: "Internal server error while accessing corpus data. Check server logs for details." },
-      { status: 500 }
+      { status: INTERNAL_SERVER_ERROR_STATUS }
     );
   }
 }
+
+const BAD_REQUEST_STATUS = 400;
+const INTERNAL_SERVER_ERROR_STATUS = 500;
