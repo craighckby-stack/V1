@@ -133,19 +133,11 @@ export function NvidiaPanel({ open, onClose }: Props) {
       }
       const data = await res.json();
       
-      if (typeof data !== 'object' || data === null) {
-        throw new Error("API response was not a valid JSON object.");
-      }
-
       const llmConfig = data as LlmConfigView;
 
       // Update state based on fetched configuration
       setCfg(llmConfig);
-      if (llmConfig.nvidia) {
-        setNvCfg(llmConfig.nvidia);
-      } else {
-        setNvCfg(null); // Ensure state reflects absence if API returns object without nvidia field
-      }
+      setNvCfg(llmConfig.nvidia || null);
 
       // Only update model if not already synced and the model is in the allowed options
       const model = llmConfig.nvidia?.model;
