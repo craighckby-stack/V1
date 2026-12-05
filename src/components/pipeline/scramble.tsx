@@ -40,7 +40,7 @@ export function Scramble({ text, start, ms, className }: { text: string; start: 
 
     const total = text.length;
     const t0 = performance.now();
-    let raf: number; // raf is guaranteed to be assigned if we proceed past initial checks
+    let raf: number | undefined; // raf must be defined or handled
 
     const tick = (now: DOMHighResTimeStamp) => {
       const p = Math.min(1, (now - t0) / ms);
@@ -66,6 +66,7 @@ export function Scramble({ text, start, ms, className }: { text: string; start: 
       setOut((prev) => (newOut !== prev ? newOut : prev));
 
       if (p < 1) {
+        // Only request next frame if p < 1
         raf = requestAnimationFrame(tick);
       } else {
         // Ensure final state is exactly 'text' when animation completes, 
@@ -76,7 +77,9 @@ export function Scramble({ text, start, ms, className }: { text: string; start: 
 
     raf = requestAnimationFrame(tick);
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf !== undefined) {
+        cancelAnimationFrame(raf);
+      }
     };
   }, [start, text, ms]); // `out` is intentionally absent: state is read
   // through functional updates inside the rAF tick (see setOut((prev) => …)),
