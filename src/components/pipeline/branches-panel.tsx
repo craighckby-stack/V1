@@ -185,14 +185,14 @@ export function BranchesPanel({ open, onClose }: Props) {
                   const r = await fetch("/api/branches?details=1", { cache: "no-store" });
                   if (!r.ok) {
                     const errorText = await r.text();
-                    throw new Error(`API fetch failed with status ${r.status} (${r.statusText}): ${errorText.substring(0, 100)}`);
+                    throw new Error(`API fetch failed for /api/branches?details=1 with status ${r.status} (${r.statusText}). Response snippet: ${errorText.substring(0, 100)}`);
                   }
                   const j: BranchesData = await r.json();
                   setData(j);
                   setLastFetchAt(Date.now());
                 } catch (e) {
                   const error = e as Error;
-                  setError(`Failed to load branches: ${error.message}`);
+                  setError(`Failed to load branches from API: ${error.message}`);
                 } finally {
                   setLoading(false);
                 }
