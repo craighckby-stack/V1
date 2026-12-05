@@ -296,7 +296,7 @@ export function OraclePanel({ open, onClose }: Props) {
         `Judged ${data.judgedCount} prophecies (${data.skippedCount} skipped)`,
       );
       
-      // Refresh status and prophecies in parallel
+      // Refresh status and prophecies in parallel to reduce latency
       const [sRes, pRes] = await Promise.all([
         fetch("/api/oracle/status"),
         fetch("/api/oracle/prophecies?limit=30"),

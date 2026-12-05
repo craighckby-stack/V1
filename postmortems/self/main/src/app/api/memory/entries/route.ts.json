@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: runtime. Public API must be preserved.",
   "evidence": "Original: 2428 bytes, Refactored: 2395 bytes. Errors: [SYMBOL_DROPPED] Top-level export(s) dropped: runtime. Public API must be preserved.",
   "constraints": "The previous refactor of src/app/api/memory/entries/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 18,
-  "parentHash": "e9df521ba0e9dcd941c37b695bc0f6af5627f7776ceea53254381513f6cc5e87",
-  "hash": "5abdc423bacaa5cb5be03bf0d3c198ddaabdf9cf99f8f1681ebe0e4516051ab2",
-  "lastAttemptAt": "2026-12-04T20:43:59.334Z",
+  "attempts": 19,
+  "parentHash": "8f932d014c05a1538de0893966bb12740d4e542136a13832b802ba642283bf01",
+  "hash": "8657e7d1f1c40b9106c9ad77c20bb6095fa8072c1a612de9a591f77bdccd3057",
+  "lastAttemptAt": "2026-12-05T06:24:58.359Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.393Z",
-  "updatedAt": "2026-12-04T20:43:59.334Z",
+  "updatedAt": "2026-12-05T06:24:58.359Z",
   "schema": 2
 }
