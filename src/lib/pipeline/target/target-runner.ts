@@ -100,6 +100,8 @@ export interface TargetRunResult {
   debate?: { consensus: string; coefficient: number };
   secretFindings?: number;
   error?: string;
+  /** Additional structured details about the error, if any. */
+  errorDetails?: unknown;
   /** Short honest outcome reason for the audit trail / status line. */
   reason?: string;
   /** Human-readable trace — the console command prints these verbatim. */
