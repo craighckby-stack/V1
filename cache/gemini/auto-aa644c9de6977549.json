@@ -1,0 +1,11 @@
+{
+  "id": "auto-aa644c9de6977549",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Removed redundant readonly modifiers on primitive properties within `VectorEntry` where immutability is already enforced by collection readonly semantics, reducing type verbosity without altering runtime behavior.\n\n```typescript\nexport interface VectorEntry {\n  id: string;\n  provenance: \"clean\" | \"failure\" | \"synthesis\" | \"contradicted\";\n  trust: \"high\" | \"medium\" | \"low\" | \"revoked\";\n  filePath?: string;\n  ruleToAvoid?: string;\n  diagnosis?: string;\n  cleanSnippet?: string;\n  content: string;\n  timestamp: number;\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-05T03:29:27.083610+00:00",
+  "runId": "47473477459"
+}
