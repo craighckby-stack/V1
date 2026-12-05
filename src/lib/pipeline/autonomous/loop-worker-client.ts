@@ -46,6 +46,8 @@ export interface WorkerResult<T = unknown> {
   data: T | null;
 }
 
+export type WorkerStatus = 'healthy' | 'spawning' | 'unconfigured' | 'failed';
+
 /** Fetch a worker endpoint. Resolves null on ANY transport failure
  *  (unreachable, timeout, non-JSON) — callers decide the fallback. */
 export async function workerFetch<T = unknown>(
@@ -263,4 +265,21 @@ export function healWorkerInBackground(): void {
  */
 export function isWorkerRunning(): boolean {
     return spawnGuard.healthCheckSuccessful || spawnGuard.isSpawning;
+}
+
+/**
+ * Returns the granular status of the worker based on the spawn guard state.
+ */
+export function getWorkerStatus(): WorkerStatus {
+    if (!WORKER_URL || WORKER_URL.trim() === "") {
+        return 'unconfigured';
+    }
+    if (spawnGuard.isSpawning) {
+        return 'spawning';
+    }
+    if (spawnGuard.healthCheckSuccessful) {
+        return 'healthy';
+    }
+    // If not spawning and not healthy, it means the last check failed.
+    return 'failed';
 }
