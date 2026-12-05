@@ -267,7 +267,7 @@ export function NvidiaPanel({ open, onClose }: Props) {
       const rbData = (await rb.json()) as { rebooted?: boolean; message?: string; error?: string };
       
       setMsg({
-        kind: rbData.rebooted ? "ok" : "err",
+        kind: rbData.rebooted === true ? "ok" : "err",
         text: rbData.rebooted
           ? `Loop rebooted — ${rbData.message ?? "running with the new NVIDIA provider chain."}`
           : `Reboot failed: ${rbData.error ?? "unknown error"}`,
@@ -275,10 +275,11 @@ export function NvidiaPanel({ open, onClose }: Props) {
       
       // SMELL-12 fix: refresh the panel's status after a successful reboot
       // so the operator sees the post-reboot state immediately (not 5s later).
-      if (rbData.rebooted) void poll();
+      if (rbData.rebooted === true) void poll();
     } catch (e) {
       // Catch network errors or JSON parsing errors
-      setMsg({ kind: "err", text: `Reboot request failed due to network or parsing error: ${(e as Error).message}` });
+      const errorMessage = e instanceof Error ? e.message : "Unknown error during reboot request.";
+      setMsg({ kind: "err", text: `Reboot request failed due to network or parsing error: ${errorMessage}` });
     } finally {
       setRebooting(false);
     }
