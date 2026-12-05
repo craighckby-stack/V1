@@ -95,9 +95,7 @@ function isMagicNumber(node: ts.NumericLiteral): boolean {
 }
 
 /** Line number (1-based) for a position in a parsed source file. */
-function lineOf(sf: ts.SourceFile | undefined, pos: number): number {
-  if (!sf) return 1; // Default to line 1 if source file is undefined
-  // FIX: Use getLineAndCharacterOfPosition which returns { line: number, character: number }
+function lineOf(sf: ts.SourceFile, pos: number): number {
   const { line } = sf.getLineAndCharacterOfPosition(pos);
   return line + 1;
 }
@@ -125,17 +123,8 @@ export function scanTargetContent(relPath: string, text: string): TargetFinding[
   const findings: TargetFinding[] = [];
   const seen = new Set<string>();
 
-  // Pre-calculate line numbers for all nodes to avoid repeated lookups in push
-  const nodeLineMap = new Map<ts.Node, number>();
-  const visitAndMap = (node: ts.Node) => {
-    const line = lineOf(sf, node.getStart());
-    nodeLineMap.set(node, line);
-    ts.forEachChild(node, visitAndMap);
-  };
-  visitAndMap(sf);
-
   const push = (kind: TargetTaskKind, node: ts.Node) => {
-    const line = nodeLineMap.get(node) ?? 1; // Fallback to 1 if mapping failed unexpectedly
+    const line = lineOf(sf, node.getStart());
     const key = `${kind}:${line}`;
     if (seen.has(key)) return;
     seen.add(key);
