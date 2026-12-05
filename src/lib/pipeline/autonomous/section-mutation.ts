@@ -192,12 +192,8 @@ export function extractSections(
                       ts.isGetAccessorDeclaration(member) ||
                       ts.isSetAccessorDeclaration(member);
 
-    if (isMember && member.name) {
-        if (ts.isIdentifier(member.name)) {
-            return member.name.text;
-        }
-        // Not a simple identifier, cannot reliably extract name without external context (sf).
-        return null;
+    if (isMember && member.name && ts.isIdentifier(member.name)) {
+        return member.name.text;
     }
     return null;
   };
