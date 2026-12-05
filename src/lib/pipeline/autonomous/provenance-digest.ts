@@ -171,7 +171,7 @@ export async function buildProvenanceDigestForPrompt(filePath: string): Promise<
       const lastWithLessons = attempts.find((a) => parseLessonIds(a.lessonIdsInjected) !== null);
 
       if (lastWithLessons) {
-        const ids = parseLessonIds(lastWithLessons.lessonIdsInjected)!;
+        const ids = parseLessonIds(lastWithLessons.lessonIdsInjected);
         if (ids && ids.length > 0) {
           lines.push(
             `Knowledge applied: ${ids.length} lesson(s) injected on cycle ${lastWithLessons.cycleNumber} (${ids.map((id) => id.slice(-LESSON_COUNT_DISPLAY)).join(", ")}).`,
