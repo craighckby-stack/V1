@@ -234,11 +234,11 @@ export async function probeConnectivity(): Promise<boolean> {
     return true;
   } catch (e) {
     clearTimeout(timer);
-    // Check if the error was due to abortion (timeout) or a genuine network/fetch error.
+    // Check if the error was due to abortion (timeout)
     if (e instanceof DOMException && e.name === 'AbortError') {
       return false; // Timeout/Abort counts as failure for probe scheduling
     }
-    // Handle generic Error objects that might not be DOMException (e.g., in non-browser environments)
+    // Handle generic Error objects (e.g., Node fetch errors)
     if (e instanceof Error) {
         return false;
     }
