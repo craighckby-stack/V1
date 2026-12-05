@@ -171,7 +171,6 @@ function formatTs(ts: string | undefined | null): string {
   if (!ts) return "";
   const ms = parseTs(ts);
   if (Number.isNaN(ms)) return "";
-  if (typeof ms !== 'number' || !isFinite(ms)) return "";
   const d = new Date(ms);
   if (isNaN(d.getTime())) return "";
   const pad = (n: number) => String(n).padStart(2, "0");
