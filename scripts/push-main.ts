@@ -57,6 +57,12 @@ async function validateGitRepoState() {
 
 async function checkRemoteDivergence(): Promise<boolean> {
     try {
+        // Ensure local tracking branches are up-to-date before checking status
+        execSync("git fetch origin", {
+            cwd: PROJECT_ROOT,
+            stdio: "pipe",
+        });
+
         // First, check if origin/main exists to avoid errors on fresh repos
         execSync("git ls-remote origin main", {
             cwd: PROJECT_ROOT,
@@ -90,15 +96,19 @@ async function main() {
     process.exit(1);
   }
 
+  // Validate git state and check divergence in parallel to reduce latency
+  const [isClean, isDiverged] = await Promise.all([
+    validateGitRepoState(),
+    checkRemoteDivergence(),
+  ]);
+
   // Validate git state before proceeding
-  const isClean = await validateGitRepoState();
   if (!isClean) {
     console.error("[push-main] Aborting push due to uncommitted changes.");
     process.exit(1);
   }
 
   // Check for remote divergence before pushing
-  const isDiverged = await checkRemoteDivergence();
   if (!isDiverged) {
     console.error("[push-main] Aborting push due to remote divergence. Resolve conflicts locally.");
     process.exit(1);
