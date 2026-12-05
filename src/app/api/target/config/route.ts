@@ -50,7 +50,7 @@ export async function POST(req: Request) {
   try {
     body = await req.json();
     
-    if (!body || typeof body !== 'object') {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
         return NextResponse.json({ ok: false, error: "Request body must be a valid JSON object." }, { status: 400 });
     }
     
