@@ -1,0 +1,11 @@
+{
+  "id": "auto-2da9fd45dfac54d6",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Simplified `ghError` by streamlining the type check for `body` and removing redundant local variables.\n\n```typescript\nfunction ghError(status: number, body: unknown, fallback: string): string {\n  const msg = typeof body === \"object\" && body !== null && \"message\" in body && typeof (body as { message: unknown }).message === \"string\"\n    ? (body as { message: string }).message\n    : fallback;\n\n  return `GitHub API ${status}: ${msg.slice(0, MAX_ERROR_MESSAGE_LENGTH)}`;\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-05T23:56:09.775039+00:00",
+  "runId": "47585006355"
+}
