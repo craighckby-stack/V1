@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/test-claim.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/scripts/test-claim.ts:15:39 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
@@ -12,8 +12,8 @@
   "parentHash": "d7eab012c79fc31d082429cdc136d05a67f6fba7c8eee1905b26157540b5ceee",
   "hash": "b0ef42226857e231f9f416bd43788a7d151d60aec573c8ad67e9f75c22cbb272",
   "lastAttemptAt": "2026-12-05T10:31:40.721Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T16:15:36.640Z",
   "createdAt": "2026-11-23T03:29:46.530Z",
-  "updatedAt": "2026-12-05T10:31:40.721Z",
+  "updatedAt": "2026-12-05T16:15:36.640Z",
   "schema": 2
 }

@@ -14,6 +14,9 @@ const GLYPHS = "█▓▒░■<>/\\|=+*#%";
 const getScrambleGlyph = (): string => 
   GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
 
+/** Helper to get the total count of available glyphs. */
+export const getScrambleGlyphCount = (): number => GLYPHS.length;
+
 /** Text that resolves out of CRT noise, left to right. Initial state is
  *  the final text — the scramble begins (and first repaints into noise)
  *  only once `start` flips true, inside the rAF callback. */
