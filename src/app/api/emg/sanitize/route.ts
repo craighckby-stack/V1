@@ -8,6 +8,8 @@ interface SanitizeRequest {
   code: string;
 }
 
+const INTERNAL_SERVER_ERROR_STATUS = 500;
+
 /**
  * Parses and validates the request body for the sanitization endpoint.
  * Returns NextResponse.json on failure, or the validated body on success.
@@ -36,13 +38,13 @@ async function parseSanitizeRequest(req: Request): Promise<NextResponse | Saniti
     if (e instanceof Error) {
         return NextResponse.json(
             { error: `Failed to read or parse request body: ${e.message}` },
-            { status: 500 }
+            { status: INTERNAL_SERVER_ERROR_STATUS }
         );
     }
     // Fallback for non-Error objects caught during request reading
     return NextResponse.json(
       { error: "Failed to read or parse request body due to an unexpected error." },
-      { status: 500 }
+      { status: INTERNAL_SERVER_ERROR_STATUS }
     );
   }
 }
@@ -86,7 +88,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json(
       { error: errorMessage },
-      { status: 500 }
+      { status: INTERNAL_SERVER_ERROR_STATUS }
     );
   }
 }

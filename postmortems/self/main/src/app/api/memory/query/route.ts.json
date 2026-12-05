@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/memory/query/route.ts:61:34 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
   "evidence": "Original: 3496 bytes, Refactored: 3470 bytes. Errors: /home/z/my-project/src/app/api/memory/query/route.ts:61:34 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
   "constraints": "The previous refactor of src/app/api/memory/query/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 43,
-  "parentHash": "712bb83a3362df2bcdcf34b9c5fdcacacf03b310dcda21c3b33d5e5625ddaa7c",
-  "hash": "53cd7c38dec91eadd69912adf733ecfd84f4beeff0fccb5ed436d0ada1a81042",
-  "lastAttemptAt": "2026-12-05T09:45:41.173Z",
+  "attempts": 44,
+  "parentHash": "5f84eb29fb71e1fca3b818159f5eea46ef9245602c036ec283340c0c5a8965c0",
+  "hash": "2fb1e8e2cc3a1682fa372c0635619c1b15765634e754856758ba317e15546d8f",
+  "lastAttemptAt": "2026-12-05T10:05:32.740Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.366Z",
-  "updatedAt": "2026-12-05T09:45:41.173Z",
+  "updatedAt": "2026-12-05T10:05:32.740Z",
   "schema": 2
 }
