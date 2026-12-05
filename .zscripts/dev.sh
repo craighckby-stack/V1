@@ -210,19 +210,13 @@ log_step_end "Health check"
 # boot.
 bun "$PROJECT_DIR/scripts/loop-db-tier.ts" backup || echo "[DB-TIER] post-boot backup failed (non-fatal — the 10-min loop retries)"
 
-# ── RECURRING TIER REFRESH LOOP (operator, 2026-11-23) ────────────────────
-# Spawn the tracked 10-minute backup loop. The original claim ("10-min
-# backup loop running") pointed at an UNTRACKED script outside the repo
-# that died after one iteration with no respawn path — the loop is now
-# tracked in .zscripts/ (protected prefix) and re-armed at EVERY boot,
-# here. Single-instance guard inside the script makes re-runs of dev.sh
-# (watchdog prods) a no-op instead of stacking loops. Best-effort.
-if [ -x "$PROJECT_DIR/.zscripts/db-tier-loop.sh" ]; then
-    nohup "$PROJECT_DIR/.zscripts/db-tier-loop.sh" >/dev/null 2>&1 &
-    echo "[DB-TIER] refresh loop spawned (pid $!)"
-else
-    echo "[DB-TIER] WARNING: .zscripts/db-tier-loop.sh missing or not executable — tier will not refresh between boots"
-fi
+# ── RECURRING TIER REFRESH — OWNED BY THE IN-APP SUPERVISOR ───────────────
+# (consolidation, 2026-12-04) The resident db-tier-loop.sh shell process
+# is retired: the in-app supervisor (src/lib/supervise/supervisor.ts,
+# booted by src/instrumentation.ts) runs `bun scripts/loop-db-tier.ts
+# backup` every 10 minutes on the same cadence and log. The boot-time
+# backup above still fires before the server is up; the supervisor takes
+# the recurring shift from there. One less pidfile-guarded resident.
 
 start_mini_services
 

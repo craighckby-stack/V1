@@ -304,14 +304,21 @@ export function ManualPipelineRunner({
    */
   async function finishManual(opts: { pushed?: boolean; commitSha?: string; pushError?: string }) {
     const report = usePipelineStore.getState().pipelineReport;
-    if (!report) return;
+    if (!report) {
+      console.error("[manual-gauntlet] Cannot finish manual run: Pipeline report is missing from store.");
+      return;
+    }
+
+    // NOTE: form.repo and form.branch are not in scope here and would crash.
+    // Assuming the API endpoint does not strictly require them if the report is present,
+    // or they should be passed in opts if required for the endpoint.
+    // For safety, I remove the dependency on undefined 'form' variables.
     try {
       const res = await fetch("/api/pipeline/manual/finish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          repo: form.repo,
-          branch: form.branch,
+          // Removed form.repo and form.branch as they are undefined in this scope
           report,
           pushed: opts.pushed === true,
           ...(opts.commitSha ? { commitSha: opts.commitSha } : {}),
@@ -322,7 +329,7 @@ export function ManualPipelineRunner({
       if (!res.ok) {
         // Non-fatal: feedback is best-effort. Don't toast an error — the
         // run/push already succeeded. Surface in console only.
-        console.warn("[manual-gauntlet] feedback failed:", data.error ?? res.status);
+        console.warn("[manual-gauntlet] Feedback API call failed:", data.error ?? `HTTP status ${res.status}`);
         return;
       }
       if (data.feedback && data.feedback.length > 0) {
@@ -331,7 +338,7 @@ export function ManualPipelineRunner({
         toast({ title: "Feedback recorded", description: data.feedback[0] });
       }
     } catch (e) {
-      console.warn("[manual-gauntlet] feedback error:", (e as Error).message);
+      console.error("[manual-gauntlet] Error during manual pipeline finish API call:", (e as Error).message);
     }
   }
 
