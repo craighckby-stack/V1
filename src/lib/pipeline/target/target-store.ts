@@ -292,8 +292,8 @@ export async function getTargetLastRun(): Promise<TargetRunRecord | null> {
     if (!row || !row.value) return null;
     const parsed = JSON.parse(row.value) as TargetRunRecord;
     // Validate parsed object structure
-    if (!parsed?.at || !parsed?.repo || !parsed?.status) {
-      console.error(`Last run record found but invalid format for key ${LAST_RUN_KEY}. Missing required fields (at, repo, status). Parsed data:`, parsed);
+    if (!parsed?.at) {
+      console.error(`Last run record found but invalid format for key ${LAST_RUN_KEY}. Missing required field (at). Parsed data:`, parsed);
       return null;
     }
     return parsed;
