@@ -8,12 +8,12 @@
   "symptom": "Test gate failed: test failed (sandboxed): mini-services/fleet-harvester/src/harvest/atomic-write.test.ts — The following filters did not match any test files:\n mini-services/fleet-harvester/src/harvest/atomic-write.test.ts\n536 files were searched [20.00ms]\n\nnote: Tests need \".test\", \"_test_\", \".spec\" or \"_",
   "evidence": "1 test file(s) checked. The refactor broke existing behavior.",
   "constraints": "The previous refactor of mini-services/fleet-harvester/src/harvest/atomic-write.ts broke existing tests. Do not change observable behavior.",
-  "attempts": 27,
-  "parentHash": "fda77ae8b47c89a2a3ed75e189d5398965dee278c1a7cd1d25e90295292ee543",
-  "hash": "aaac39f4709c2ce7181e5d873ac4400a567a80ccbac2f9b2a258ba519efdc683",
-  "lastAttemptAt": "2026-12-05T09:29:45.231Z",
+  "attempts": 28,
+  "parentHash": "80421b220a2aaef7724ec6f4dde7cc676f72be72a0ef10a3e5d296e8e448a7b1",
+  "hash": "7003232fbd23fb0bc326faac4abed6a7828b660925f399dd3437fa20e29d4a90",
+  "lastAttemptAt": "2026-12-05T10:37:43.291Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.548Z",
-  "updatedAt": "2026-12-05T09:29:45.231Z",
+  "updatedAt": "2026-12-05T10:37:43.291Z",
   "schema": 2
 }

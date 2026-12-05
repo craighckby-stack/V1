@@ -71,7 +71,7 @@ export function Scramble({ text, start, ms, className }: { text: string; start: 
       } else {
         // Ensure final state is exactly 'text' when animation completes, 
         // preventing potential floating point inaccuracies from leaving a partial scramble.
-        setOut((prev) => (prev === text ? prev : text));
+        setOut(text);
       }
     };
 

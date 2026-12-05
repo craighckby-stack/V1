@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/target/config/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/target/config/route.ts(20,3): error TS2724: '\"@/lib/pipeline/target/target-store\"' has no exported member named 'getTargetConfigForRepo'. Did you mean 'getTargetConfig'?",
@@ -12,8 +12,8 @@
   "parentHash": "3d7327b0d70040d61331456ad5bc76fb58442d2551e35196c43d45d9eec47637",
   "hash": "02c77c434e6ffb46c51cd37289747a64e11683fb09a5a72bf4823adf524054d5",
   "lastAttemptAt": "2026-12-03T00:39:19.044Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T10:32:40.389Z",
   "createdAt": "2026-11-23T03:29:46.350Z",
-  "updatedAt": "2026-12-03T00:39:19.044Z",
+  "updatedAt": "2026-12-05T10:32:40.389Z",
   "schema": 2
 }
