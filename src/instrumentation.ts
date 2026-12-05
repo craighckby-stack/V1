@@ -13,6 +13,16 @@
  *
  * This file is outside the loop's scan scopes (src/lib/pipeline, src/app,
  * src/components) so the loop can never mutate its own crash handler.
+ *
+ * SUPERVISOR (consolidation, 2026-12-04): the three inline auto-launch
+ * blocks that used to live here (loop-ws :3003, fleet-harvester :3010,
+ * loop-worker ensure) plus the whole resident dev-watchdog process
+ * (:3005) are superseded by ONE in-app supervisor
+ * (src/lib/supervise/supervisor.ts) — continuous 30s probes with
+ * 2-strike respawn for all three targets, the memguard ceilings, the
+ * dead-man switch feed, and the db-tier backup cadence. Its first tick
+ * covers the boot-time launch the inline blocks did; its globalThis
+ * guard keeps it a singleton across hot reloads.
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
@@ -31,110 +41,23 @@ export async function register() {
       );
     });
 
-    // ── LOOP WEBSOCKET MINI-SERVICE AUTO-LAUNCH ──────────────────────
-    // The dashboard's real-time stream (use-loop-socket.ts → Caddy →
-    // port 3003) depends on this sidecar, but nothing ever launched it —
-    // the client reconnected forever (reconnectionAttempts: Infinity)
-    // and the UI silently ran on HTTP-poll fallback. Spawn it once per
-    // process if its health endpoint doesn't already answer. The
-    // globalThis guard + health probe make it idempotent across hot
-    // reloads and restarts; fire-and-forget so a slow spawn never blocks
-    // server start.
-    void (async () => {
-      const slot = globalThis as unknown as { __loopWsServiceSpawned?: boolean };
-      if (slot.__loopWsServiceSpawned) return;
-      slot.__loopWsServiceSpawned = true;
-      try {
-        const res = await fetch("http://localhost:3003/health", {
-          signal: AbortSignal.timeout(800),
-        });
-        if (res.ok) {
-          console.log("[INSTRUMENTATION] loop-ws-service already live on :3003");
-          return;
-        }
-      } catch {
-        /* not running — spawn it below */
-      }
-      try {
-        const { spawn } = await import("child_process");
-        const path = await import("path");
-        const cwd = path.join(process.cwd(), "mini-services", "loop-ws-service");
-        const child = spawn("bun", ["index.ts"], {
-          cwd,
-          stdio: "ignore",
-          detached: true,
-        });
-        child.unref();
-        console.log("[INSTRUMENTATION] loop-ws-service spawned on :3003 (detached)");
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        console.error(
-          `[INSTRUMENTATION] loop-ws-service spawn failed: ${msg.slice(0, 200)}`
-        );
-      }
-    })();
-
-    // ── FLEET HARVESTER MINI-SERVICE AUTO-LAUNCH (:3010) ──────────────
-    // Detached fleet-history harvester that mirrors craighckby-stack/
-    // GitHistory-Sync utils and produces the memory/commit-history.* corpus
-    // LOOP's githistory-corpus consumer reads. Step 1 scaffold: boots a
-    // health endpoint only; the real harvest runner + scheduler + /api/harvest
-    // arrive in step 4. Same idempotent detached-spawn pattern as the WS
-    // sidecar above (globalThis guard + health probe + fire-and-forget).
-    void (async () => {
-      const slot = globalThis as unknown as { __fleetHarvesterSpawned?: boolean };
-      if (slot.__fleetHarvesterSpawned) return;
-      slot.__fleetHarvesterSpawned = true;
-      try {
-        const res = await fetch("http://localhost:3010/api/health", {
-          signal: AbortSignal.timeout(800),
-        });
-        if (res.ok) {
-          console.log("[INSTRUMENTATION] fleet-harvester already live on :3010");
-          return;
-        }
-      } catch {
-        /* not running — spawn it below */
-      }
-      try {
-        const { spawn } = await import("child_process");
-        const path = await import("path");
-        const cwd = path.join(process.cwd(), "mini-services", "fleet-harvester");
-        const child = spawn("bun", ["index.ts"], {
-          cwd,
-          stdio: "ignore",
-          detached: true,
-        });
-        child.unref();
-        console.log("[INSTRUMENTATION] fleet-harvester spawned on :3010 (detached)");
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        console.error(
-          `[INSTRUMENTATION] fleet-harvester spawn failed: ${msg.slice(0, 200)}`
-        );
-      }
-    })();
-
-    // ── LOOP WORKER AUTO-HEAL (the loop's real home since the split) ──
-    // The self-enhancement loop runs in mini-services/loop-worker (:3004),
-    // NOT in this process. ensureWorkerRunning() is idempotent: it
-    // health-probes and only respawns when down (same detached-spawn
-    // pattern as the WS sidecar above). Fire-and-forget so a cold worker
-    // boot (Prisma + TS compiler import graph) never delays server start;
-    // control routes share the same self-heal via the respawn guard.
+    // ── IN-APP SUPERVISOR (one process to supervise, one place for
+    //    state) ──────────────────────────────────────────────────────
+    // Probes + respawns loop-worker/:3004, loop-ws/:3003, fleet-
+    // harvester/:3010; enforces the memguard ceilings (worker RSS,
+    // self anon via the .zscripts/dev-self-restart.sh helper); feeds
+    // the dead-man switch every 6h; runs the 10-min db-tier backup.
+    // Fire-and-forget: a supervisor failure must never delay or break
+    // server start — the status route degrades instead.
     try {
-      const { ensureWorkerRunning } = await import(
-        "./lib/pipeline/autonomous/loop-worker-client"
+      const { startSupervisor } = await import("./lib/supervise/supervisor");
+      startSupervisor();
+      console.log(
+        "[INSTRUMENTATION] in-app supervisor started (probes :3004/:3003/:3010, memguard, dead-man feed, db-tier backup)"
       );
-      void ensureWorkerRunning().catch(() => {
-        /* the worker self-heals again on the next status poll */
-      });
-      console.log("[INSTRUMENTATION] loop worker health probe scheduled (:3004)");
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      console.error(
-        `[INSTRUMENTATION] loop worker self-heal could not start: ${msg.slice(0, 200)}`
-      );
+      console.error(`[INSTRUMENTATION] supervisor could not start: ${msg.slice(0, 200)}`);
     }
 
     // ── Z.AI CORTEX AUTO-INJECTION (before the splash screen) ────────

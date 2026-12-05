@@ -11,10 +11,8 @@ function isConfigValid(row: {
   lastError?: string | null;
 }): boolean {
   return (
-    !!row.geminiModel &&
     typeof row.geminiModel === 'string' && row.geminiModel.length > 0 &&
-    typeof row.geminiApiKey === 'string' &&
-    row.geminiApiKey.length > 0 &&
+    typeof row.geminiApiKey === 'string' && row.geminiApiKey.length > 0 &&
     (row.lastError === null || (typeof row.lastError === 'string' && row.lastError.length > 0))
   );
 }
