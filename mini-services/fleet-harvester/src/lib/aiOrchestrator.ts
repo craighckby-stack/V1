@@ -339,6 +339,16 @@ export async function classifyAndOrchestrate(
   signal?: AbortSignal,
   onStage?: (label: string, detail?: string, resetItemTimer?: boolean) => void,
 ): Promise<OrchestrateResult> {
+  if (!rawCommits || rawCommits.length === 0) {
+    onLog("Received no raw commits to process.", "warn");
+    return {
+      classified: [],
+      llmCommitsSent: 0,
+      llmBatchesRun: 0,
+      llmParseFailures: 0,
+    };
+  }
+
   const revertedShas = detectRevertedShas(rawCommits);
   const failCompiled = compileRegexSafe(settings.failRx, DEFAULT_FAIL_PATTERN);
   if (failCompiled.error) {
@@ -412,6 +422,7 @@ export async function classifyAndOrchestrate(
         authorName: c.authorName,
       }));
 
+      const batchStartTime = Date.now();
       try {
         const { verdicts, modelUsed: used, parseError } = await callZaiBatch(payload, signal);
         modelUsed = used;
@@ -422,7 +433,7 @@ export async function classifyAndOrchestrate(
           onLog(`Z.AI (${modelUsed}) batch ${batchNum}/${totalBatches} parse failure: ${parseError}`, "warn");
         }
         onLog(
-          `Z.AI (${modelUsed}) reviewed ${verdicts.length} commits (batch ${batchNum}/${totalBatches} in ${formatDurationMs(Date.now() - Date.now())}).`,
+          `Z.AI (${modelUsed}) reviewed ${verdicts.length} commits (batch ${batchNum}/${totalBatches} in ${formatDurationMs(Date.now() - batchStartTime)}).`,
           "success",
         );
       } catch (err) {

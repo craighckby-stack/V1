@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/provenance/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/provenance/route.ts(324,53): error TS2304: Cannot find name 'fileParam'.",
@@ -12,8 +12,8 @@
   "parentHash": "4b1b470e8a9f8daf2134e7a0ed83b8bbc0477f84c8ef52920da4f2dfb38a3880",
   "hash": "bd75df6ebed6ac9ddf01c6f5d8e88ae8f58d526b0736d3e5e1ca4e770a821fb6",
   "lastAttemptAt": "2026-12-05T07:27:13.840Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T08:10:20.465Z",
   "createdAt": "2026-11-23T03:29:46.405Z",
-  "updatedAt": "2026-12-05T07:27:13.840Z",
+  "updatedAt": "2026-12-05T08:10:20.465Z",
   "schema": 2
 }
