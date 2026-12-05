@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, Wifi, WifiOff, Cpu, ShieldCheck, Brain, FileSearch } from "lucide-react";
+import { Activity, Wifi, WifiOff, Cpu, ShieldCheck, Brain } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { usePipelineStore } from "@/lib/pipeline-store";
 import { cn } from "@/lib/utils";
@@ -68,7 +68,7 @@ export function HeaderBar() {
             className="text-[10px] uppercase tracking-widest bg-cyan-900/40 text-cyan-300 border-cyan-700/40"
             title="TypeScript Compiler API AST parser"
           >
-            <FileSearch className="h-3 w-3 mr-1 text-cyan-400" />
+            <Activity className="h-3 w-3 mr-1 text-cyan-400" />
             TS AST
           </Badge>
           <Badge
