@@ -18,6 +18,32 @@ interface CoherenceGateResponse {
 }
 
 /**
+ * Calculates the structural drift ratio and saturation score based on code lengths.
+ * @param originalLen Length of original code.
+ * @param propLen Length of proposed code.
+ * @returns An object containing structuralDriftRatio and saturationScore.
+ */
+function calculateCoherence(originalLen: number, propLen: number): { structuralDriftRatio: number; saturationScore: number } {
+  let structuralDriftRatio: number;
+
+  if (originalLen === 0) {
+    // If original code is empty, drift is 0 if proposed is also empty, 
+    // otherwise, it's considered maximal drift.
+    structuralDriftRatio = propLen === 0 ? 0 : Infinity;
+  } else {
+    structuralDriftRatio = Math.abs(propLen - originalLen) / originalLen;
+  }
+      
+  // saturationScore is a derived DIAGNOSTIC mirror of the drift ratio
+  const saturationScore = structuralDriftRatio === Infinity
+    ? 0
+    : Math.max(0, 1 - structuralDriftRatio);
+    
+  return { structuralDriftRatio, saturationScore };
+}
+
+
+/**
  * Validates the structure and content of the coherence gate request body.
  * @param body The parsed request body.
  * @returns NextResponse.json with 400 status if validation fails, otherwise null.
@@ -78,31 +104,9 @@ export async function POST(req: Request) : Promise<NextResponse<unknown>> {
   const origLen = typedBody.originalCode.length;
   const propLen = typedBody.proposedCode.length;
   
-  let structuralDriftRatio: number;
-
-  if (origLen === 0) {
-    // If original code is empty, drift is 0 if proposed is also empty, 
-    // otherwise, it's considered maximal drift (or handle as an edge case failure).
-    // Given validation ensures non-empty strings, this path should theoretically not be hit, 
-    // but defensive coding requires handling division by zero.
-    structuralDriftRatio = propLen === 0 ? 0 : Infinity;
-  } else {
-    structuralDriftRatio = Math.abs(propLen - origLen) / origLen;
-  }
+  const { structuralDriftRatio, saturationScore } = calculateCoherence(origLen, propLen);
       
   const passed = structuralDriftRatio < 0.7;
-  
-  // saturationScore is a derived DIAGNOSTIC mirror of the drift ratio
-  // (1 - ratio), reported for dashboards; the gate decision uses the
-  // ratio directly. Audit 2026-12-04: on the defensive Infinity path
-  // (empty original) this used to compute max(0, 1 - Infinity) = 0 —
-  // fine — but the formula's plain form reads as "max drift → 0%
-  // headroom"... while some readers inverted it. Pin the Infinity case
-  // explicitly so the semantics are unambiguous: maximal drift consumes
-  // ALL similarity headroom.
-  const saturationScore = structuralDriftRatio === Infinity
-    ? 0
-    : Math.max(0, 1 - structuralDriftRatio);
   
   const status: CoherenceStatus = passed ? "COHERENT" : "EXCESSIVE_DRIFT";
 
