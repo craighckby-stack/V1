@@ -306,7 +306,13 @@ export async function ensureTargetBranch(
     }
     
     // Only parse JSON if response was OK
-    const baseData = (await baseRes.json()) as { object?: { sha?: string } };
+    let baseData: { object?: { sha?: string } };
+    try {
+        baseData = (await baseRes.json()) as { object?: { sha?: string } };
+    } catch (e) {
+        return { ok: false, error: `Failed to parse base branch ${baseRef} response from ${repo}: ${(e as Error).message}` };
+    }
+    
     const baseSha = baseData.object?.sha;
     if (!baseSha) return { ok: false, error: `base branch ${baseRef} has no HEAD sha in ${repo}` };
     
