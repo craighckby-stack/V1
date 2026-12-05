@@ -191,6 +191,19 @@ export function readOperatorTouch(): OperatorTouchState | null {
   }
 }
 
+/** Get the age of the last operator touch in milliseconds. Returns null
+ *  if no valid touch exists or the file is unreadable. Useful for
+ *  monitoring and diagnostics. */
+export function getOperatorTouchAge(now: Date = new Date()): number | null {
+  const state = readOperatorTouch();
+  if (!state) return null;
+
+  const nowTime = isValidDate(now) ? now.getTime() : Date.now();
+  const lastTouchTime = Date.parse(state.at);
+
+  return nowTime - lastTouchTime;
+}
+
 /** True when the dead-man's switch is tripped: the last touch was
  *  more than `thresholdMs` ago, OR no touch has ever been recorded
  *  (a never-touched system must not auto-arm forever). Fail-closed:
@@ -206,8 +219,13 @@ export function isDeadMansTripped(
     return true;
   }
 
-  // Determine the time reference once. Use provided 'now' if it's a valid Date object, otherwise use current time.
-  const nowTime = isValidDate(now) ? now.getTime() : Date.now();
+  // Validate the 'now' parameter
+  if (!isValidDate(now)) {
+    console.error(`isDeadMansTripped: Invalid 'now' Date object provided. Using current time as fallback for ${OPERATOR_TOUCH_FILE}.`);
+    now = new Date();
+  }
+
+  const nowTime = now.getTime();
 
   const state = readOperatorTouch();
   if (!state) return true; // never touched, unreadable, or malformed → tripped
