@@ -199,8 +199,7 @@ export async function clearTargetConfig(): Promise<boolean> {
     await db.systemFlag.delete({ where: { key: CONFIG_KEY } });
     return true;
   } catch (error) {
-    console.error(`Failed to clear target configuration ${CONFIG_KEY}:`, error);
-    return false;
+    throw new Error(`Failed to clear target configuration '${CONFIG_KEY}': ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
