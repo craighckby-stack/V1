@@ -426,7 +426,7 @@ export async function getDropboxStatus(): Promise<{
     
     for (const l of lessons) {
       const sys = l.system ?? "untitled";
-      const isActive = l.active ?? false; // Ensure l.active is treated as boolean if schema allows null
+      const isActive = l.active ?? false;
       
       if (isActive) {
         candidateLessons++;
@@ -437,6 +437,7 @@ export async function getDropboxStatus(): Promise<{
   } catch (error) {
     // Provide actionable context on DB failure instead of a generic log
     console.error(`Failed to fetch Dropbox lessons from DB. Status report will be incomplete. Error: ${error instanceof Error ? error.message : String(error)}`);
+    // candidateLessons and bySystemMap remain 0/empty if DB fails, which is safe for reporting.
   }
 
   return {
