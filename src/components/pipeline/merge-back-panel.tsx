@@ -126,25 +126,23 @@ export function MergeBackPanel({ open, onClose }: Props) {
 
             if (!r.ok) {
                 const errorBody = await r.json();
-                const errorMessage = errorBody.error || "Unknown API error";
+                const errorMessage = errorBody.error || `HTTP error ${r.status}`;
                 throw new Error(`API failed with status ${r.status}: ${errorMessage}`);
             }
 
             const j = await r.json() as { ok: boolean; candidates: Candidate[]; error?: string };
 
-            if (j.ok && j.candidates) {
+            if (j.ok && j.candidates && j.candidates.length > 0) {
                 setCandidates(j.candidates);
                 // Auto-select the highest-numbered (newest) branch.
                 const candidatesArray = j.candidates;
-                if (candidatesArray.length > 0) {
-                    const selectedCandidate = candidatesArray.reduce((prev, current) => (current.number > prev.number ? current : prev), candidatesArray[0]);
-                    setSelected(selectedCandidate.name);
-                }
+                const selectedCandidate = candidatesArray.reduce((prev, current) => (current.number > prev.number ? current : prev), candidatesArray[0]);
+                setSelected(selectedCandidate.name);
             } else if (!j.ok) {
                 // Handle explicit application-level failure reported in JSON body
                 setError(j.error || "Could not load merge-back candidates due to application logic error.");
             } else {
-                // Handle case where j.ok is true but candidates array is missing/empty unexpectedly
+                // Handle case where j.ok is true but candidates array is missing or empty
                 setError("API returned success but no candidates were provided.");
             }
         } catch (e) {
@@ -152,8 +150,8 @@ export function MergeBackPanel({ open, onClose }: Props) {
                 // Expected cleanup error, do nothing
                 return;
             }
-            // Handle network errors or errors thrown from r.ok check
-            const errorMessage = (e as Error).message || "An unknown error occurred during merge-back fetch.";
+            // Handle network errors or errors thrown from r.ok check, ensuring e is an Error instance
+            const errorMessage = (e instanceof Error) ? e.message : "An unknown error occurred during merge-back fetch.";
             setError(`Failed to fetch merge-back candidates: ${errorMessage}`);
         } finally {
             setLoadingCandidates(false);
