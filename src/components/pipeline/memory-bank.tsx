@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BrainCircuit, BookOpen } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { usePipelineStore } from "@/lib/pipeline-store";
 import { cn } from "@/lib/utils";
 
-const PROVENANCE_META: Record<string, { icon: typeof BrainCircuit; color: string; bg: string }> = {
+const PROVENANCE_META: Record<string, { icon: typeof BookOpen; color: string; bg: string }> = {
   clean: { icon: BookOpen, color: "text-emerald-300", bg: "bg-emerald-500/15 border-emerald-500/40" },
   failure: { icon: BookOpen, color: "text-rose-300", bg: "bg-rose-500/15 border-rose-500/40" },
-  synthesis: { icon: BrainCircuit, color: "text-cyan-300", bg: "bg-cyan-500/15 border-cyan-500/40" },
+  synthesis: { icon: BookOpen, color: "text-cyan-300", bg: "bg-cyan-500/15 border-cyan-500/40" },
   contradicted: { icon: BookOpen, color: "text-amber-300", bg: "bg-amber-500/15 border-amber-500/40" },
 };
 
@@ -108,7 +108,7 @@ export function MemoryBank() {
     };
 
     fetchMemoryEntries();
-  }, [setEntries]);
+  }, []);
 
   const validEntries = entries.filter(entry => {
     // Validate each entry to prevent crashes on malformed data

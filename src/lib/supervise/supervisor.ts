@@ -75,8 +75,24 @@ const MAX_SPAWNS_PER_HOUR = 16;
 // anon is the currency the OOM killer spends; RSS ≥ anon is the safe
 // (conservative) direction for the worker, whose working set is
 // compiler/prisma anon.
-const MEMGUARD_SELF_ANON_MB = 900; // settled dev anon ~774MB observed
+// RETUNE 5 (2026-12-05): the 900MB ceiling recycled servers at the
+// FIRST sweep past it the moment warmup grace expired (06:52:22 and
+// 07:00:36 recycles — both at ~5min age, anon 1112MB), but that
+// reading is active-use inflation, not a leak: Turbopack route
+// compiles pushed anon to 900-1100MB, and a fresh boot settles at
+// ~770MB. First-sweep firing = a recycle every ~5min while the
+// dashboard is in use — exactly the supervision churn this module
+// exists to kill. Two changes:
+//   1. Ceiling 900 → 1050 (settled ~770-900 active; still ~250MB
+//      under the kernel's observed ~1.3GB OOM line for bun).
+//   2. Sustained-exceedance hysteresis: only recycle after
+//      MEMGUARD_SUSTAINED_STRIKES consecutive sweeps over the
+//      ceiling (~90s at the 30s cadence) — a real leak keeps
+//      climbing and still recycles minutes before the OOM killer;
+//      a compile spike rides through and decays.
+const MEMGUARD_SELF_ANON_MB = 1050; // settled ~770-900 active-use observed
 const MEMGUARD_WARMUP_GRACE_MS = 300_000; // compile spikes are warmup, not leaks
+const MEMGUARD_SUSTAINED_STRIKES = 3; // consecutive sweeps over ceiling before recycle
 const MEMGUARD_WORKER_MB = 1550; // working set ~1.35GB + leak margin
 
 const DEAD_MAN_FEED_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6h — 4x margin under the 24h threshold
@@ -113,6 +129,7 @@ interface SupervisorState {
     lastSelfAnonMb: number | null;
     lastSelfRssMb: number | null;
     lastWorkerRssMb: number | null;
+    selfOverCeilingStrikes: number;
     selfRestartPending: boolean;
     lastSelfRestartAt: number | null;
   };
@@ -165,6 +182,7 @@ function state(): SupervisorState {
         lastSelfAnonMb: null,
         lastSelfRssMb: null,
         lastWorkerRssMb: null,
+        selfOverCeilingStrikes: 0,
         selfRestartPending: false,
         lastSelfRestartAt: null,
       },
@@ -437,7 +455,31 @@ function runMemoryGuard(): void {
     );
   }
 
-  if (selfAnon > MEMGUARD_SELF_ANON_MB && !mg.selfRestartPending) {
+  // Hysteresis: one sweep over the ceiling is a spike (big compile,
+  // large response buffer); only SUSTAINED exceedance is a leak. The
+  // counter decays the moment a sweep comes back under — the recycle
+  // then needs MEMGUARD_SUSTAINED_STRIKES consecutive over-ceiling
+  // sweeps (~90s at the 30s cadence).
+  if (selfAnon > MEMGUARD_SELF_ANON_MB) {
+    mg.selfOverCeilingStrikes += 1;
+    if (mg.selfOverCeilingStrikes < MEMGUARD_SUSTAINED_STRIKES && !mg.selfRestartPending) {
+      log(
+        `memguard: self anon ${selfAnon}MB > ${MEMGUARD_SELF_ANON_MB}MB ceiling (strike ${mg.selfOverCeilingStrikes}/${MEMGUARD_SUSTAINED_STRIKES} — watching for sustained exceedance)`
+      );
+    }
+  } else {
+    if (mg.selfOverCeilingStrikes > 0) {
+      log(
+        `memguard: self anon back under ceiling (${selfAnon}MB) after ${mg.selfOverCeilingStrikes} strike(s) — spike rode through, no recycle`
+      );
+    }
+    mg.selfOverCeilingStrikes = 0;
+  }
+
+  if (
+    mg.selfOverCeilingStrikes >= MEMGUARD_SUSTAINED_STRIKES &&
+    !mg.selfRestartPending
+  ) {
     // Spawn the surviving helper FIRST; only a confirmed spawn arms the
     // exit. If the helper cannot be spawned, keep running and retry on
     // the next sweep — a fat server beats a dark one.
@@ -451,7 +493,7 @@ function runMemoryGuard(): void {
       mg.selfRestartPending = true;
       mg.lastSelfRestartAt = now;
       log(
-        `memguard: self anon ${selfAnon}MB > ${MEMGUARD_SELF_ANON_MB}MB ceiling — controlled self-recycle armed (helper pid ${child.pid ?? "?"}); exiting in 1.5s, the helper relaunches + instrumentation reboots this supervisor`
+        `memguard: self anon ${selfAnon}MB > ${MEMGUARD_SELF_ANON_MB}MB sustained ${MEMGUARD_SUSTAINED_STRIKES} sweeps — controlled self-recycle armed (helper pid ${child.pid ?? "?"}); exiting in 1.5s, the helper relaunches + instrumentation reboots this supervisor`
       );
       setTimeout(() => process.exit(0), 1_500);
     } catch (err) {
@@ -590,6 +632,8 @@ export function getSupervisorStatus(): Record<string, unknown> {
       lastSelfRssMb: s.memguard.lastSelfRssMb,
       lastSelfAnonMb: s.memguard.lastSelfAnonMb,
       selfAnonCeilingMb: MEMGUARD_SELF_ANON_MB,
+      selfOverCeilingStrikes: s.memguard.selfOverCeilingStrikes,
+      sustainedStrikesToRecycle: MEMGUARD_SUSTAINED_STRIKES,
       lastWorkerRssMb: s.memguard.lastWorkerRssMb,
       workerRssCeilingMb: MEMGUARD_WORKER_MB,
       lastKnownWorkerPid: s.lastWorkerPid,
