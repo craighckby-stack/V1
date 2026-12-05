@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/policy/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
@@ -12,8 +12,8 @@
   "parentHash": "399b40dd30c2c1d3e0b9b2afc4fb4bbfac31a13881399306e5aa6d94c3b5d884",
   "hash": "1c1d0ba5ed58a7505b7b376747dda589f73c98836cafebe716c42c2e151598b2",
   "lastAttemptAt": "2026-12-05T06:43:04.402Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T08:55:01.882Z",
   "createdAt": "2026-11-23T03:29:46.398Z",
-  "updatedAt": "2026-12-05T06:43:04.402Z",
+  "updatedAt": "2026-12-05T08:55:01.882Z",
   "schema": 2
 }

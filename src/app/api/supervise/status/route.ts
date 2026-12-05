@@ -1,15 +1,3 @@
-/**
- * GET /api/supervise/status — read-only snapshot of the in-app
- * supervisor (probe state per target, memguard readings, dead-man feed,
- * db-tier backups, recent events).
- *
- * Replaces the old dev-watchdog's :3005/health surface (retired
- * 2026-12-04 — the supervisor consolidation moved that service into the
- * server process). GET passes the mutation gate by design (middleware
- * gates only POST/PUT/PATCH/DELETE), matching /api/healthz and the
- * other read-only status proxies.
- */
-
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -19,8 +7,16 @@ export async function GET() {
     // Dynamic import: reading the status must never be the thing that
     // boots the supervisor (instrumentation owns the boot), and a
     // supervisor module error must degrade this route, not the server.
-    const { getSupervisorStatus } = await import("@/lib/supervise/supervisor");
-    return NextResponse.json(getSupervisorStatus());
+    const supervisorModule = await import("@/lib/supervise/supervisor");
+    const getSupervisorStatus = supervisorModule.getSupervisorStatus;
+
+    if (typeof getSupervisorStatus !== 'function') {
+      throw new Error("Supervisor module did not export a callable getSupervisorStatus function.");
+    }
+
+    // Execute status retrieval
+    const status = await getSupervisorStatus();
+    return NextResponse.json(status);
   } catch (err) {
     return NextResponse.json(
       {
