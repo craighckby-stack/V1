@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/target/target-store.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
@@ -12,8 +12,8 @@
   "parentHash": "7a98c9b230520a7483c26c92cd44800227b46377e9f272783a2c29e3420fde29",
   "hash": "c88f85c5148785a2fa17ef9f07af43ecebbf1bd930691d4ca4a707e9a3e669d2",
   "lastAttemptAt": "2026-12-05T07:41:42.372Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T08:20:53.297Z",
   "createdAt": "2026-11-23T03:29:46.205Z",
-  "updatedAt": "2026-12-05T07:41:42.372Z",
+  "updatedAt": "2026-12-05T08:20:53.297Z",
   "schema": 2
 }

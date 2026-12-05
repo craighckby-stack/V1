@@ -189,7 +189,8 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
           return new Set(active.map((a) => a.filePath));
         } catch (e) {
           // Log specific error context but return safe empty set for pipeline continuation
-          console.error("Failed to read active postmortem files for benchmark report. Error details:", e instanceof Error ? e.message : "Unknown error");
+          const errorMessage = e instanceof Error ? e.message : "Unknown error during postmortem read";
+          console.error(`Failed to read active postmortem files for benchmark report. Context: Autonomous pipeline check. Error details: ${errorMessage}`);
           return new Set<string>();
         }
       })()
