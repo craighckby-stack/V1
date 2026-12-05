@@ -98,7 +98,7 @@ export async function workerFetch<T = unknown>(
       signal: controller.signal,
     });
 
-    const res = await Promise.race([fetchPromise, new Promise<Response>((_, reject) => timeoutId.unref() && setTimeout(() => reject(new DOMException('Timeout', 'AbortError')), timeoutMs))]);
+    const res = await fetchPromise;
     
     clearTimeout(timeoutId);
 
