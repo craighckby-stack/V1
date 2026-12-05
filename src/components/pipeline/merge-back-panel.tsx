@@ -133,7 +133,7 @@ export function MergeBackPanel({ open, onClose }: Props) {
 
             const j = await r.json() as { ok: boolean; candidates: Candidate[]; error?: string };
 
-            if (j.ok && j.candidates && j.candidates.length > 0) {
+            if (j.ok && Array.isArray(j.candidates) && j.candidates.length > 0) {
                 setCandidates(j.candidates);
                 // Auto-select the highest-numbered (newest) branch.
                 const candidatesArray = j.candidates;
@@ -144,7 +144,7 @@ export function MergeBackPanel({ open, onClose }: Props) {
                 setError(j.error || "Could not load merge-back candidates due to application logic error.");
             } else {
                 // Handle case where j.ok is true but candidates array is missing or empty
-                setError("API returned success but no candidates were provided.");
+                setError("API returned success but no candidates were provided or candidates array was invalid.");
             }
         } catch (e) {
             if (e instanceof Error && e.name === 'AbortError') {
@@ -152,7 +152,7 @@ export function MergeBackPanel({ open, onClose }: Props) {
                 return;
             }
             // Handle network errors or errors thrown from r.ok check, ensuring e is an Error instance
-            const errorMessage = (e instanceof Error) ? e.message : "An unknown error occurred during merge-back fetch.";
+            const errorMessage = (e instanceof Error) ? e.message : "An unknown error occurred during merge-back fetch (non-Error object).";
             setError(`Failed to fetch merge-back candidates: ${errorMessage}`);
         } finally {
             setLoadingCandidates(false);

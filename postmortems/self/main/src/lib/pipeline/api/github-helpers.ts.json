@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/api/github-helpers.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/api/github-helpers.test.ts — \nsrc/lib/pipeline/api/github-helpers.test.ts:\n(pass) github-helpers > getUsableToken > returns null for undefined input [0.10ms]\n(pass) github-helpers > getUsableToken > returns null for empty string ",
@@ -12,8 +12,8 @@
   "parentHash": "d0a760858005accd0b240a9ac5fee2cd5281996e2de5a10e14b67124a49aae67",
   "hash": "dc93ecb42f676696b9cdbe235debce7ca0ed6b7444ebc931e375f16ad530b1a5",
   "lastAttemptAt": "2026-12-04T20:10:51.278Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-05T07:30:47.424Z",
   "createdAt": "2026-11-23T03:29:46.334Z",
-  "updatedAt": "2026-12-04T20:10:51.278Z",
+  "updatedAt": "2026-12-05T07:30:47.424Z",
   "schema": 2
 }
