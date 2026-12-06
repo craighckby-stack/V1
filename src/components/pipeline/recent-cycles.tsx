@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, useCallback } from "react";
-import { History, RefreshCw, GitCommit } from "lucide-react";
+import { History, RefreshCw } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -172,7 +172,6 @@ export function RecentCycles() {
                       <span className="text-emerald-300 shrink-0">committed {c.filesCommitted}</span>
                       {c.proofHash && (
                         <span className="inline-flex items-center gap-1 text-fuchsia-300 shrink-0">
-                          <GitCommit className="h-3 w-3" aria-hidden="true" />
                           <span className="sr-only">Proof hash:</span>
                           {c.proofHash}
                         </span>
