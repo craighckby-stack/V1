@@ -21,6 +21,7 @@
 const GH_API = "https://api.github.com";
 const USER_AGENT = "LOOP-target-mode";
 const MAX_ERROR_MESSAGE_LENGTH = 200;
+const EXPONENTIAL_BACKOFF_BASE_MS = 1000;
 
 function ghHeaders(token: string | null, accept = "application/vnd.github.v3+json"): Record<string, string> {
   const h: Record<string, string> = {
@@ -137,7 +138,7 @@ export async function listTargetTree(
           }
           retryCount++;
           // Exponential backoff
-          await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, retryCount)));
+          await new Promise(resolve => setTimeout(resolve, EXPONENTIAL_BACKOFF_BASE_MS * Math.pow(2, retryCount)));
           continue;
         }
         
@@ -179,7 +180,7 @@ export async function listTargetTree(
       if (retryCount < maxRetries) {
         retryCount++;
         // Exponential backoff for network errors
-        await new Promise(resolve => setTimeout(resolve, 1000 * Math.pow(2, retryCount)));
+        await new Promise(resolve => setTimeout(resolve, EXPONENTIAL_BACKOFF_BASE_MS * Math.pow(2, retryCount)));
         continue;
       }
       
