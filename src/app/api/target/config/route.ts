@@ -49,6 +49,7 @@ export async function POST(req: Request) {
   const REPO_REQUIRED_ERROR = "repo is required (owner/name)";
   const BAD_REQUEST_STATUS = 400;
   const INVALID_BRANCH_TYPE_ERROR = "branch must be a string if provided";
+  const INVALID_BRANCH_TYPE_STATUS = 400;
 
   try {
     body = await req.json();
@@ -73,7 +74,7 @@ export async function POST(req: Request) {
     
     // Validate branch parameter if provided
     if (body.branch !== undefined && typeof body.branch !== "string") {
-      return NextResponse.json({ ok: false, error: INVALID_BRANCH_TYPE_ERROR }, { status: BAD_REQUEST_STATUS });
+      return NextResponse.json({ ok: false, error: INVALID_BRANCH_TYPE_ERROR }, { status: INVALID_BRANCH_TYPE_STATUS });
     }
 
     // Resolve token first to ensure we have authentication before any validation
