@@ -1,0 +1,11 @@
+{
+  "id": "auto-0b6ae1d6a1377c94",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "{\n  \"consensus\": \"REQUIRES_REWRITE\",\n  \"consensusCoefficient\": 0.40,\n  \"cognitiveFriction\": 0.20,\n  \"leadSummary\": \"No code was provided for review in test.ts. An empty submission lacks the necessary correctness, design, and implementation details to validate functionality or safety. Per value hierarchy, review cannot proceed without actionable code.\",\n  \"securityPoints\": [\n    \"No code provided for review.\"\n  ],\n  \"architecturePoints\": [\n    \"No code provided; unable to assess design, regressions, or architectural impact.\"\n  ]\n}",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-06T21:42:30.084898+00:00",
+  "runId": "47705519508"
+}
