@@ -108,6 +108,11 @@ function scriptKindFor(relPath: string): ts.ScriptKind {
   return ts.ScriptKind.TS;
 }
 
+/** Checks if the file content size exceeds the defined maximum. */
+function isTargetFileTooLarge(text: string): boolean {
+  return text.length > MAX_TARGET_FILE_BYTES;
+}
+
 /**
  * Analyze one fetched file's content → findings. Pure static analysis,
  * no LLM, no I/O. `relPath` is the target-repo-relative path (used only
@@ -117,7 +122,11 @@ export function scanTargetContent(relPath: string, text: string): TargetFinding[
   if (typeof text !== "string" || text.length === 0) {
     return [];
   }
-  
+
+  if (isTargetFileTooLarge(text)) {
+    return [];
+  }
+
   const lines = text.split("\n");
   const sf = ts.createSourceFile(relPath, text, ts.ScriptTarget.Latest, true, scriptKindFor(relPath));
   const findings: TargetFinding[] = [];
