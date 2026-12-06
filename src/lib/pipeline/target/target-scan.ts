@@ -128,6 +128,7 @@ export function scanTargetContent(relPath: string, text: string): TargetFinding[
   }
 
   const lines = text.split("\n");
+  const linesLength = lines.length;
   const sf = ts.createSourceFile(relPath, text, ts.ScriptTarget.Latest, true, scriptKindFor(relPath));
   const findings: TargetFinding[] = [];
   const seen = new Set<string>();
@@ -138,7 +139,7 @@ export function scanTargetContent(relPath: string, text: string): TargetFinding[
     if (seen.has(key)) return;
     seen.add(key);
     // Safe access: line is 1-based, lines is 0-based. Check bounds explicitly.
-    const evidence = (line > 0 && line <= lines.length) ? lines[line - 1].trim().slice(0, 160) : "";
+    const evidence = (line > 0 && line <= linesLength) ? lines[line - 1].trim().slice(0, 160) : "";
     findings.push({ kind, line, evidence });
   };
 
@@ -220,7 +221,7 @@ export function scanTargetContent(relPath: string, text: string): TargetFinding[
   visit(sf);
 
   // --- Line Scan for Comments (Heuristic) ---
-  for (let i = 0; i < lines.length; i++) {
+  for (let i = 0; i < linesLength; i++) {
     if (/(\/\/|\/\*|\*).*\b(TODO|FIXME|HACK)\b/.test(lines[i])) {
       const lineNum = i + 1;
       const key = `todo-comment:${lineNum}`;
