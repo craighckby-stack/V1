@@ -211,7 +211,7 @@ export function OracleTaskFeedPanel() {
                   </li>
                 );
               })}
-            </ul>
+            </ul >
           </ScrollArea>
         )}
       </CardContent>

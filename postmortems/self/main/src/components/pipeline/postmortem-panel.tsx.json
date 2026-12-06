@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/postmortem-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/components/pipeline/postmortem-panel.tsx:119:16 'AlertOctagon' is not defined. (react/jsx-no-undef); /home/z/my-project/src/components/pipeline/postmortem-panel.tsx:145:16 'RefreshCw' is not defined. (react/jsx-no-undef); /home/z/my-project/src/components/pipeline/postmortem-panel.tsx:184:24 'FileWarning' is not defined. (react/jsx-no-undef)",
@@ -12,8 +12,8 @@
   "parentHash": "7f9b8d8c87d57be164f7ce582293fd23377b5ab355b0002da2ed026edf82aeec",
   "hash": "af150a07559229d0c06f15b5a5c79471665b6ea6e63e8ec0ba97ea27c4c0ad90",
   "lastAttemptAt": "2026-12-06T20:20:23.192Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-06T23:26:00.709Z",
   "createdAt": "2026-11-23T03:29:46.449Z",
-  "updatedAt": "2026-12-06T20:20:23.192Z",
+  "updatedAt": "2026-12-06T23:26:00.709Z",
   "schema": 2
 }
