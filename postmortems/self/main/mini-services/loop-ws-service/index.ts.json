@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "mini-services/loop-ws-service/index.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): mini-services/loop-ws-service/index.test.ts — The following filters did not match any test files:\n mini-services/loop-ws-service/index.test.ts\n534 files were searched [20.00ms]\n\nnote: Tests need \".test\", \"_test_\", \".spec\" or \"_spec_\" in the filen",
@@ -12,8 +12,8 @@
   "parentHash": "71e9abbfef688c6ea9ad4b446b35a43e8204a01769e4ddad069566c7c454f4b0",
   "hash": "90f124f1b15d10894d1beb75ec11e9f9f7f69a802df60ea5a13e66a3e9f62820",
   "lastAttemptAt": "2026-12-06T10:19:29.368Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-06T20:34:53.757Z",
   "createdAt": "2026-11-23T03:29:46.542Z",
-  "updatedAt": "2026-12-06T10:19:29.368Z",
+  "updatedAt": "2026-12-06T20:34:53.757Z",
   "schema": 2
 }

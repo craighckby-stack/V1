@@ -23,19 +23,6 @@ export const runtime = "nodejs";
  * the operator can audit every tunable in one read.
  */
 export async function GET() {
-  try {
-    const report = await buildPolicyReport();
-    return NextResponse.json(report);
-  } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : "An unknown error occurred during report generation.";
-    
-    // Log the error with context, ensuring the full error object is logged if available
-    console.error(`[GET /api/policy] Error generating policy report. Message: ${errorMessage}. Full error object:`, error);
-    
-    // Return a standardized 500 error response to the client
-    return NextResponse.json(
-      { error: "Failed to generate policy report. Check pipeline logs for detailed error context." },
-      { status: 500 }
-    );
-  }
+  const report = await buildPolicyReport();
+  return NextResponse.json(report);
 }
