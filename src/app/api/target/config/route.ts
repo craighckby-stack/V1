@@ -46,23 +46,18 @@ export async function GET() {
 export async function POST(req: Request) {
   let body: { repo?: string; branch?: string } | undefined;
   let repoContext: string = 'unknown';
-  const REPO_REQUIRED_ERROR = "repo is required (owner/name)";
-  const BAD_REQUEST_STATUS = 400;
-  const INVALID_BRANCH_TYPE_ERROR = "branch must be a string if provided";
-  const INVALID_BRANCH_TYPE_STATUS = 400;
-  const REPO_UNREACHABLE_STATUS = 422;
 
   try {
     body = await req.json();
     
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
-        return NextResponse.json({ ok: false, error: "Request body must be a valid JSON object." }, { status: BAD_REQUEST_STATUS });
+        return NextResponse.json({ ok: false, error: "Request body must be a valid JSON object." }, { status: 400 });
     }
     
     if (!body.repo || typeof body.repo !== "string") {
       // Set repoContext before returning error to aid logging/debugging later
       repoContext = body.repo || 'missing_repo'; 
-      return NextResponse.json({ ok: false, error: REPO_REQUIRED_ERROR }, { status: BAD_REQUEST_STATUS });
+      return NextResponse.json({ ok: false, error: "repo is required (owner/name)" }, { status: 400 });
     }
     
     repoContext = body.repo;
@@ -72,12 +67,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ 
         ok: false, 
         error: "repo must be in 'owner/name' format" 
-      }, { status: BAD_REQUEST_STATUS });
+      }, { status: 400 });
     }
     
     // Validate branch parameter if provided
     if (body.branch !== undefined && typeof body.branch !== "string") {
-      return NextResponse.json({ ok: false, error: INVALID_BRANCH_TYPE_ERROR }, { status: INVALID_BRANCH_TYPE_STATUS });
+      return NextResponse.json({ ok: false, error: "branch must be a string if provided" }, { status: 400 });
     }
 
     // Resolve token first to ensure we have authentication before any validation
@@ -88,7 +83,7 @@ export async function POST(req: Request) {
           ok: false,
           error: `No GitHub token available to verify repo ${body.repo}. Please configure a token first.`,
         },
-        { status: REPO_UNREACHABLE_STATUS }
+        { status: 422 }
       );
     }
 
@@ -107,7 +102,7 @@ export async function POST(req: Request) {
           ok: false,
           error: `Repo ${body.repo} not reachable (missing, private without a usable token, or GitHub unreachable). Not saved.`,
         },
-        { status: REPO_UNREACHABLE_STATUS }
+        { status: 422 }
       );
     }
 
