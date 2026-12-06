@@ -115,6 +115,7 @@ export function MemoryBank() {
     return entry && 
            typeof entry === 'object' && 
            'id' in entry && 
+           typeof entry.id === 'string' && // Added check for string ID
            'provenance' in entry &&
            typeof entry.provenance === 'string';
   }).map(entry => {
