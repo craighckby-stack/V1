@@ -9,11 +9,11 @@
   "evidence": "Original: 4224 bytes, Refactored: 3845 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): ERROR_RESPONSE_BASE, createErrorResponse",
   "constraints": "The previous refactor of src/app/api/self-model/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
   "attempts": 24,
-  "parentHash": "eaef5a7f45bafdb350e942c5d996bfb512b5de3bad5350f64f23afcab2d02962",
-  "hash": "51fac55f8d475d060928686a6c3ea310e4e36c12ed757feb810c8e262de42cf8",
-  "lastAttemptAt": "2026-12-06T20:41:00.374Z",
+  "parentHash": "d88901f589f5cb03e93501bc9fbe743429a392c4d2901262f06bde4ee6edc6be",
+  "hash": "efde24a736a30d1a348a9e62adc0234eb5f5eb2f756822c744fcef53efebd101",
+  "lastAttemptAt": "2026-12-06T23:12:18.170Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.402Z",
-  "updatedAt": "2026-12-06T20:41:00.374Z",
+  "updatedAt": "2026-12-06T23:12:18.170Z",
   "schema": 2
 }
