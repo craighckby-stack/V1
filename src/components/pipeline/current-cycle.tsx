@@ -130,7 +130,7 @@ export function CurrentCycle() {
               )}
               aria-hidden="true"
             />
-            Cycle #{cycle.cycleNumber ?? 1}
+            <span className="font-semibold">Cycle #{cycle.cycleNumber ?? 1}</span>
             <span className="text-xs text-slate-400 font-normal uppercase tracking-widest hidden sm:inline ml-1">
               {cycle.mode ?? 'N/A'}
             </span>
@@ -147,11 +147,11 @@ export function CurrentCycle() {
           </Badge>
         </div >
         <div className="text-xs text-slate-500 font-mono mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-800/60 pt-3">
-          <span className="inline-flex items-center gap-1">
-            <GitBranch className="h-3 w-3 text-slate-500" aria-hidden="true" />
+          <span aria-label={`Target repository: ${cycle.targetRepo} on branch ${cycle.branch}`}>
+            <GitBranch className="h-3 w-3 text-slate-500 shrink-0" aria-hidden="true" />
             {cycle.targetRepo ?? 'N/A'}:{cycle.branch ?? 'N/A'}
           </span>
-          <span aria-label={`Started at ${cycle.startedAt ? new Date(cycle.startedAt).toLocaleTimeString() : 'unknown time'}`}>
+          <span aria-label={`Started at ${cycle.startedAt ? new Date(cycle.startedAt).toLocaleString() : 'unknown time'}`}>
             started: {cycle.startedAt ? new Date(cycle.startedAt).toLocaleTimeString() : 'unknown'}
           </span>
           <span aria-label={`Scanned ${cycle.filesScanned ?? 0} files`}>
@@ -175,7 +175,7 @@ export function CurrentCycle() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.2 }}
-                  whileHover={{ scale: 1.005, boxShadow: "0 4px 12px rgba(0,0,0,0.3)" }}
+                  whileHover={{ scale: 1.005, boxShadow: "0 4px 12px rgba(0,0,0,0.4)" }}
                   className="flex items-center gap-3 rounded-lg border border-slate-800/60 bg-slate-900/40 px-3 py-2 transition-all duration-150 focus-visible:ring-2 focus-visible:ring-cyan-500"
                   role="listitem"
                   aria-label={`File result for ${r.path} with consensus ${getConsensusDisplay(r.consensus)}`}
@@ -206,9 +206,9 @@ export function CurrentCycle() {
             </AnimatePresence>
           </div>
         )}
-        <div className="flex items-center gap-3 pt-4 mt-3 border-t border-slate-800/60 text-xs text-slate-500">
-          <Cpu className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
-          <span className="text-sm">
+        <div className="flex items-center gap-3 pt-4 mt-3 border-t border-slate-800/60 text-xs text-slate-400">
+          <Cpu className="h-3.5 w-3.5 text-slate-500 shrink-0" aria-hidden="true" />
+          <span className="text-sm font-medium">
             {cycleSummary}
           </span>
         </div >
