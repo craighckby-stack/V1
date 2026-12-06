@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/oracle-task-feed-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Syntax error: ';' expected.",
@@ -12,8 +12,8 @@
   "parentHash": "e3df234cf91c8f0f98145f4bb4c515b373755985d7a0e0c66550e95644fe590d",
   "hash": "50745e6cb3bb2eb09a5217d20e9be047c25288749f06d0d1aecf0dd6a3d099aa",
   "lastAttemptAt": "2026-12-06T23:03:34.122Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-06T23:28:52.158Z",
   "createdAt": "2026-11-23T03:29:46.450Z",
-  "updatedAt": "2026-12-06T23:03:34.122Z",
+  "updatedAt": "2026-12-06T23:28:52.158Z",
   "schema": 2
 }

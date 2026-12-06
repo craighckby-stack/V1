@@ -24,7 +24,7 @@ export const runtime = "nodejs";
  * Safely retrieves the project root path, returning null if not available or invalid.
  */
 function getProjectRootSafely(): string | null {
-  if (typeof PROJECT_ROOT !== 'string' || !PROJECT_ROOT) {
+  if (typeof PROJECT_ROOT !== 'string' || !PROJECT_ROOT.trim()) {
     return null;
   }
   return PROJECT_ROOT;
