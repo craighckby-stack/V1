@@ -117,6 +117,13 @@ export function MemoryBank() {
            'id' in entry && 
            'provenance' in entry &&
            typeof entry.provenance === 'string';
+  }).map(entry => {
+    // Diagnostic check: Ensure provenance exists in PROVENANCE_META
+    if (!PROVENANCE_META[entry.provenance]) {
+      console.warn(`MemoryBank received unknown provenance type: ${entry.provenance}. Defaulting to 'clean'.`);
+      return { ...entry, provenance: 'clean' };
+    }
+    return entry;
   });
 
   return (

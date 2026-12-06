@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/mini-services/fleet-harvester/index.ts:31:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
   "evidence": "Original: 5282 bytes, Refactored: 5286 bytes. Errors: /home/z/my-project/mini-services/fleet-harvester/index.ts:31:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
   "constraints": "The previous refactor of mini-services/fleet-harvester/index.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 14,
-  "parentHash": "80530b4fe5d8fad468f54b32d5be838059c1c43cfdcf2c6a5b59ca9018b06a8b",
-  "hash": "87eeb73832fac2eb073c05a842d42c2b12bab3400b412859bba58279168df19d",
-  "lastAttemptAt": "2026-12-06T10:41:03.585Z",
+  "attempts": 15,
+  "parentHash": "08e3957d7111f62fef4710976da22fbb55f305b78d6dbf4fa70e287f725ea0f1",
+  "hash": "b9c028d19bd2987816f8bb84620af20445056c0bd6a570d86f14367c4bf0528f",
+  "lastAttemptAt": "2026-12-06T20:40:09.836Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.551Z",
-  "updatedAt": "2026-12-06T10:41:03.585Z",
+  "updatedAt": "2026-12-06T20:40:09.836Z",
   "schema": 2
 }

@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): ERROR_RESPONSE_BASE, createErrorResponse",
   "evidence": "Original: 4224 bytes, Refactored: 3845 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): ERROR_RESPONSE_BASE, createErrorResponse",
   "constraints": "The previous refactor of src/app/api/self-model/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 23,
-  "parentHash": "a2711e8b01c5cabffcc2acfb949b656a04d770665f81d3c17a42b4462436c899",
-  "hash": "4c5134db744d271b9fab02d65e2d3752f66011cc8f0caf0d532894324ffb2f07",
-  "lastAttemptAt": "2026-12-06T03:37:55.345Z",
+  "attempts": 24,
+  "parentHash": "eaef5a7f45bafdb350e942c5d996bfb512b5de3bad5350f64f23afcab2d02962",
+  "hash": "51fac55f8d475d060928686a6c3ea310e4e36c12ed757feb810c8e262de42cf8",
+  "lastAttemptAt": "2026-12-06T20:41:00.374Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.402Z",
-  "updatedAt": "2026-12-06T03:37:55.345Z",
+  "updatedAt": "2026-12-06T20:41:00.374Z",
   "schema": 2
 }
