@@ -18,6 +18,15 @@ interface CoherenceGateResponse {
 }
 
 /**
+ * Determines the CoherenceStatus based on the structural drift ratio threshold.
+ * @param structuralDriftRatio The calculated drift ratio.
+ * @returns The corresponding CoherenceStatus.
+ */
+function getCoherenceStatus(structuralDriftRatio: number): CoherenceStatus {
+  return structuralDriftRatio < 0.7 ? "COHERENT" : "EXCESSIVE_DRIFT";
+}
+
+/**
  * Calculates the structural drift ratio and saturation score based on code lengths.
  * @param originalLen Length of original code.
  * @param propLen Length of proposed code.
@@ -108,7 +117,7 @@ export async function POST(req: Request) : Promise<NextResponse<unknown>> {
       
   const passed = structuralDriftRatio < 0.7;
   
-  const status: CoherenceStatus = passed ? "COHERENT" : "EXCESSIVE_DRIFT";
+  const status: CoherenceStatus = getCoherenceStatus(structuralDriftRatio);
 
   const response: CoherenceGateResponse = {
     passed,
