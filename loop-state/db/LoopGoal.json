@@ -1,6 +1,6 @@
 [
   {
-    "id": "cmwtvll2r004p1qzq6rc2r4ei",
+    "id": "cmwspj8lx0002po0tj5rd6orn",
     "text": "REDUCE POLLING LATENCY",
     "rationale": "fewer or faster round trips; batch related fetches into one request; narrow payloads to what the consumer actually reads; skip work when data has not changed; run independent awaits in parallel instead of waterfalls",
     "provenance": "operator-seed",
@@ -9,11 +9,11 @@
     "retiredCycle": null,
     "retiredReason": null,
     "reviewNote": null,
-    "createdAt": "2026-11-23T23:07:19.155Z",
+    "createdAt": "2026-11-23T03:29:45.814Z",
     "retiredAt": null
   },
   {
-    "id": "cmwtvll2s004q1qzqxsf2mp2r",
+    "id": "cmwspj8ly0003po0ts8mt3zjg",
     "text": "IMPROVE BACK-PRESSURE",
     "rationale": "bound every unbounded queue/buffer/append; drop-oldest when a consumer falls behind; add timeouts to unbounded awaits; never let a fast producer block or starve a slow consumer",
     "provenance": "operator-seed",
@@ -22,11 +22,11 @@
     "retiredCycle": null,
     "retiredReason": null,
     "reviewNote": null,
-    "createdAt": "2026-11-23T23:07:19.157Z",
+    "createdAt": "2026-11-23T03:29:45.815Z",
     "retiredAt": null
   },
   {
-    "id": "cmwtvll2t004r1qzqo2bk156t",
+    "id": "cmwspj8lz0004po0thak2zif0",
     "text": "MAKE STATE UPDATES MORE EFFICIENT",
     "rationale": "avoid redundant recomputation or re-renders; memoize hot derivations; diff before writing; batch rapid successive updates into one commit; keep hot paths allocation-light",
     "provenance": "operator-seed",
@@ -35,7 +35,33 @@
     "retiredCycle": null,
     "retiredReason": null,
     "reviewNote": null,
-    "createdAt": "2026-11-23T23:07:19.158Z",
+    "createdAt": "2026-11-23T03:29:45.815Z",
+    "retiredAt": null
+  },
+  {
+    "id": "cmwt94kjm00ben1yaxvjszo53",
+    "text": "ENFORCE FILE SIZE LIMITS DURING MUTATION PREP",
+    "rationale": "The evidence shows multiple mutations are skipped due to files exceeding 12000b. This goal ensures future mutations are scoped to smaller, manageable chunks, improving throughput.",
+    "provenance": "self",
+    "status": "active",
+    "activatedCycle": 1373,
+    "retiredCycle": null,
+    "retiredReason": null,
+    "reviewNote": "The loop is hitting file size limits frequently, indicating large files are impeding mutation throughput. All current goals are broad and have not shown definitive evidence of being met, as the focus remains on fixing specific type/test failures or minor optimizations.",
+    "createdAt": "2026-11-23T12:38:13.763Z",
+    "retiredAt": null
+  },
+  {
+    "id": "cmwtr6lfs009rmsxuh80qe7de",
+    "text": "REFINE FILE SIZE LIMIT TO 18000B",
+    "rationale": "The evidence shows several files exceeding 18000b (e.g., 18617b) while still being skipped by the 12000b limit. Increasing the threshold slightly will allow more relevant code to be processed without creating unmanageably large files.",
+    "provenance": "self",
+    "status": "active",
+    "activatedCycle": 1376,
+    "retiredCycle": null,
+    "retiredReason": null,
+    "reviewNote": "The file size limit goal is clearly being tested and is causing significant mutation skips, indicating it is actively constraining progress. The recent successful mutations show progress on latency and efficiency without hitting the size limit.",
+    "createdAt": "2026-11-23T21:03:41.321Z",
     "retiredAt": null
   }
 ]

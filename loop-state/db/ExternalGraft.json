@@ -1,5 +1,83 @@
 [
   {
+    "id": "cmx5j2b870000p3uh4cofg9yy",
+    "studyId": "siphon-20261202024929-b7fd",
+    "systemId": "evoskill",
+    "repoUrl": "https://github.com/sentient-agi/EvoSkill",
+    "licence": "Apache-2.0",
+    "lesson": "Skill retention is achieved by packaging learned capabilities as self-contained, portable modules rather than modifying agent state in place. This allows for cross-agent and cross-model transferability of learned improvements. The skill package includes metadata, instructions, and optional deterministic code/references.",
+    "evidence": "[{\"path\":\".claude/skills/skill-creator/SKILL.md\",\"why\":\"It defines the anatomy of a skill, emphasizing metadata for triggering and resource separation for context efficiency.\"},{\"path\":\".claude/skills/skill-creator/scripts/package_skill.py\",\"why\":\"This script formalizes the packaging of a skill folder into a distributable, portable artifact (.skill file).\"}]",
+    "targetHints": "[\"lesson/skill retention\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-06T20:20:25.935Z",
+    "createdAt": "2026-12-02T02:49:38.648Z"
+  },
+  {
+    "id": "cmx5j2b880001p3uh2fhh2biq",
+    "studyId": "siphon-20261202024929-b7fd",
+    "systemId": "evoskill",
+    "repoUrl": "https://github.com/sentient-agi/EvoSkill",
+    "licence": "Apache-2.0",
+    "lesson": "Context management prioritizes progressive disclosure by separating skill metadata, core instructions, and detailed reference material into distinct, load-on-demand components. This prevents context window bloat during routine operation.",
+    "evidence": "[{\"path\":\".claude/skills/skill-creator/SKILL.md\",\"why\":\"It outlines a three-level loading system: Metadata -> SKILL.md body -> Bundled resources, ensuring lean context usage.\"},{\"path\":\".claude/skills/skill-creator/scripts/init_skill.py\",\"why\":\"The initializer sets up separate directories for scripts, references, and assets, enforcing this structural separation.\"}]",
+    "targetHints": "[\"lesson/skill retention\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-06T20:20:25.935Z",
+    "createdAt": "2026-12-02T02:49:38.648Z"
+  },
+  {
+    "id": "cmx5j2b880002p3uhgzhcvzm1",
+    "studyId": "siphon-20261202024929-b7fd",
+    "systemId": "evoskill",
+    "repoUrl": "https://github.com/sentient-agi/EvoSkill",
+    "licence": "Apache-2.0",
+    "lesson": "Execution safety is enforced via pre-packaging validation that checks structural integrity and adherence to strict metadata constraints before a skill is considered usable. This prevents deployment of malformed or incomplete learning artifacts.",
+    "evidence": "[{\"path\":\".claude/skills/skill-creator/scripts/quick_validate.py\",\"why\":\"This script enforces rules like required fields, naming conventions, and length limits on the skill's frontmatter.\"},{\"path\":\".claude/skills/skill-creator/scripts/package_skill.py\",\"why\":\"The packaging function explicitly calls the validation script before creating the final distributable skill file.\"}]",
+    "targetHints": "[\"mutation gating\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-06T20:20:25.935Z",
+    "createdAt": "2026-12-02T02:49:38.648Z"
+  },
+  {
+    "id": "cmx5j0ga00000p3ret10fyeb9",
+    "studyId": "siphon-20261202024808-9dfa",
+    "systemId": "dgm",
+    "repoUrl": "https://github.com/jennyzzt/dgm",
+    "licence": "Apache-2.0",
+    "lesson": "Evolutionary selection criteria can be complex, involving not just raw performance but also metrics like child count to guide search space exploration.",
+    "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The selection logic uses weighted probabilities incorporating both accuracy score and children count for 'score_child_prop'.\"}]",
+    "targetHints": "[\"mutation gating\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-06T20:19:42.234Z",
+    "createdAt": "2026-12-02T02:48:11.881Z"
+  },
+  {
+    "id": "cmx5j0ga10002p3refe2q9w88",
+    "studyId": "siphon-20261202024808-9dfa",
+    "systemId": "dgm",
+    "repoUrl": "https://github.com/jennyzzt/dgm",
+    "licence": "Apache-2.0",
+    "lesson": "Sandbox isolation is enforced via containerization, ensuring untrusted, model-generated code execution is confined to a controlled environment.",
+    "evidence": "[{\"path\":\"Dockerfile\",\"why\":\"The system uses a Docker image and explicitly runs setup commands requiring Docker configuration.\"}]",
+    "targetHints": "[\"worktree or sandbox isolation\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-06T20:19:42.234Z",
+    "createdAt": "2026-12-02T02:48:11.881Z"
+  },
+  {
+    "id": "cmx5j0ga10001p3rejjto47lb",
+    "studyId": "siphon-20261202024808-9dfa",
+    "systemId": "dgm",
+    "repoUrl": "https://github.com/jennyzzt/dgm",
+    "licence": "Apache-2.0",
+    "lesson": "State persistence across runs is managed by loading a previous run's metadata archive to determine the starting generation number and existing set of successful variants.",
+    "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The initialize_run function loads 'dgm_metadata.jsonl' from the previous run directory to resume the archive and generation count.\"}]",
+    "targetHints": "[\"state persistence across runs\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-06T20:19:42.234Z",
+    "createdAt": "2026-12-02T02:48:11.881Z"
+  },
+  {
     "id": "cmx4hghbz000221zu0rxoxr22",
     "studyId": "siphon-20261201091649-b5ef",
     "systemId": "sigil",
@@ -9,7 +87,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It defines pre_hooks (failure aborts) and post_hooks (failure retries) in configuration.\"},{\"path\":\".claude/skills/commit-review/SKILL.md\",\"why\":\"The skill uses pre-commit checks and decision rules (Blocker/Warning) to gate commits.\"}]",
     "targetHints": "[\"mutation gating\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:18.478Z",
+    "injectedAt": "2026-12-06T20:21:09.203Z",
     "createdAt": "2026-12-01T09:16:54.335Z"
   },
   {
@@ -22,7 +100,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It states code changes happen in isolated git worktrees, never the main working tree.\"},{\"path\":\".sigil/worktrees/\",\"why\":\"This directory is designated for temporary isolated execution sandboxes.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\",\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:18.478Z",
+    "injectedAt": "2026-12-06T20:21:09.203Z",
     "createdAt": "2026-12-01T09:16:54.334Z"
   },
   {
@@ -35,7 +113,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It explicitly mentions updating knowledge and saving ideas to .sigil/.\"},{\"path\":\".sigil/ideas/\",\"why\":\"This directory is designated for overflow ideas saved for future runs.\"}]",
     "targetHints": "[\"state persistence across runs\",\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:18.478Z",
+    "injectedAt": "2026-12-06T20:21:09.203Z",
     "createdAt": "2026-12-01T09:16:54.332Z"
   },
   {
@@ -48,7 +126,7 @@
     "evidence": "[{\"path\":\"/ README.md\",\"why\":\"It describes Harbor mode which runs tasks in sandboxed containers and reads verifier rewards.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:37.239Z",
+    "injectedAt": "2026-12-06T20:21:24.478Z",
     "createdAt": "2026-12-01T06:01:31.349Z"
   },
   {
@@ -61,7 +139,7 @@
     "evidence": "[{\"path\":\"/ README.md\",\"why\":\"It states skills are packaged as reusable folders with instructions and metadata, compatible with many coding agents.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:37.239Z",
+    "injectedAt": "2026-12-06T20:21:24.478Z",
     "createdAt": "2026-12-01T06:01:31.340Z"
   },
   {
@@ -74,7 +152,7 @@
     "evidence": "[{\"path\":\"/ .claude/skills/skill-creator/SKILL.md\",\"why\":\"The file details a three-level loading system: Metadata, SKILL.md body, and Bundled resources.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:37.239Z",
+    "injectedAt": "2026-12-06T20:21:24.478Z",
     "createdAt": "2026-12-01T06:01:31.330Z"
   },
   {
@@ -87,7 +165,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The `dgm_metadata.jsonl` file is loaded to reconstruct the `archive` and `generation` count for continuation.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:53.725Z",
+    "injectedAt": "2026-12-06T20:21:56.852Z",
     "createdAt": "2026-12-01T05:48:10.477Z"
   },
   {
@@ -100,7 +178,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The function `choose_selfimproves` implements methods like 'score_child_prop' which weight score by children count.\"}]",
     "targetHints": "[\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:53.725Z",
+    "injectedAt": "2026-12-06T20:21:56.852Z",
     "createdAt": "2026-12-01T05:48:10.475Z"
   },
   {
@@ -113,7 +191,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The initialization logic loads a previous run's archive to determine the starting point for the current generation.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-01T13:51:53.725Z",
+    "injectedAt": "2026-12-06T20:21:56.852Z",
     "createdAt": "2026-12-01T05:48:10.473Z"
   }
 ]

@@ -4,7 +4,7 @@ import { describe, test, expect } from "bun:test";
 // based on the logic flow, as the module itself is a side-effect runner.
 
 // Mocking external dependencies for isolated testing of observable behavior
-const mockMarkOperatorTouch = (by: string) => {};
+const mockMarkOperatorTouch = (_by: string) => {};
 const mockReadOperatorTouch = (): { at: string; by: string } | null => ({ at: "2024-01-01T00:00:00Z", by: "cron-delegate" });
 
 // Temporarily override imports for testing purposes (in a real setup, this would use jest/vi mocks)
@@ -55,11 +55,6 @@ describe("loop-touch execution flow", () => {
   });
 
   test("exits with code 1 and prints error if readOperatorTouch returns null", () => {
-    // Override mock to simulate failure path
-    const mockReadOperatorTouchFailure = (): null => null;
-    
-    // Re-implementing runScript logic locally to use the failure mock
-    const rawBy = "test-fail";
     const by = "test-fail";
     
     const stderr = `touch FAILED: readOperatorTouch returned null. Expected a state object after writing with label "${by}". Check underlying file system permissions or store integrity.\n`;

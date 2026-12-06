@@ -1,1 +1,134 @@
-[]
+[
+  {
+    "id": "cmwwb14l40001oewiszo9q9kp",
+    "provenance": "failure",
+    "trust": "low",
+    "filePath": "src/app/api/self-enhance/archaeology/route.ts",
+    "ruleToAvoid": null,
+    "diagnosis": "MUTATION_GUARD_REJECTED",
+    "cleanSnippet": null,
+    "content": "Mutation guard rejected src/app/api/self-enhance/archaeology/route.ts (finalAuthority): protected path: src/app/api/self-enhance/archaeology/route.ts is in the runtime-gate or scaffolding protected set — the loop may not mutate its own scaffolding. Proof 9aa472a.",
+    "createdAt": "2026-11-25T15:54:50.872Z"
+  },
+  {
+    "id": "cmwytq2960006qgooj7f1obf6",
+    "provenance": "failure",
+    "trust": "low",
+    "filePath": "mini-services/fleet-harvester/src/lib/formatter.ts",
+    "ruleToAvoid": null,
+    "diagnosis": "Review: APPROVED",
+    "cleanSnippet": null,
+    "content": "Code Refactoring Helper run for mini-services/fleet-harvester/src/lib/formatter.ts. AST Score: 53, Proof Hash: 3c280b3, AST gate: FAILED",
+    "createdAt": "2026-11-27T10:13:39.691Z"
+  },
+  {
+    "id": "cmwytr2j10008qgootvhc8mw3",
+    "provenance": "failure",
+    "trust": "low",
+    "filePath": "mini-services/fleet-harvester/src/lib/formatter.ts",
+    "ruleToAvoid": null,
+    "diagnosis": "Review: APPROVED",
+    "cleanSnippet": null,
+    "content": "Code Refactoring Helper run for mini-services/fleet-harvester/src/lib/formatter.ts. AST Score: 45, Proof Hash: d2b82f0, AST gate: FAILED",
+    "createdAt": "2026-11-27T10:14:26.702Z"
+  },
+  {
+    "id": "cmwytsqry000aqgoo80t7akjr",
+    "provenance": "failure",
+    "trust": "low",
+    "filePath": "mini-services/fleet-harvester/src/lib/formatter.ts",
+    "ruleToAvoid": null,
+    "diagnosis": "Review: APPROVED",
+    "cleanSnippet": null,
+    "content": "Code Refactoring Helper run for mini-services/fleet-harvester/src/lib/formatter.ts. AST Score: 45, Proof Hash: 9667382, AST gate: FAILED",
+    "createdAt": "2026-11-27T10:15:44.782Z"
+  },
+  {
+    "id": "cmwzy7f0q0000q5bu7ylpxngy",
+    "provenance": "failure",
+    "trust": "low",
+    "filePath": "src/App.tsx",
+    "ruleToAvoid": null,
+    "diagnosis": "Review: CONDITIONAL_APPROVAL",
+    "cleanSnippet": null,
+    "content": "Code Refactoring Helper run for src/App.tsx. AST Score: 63, Proof Hash: 29ed8c0, AST gate: FAILED",
+    "createdAt": "2026-11-28T05:06:54.027Z"
+  },
+  {
+    "id": "cmwzz7b3l0001q5akx0ptn566",
+    "provenance": "clean",
+    "trust": "high",
+    "filePath": "src/components/WorkspaceOutput.tsx",
+    "ruleToAvoid": null,
+    "diagnosis": "Review: APPROVED",
+    "cleanSnippet": "import { useEffect, useMemo, useState, useCallback } from 'react';\nimport { Clock, Copy, Cpu, Download, FileCode2, Search } from 'lucide-react';\nimpor",
+    "content": "Code Refactoring Helper run for src/components/WorkspaceOutput.tsx. AST Score: 100, Proof Hash: 65584c2",
+    "createdAt": "2026-11-28T05:34:48.559Z"
+  },
+  {
+    "id": "cmx0a9h7i0000os8eszhu9qfe",
+    "provenance": "failure",
+    "trust": "low",
+    "filePath": "src/components/HUD.tsx",
+    "ruleToAvoid": null,
+    "diagnosis": "Review: REQUIRES_REWRITE",
+    "cleanSnippet": null,
+    "content": "Code Refactoring Helper run for src/components/HUD.tsx. AST Score: 10, Proof Hash: 51a9dcf, AST gate: FAILED",
+    "createdAt": "2026-11-28T10:44:25.566Z"
+  },
+  {
+    "id": "cmx1axefn0000rykqdhiconry",
+    "provenance": "failure",
+    "trust": "low",
+    "filePath": "components/IsoMap.tsx",
+    "ruleToAvoid": null,
+    "diagnosis": "Review: APPROVED",
+    "cleanSnippet": null,
+    "content": "Code Refactoring Helper run for components/IsoMap.tsx. AST Score: 22, Proof Hash: c97ae5d, AST gate: FAILED",
+    "createdAt": "2026-11-29T03:50:47.892Z"
+  },
+  {
+    "id": "cmx1b18lj0003rykq0b0oouvr",
+    "provenance": "failure",
+    "trust": "low",
+    "filePath": "components/IsoMap.tsx",
+    "ruleToAvoid": null,
+    "diagnosis": "Review: APPROVED",
+    "cleanSnippet": null,
+    "content": "Code Refactoring Helper run for components/IsoMap.tsx. AST Score: 22, Proof Hash: d067507, AST gate: FAILED",
+    "createdAt": "2026-11-29T03:53:46.952Z"
+  },
+  {
+    "id": "cmx1dn0xo0000ryyklzfz3g5s",
+    "provenance": "failure",
+    "trust": "low",
+    "filePath": "components/IsoMap.tsx",
+    "ruleToAvoid": null,
+    "diagnosis": "Review: APPROVED",
+    "cleanSnippet": null,
+    "content": "Code Refactoring Helper run for components/IsoMap.tsx. AST Score: 75, Proof Hash: 306cc49, AST gate: FAILED",
+    "createdAt": "2026-11-29T05:06:42.684Z"
+  },
+  {
+    "id": "cmx1dph8x0002ryykgstt8h69",
+    "provenance": "failure",
+    "trust": "low",
+    "filePath": "server/llmRouter.ts",
+    "ruleToAvoid": null,
+    "diagnosis": "Review: APPROVED",
+    "cleanSnippet": null,
+    "content": "Code Refactoring Helper run for server/llmRouter.ts. AST Score: 60, Proof Hash: cbcfb50, AST gate: FAILED",
+    "createdAt": "2026-11-29T05:08:37.137Z"
+  },
+  {
+    "id": "cmx1dqldl0005ryykxqr66bwe",
+    "provenance": "failure",
+    "trust": "low",
+    "filePath": "server/geminiDirect.ts",
+    "ruleToAvoid": null,
+    "diagnosis": "Review: APPROVED",
+    "cleanSnippet": null,
+    "content": "Code Refactoring Helper run for server/geminiDirect.ts. AST Score: 54, Proof Hash: be1dc09, AST gate: FAILED",
+    "createdAt": "2026-11-29T05:09:29.146Z"
+  }
+]

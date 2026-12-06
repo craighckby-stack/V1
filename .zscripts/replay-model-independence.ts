@@ -77,7 +77,7 @@ async function recoverBySha(relPath: string, wantSha: string): Promise<string | 
 }
 
 function appendJsonl(row: Record<string, unknown>): void {
-  // eslint-disable-next-line no-console
+   
   console.log(JSON.stringify(row));
   appendFileSync(OUT_JSONL, JSON.stringify(row) + "\n");
 }
@@ -268,7 +268,7 @@ async function modeSample(): Promise<void> {
     if (cases.length - nFail >= MAX_PASS_CONTROLS) break;
   }
   writeFileSync(OUT_CASES, JSON.stringify(cases, null, 1));
-  // eslint-disable-next-line no-console
+   
   console.log(`cases: ${cases.length} (${nFail} failure files, ${cases.length - nFail} controls) → ${OUT_CASES}`);
   await db.$disconnect();
 }
@@ -319,7 +319,7 @@ async function modeRun(caseIdx: number, leg: string): Promise<void> {
 
 function modeStatus(): void {
   if (!existsSync(OUT_JSONL)) {
-    // eslint-disable-next-line no-console
+     
     console.log("no runs yet");
     return;
   }
@@ -339,7 +339,7 @@ function modeStatus(): void {
     const b = byLeg[e.leg];
     if (b) b.errors++;
   }
-  // eslint-disable-next-line no-console
+   
   console.log(JSON.stringify(byLeg, null, 1));
 }
 
@@ -351,13 +351,13 @@ const mode = process.argv[2];
   else if (mode === "run") await modeRun(Number(process.argv[3]), process.argv[4]);
   else if (mode === "status") modeStatus();
   else {
-    // eslint-disable-next-line no-console
+     
     console.log("usage: sample | run <caseIdx> <leg> | status");
     process.exit(1);
   }
   process.exit(0);
 })().catch((e) => {
-  // eslint-disable-next-line no-console
+   
   console.error("fatal:", e);
   process.exit(1);
 });

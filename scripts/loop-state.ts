@@ -208,21 +208,45 @@ async function cmdImport(srcArg?: string): Promise<number> {
   }
 
   const db = await getDb();
+  // IDENTITY (operator, 2026-12-06): tables carrying a natural unique key
+  // BESIDES the cuid id. The worker mini-service and the batch runner now
+  // share one SQLite file, so the live DB is never fresh-empty: after a
+  // worker respawn it re-creates rows (new cuids) for the same natural keys.
+  // The old id-keyed upsert turned every overlapping row into an INSERT and
+  // died on the unique constraint — the observed "restore failed: 1" with
+  // cyclesAttempted=0. The restore is therefore a GAP-FILL MERGE: skip any
+  // row already present under ANY identity key, insert the rest. On a
+  // genuinely fresh-empty DB (the CI path this script was built for) nothing
+  // exists yet, so the behavior is identical to the old full upsert — and
+  // live rows written after the export are never clobbered by older
+  // snapshot data.
+  const ALT_UNIQUE: Partial<Record<TableName, string>> = {
+    SelfModelFile: "filePath",
+    LoopGoal: "text",
+  };
+  let skipped = 0;
   try {
     await db.$transaction(async (tx: unknown) => {
       const models = tx as unknown as Record<string, {
-        upsert: (args: { where: Record<string, unknown>; create: Record<string, unknown>; update: Record<string, unknown> }) => Promise<unknown>;
+        findFirst: (args: { where: Record<string, unknown> }) => Promise<unknown>;
+        create: (args: { data: Record<string, unknown> }) => Promise<unknown>;
       }>;
       for (const snapshot of prepared) {
         const model = models[snapshot.table.charAt(0).toLowerCase() + snapshot.table.slice(1)];
         if (!model) throw new Error(`no Prisma model for ${snapshot.table}`);
         for (const row of snapshot.rows) {
           const pkValue = row[snapshot.pkField];
-          await model.upsert({
-            where: { [snapshot.pkField]: pkValue },
-            create: row,
-            update: row,
-          });
+          const identityKeys: Record<string, unknown>[] = [{ [snapshot.pkField]: pkValue }];
+          const alt = ALT_UNIQUE[snapshot.table];
+          if (alt && row[alt] !== undefined && row[alt] !== null) {
+            identityKeys.push({ [alt]: row[alt] });
+          }
+          let exists = false;
+          for (const where of identityKeys) {
+            if (await model.findFirst({ where })) { exists = true; break; }
+          }
+          if (exists) { skipped++; continue; }
+          await model.create({ data: row });
         }
       }
     }, { maxWait: 10_000, timeout: 300_000 });
@@ -233,7 +257,8 @@ async function cmdImport(srcArg?: string): Promise<number> {
     await db.$disconnect();
   }
 
-  console.log(`[loop-state] import complete: ${prepared.reduce((n, item) => n + item.rows.length, 0)} rows committed atomically`);
+  const total = prepared.reduce((n, item) => n + item.rows.length, 0);
+  console.log(`[loop-state] import complete: ${total - skipped} rows committed, ${skipped} skipped (already present) — atomically`);
   return 0;
 }
 

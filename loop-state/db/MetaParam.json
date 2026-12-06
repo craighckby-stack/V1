@@ -1,29 +1,16 @@
 [
   {
-    "key": "loop.runStreak",
-    "value": "{\"consecutiveFailures\":3,\"consecutiveSuccesses\":0,\"lastOk\":false,\"lastRunAt\":\"2026-12-03T17:40:40.047Z\",\"lastCyclesAttempted\":0,\"lastCyclesCompleted\":0,\"lastError\":\"pre-flight failed: eslint exited 1: /home/runner/work/V1/V1/mini-services/fleet-harvester/src/lib/classifier.test.ts 3:3 error 'reconcileDualVerdicts' is defined but never used. Allowed unused vars must match /^_/u @typescript-eslint/no-unused-vars 4:3 error 'DEFAULT_FAIL_PATTERN' is defined but nev\"}",
-    "valueType": "string",
-    "provenance": "meta-tuned",
-    "baselineValue": null,
-    "proposedBy": null,
-    "acceptedAt": null,
-    "trialPassRate": null,
-    "baselinePassRate": null,
-    "createdAt": "2026-11-30T03:07:16.373Z",
-    "updatedAt": "2026-12-03T17:40:40.048Z"
-  },
-  {
     "key": "DISTILL_INTERVAL",
     "value": "10",
     "valueType": "int",
     "provenance": "seed",
     "baselineValue": "10",
-    "proposedBy": "tuner-cycle-100",
+    "proposedBy": "tuner-cycle-1450",
     "acceptedAt": null,
     "trialPassRate": null,
-    "baselinePassRate": 0.3690476190476191,
-    "createdAt": "2026-11-30T04:31:37.145Z",
-    "updatedAt": "2026-12-01T09:16:48.958Z"
+    "baselinePassRate": 0.1544117647058824,
+    "createdAt": "2026-11-23T03:29:45.206Z",
+    "updatedAt": "2026-12-02T22:50:01.460Z"
   },
   {
     "key": "MAX_INJECTED",
@@ -35,8 +22,8 @@
     "acceptedAt": null,
     "trialPassRate": null,
     "baselinePassRate": null,
-    "createdAt": "2026-11-30T04:31:37.152Z",
-    "updatedAt": "2026-11-30T04:31:37.152Z"
+    "createdAt": "2026-11-23T03:29:45.214Z",
+    "updatedAt": "2026-11-23T03:29:45.214Z"
   },
   {
     "key": "PRUNE_SCORE",
@@ -48,8 +35,8 @@
     "acceptedAt": null,
     "trialPassRate": null,
     "baselinePassRate": null,
-    "createdAt": "2026-11-30T04:31:37.154Z",
-    "updatedAt": "2026-11-30T04:31:37.154Z"
+    "createdAt": "2026-11-23T03:29:45.229Z",
+    "updatedAt": "2026-11-23T03:29:45.229Z"
   },
   {
     "key": "MIN_OBSERVATIONS",
@@ -61,8 +48,8 @@
     "acceptedAt": null,
     "trialPassRate": null,
     "baselinePassRate": null,
-    "createdAt": "2026-11-30T04:31:37.155Z",
-    "updatedAt": "2026-11-30T04:31:37.155Z"
+    "createdAt": "2026-11-23T03:29:45.233Z",
+    "updatedAt": "2026-11-23T03:29:45.233Z"
   },
   {
     "key": "SATURATION_THRESHOLD",
@@ -74,12 +61,25 @@
     "acceptedAt": null,
     "trialPassRate": null,
     "baselinePassRate": null,
-    "createdAt": "2026-11-30T04:31:37.157Z",
-    "updatedAt": "2026-11-30T04:31:37.157Z"
+    "createdAt": "2026-11-23T03:29:45.234Z",
+    "updatedAt": "2026-11-23T03:29:45.234Z"
+  },
+  {
+    "key": "loop.runStreak",
+    "value": "{\"consecutiveFailures\":0,\"consecutiveSuccesses\":1,\"lastOk\":true,\"lastRunAt\":\"2026-12-06T20:22:38.817Z\",\"lastCyclesAttempted\":0,\"lastCyclesCompleted\":0,\"lastError\":\"dry-run\"}",
+    "valueType": "string",
+    "provenance": "meta-tuned",
+    "baselineValue": null,
+    "proposedBy": null,
+    "acceptedAt": null,
+    "trialPassRate": null,
+    "baselinePassRate": null,
+    "createdAt": "2026-11-30T03:14:12.572Z",
+    "updatedAt": "2026-12-06T20:22:38.818Z"
   },
   {
     "key": "IDEA_TEMPERATURE",
-    "value": "0.55",
+    "value": "0.4",
     "valueType": "float",
     "provenance": "seed",
     "baselineValue": "0.4",
@@ -87,7 +87,7 @@
     "acceptedAt": null,
     "trialPassRate": null,
     "baselinePassRate": null,
-    "createdAt": "2026-11-30T04:31:37.159Z",
-    "updatedAt": "2026-12-03T17:40:40.069Z"
+    "createdAt": "2026-12-01T10:30:11.877Z",
+    "updatedAt": "2026-12-01T10:30:11.877Z"
   }
 ]
