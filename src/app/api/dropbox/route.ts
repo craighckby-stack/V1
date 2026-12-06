@@ -6,6 +6,7 @@ export const runtime = "nodejs";
 
 const INTERNAL_SERVER_ERROR_STATUS = 500;
 const RETRIEVING_DROPBOX_STATUS_CONTEXT = "retrieving Dropbox status";
+const TRIGGERING_INGESTION_SCAN_CONTEXT = "triggering Dropbox ingestion scan";
 
 /**
  * Helper function to standardize error responses.
@@ -93,6 +94,6 @@ export async function POST() {
     const result = await ingestDropbox();
     return NextResponse.json(result);
   } catch (err) {
-    return createErrorResponse(err, "triggering Dropbox ingestion scan", INTERNAL_SERVER_ERROR_STATUS);
+    return createErrorResponse(err, TRIGGERING_INGESTION_SCAN_CONTEXT, INTERNAL_SERVER_ERROR_STATUS);
   }
 }
