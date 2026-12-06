@@ -46,16 +46,15 @@ const getCycleStatusDisplay = (status: string | undefined | null): string => {
 
 const getCycleSummary = (status: string, totalFiles: number, pushedFiles: number, firstProofHash: string | undefined): string => {
     switch (status) {
-        case "UNKNOWN":
-            return "Awaiting initial cycle data.";
         case "RUNNING":
             return `Processing ${totalFiles} files (${pushedFiles} pushed so far).`;
         case "COMPLETED":
             return `Cycle finished: ${pushedFiles}/${totalFiles} files pushed. Proof: ${firstProofHash ? firstProofHash.substring(0, 8) + '...' : 'N/A'}`;
         case "HALTED":
             return `Cycle halted. ${pushedFiles}/${totalFiles} files processed.`;
+        case "UNKNOWN":
         default:
-            return "Status determined, but summary unavailable.";
+            return "Awaiting initial cycle data.";
     }
 };
 
