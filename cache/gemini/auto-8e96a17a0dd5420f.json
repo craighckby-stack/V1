@@ -1,0 +1,11 @@
+{
+  "id": "auto-8e96a17a0dd5420f",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Streamlined `buildCommitMessage` string formatting by preparing array items cleanly and avoiding redundant intermediate allocations.\n\n```typescript\nfunction buildCommitMessage(\n  repo: string,\n  baseRef: string,\n  file: string,\n  findings: TargetFinding[],\n  landOnMain: boolean\n): string {\n  const landing = landOnMain\n    ? `Landed directly on ${baseRef} (operator --main mode).`\n    : `Landed on an isolated loop-t-NN branch (reviewable, reversible).`;\n  const summaryLine = `target-enhance: ${file} (${kindSummary(findings)})`.slice(0, COMMIT_MESSAGE_LINE_LIMIT);\n  return [\n    summaryLine,\n    \"\",\n    \"One gated improvement derived from static analysis.\",\n    \"Gates passed: mutation-guard, structural, ast-diff(strict), syntax,\",\n    \"secret-scan, debate tribunal.\",\n    \"Skipped honestly: typecheck + sandbox tests (external target has no\",\n    \"local dependency tree \u2014 workspace-clone mode is the Level 2 upgrade).\",\n    landing,\n    `Source: ${repo}@${baseRef}`,\n  ].join(\"\\n\");\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-06T10:07:04.110332+00:00",
+  "runId": "47636666192"
+}

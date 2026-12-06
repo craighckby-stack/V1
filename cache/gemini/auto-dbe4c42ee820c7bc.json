@@ -1,0 +1,11 @@
+{
+  "id": "auto-dbe4c42ee820c7bc",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "```json\n{\n  \"stance\": \"ENDORSE\",\n  \"points\": [\n    \"No hardcoded credentials, API keys, or secrets detected.\",\n    \"No dynamic code execution (eval, new Function) present.\",\n    \"No apparent injection vulnerabilities (path, command, SQL) found.\",\n    \"No unsafe deserialization or prototype pollution patterns identified.\",\n    \"No information disclosure or PII leakage observed.\",\n    \"No high-entropy strings indicative of secrets found.\"\n  ],\n  \"cognitiveFriction\": 0.0,\n  \"citations\": [\n    \"test.ts\"\n  ]\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-06T10:06:59.832753+00:00",
+  "runId": "47636666192"
+}
