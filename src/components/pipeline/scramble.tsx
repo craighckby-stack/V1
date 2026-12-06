@@ -51,10 +51,10 @@ export function Scramble({ text, start, ms, className }: { text: string; start: 
       const solvedPrefix = text.slice(0, solved);
 
       // Build the scrambled tail efficiently
-      // Optimized tail construction: use Array.from for cleaner generation
-      const scrambledTail = Array.from({ length: unsolvedLength }, () => 
-        getScrambleGlyph()
-      ).join("");
+      let scrambledTail = "";
+      for (let i = 0; i < unsolvedLength; i++) {
+        scrambledTail += getScrambleGlyph();
+      }
 
       const newOut = solvedPrefix + scrambledTail;
       
