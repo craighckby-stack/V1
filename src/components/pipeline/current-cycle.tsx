@@ -58,6 +58,14 @@ const getCycleSummary = (status: string, totalFiles: number, pushedFiles: number
     }
 };
 
+const isCycleStale = (startedAt: string | undefined): boolean => {
+    if (!startedAt) return false;
+    const started = new Date(startedAt).getTime();
+    const now = Date.now();
+    // 10 minutes threshold for staleness detection in a polling pipeline
+    return (now - started) > (10 * 60 * 1000);
+};
+
 export function CurrentCycle() {
   const cycle = usePipelineStore((s) => s.loopState?.currentCycle);
 
@@ -81,6 +89,7 @@ export function CurrentCycle() {
 
   // Use the helper function for consistent status handling
   const status = getCycleStatusDisplay(cycle.status);
+  const isStale = isCycleStale(cycle.startedAt);
 
   const fileResults = cycle.fileResults || [];
   const totalFiles = fileResults.length;
@@ -160,6 +169,12 @@ export function CurrentCycle() {
             committed: {cycle.filesCommitted ?? 0}
           </span>
         </div >
+        {isStale && (
+            <div className="text-xs text-red-400 font-bold mt-2 flex items-center gap-1">
+                <X className="h-3 w-3" aria-hidden="true" />
+                Cycle appears stale (no updates in 10+ mins). Check pipeline health.
+            </div>
+        )}
       </CardHeader>
       <CardContent>
         {totalFiles === 0 ? (
