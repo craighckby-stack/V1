@@ -212,16 +212,15 @@ export async function buildProvenanceDigestForPrompt(filePath: string): Promise<
     const result = lines.join("\n");
     
     if (result.length > PROVENANCE_BLOCK_BUDGET) {
-      const footerIndex = result.lastIndexOf(footer);
-      if (footerIndex !== -1) {
-        // Calculate max content length to ensure the total length is <= BUDGET
-        const maxContentLength = PROVENANCE_BLOCK_BUDGET - footer.length;
-        // Truncate content before the footer, respecting the budget.
-        const truncatedContent = result.substring(0, footerIndex).slice(0, maxContentLength);
-        return truncatedContent + footer;
-      }
-      // Fallback if footer somehow isn't found (shouldn't happen, but safer to truncate fully)
-      return result.slice(0, PROVENANCE_BLOCK_BUDGET);
+      // Calculate max content length to ensure the total length is <= BUDGET
+      const maxContentLength = PROVENANCE_BLOCK_BUDGET - footer.length;
+      
+      // Truncate the content part (everything before the footer)
+      const content = result.substring(0, result.lastIndexOf(footer));
+      
+      // Truncate content to fit budget, then append the footer
+      const truncatedContent = content.slice(0, maxContentLength);
+      return truncatedContent + footer;
     }
     return result;
   } catch (error) {
