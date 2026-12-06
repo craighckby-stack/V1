@@ -37,7 +37,7 @@ function calculateCoherence(originalLen: number, propLen: number): { structuralD
 
   if (originalLen === 0) {
     // If original code is empty, drift is 0 if proposed is also empty, 
-    // otherwise, it's considered maximal drift.
+    // otherwise, it's considered maximal drift (or effectively infinite).
     structuralDriftRatio = propLen === 0 ? 0 : Infinity;
   } else {
     structuralDriftRatio = Math.abs(propLen - originalLen) / originalLen;
@@ -45,7 +45,7 @@ function calculateCoherence(originalLen: number, propLen: number): { structuralD
       
   // saturationScore is a derived DIAGNOSTIC mirror of the drift ratio
   const saturationScore = structuralDriftRatio === Infinity
-    ? 0
+    ? 0 // Maximal drift implies minimum saturation (0) based on the formula 1 - drift
     : Math.max(0, 1 - structuralDriftRatio);
     
   return { structuralDriftRatio, saturationScore };
