@@ -22,6 +22,7 @@ const GH_API = "https://api.github.com";
 const USER_AGENT = "LOOP-target-mode";
 const MAX_ERROR_MESSAGE_LENGTH = 200;
 const EXPONENTIAL_BACKOFF_BASE_MS = 1000;
+const MAX_BRANCH_NAME_LENGTH = 255;
 
 function ghHeaders(token: string | null, accept = "application/vnd.github.v3+json"): Record<string, string> {
   const h: Record<string, string> = {
@@ -276,7 +277,7 @@ export async function ensureTargetBranch(
   }
   
   // Basic branch name validation
-  if (branch.includes('..') || branch.includes('@{') || branch.length > 255) {
+  if (branch.includes('..') || branch.includes('@{') || branch.length > MAX_BRANCH_NAME_LENGTH) {
     return { ok: false, error: "Invalid branch name: contains invalid characters or is too long" };
   }
   

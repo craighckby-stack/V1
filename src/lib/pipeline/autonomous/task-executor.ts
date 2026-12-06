@@ -217,9 +217,20 @@ function kindInstruction(kind: string, evidence: string): string {
 }
 
 /**
- * LLM: focused single-task fix. Output must be the COMPLETE updated file.
+ * Build the EXACT prompt pair `executeViaLlm` sends to the LLM chain:
+ * system prompt (with the file's active postmortem constraints, if any)
+ * + user prompt (file, kind, evidence, kind instruction, full source).
+ *
+ * Extracted (2026-12-06, model-independence experiment) so the cross-
+ * provider replay harness sends byte-identical prompts instead of
+ * re-deriving them — prompt drift between the loop and the experiment
+ * would silently invalidate the failure-fingerprint comparison. The
+ * executor itself calls this too, so the two can never diverge.
  */
-async function executeViaLlm(task: TaskRow, code: string): Promise<TaskExecutionResult> {
+export async function buildTaskPrompt(
+  task: Pick<TaskRow, "id" | "kind" | "filePath" | "line" | "evidence">,
+  code: string
+): Promise<{ system: string; user: string }> {
   const postmortem = await postmortemStore.getConstraintsForFile("self", "main", task.filePath);
 
   const system = `You are a precise code-repair agent. You fix exactly ONE issue in a TypeScript file.
@@ -248,6 +259,15 @@ Instruction: ${kindInstruction(task.kind, task.evidence)}
 \`\`\`typescript
 ${code}
 \`\`\``;
+
+  return { system, user };
+}
+
+/**
+ * LLM: focused single-task fix. Output must be the COMPLETE updated file.
+ */
+async function executeViaLlm(task: TaskRow, code: string): Promise<TaskExecutionResult> {
+  const { system, user } = await buildTaskPrompt(task, code);
 
   const result = await llmComplete({
     systemPrompt: system,
