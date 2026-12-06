@@ -28,6 +28,9 @@ export const runtime = "nodejs";
 // A full attempt (probes + LLM + debate) can take a couple of minutes.
 export const maxDuration = 300;
 
+const SUCCESS_STATUS = 200;
+const CLIENT_ERROR_STATUS = 422;
+
 export async function POST(req: Request) {
   const cd = assertRouteCooldown("/api/target/run", 15_000);
   if (!cd.ok) {
@@ -55,5 +58,5 @@ export async function POST(req: Request) {
   markOperatorTouch("target-mode");
 
   const result = await runTargetMutation({ dryRun, landOnMain });
-  return NextResponse.json(result, { status: result.ok ? 200 : 422 });
+  return NextResponse.json(result, { status: result.ok ? SUCCESS_STATUS : CLIENT_ERROR_STATUS });
 }
