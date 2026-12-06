@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): Database.isReady",
   "evidence": "Original: 961 bytes, Refactored: 937 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): Database.isReady",
   "constraints": "The previous refactor of scripts/bun-sqlite.d.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 2,
-  "parentHash": "5937448ca962d5b802e34c592cd4d4ea19cf1ff38e794e3a6cdd6233e72a26ab",
-  "hash": "4f571134b55f0b8195dc6416e6b32a27a40fb5e28a23938afce9ab324d9a6a75",
-  "lastAttemptAt": "2026-12-03T11:38:46.910Z",
+  "attempts": 3,
+  "parentHash": "c26c9c2488666eca81cb68eeff2795c13efb36c2caa68147bab0e5685cb93950",
+  "hash": "53644efc4ff73195b97af45ca2582637601d968fae6e4431b33f5a3b0693efd9",
+  "lastAttemptAt": "2026-12-06T23:37:48.982Z",
   "resolvedAt": null,
   "createdAt": "2026-12-01T20:25:33.157Z",
-  "updatedAt": "2026-12-03T11:38:46.910Z",
+  "updatedAt": "2026-12-06T23:37:48.982Z",
   "schema": 2
 }

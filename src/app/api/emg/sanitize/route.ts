@@ -10,6 +10,7 @@ interface SanitizeRequest {
 
 const INTERNAL_SERVER_ERROR_STATUS = 500;
 const BAD_REQUEST_STATUS = 400;
+const MAX_SNIPPET_LENGTH = 50;
 
 /**
  * Parses and validates the request body for the sanitization endpoint.
@@ -51,7 +52,7 @@ async function parseSanitizeRequest(req: Request): Promise<NextResponse | Saniti
  */
 function getSanitizationErrorContext(err: unknown, code: string): string {
   const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during sanitization.";
-  const inputSnippet = code.length > 0 ? code.substring(0, Math.min(50, code.length)) : "[Empty Input]";
+  const inputSnippet = code.length > 0 ? code.substring(0, Math.min(MAX_SNIPPET_LENGTH, code.length)) : "[Empty Input]";
   return `Sanitization failed for input code starting with: ${inputSnippet}... Error: ${errorMessage}`;
 }
 

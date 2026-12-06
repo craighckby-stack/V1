@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): getFrictionPercentage",
   "evidence": "Original: 11581 bytes, Refactored: 11333 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): getFrictionPercentage",
   "constraints": "The previous refactor of src/components/pipeline/debate-chamber.tsx did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 29,
-  "parentHash": "76b838a7af25036637dcaf1d235a4b64124aedf3a567679d82ee06f91f48544c",
-  "hash": "f05fc6d12d49b6c56225c4ee994c6c095ad99b062c5663a034454d46d4be453e",
-  "lastAttemptAt": "2026-12-06T23:08:02.461Z",
+  "attempts": 30,
+  "parentHash": "fdc5e587506ae24d08d26ede26d8d700049b5f6958baee8732fbfacb1c03b849",
+  "hash": "82887a5447d4e7cff829a10379d0a9a0b9ba0d8275506f80540405b05a80510b",
+  "lastAttemptAt": "2026-12-06T23:33:49.863Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.446Z",
-  "updatedAt": "2026-12-06T23:08:02.461Z",
+  "updatedAt": "2026-12-06T23:33:49.863Z",
   "schema": 2
 }
