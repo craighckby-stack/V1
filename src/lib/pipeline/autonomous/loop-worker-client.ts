@@ -175,7 +175,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   spawnGuard.isSpawning = true;
   spawnGuard.healthCheckSuccessful = false; // Reset health status before attempting spawn
 
-  let outFd: number;
+  let outFd: number | undefined;
 
   try {
     // Attempt to open log file first to isolate FS errors
@@ -187,7 +187,6 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   } catch (error) {
     console.error("Failed to open worker log file:", error);
     // If opening fails, we cannot proceed with logging, but we continue to spawn attempt.
-    outFd = "ignore" as unknown as number; // Type assertion to satisfy subsequent logic if needed, though spawn handles it.
   }
 
   // Use imported modules directly since we imported them at the top level
@@ -201,7 +200,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
       [workerIndexPath],
       {
         cwd: process.cwd(), // project root — worker resolves .env + tsconfig paths
-        stdio: ["ignore", outFd, outFd],
+        stdio: ["ignore", outFd ? outFd : 0, outFd ? outFd : 0],
         detached: true,
       }
     );
@@ -217,7 +216,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
     // ("file descriptor leak remains if spawn succeeded but health check
     // failed") — a flapping worker with a 1/10s respawn budget was
     // slowly exhausting the fd table.
-    if (typeof outFd === "number") {
+    if (outFd !== undefined) {
       try {
         (await import("fs")).closeSync(outFd);
       } catch {
