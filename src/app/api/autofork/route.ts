@@ -4,6 +4,8 @@ import { getAutoForkStatus, ingestAutoFork } from "@/lib/pipeline/autonomous/aut
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+const INVALID_REQUEST_STATUS = 400;
+
 /**
  * Checks if the input is a non-empty string after trimming whitespace.
  * @param input The value to check.
@@ -47,14 +49,14 @@ export async function POST(req: Request) {
       // Input validation failed: missing or invalid 'repo' field.
       return NextResponse.json(
         { error: "Invalid request body: 'repo' must be a non-empty string." },
-        { status: 400 },
+        { status: INVALID_REQUEST_STATUS },
       );
     }
   } catch {
     // JSON parsing failed (e.g., malformed body)
     return NextResponse.json(
       { error: "Failed to parse request body: must be valid JSON." },
-      { status: 400 },
+      { status: INVALID_REQUEST_STATUS },
     );
   }
 
