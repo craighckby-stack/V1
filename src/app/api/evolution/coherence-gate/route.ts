@@ -46,7 +46,7 @@ function calculateCoherence(originalLen: number, propLen: number): { structuralD
   // saturationScore is a derived DIAGNOSTIC mirror of the drift ratio
   const saturationScore = structuralDriftRatio === Infinity
     ? 0 // Maximal drift implies minimum saturation (0) based on the formula 1 - drift
-    : Math.max(0, 1 - structuralDriftRatio);
+    : structuralDriftRatio === 0 ? 1 : Math.max(0, 1 - structuralDriftRatio);
     
   return { structuralDriftRatio, saturationScore };
 }
@@ -115,9 +115,8 @@ export async function POST(req: Request) : Promise<NextResponse<unknown>> {
   
   const { structuralDriftRatio, saturationScore } = calculateCoherence(origLen, propLen);
       
-  const passed = structuralDriftRatio < 0.7;
-  
   const status: CoherenceStatus = getCoherenceStatus(structuralDriftRatio);
+  const passed = status === "COHERENT";
 
   const response: CoherenceGateResponse = {
     passed,
