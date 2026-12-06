@@ -139,19 +139,18 @@ export async function buildProvenanceDigestForPrompt(filePath: string): Promise<
 
     // ── 1. ATTEMPT FREQUENCY + LAST OUTCOME ──────────────────────
     if (attempts.length > 0) {
-      const rejectionTypes = new Map<string, number>();
-      let enhanced = 0;
-      let rejected = 0;
-
-      // Single pass over attempts for efficiency
-      for (const a of attempts) {
-        if (a.gateOutcome === "enhanced") {
-          enhanced++;
-        } else if (a.gateOutcome !== "deferred" && a.gateOutcome !== "no-change" && a.gateOutcome !== "cosmetic") {
-          rejected++;
-          rejectionTypes.set(a.gateOutcome, (rejectionTypes.get(a.gateOutcome) ?? 0) + 1);
-        }
-      }
+      const { rejectionTypes, enhanced, rejected } = attempts.reduce(
+        (acc, a) => {
+          if (a.gateOutcome === "enhanced") {
+            acc.enhanced++;
+          } else if (a.gateOutcome !== "deferred" && a.gateOutcome !== "no-change" && a.gateOutcome !== "cosmetic") {
+            acc.rejected++;
+            acc.rejectionTypes.set(a.gateOutcome, (acc.rejectionTypes.get(a.gateOutcome) ?? 0) + 1);
+          }
+          return acc;
+        },
+        { rejectionTypes: new Map<string, number>(), enhanced: 0, rejected: 0 }
+      );
 
       const last = attempts[0]; // newest-first
       const lastTransform = last.transformSummary?.slice(0, MAX_TRANSFORM_SUMMARY_LENGTH) ?? "(no summary)";
@@ -215,10 +214,8 @@ export async function buildProvenanceDigestForPrompt(filePath: string): Promise<
       // Calculate max content length to ensure the total length is <= BUDGET
       const maxContentLength = PROVENANCE_BLOCK_BUDGET - footer.length;
       
-      // Truncate the content part (everything before the footer)
-      const content = result.substring(0, result.lastIndexOf(footer));
-      
       // Truncate content to fit budget, then append the footer
+      const content = result.substring(0, result.lastIndexOf(footer));
       const truncatedContent = content.slice(0, maxContentLength);
       return truncatedContent + footer;
     }
