@@ -19,34 +19,37 @@ interface LogEntry {
 
 const TYPE_ICON = {
   info: Terminal,
-};
+} as const;
+type TypeKey = keyof typeof TYPE_ICON;
 
 const TYPE_COLOR = {
   info: "text-cyan-400",
   warn: "text-amber-400",
   success: "text-emerald-400",
   error: "text-rose-400",
-};
+} as const;
+type ColorKey = keyof typeof TYPE_COLOR;
 
 const SOURCE_COLOR = {
   autonomous: "bg-amber-500/15 text-amber-300 border-amber-500/30",
   pipeline: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
   github: "bg-violet-500/15 text-violet-300 border-violet-500/30",
-};
+} as const;
+type SourceKey = keyof typeof SOURCE_COLOR;
 
 const MAX_LOG_ENTRIES = 100; // Prevent unbounded memory growth
 
 const LogEntryComponent = memo(({ entry }: { entry: LogEntry }) => {
-  // Determine typeKey safely
-  const typeKey = entry.type in TYPE_COLOR ? entry.type : 'info';
+  // Safely determine typeKey, defaulting to 'info' if type is unknown
+  const typeKey = (entry.type in TYPE_COLOR) ? entry.type as ColorKey : 'info';
   
   // Retrieve Icon and Color based on the determined key
-  const Icon = TYPE_ICON[typeKey as keyof typeof TYPE_ICON] || Terminal;
-  const color = TYPE_COLOR[typeKey as keyof typeof TYPE_COLOR] || "text-slate-400";
+  const Icon = TYPE_ICON[typeKey as TypeKey] || Terminal;
+  const color = TYPE_COLOR[typeKey as ColorKey] || "text-slate-400";
   
-  // Determine sourceKey safely
-  const sourceKey = entry.source in SOURCE_COLOR ? entry.source : 'pipeline';
-  const sourceColor = SOURCE_COLOR[sourceKey as keyof typeof SOURCE_COLOR] || "bg-slate-700/15 text-slate-300 border-slate-700/30";
+  // Safely determine sourceKey, defaulting to 'pipeline'
+  const sourceKey = (entry.source in SOURCE_COLOR) ? entry.source as SourceKey : 'pipeline';
+  const sourceColor = SOURCE_COLOR[sourceKey as SourceKey] || "bg-slate-700/15 text-slate-300 border-slate-700/30";
   
   // Validate timestamp and provide fallback
   const timestamp = entry.timestamp || 'N/A';

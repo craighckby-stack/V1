@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): InvalidSource, ValidationResult",
   "evidence": "Original: 3395 bytes, Refactored: 3306 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): InvalidSource, ValidationResult",
   "constraints": "The previous refactor of src/app/api/engines/catalog/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 57,
-  "parentHash": "8f3c8ee7ee27fe961c188a171059bbe65c288dcbb9bea4402b1e19519d551eec",
-  "hash": "fcc3001169a4b0503294391dd2bf785b080ce0281bd4aac60e1643d9d3756b9e",
-  "lastAttemptAt": "2026-12-06T10:13:50.396Z",
+  "attempts": 58,
+  "parentHash": "47abc8f0aed9fed76e5cf543db077149d0cbc59dc864f461c4309b6b51275d9d",
+  "hash": "0534450baf48de1b23b45caeebc1231983c839a8d5428efb53da6b08b702a003",
+  "lastAttemptAt": "2026-12-06T10:37:11.303Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.406Z",
-  "updatedAt": "2026-12-06T10:13:50.396Z",
+  "updatedAt": "2026-12-06T10:37:11.303Z",
   "schema": 2
 }
