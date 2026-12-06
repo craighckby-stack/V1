@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/debate-chamber.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): getFrictionPercentage",
@@ -12,8 +12,8 @@
   "parentHash": "9e174f3a3ea33786b7a40ea3d860726620f23022b90adf2412622b89a9fbf88b",
   "hash": "cbd91b0409ec9b8f80b93af634ad371db106c489f88882cb5dcbfd167eeaa490",
   "lastAttemptAt": "2026-12-06T10:07:01.473Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-06T16:26:33.826Z",
   "createdAt": "2026-11-23T03:29:46.446Z",
-  "updatedAt": "2026-12-06T10:07:01.473Z",
+  "updatedAt": "2026-12-06T16:26:33.826Z",
   "schema": 2
 }

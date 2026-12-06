@@ -50,11 +50,9 @@ export function Scramble({ text, start, ms, className }: { text: string; start: 
       // Build the solved prefix
       const solvedPrefix = text.slice(0, solved);
 
-      // Build the scrambled tail efficiently
-      let scrambledTail = "";
-      for (let i = 0; i < unsolvedLength; i++) {
-        scrambledTail += getScrambleGlyph();
-      }
+      // Build the scrambled tail efficiently using array join
+      const scrambledTailArray = Array(unsolvedLength).fill(0).map(() => getScrambleGlyph());
+      const scrambledTail = scrambledTailArray.join("");
 
       const newOut = solvedPrefix + scrambledTail;
       
@@ -71,7 +69,10 @@ export function Scramble({ text, start, ms, className }: { text: string; start: 
       } else {
         // Ensure final state is exactly 'text' when animation completes, 
         // preventing potential floating point inaccuracies from leaving a partial scramble.
-        setOut(text);
+        // Only set final state if p is effectively 1 (or slightly over due to timing)
+        if (p >= 1) {
+            setOut(text);
+        }
       }
     };
 
