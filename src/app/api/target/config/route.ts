@@ -60,6 +60,8 @@ export async function POST(req: Request) {
     }
     
     if (!body.repo || typeof body.repo !== "string") {
+      // Set repoContext before returning error to aid logging/debugging later
+      repoContext = body.repo || 'missing_repo'; 
       return NextResponse.json({ ok: false, error: REPO_REQUIRED_ERROR }, { status: BAD_REQUEST_STATUS });
     }
     
