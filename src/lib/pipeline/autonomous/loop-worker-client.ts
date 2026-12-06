@@ -118,7 +118,7 @@ export async function workerFetch<T = unknown>(
     // stop route's `(r.data as { error?: string })?.error` cast was
     // already written to consume bodies the guard never delivered.
     try {
-      data = (await res.json()) as T;
+      data = await res.json() as T;
     } catch (e) {
       // Non-JSON body on this status (shouldn't happen if worker is correct)
       if (e instanceof SyntaxError) {
@@ -235,25 +235,25 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   // Wait up to ~5s for boot (pipeline import graph: Prisma + TS compiler
   // + SDK — a cold boot takes a moment; the constructor then honors the
   // armed tier on its own).
-  for (let i = 0; i < 10; i++) {
-    await new Promise((r) => setTimeout(r, 500));
+  const bootChecks = Array.from({ length: 10 }).map(async () => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 500);
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 500);
-      const probe = await fetch(`${WORKER_URL}/health`, {
-        signal: controller.signal,
-      });
-      clearTimeout(timeoutId);
-      if (probe.ok) {
-        spawnGuard.healthCheckSuccessful = true;
-        return true;
-      }
+        const probe = await fetch(`${WORKER_URL}/health`, {
+            signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
+        return probe.ok;
     } catch {
-      /* still booting */
+        clearTimeout(timeoutId);
+        return false;
     }
-  }
+  });
+  
+  const results = await Promise.all(bootChecks);
   
   // Return final health status after waiting period
+  spawnGuard.healthCheckSuccessful = results.some(r => r === true);
   return spawnGuard.healthCheckSuccessful;
 }
 

@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/supervise/status/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: dynamic. Public API must be preserved.",
@@ -12,8 +12,8 @@
   "parentHash": "99f722ff50a61cfc8591cdeeaf2b51c041a6ccee6c7a4c2e0e22d929b854c002",
   "hash": "4d338eb2bb4600fd548a5c4113e9b60b697ef6e5e176ef7d8c2c0a8fb83e03f7",
   "lastAttemptAt": "2026-12-06T10:35:48.087Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-06T22:52:42.026Z",
   "createdAt": "2026-12-05T06:43:25.694Z",
-  "updatedAt": "2026-12-06T10:35:48.087Z",
+  "updatedAt": "2026-12-06T22:52:42.026Z",
   "schema": 2
 }
