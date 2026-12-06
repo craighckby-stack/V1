@@ -9,6 +9,7 @@ interface SanitizeRequest {
 }
 
 const INTERNAL_SERVER_ERROR_STATUS = 500;
+const BAD_REQUEST_STATUS = 400;
 
 /**
  * Parses and validates the request body for the sanitization endpoint.
@@ -22,7 +23,7 @@ async function parseSanitizeRequest(req: Request): Promise<NextResponse | Saniti
     if (typeof parsedBody !== 'object' || parsedBody === null || typeof parsedBody.code !== 'string') {
       return NextResponse.json(
         { error: "Invalid request body format. Expected { code: string }." },
-        { status: 400 }
+        { status: BAD_REQUEST_STATUS }
       );
     }
     return parsedBody as SanitizeRequest;
@@ -31,7 +32,7 @@ async function parseSanitizeRequest(req: Request): Promise<NextResponse | Saniti
     if (e instanceof SyntaxError) {
       return NextResponse.json(
         { error: "Invalid JSON format in request body. Ensure the body is valid JSON." },
-        { status: 400 }
+        { status: BAD_REQUEST_STATUS }
       );
     }
     // Handle all other request reading/parsing errors with specific context
