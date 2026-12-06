@@ -132,7 +132,7 @@ export function OracleTaskFeedPanel() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-gray-400">Loading failed-prophecy tasks...</p>
+          <p className="text-sm text-gray-500">Loading failed-prophecy tasks...</p>
         </CardContent>
       </Card>
     );
@@ -140,7 +140,7 @@ export function OracleTaskFeedPanel() {
 
   return (
     <Card className="w-full">
-      <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-2 sm:space-y-0 pb-3">
+      <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0 pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Brain className="h-5 w-5" />
           Oracle → Task Feed
@@ -152,7 +152,7 @@ export function OracleTaskFeedPanel() {
         </CardTitle>
         <Button
           variant="ghost"
-          size="sm"
+          size="icon" // Use size="icon" for better touch target consistency
           onClick={() => fetchTasks(false)}
           disabled={isRefreshing}
           className="h-10 w-10 p-0 transition-colors duration-150 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-indigo-500"
@@ -163,12 +163,12 @@ export function OracleTaskFeedPanel() {
       </CardHeader>
       <CardContent>
         {error && (
-          <p className="text-sm text-amber-600 mb-3 p-2 bg-amber-50 border border-amber-200 rounded" role="alert">
+          <p className="text-sm text-amber-800 mb-4 p-3 bg-amber-50 border border-amber-300 rounded-lg" role="alert">
             {error}
           </p>
         )}
         {tasks.length === 0 && !error && !isRefreshing ? (
-          <p className="text-sm text-gray-500 p-4 bg-gray-50 rounded-lg">
+          <p className="text-sm text-gray-500 p-6 bg-gray-50 rounded-lg border border-gray-200">
             No failed prophecies feeding tasks. The oracle&apos;s predictions are
             either unjudged, fulfilled, or not yet past their deadline.
           </p>
@@ -182,10 +182,10 @@ export function OracleTaskFeedPanel() {
                 return (
                   <li
                     key={task.id}
-                    className="border border-gray-200 rounded-xl p-3 space-y-2 transition-all duration-150 hover:shadow-sm hover:border-indigo-300 focus-within:ring-2 focus-within:ring-indigo-500"
+                    className="border border-gray-200 rounded-xl p-4 space-y-3 transition-all duration-150 hover:shadow-md hover:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-500"
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-sm font-mono text-gray-700 truncate" title={task.filePath}>
+                      <span className="text-sm font-mono text-gray-800 truncate" title={task.filePath}>
                         {task.filePath}
                       </span>
                       <Badge variant={style.variant} className="text-xs uppercase tracking-wider flex items-center gap-1 h-7 px-2">
@@ -198,11 +198,11 @@ export function OracleTaskFeedPanel() {
                       {task.evidence}
                     </p>
                     {(summary.attempts > 0 || summary.deferred > 0 || summary.lastError) && (
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 pt-1 border-t border-gray-100 mt-2">
                         {summary.attempts > 0 && <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> Attempts: {summary.attempts}</span>}
                         {summary.deferred > 0 && <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> Deferred: {summary.deferred}</span>}
                         {summary.lastError && (
-                          <span className="text-amber-600 truncate" title={summary.lastError}>
+                          <span className="text-amber-700 truncate" title={summary.lastError}>
                             Error: {summary.lastError.slice(0, 60)}
                           </span>
                         )}
