@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: isProbeDueAndOffline. Public API must be preserved.",
   "evidence": "Original: 10861 bytes, Refactored: 10661 bytes. Errors: [SYMBOL_DROPPED] Top-level export(s) dropped: isProbeDueAndOffline. Public API must be preserved.",
   "constraints": "The previous refactor of src/lib/pipeline/autonomous/net-status.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 11,
-  "parentHash": "68ed8cc4c8322b968c1866a46716ec8493183d7b91c62c363715e2aea613afc6",
-  "hash": "a0faaa3565c0b0180634d461a1443fc34c37077ebbdb9df46ed592545d424b0e",
-  "lastAttemptAt": "2026-12-06T22:50:54.768Z",
+  "attempts": 12,
+  "parentHash": "1d4965bf997b4a910ed72c5fb91a296ed27a2e9982e428a32d3978b092969598",
+  "hash": "d090afc1d172a0d758ee21886471da5cb15aac6e2b4f28b108fdc852a8880ef0",
+  "lastAttemptAt": "2026-12-06T23:24:49.017Z",
   "resolvedAt": null,
   "createdAt": "2026-12-02T21:24:19.147Z",
-  "updatedAt": "2026-12-06T22:50:54.768Z",
+  "updatedAt": "2026-12-06T23:24:49.017Z",
   "schema": 2
 }

@@ -6,9 +6,6 @@ import {
   AlertOctagon,
   FileWarning,
   RefreshCw,
-  X,
-  ChevronDown,
-  ChevronRight,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -177,9 +174,9 @@ export function PostmortemPanel() {
                       onClick={() => setExpanded(expanded === pm.id ? null : pm.id)}
                     >
                       {expanded === pm.id ? (
-                        <ChevronDown className="h-3.5 w-3.5 text-slate-400 mt-1 shrink-0" />
+                        <span className="h-3.5 w-3.5 text-slate-400 mt-1 shrink-0" />
                       ) : (
-                        <ChevronRight className="h-3.5 w-3.5 text-slate-400 mt-1 shrink-0" />
+                        <span className="h-3.5 w-3.5 text-slate-400 mt-1 shrink-0" />
                       )}
                       <FileWarning className="h-3.5 w-3.5 text-rose-400 mt-1 shrink-0" />
                       <div className="flex-1 min-w-0">
@@ -217,7 +214,7 @@ export function PostmortemPanel() {
                         className="h-6 w-6 p-0 text-slate-500 hover:text-rose-400 hover:bg-rose-500/10"
                         title="Dismiss postmortem"
                       >
-                        <X className="h-3 w-3" />
+                        <span className="h-3 w-3" />
                       </Button>
                     </div>
                     {expanded === pm.id && (
