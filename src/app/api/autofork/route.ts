@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const INVALID_REQUEST_STATUS = 400;
+const BAD_REQUEST_RESPONSE = { status: INVALID_REQUEST_STATUS };
 
 /**
  * Checks if the input is a non-empty string after trimming whitespace.
@@ -49,14 +50,14 @@ export async function POST(req: Request) {
       // Input validation failed: missing or invalid 'repo' field.
       return NextResponse.json(
         { error: "Invalid request body: 'repo' must be a non-empty string." },
-        { status: INVALID_REQUEST_STATUS },
+        BAD_REQUEST_RESPONSE,
       );
     }
   } catch {
     // JSON parsing failed (e.g., malformed body)
     return NextResponse.json(
       { error: "Failed to parse request body: must be valid JSON." },
-      { status: INVALID_REQUEST_STATUS },
+      BAD_REQUEST_RESPONSE,
     );
   }
 
