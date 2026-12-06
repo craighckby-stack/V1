@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const INTERNAL_SERVER_ERROR_STATUS = 500;
+const RETRIEVING_DROPBOX_STATUS_CONTEXT = "retrieving Dropbox status";
 
 /**
  * Helper function to standardize error responses.
@@ -63,7 +64,7 @@ export async function GET() {
     const status = await getDropboxStatusSafe();
     return NextResponse.json(status);
   } catch (err) {
-    return createErrorResponse(err, "retrieving Dropbox status", INTERNAL_SERVER_ERROR_STATUS);
+    return createErrorResponse(err, RETRIEVING_DROPBOX_STATUS_CONTEXT, INTERNAL_SERVER_ERROR_STATUS);
   }
 }
 
