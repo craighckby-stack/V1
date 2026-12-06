@@ -45,11 +45,18 @@ const getCycleStatusDisplay = (status: string | undefined | null): string => {
 };
 
 const getCycleSummary = (status: string, totalFiles: number, pushedFiles: number, firstProofHash: string | undefined): string => {
-    if (status === "UNKNOWN") return "Awaiting initial cycle data.";
-    if (status === "RUNNING") return `Processing ${totalFiles} files (${pushedFiles} pushed so far).`;
-    if (status === "COMPLETED") return `Cycle finished: ${pushedFiles}/${totalFiles} files pushed. Proof: ${firstProofHash ? firstProofHash.substring(0, 8) + '...' : 'N/A'}`;
-    if (status === "HALTED") return `Cycle halted. ${pushedFiles}/${totalFiles} files processed.`;
-    return "Status determined, but summary unavailable.";
+    switch (status) {
+        case "UNKNOWN":
+            return "Awaiting initial cycle data.";
+        case "RUNNING":
+            return `Processing ${totalFiles} files (${pushedFiles} pushed so far).`;
+        case "COMPLETED":
+            return `Cycle finished: ${pushedFiles}/${totalFiles} files pushed. Proof: ${firstProofHash ? firstProofHash.substring(0, 8) + '...' : 'N/A'}`;
+        case "HALTED":
+            return `Cycle halted. ${pushedFiles}/${totalFiles} files processed.`;
+        default:
+            return "Status determined, but summary unavailable.";
+    }
 };
 
 export function CurrentCycle() {
