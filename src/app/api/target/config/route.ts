@@ -46,6 +46,7 @@ export async function GET() {
 export async function POST(req: Request) {
   let body: { repo?: string; branch?: string } | undefined;
   let repoContext: string = 'unknown';
+  const REPO_REQUIRED_ERROR = "repo is required (owner/name)";
 
   try {
     body = await req.json();
@@ -55,7 +56,7 @@ export async function POST(req: Request) {
     }
     
     if (!body.repo || typeof body.repo !== "string") {
-      return NextResponse.json({ ok: false, error: "repo is required (owner/name)" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: REPO_REQUIRED_ERROR }, { status: 400 });
     }
     
     repoContext = body.repo;
