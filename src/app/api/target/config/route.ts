@@ -47,16 +47,17 @@ export async function POST(req: Request) {
   let body: { repo?: string; branch?: string } | undefined;
   let repoContext: string = 'unknown';
   const REPO_REQUIRED_ERROR = "repo is required (owner/name)";
+  const BAD_REQUEST_STATUS = 400;
 
   try {
     body = await req.json();
     
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
-        return NextResponse.json({ ok: false, error: "Request body must be a valid JSON object." }, { status: 400 });
+        return NextResponse.json({ ok: false, error: "Request body must be a valid JSON object." }, { status: BAD_REQUEST_STATUS });
     }
     
     if (!body.repo || typeof body.repo !== "string") {
-      return NextResponse.json({ ok: false, error: REPO_REQUIRED_ERROR }, { status: 400 });
+      return NextResponse.json({ ok: false, error: REPO_REQUIRED_ERROR }, { status: BAD_REQUEST_STATUS });
     }
     
     repoContext = body.repo;
@@ -66,12 +67,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ 
         ok: false, 
         error: "repo must be in 'owner/name' format" 
-      }, { status: 400 });
+      }, { status: BAD_REQUEST_STATUS });
     }
     
     // Validate branch parameter if provided
     if (body.branch !== undefined && typeof body.branch !== "string") {
-      return NextResponse.json({ ok: false, error: "branch must be a string if provided" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "branch must be a string if provided" }, { status: BAD_REQUEST_STATUS });
     }
 
     // Resolve token first to ensure we have authentication before any validation
