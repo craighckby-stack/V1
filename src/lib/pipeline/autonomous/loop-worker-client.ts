@@ -98,7 +98,7 @@ export async function workerFetch<T = unknown>(
       signal: controller.signal,
     });
 
-    const res = await Promise.race([fetchPromise, new Promise<Response>((_, reject) => timeoutId.unref() && setTimeout(() => reject(new DOMException('Timeout', 'AbortError')), timeoutMs))]);
+    const res = await Promise.race([fetchPromise, new Promise<Response>((_, reject) => setTimeout(() => reject(new DOMException('Timeout', 'AbortError')), timeoutMs))]);
     
     clearTimeout(timeoutId);
 
@@ -152,7 +152,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
     return false;
   }
 
-  // Fast path: healthy (single ~ms localhost probe).
+  // Fast path: check health first without triggering spawn logic
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 500);
@@ -165,7 +165,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
       return true;
     }
   } catch {
-    /* down — respawn below */
+    /* down — proceed to spawn logic */
   }
 
   // Respawn guard: at most one spawn attempt per 10s per server process.
@@ -187,7 +187,6 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   } catch (error) {
     console.error("Failed to open worker log file:", error);
     // If opening fails, we cannot proceed with logging, but we continue to spawn attempt.
-    // We must handle this case in spawn below if outFd is not a number.
     outFd = "ignore" as unknown as number; // Type assertion to satisfy subsequent logic if needed, though spawn handles it.
   }
 
