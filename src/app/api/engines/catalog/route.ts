@@ -97,17 +97,18 @@ function getValidCatalogEntries(sources: unknown[]): { validSources: CatalogEntr
  * Lists every siphon (architectural template) source available to the pipeline.
  */
 export async function GET() {
+  const INTERNAL_SERVER_ERROR_STATUS = 500;
   if (!SIPHON_SOURCES) {
     return NextResponse.json(
       { error: "Catalog sources not available: SIPHON_SOURCES is undefined or null. Check pipeline initialization." },
-      { status: 500 }
+      { status: INTERNAL_SERVER_ERROR_STATUS }
     );
   }
 
   if (!Array.isArray(SIPHON_SOURCES)) {
     return NextResponse.json(
       { error: "SIPHON_SOURCES must be an array, received type: " + typeof SIPHON_SOURCES },
-      { status: 500 }
+      { status: INTERNAL_SERVER_ERROR_STATUS }
     );
   }
 
