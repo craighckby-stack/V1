@@ -50,6 +50,7 @@ export async function POST(req: Request) {
   const BAD_REQUEST_STATUS = 400;
   const INVALID_BRANCH_TYPE_ERROR = "branch must be a string if provided";
   const INVALID_BRANCH_TYPE_STATUS = 400;
+  const REPO_UNREACHABLE_STATUS = 422;
 
   try {
     body = await req.json();
@@ -85,7 +86,7 @@ export async function POST(req: Request) {
           ok: false,
           error: `No GitHub token available to verify repo ${body.repo}. Please configure a token first.`,
         },
-        { status: 422 }
+        { status: REPO_UNREACHABLE_STATUS }
       );
     }
 
@@ -104,7 +105,7 @@ export async function POST(req: Request) {
           ok: false,
           error: `Repo ${body.repo} not reachable (missing, private without a usable token, or GitHub unreachable). Not saved.`,
         },
-        { status: 422 }
+        { status: REPO_UNREACHABLE_STATUS }
       );
     }
 
