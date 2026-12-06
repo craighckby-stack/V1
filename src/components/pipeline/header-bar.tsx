@@ -5,6 +5,13 @@ import { Badge } from "@/components/ui/badge";
 import { usePipelineStore } from "@/lib/pipeline-store";
 import { cn } from "@/lib/utils";
 
+const STATUS_COLOR_MAP: Record<string, string> = {
+  idle: "bg-slate-500/15 text-slate-300 border-slate-500/40",
+  running: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
+  paused: "bg-amber-500/15 text-amber-300 border-amber-500/40",
+  error: "bg-rose-500/15 text-rose-300 border-rose-500/40",
+};
+
 export function HeaderBar() {
   const { wsConnected, loopState } = usePipelineStore((s) => ({
     wsConnected: s.wsConnected,
@@ -13,13 +20,6 @@ export function HeaderBar() {
   
   const status = loopState?.status ?? "idle";
   
-  const statusColor: Record<string, string> = {
-    idle: "bg-slate-500/15 text-slate-300 border-slate-500/40",
-    running: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40",
-    paused: "bg-amber-500/15 text-amber-300 border-amber-500/40",
-    error: "bg-rose-500/15 text-rose-300 border-rose-500/40",
-  };
-
   return (
     <header className="sticky top-0 z-40 backdrop-blur-md bg-slate-950/70 border-b border-slate-800/60">
       <div className="mx-auto max-w-[1600px] px-4 lg:px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
@@ -89,7 +89,7 @@ export function HeaderBar() {
           {/* Loop status */}
           <Badge
             variant="outline"
-            className={cn("text-[10px] uppercase tracking-widest whitespace-nowrap", statusColor[status])}
+            className={cn("text-[10px] uppercase tracking-widest whitespace-nowrap", STATUS_COLOR_MAP[status])}
           >
             <span
               className={cn(
