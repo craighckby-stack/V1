@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/boot/scan/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/boot/scan/route.ts:38:16 'safeAsync' is defined but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars); /home/z/my-project/src/app/api/boot/scan/route.ts:112:14 'e' is defined but never used. (@typescript-eslint/no-unused-vars); /home/z/my-project/src/app/api/boot/scan/route.ts:156:14 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "524374055eae675ee087717c922597fb6041104c43dfb20b23f97142738d54bb",
   "hash": "acbbfbf75f51d3fde181ab101a903bb431a126f3cdf17968a070b7907241f6a5",
   "lastAttemptAt": "2026-12-06T10:14:30.674Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-06T20:33:21.841Z",
   "createdAt": "2026-11-23T03:29:46.409Z",
-  "updatedAt": "2026-12-06T10:14:30.674Z",
+  "updatedAt": "2026-12-06T20:33:21.841Z",
   "schema": 2
 }

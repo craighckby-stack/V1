@@ -237,8 +237,7 @@ httpServer.listen(PORT, "0.0.0.0", () => {
   console.log(`[LOOP-WS] /health available at http://localhost:${PORT}/health`);
   console.log(`[LOOP-WS] Polling ${NEXTJS_STATUS_URL} every ${POLL_INTERVAL_MS}ms`);
   
-  // Run initial poll immediately, then set up the recurring interval.
-  // This ensures the first poll runs without waiting for setInterval setup overhead.
+  // Run initial poll immediately and concurrently with setting up the interval.
   pollNextJsState().catch((err) => {
     console.error("[LOOP-WS] Initial poll failed:", err);
   });
