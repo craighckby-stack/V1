@@ -145,6 +145,12 @@ export function markOperatorTouch(by: string, now: Date = new Date()): void {
     return;
   }
 
+  // Input validation: ensure 'now' is a valid date if provided
+  if (!isValidDate(now)) {
+    console.error(`markOperatorTouch: Provided 'now' date is invalid. Falling back to current time for ${OPERATOR_TOUCH_FILE}.`);
+    now = new Date();
+  }
+
   try {
     // Ensure directory exists for atomic write to succeed reliably on first run.
     const dirPath = dirname(OPERATOR_TOUCH_FILE);
