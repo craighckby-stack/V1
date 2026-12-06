@@ -89,9 +89,6 @@ export function Scramble({ text, start, ms, className }: { text: string; start: 
 
   // Derived display: while animating show the scramble state; otherwise
   // (never started, stopped mid-run, or invalid ms) show the final text.
-  // This is behaviorally identical to the old in-effect reset — when
-  // `start` flips false the cleanup cancels the rAF and this expression
-  // snaps to `text` on the very next render.
   const animating = start && ms > 0;
   return <span className={className}>{animating ? out : text}</span>;
 }
