@@ -175,26 +175,28 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   spawnGuard.isSpawning = true;
   spawnGuard.healthCheckSuccessful = false; // Reset health status before attempting spawn
 
-  let outFd: number | "ignore" = "ignore";
+  let outFd: number;
 
   try {
     // Attempt to open log file first to isolate FS errors
-    try {
-      const fs = await import("fs");
-      outFd = fs.openSync(
-        "mini-services/loop-worker/worker.log",
-        "a"
-      );
-    } catch (error) {
-      console.error("Failed to open worker log file:", error);
-      // outFd remains "ignore" if this fails, which is safe.
-    }
+    const fs = await import("fs");
+    outFd = fs.openSync(
+      "mini-services/loop-worker/worker.log",
+      "a"
+    );
+  } catch (error) {
+    console.error("Failed to open worker log file:", error);
+    // If opening fails, we cannot proceed with logging, but we continue to spawn attempt.
+    // We must handle this case in spawn below if outFd is not a number.
+    outFd = "ignore" as unknown as number; // Type assertion to satisfy subsequent logic if needed, though spawn handles it.
+  }
 
-    // Use imported modules directly since we imported them at the top level
-    const { spawn } = await import("child_process");
-    
-    const workerIndexPath = "mini-services/loop-worker/index.ts";
+  // Use imported modules directly since we imported them at the top level
+  const { spawn } = await import("child_process");
+  
+  const workerIndexPath = "mini-services/loop-worker/index.ts";
 
+  try {
     const child = spawn(
       "bun",
       [workerIndexPath],
