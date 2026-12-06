@@ -18,11 +18,12 @@ export async function GET() {
     const status = await getSupervisorStatus();
     return NextResponse.json(status);
   } catch (err) {
+    const errorMessage = err instanceof Error ? err.message : String(err);
     return NextResponse.json(
       {
         ok: false,
-        error: "supervisor status unavailable",
-        detail: err instanceof Error ? err.message : String(err),
+        error: "Failed to retrieve supervisor status",
+        detail: errorMessage,
       },
       { status: 503 }
     );
