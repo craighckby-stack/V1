@@ -59,11 +59,13 @@ interface TimelineEntry {
   details: Record<string, unknown>;
 }
 
-async function safeDbQuery<T>(query: Promise<T>, errorMessage: string): Promise<T> {
+// T must be an array type for safe fallback to empty array
+async function safeDbQuery<T extends { length: number }>(query: Promise<T>, errorMessage: string): Promise<T> {
   try {
     return await query;
   } catch (err) {
     console.error(`[Provenance] ${errorMessage}:`, err);
+    // Return an empty array matching the expected structure if query fails
     return [] as unknown as T;
   }
 }
