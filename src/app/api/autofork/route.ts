@@ -6,6 +6,7 @@ export const runtime = "nodejs";
 
 const INVALID_REQUEST_STATUS = 400;
 const BAD_REQUEST_RESPONSE = { status: INVALID_REQUEST_STATUS };
+const INTERNAL_SERVER_ERROR_STATUS = 500;
 
 /**
  * Checks if the input is a non-empty string after trimming whitespace.
@@ -34,7 +35,7 @@ export async function GET() {
   } catch (err) {
     return NextResponse.json(
       { error: `autofork status failed: ${(err as Error).message}` },
-      { status: 500 },
+      { status: INTERNAL_SERVER_ERROR_STATUS },
     );
   }
 }
@@ -67,7 +68,7 @@ export async function POST(req: Request) {
   } catch (err) {
     return NextResponse.json(
       { error: `autofork ingest failed: ${(err as Error).message}` },
-      { status: 500 },
+      { status: INTERNAL_SERVER_ERROR_STATUS },
     );
   }
 }

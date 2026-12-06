@@ -9,11 +9,11 @@
   "evidence": "1 test file(s) checked. The refactor broke existing behavior.",
   "constraints": "The previous refactor of src/app/api/target/run/route.ts broke existing tests. Do not change observable behavior.",
   "attempts": 42,
-  "parentHash": "b4908d3b5c7305e796b54f70f4ca1c95e94b5d75db6896b373d410369456e9bf",
-  "hash": "31e6ef420b81829aed73c4eb97904d10fcdd3e21ee4a67ac42e3ff56994dd4e2",
-  "lastAttemptAt": "2026-12-05T10:55:14.939Z",
+  "parentHash": "5a62db818e625826311ff50b71cd8970b8a692e2e9da7c443a835c7f08571016",
+  "hash": "07c3808e06699d37ff7a547dda5602f1eb6d9215dee8189cadf3707e22462159",
+  "lastAttemptAt": "2026-12-06T10:23:37.990Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.347Z",
-  "updatedAt": "2026-12-05T10:55:14.939Z",
+  "updatedAt": "2026-12-06T10:23:37.990Z",
   "schema": 2
 }
