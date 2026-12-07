@@ -297,6 +297,13 @@ export function getWorkerStatus(): WorkerStatus {
 }
 
 /**
+ * Returns true if the worker is currently known to be healthy.
+ */
+export function isWorkerHealthy(): boolean {
+    return spawnGuard.healthCheckSuccessful;
+}
+
+/**
  * Returns the internal state of the worker spawn guard for diagnostic purposes.
  */
 export function getSpawnGuardState(): {

@@ -8,12 +8,12 @@
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/api/github-helpers.test.ts — \nsrc/lib/pipeline/api/github-helpers.test.ts:\n(pass) github-helpers > getUsableToken > returns null for undefined input [0.09ms]\n(pass) github-helpers > getUsableToken > returns null for empty string ",
   "evidence": "1 test file(s) checked. The refactor broke existing behavior.",
   "constraints": "The previous refactor of src/lib/pipeline/api/github-helpers.ts broke existing tests. Do not change observable behavior.",
-  "attempts": 40,
-  "parentHash": "51defe404a77b38b65aebe03f23bd18e83ee2d167e092a5209be0b89962bcdd4",
-  "hash": "df5795eb41766e803947d46a4f8afd3da5d54283d1c81f6ad636a53fb92b2bd5",
-  "lastAttemptAt": "2026-12-06T10:29:41.346Z",
+  "attempts": 41,
+  "parentHash": "fc58ca863b190ab9adfb648b98b84601b5317e56ce5e916607eaeb4c74dc329c",
+  "hash": "3ffc8243d816e46abc43ccbcd34a4f81da23c29488bbfb78bb808957a82b1ee1",
+  "lastAttemptAt": "2026-12-07T00:24:27.885Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.334Z",
-  "updatedAt": "2026-12-06T10:29:41.346Z",
+  "updatedAt": "2026-12-07T00:24:27.885Z",
   "schema": 2
 }
