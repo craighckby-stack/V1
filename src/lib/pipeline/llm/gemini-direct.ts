@@ -52,6 +52,7 @@
 
 import { db } from "@/lib/db";
 import { openToken } from "../crypto/token-vault";
+import { parseGeminiUsage, ZERO_USAGE, type LlmUsageSnapshot } from "./usage-snapshot";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "fs";
 import { join } from "path";
 import { createHash } from "crypto";
@@ -336,6 +337,8 @@ export interface GeminiCallResult {
   error?: string;
   latencyMs: number;
   model: string;
+  /** Provider-measured token usage; zero-spend snapshot on a prefetch-cache hit. */
+  usage?: LlmUsageSnapshot;
   // Error classification — callers can switch on this instead of
   // pattern-matching on error strings. Omitted when ok:true.
   errorKind?:
@@ -603,6 +606,11 @@ async function callGeminiOnce(
 
     const json = (await res.json()) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      usageMetadata?: {
+        promptTokenCount?: number;
+        candidatesTokenCount?: number;
+        cachedContentTokenCount?: number;
+      };
       promptFeedback?: { blockReason?: string };
       error?: { message?: string };
     };
@@ -647,6 +655,7 @@ async function callGeminiOnce(
         content,
         latencyMs: Math.round(performance.now() - started),
         model,
+        usage: parseGeminiUsage(json.usageMetadata),
       },
       transient: false,
       overload: false,
@@ -750,6 +759,10 @@ export async function geminiComplete(opts: {
       content: prefetched,
       latencyMs: Math.round(performance.now() - started),
       model: `prefetch-cache:auto-${prefetchId}`,
+      // A cache hit makes no provider call: report ZERO_USAGE so the meter
+      // records $0 spend honestly instead of estimating tokens that no
+      // provider ever processed.
+      usage: ZERO_USAGE,
       retries: 0,
     };
   }

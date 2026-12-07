@@ -42,6 +42,7 @@ function validateDebateRequest(json: unknown): DebateRequest {
  */
 export async function POST(req: Request) {
   let body: DebateRequest;
+  const BAD_REQUEST_STATUS = 400;
 
   try {
     const json = await req.json();
@@ -51,7 +52,7 @@ export async function POST(req: Request) {
     if (e instanceof SyntaxError) {
         return NextResponse.json(
           { error: "Invalid JSON format in request body." },
-          { status: 400 }
+          { status: BAD_REQUEST_STATUS }
         );
     }
     
@@ -69,7 +70,7 @@ export async function POST(req: Request) {
     // Return 400 for validation/input errors, not 500.
     return NextResponse.json(
       { error: `Invalid request body: ${errorMessage}` },
-      { status: 400 }
+      { status: BAD_REQUEST_STATUS }
     );
   }
 

@@ -912,3 +912,47 @@ model ProvenanceEvent {
   @@index([sourceUrl])
   @@index([artifactPath, createdAt])
 }
+
+/// Token metering for every LLM call (operator directive, 2026-12-07).
+/// The retro cost audit found LOOP records success/failure for 3,522
+/// mutation attempts, 9,423 self-predictions and 392 postmortems — and
+/// ZERO usage records for any of it, forcing spend to be reconstructed
+/// from row counts. One row lands per llmComplete invocation (plus the
+/// direct-leg callers in model-independence.ts): provider, model,
+/// in/out/cached tokens, list-price cost estimate, correlation and
+/// outcome. Fire-and-forget by contract — metering must never block the
+/// serialized LLM queue or become a new failure gate.
+model LlmUsage {
+  id           String   @id @default(cuid())
+  at           DateTime @default(now())
+  /// nvidia | gemini | zai | provider-chain (failed call, leg unknown)
+  provider     String
+  /// Model id as served by the provider (null when the chain failed before any leg served).
+  model        String?
+  ok           Boolean
+  /// Measured provider tokens, or chars/4 estimate when the leg omitted usage.
+  inputTokens  Int      @default(0)
+  cachedTokens Int      @default(0)
+  outputTokens Int      @default(0)
+  /// true = tokens are chars/4 estimates, not provider-measured usage.
+  estimated    Boolean  @default(false)
+  /// List-price estimate in USD — GLM-class rates from the 2026-12-07
+  /// retro audit: $0.60/M input, $2.20/M output, $0.11/M cached.
+  costUsd      Float    @default(0)
+  /// Correlation supplied by the calling workflow (task engine ids).
+  taskId       String?
+  mutationId   String?
+  artifactPath String?
+  purpose      String?
+  attempts     Int      @default(0)
+  latencyMs    Int      @default(0)
+  /// Short error classification for failed calls (rateLimited, leg errorKind).
+  errorKind    String?
+  /// Fallback cascade provenance, same format as LlmCallResult.fallbackFrom.
+  fallbackFrom String?
+
+  @@index([at])
+  @@index([provider])
+  @@index([taskId])
+  @@index([purpose])
+}

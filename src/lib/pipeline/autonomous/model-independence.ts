@@ -47,6 +47,8 @@ import { PROJECT_ROOT } from "../core/paths";
 import { extractCodeBlock } from "../llm/agent-llm";
 import { nvidiaComplete } from "../llm/nvidia-direct";
 import { geminiComplete } from "../llm/gemini-direct";
+import { recordLlmUsage } from "../llm/llm-usage";
+import { parseOpenAiUsage, type LlmUsageSnapshot } from "../llm/usage-snapshot";
 import { detectTruncation } from "./code-analysis";
 import { syntaxCheck, typecheckRefactor } from "./in-memory-typecheck";
 import { buildTaskPrompt } from "./task-executor";
@@ -187,6 +189,8 @@ interface DirectCallResult {
   providerError?: string;
   model: string;
   latencyMs: number;
+  /** Provider-measured usage when the SDK reports it. */
+  usage?: LlmUsageSnapshot;
 }
 
 // The SDK's default export has a private constructor — derive the instance
@@ -241,7 +245,15 @@ async function callZaiDirect(system: string, user: string): Promise<DirectCallRe
     const createWithOptions = zai.chat.completions.create as unknown as (
       body: ZaiChatBody,
       options?: { signal?: AbortSignal }
-    ) => Promise<{ choices?: Array<{ message?: { content?: string } }>; model?: string }>;
+    ) => Promise<{
+      choices?: Array<{ message?: { content?: string } }>;
+      model?: string;
+      usage?: {
+        prompt_tokens?: number;
+        completion_tokens?: number;
+        prompt_tokens_details?: { cached_tokens?: number };
+      };
+    }>;
 
     const completion = await Promise.race([
       createWithOptions(createParams, { signal: timeoutSignal }),
@@ -263,6 +275,7 @@ async function callZaiDirect(system: string, user: string): Promise<DirectCallRe
       content,
       model: (completion as { model?: string }).model ?? "zai-unknown",
       latencyMs: Math.round(performance.now() - started),
+      usage: parseOpenAiUsage(completion.usage),
     };
   } catch (err) {
     return {
@@ -519,6 +532,21 @@ export async function replaySingleTask(
         const gate = runGateLadder(extractCodeBlock(nv.content), code, absPath, task.filePath, baseline);
         legs.push({ provider: "nvidia", model: nv.model, served: true, verdict: gate.verdict, causalVerdict: gate.causalVerdict, fingerprint: gate.fingerprint, ambientErrors: gate.ambientErrors, latencyMs: Math.round(performance.now() - t0) });
         emit(`[${task.filePath.split("/").pop()}:${task.line}] nvidia → ${gate.verdict}${gate.causalVerdict !== gate.verdict ? ` (causal: ${gate.causalVerdict})` : ""} (${Math.round(performance.now() - t0)}ms)`);
+        // Direct leg bypasses llmComplete — meter here (operator directive,
+        // 2026-12-07: every LLM call lands an LlmUsage row, no exceptions).
+        recordLlmUsage({
+          provider: "nvidia",
+          model: nv.model,
+          ok: true,
+          usage: nv.usage,
+          inputChars: system.length + user.length,
+          outputChars: nv.content.length,
+          taskId: task.id,
+          artifactPath: task.filePath,
+          purpose: "model-independence",
+          attempts: 1,
+          latencyMs: Math.round(performance.now() - t0),
+        });
       } else {
         legs.push({ provider: "nvidia", model: nv.model || "", served: false, providerError: `${nv.errorKind ?? "error"}: ${(nv.error ?? "unknown").slice(0, 200)}`, latencyMs: Math.round(performance.now() - t0) });
         emit(`[${task.filePath.split("/").pop()}:${task.line}] nvidia unavailable: ${nv.errorKind ?? "error"} (${Math.round(performance.now() - t0)}ms)`);
@@ -544,6 +572,21 @@ export async function replaySingleTask(
         const gate = runGateLadder(extractCodeBlock(gem.content), code, absPath, task.filePath, baseline);
         legs.push({ provider: "gemini", model: gem.model, served: true, verdict: gate.verdict, causalVerdict: gate.causalVerdict, fingerprint: gate.fingerprint, ambientErrors: gate.ambientErrors, latencyMs: Math.round(performance.now() - t0) });
         emit(`[${task.filePath.split("/").pop()}:${task.line}] gemini → ${gate.verdict}${gate.causalVerdict !== gate.verdict ? ` (causal: ${gate.causalVerdict})` : ""} (${Math.round(performance.now() - t0)}ms)`);
+        // Direct leg bypasses llmComplete — meter here (a prefetch-cache
+        // hit arrives with ZERO_USAGE and costs $0, honestly).
+        recordLlmUsage({
+          provider: "gemini",
+          model: gem.model,
+          ok: true,
+          usage: gem.usage,
+          inputChars: system.length + user.length,
+          outputChars: gem.content.length,
+          taskId: task.id,
+          artifactPath: task.filePath,
+          purpose: "model-independence",
+          attempts: 1,
+          latencyMs: Math.round(performance.now() - t0),
+        });
       } else {
         legs.push({ provider: "gemini", model: gem.model || "", served: false, providerError: `${gem.errorKind ?? "error"}: ${(gem.error ?? "unknown").slice(0, 200)}`, latencyMs: Math.round(performance.now() - t0) });
         emit(`[${task.filePath.split("/").pop()}:${task.line}] gemini unavailable: ${gem.errorKind ?? "error"} (${Math.round(performance.now() - t0)}ms)`);
@@ -563,6 +606,20 @@ export async function replaySingleTask(
         const gate = runGateLadder(extractCodeBlock(r.content), code, absPath, task.filePath, baseline);
         legs.push({ provider: "zai", model: r.model, served: true, verdict: gate.verdict, causalVerdict: gate.causalVerdict, fingerprint: gate.fingerprint, ambientErrors: gate.ambientErrors, latencyMs: r.latencyMs });
         emit(`[${task.filePath.split("/").pop()}:${task.line}] zai → ${gate.verdict}${gate.causalVerdict !== gate.verdict ? ` (causal: ${gate.causalVerdict})` : ""} (${r.latencyMs}ms)`);
+        // Direct leg bypasses llmComplete — meter here.
+        recordLlmUsage({
+          provider: "zai",
+          model: r.model,
+          ok: true,
+          usage: r.usage,
+          inputChars: system.length + user.length,
+          outputChars: r.content.length,
+          taskId: task.id,
+          artifactPath: task.filePath,
+          purpose: "model-independence",
+          attempts: 1,
+          latencyMs: r.latencyMs,
+        });
       } else {
         legs.push({ provider: "zai", model: r.model, served: false, providerError: r.providerError, latencyMs: r.latencyMs });
         emit(`[${task.filePath.split("/").pop()}:${task.line}] zai unavailable: ${r.providerError?.slice(0, 120)} (${r.latencyMs}ms)`);

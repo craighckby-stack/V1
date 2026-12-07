@@ -15,6 +15,8 @@ import ZAI from "z-ai-web-dev-sdk";
 import { geminiComplete } from "./gemini-direct";
 import { nvidiaComplete } from "./nvidia-direct";
 import { hashProvenanceText, recordProvenanceEvent } from "../autonomous/provenance-ledger";
+import { recordLlmUsage } from "./llm-usage";
+import { parseOpenAiUsage, type LlmUsageSnapshot } from "./usage-snapshot";
 
 // The SDK's default export has a private constructor, so derive the instance
 // type from the async create() factory instead.
@@ -312,6 +314,9 @@ export interface LlmCallOptions {
   guidedJson?: Record<string, unknown>;
   /** Provenance correlation supplied by the calling workflow. */
   taskId?: string;
+  /** Mutation/corpus-row correlation, when the caller has one in scope
+   *  (metering joins spend to the attempt that caused it). */
+  mutationId?: string;
   artifactPath?: string;
   purpose?: string;
   /** Fired before each retry backoff. Lets callers surface the retry in
@@ -347,6 +352,9 @@ export interface LlmCallResult {
   modelUsed?: string;
   /** Explicit serving provider; model names are not consistently provider-prefixed. */
   providerUsed?: string;
+  /** Provider-measured token usage, when the serving leg reports it. The
+   *  meter (llm-usage.ts) estimates + flags when absent. */
+  usage?: LlmUsageSnapshot;
   /** Present when a fallback provider served the call after a higher
    *  tier failed: records WHICH errorKind triggered the fallthrough —
    *  honest provenance for why a call landed on the fallback. Formats:
@@ -387,6 +395,26 @@ export function llmComplete(opts: LlmCallOptions): Promise<LlmCallResult> {
     const model = separator > 0
       ? modelUsed.slice(separator + 1)
       : modelUsed || null;
+    // Token metering (operator directive, 2026-12-07): one LlmUsage row per
+    // call — provider, model, in/out/cached tokens, list-price cost,
+    // correlation, outcome. Fire-and-forget, same contract as provenance:
+    // a metering failure must never reach the caller or the LLM queue.
+    recordLlmUsage({
+      provider,
+      model,
+      ok: result.ok,
+      usage: result.usage,
+      inputChars: opts.systemPrompt.length + opts.userPrompt.length,
+      outputChars: result.content.length,
+      taskId: opts.taskId ?? null,
+      mutationId: opts.mutationId ?? null,
+      artifactPath: opts.artifactPath ?? null,
+      purpose: opts.purpose ?? null,
+      attempts: result.attempts,
+      latencyMs: result.latencyMs,
+      errorKind: result.rateLimited ? "rate-limited" : result.error?.slice(0, 120),
+      fallbackFrom: result.fallbackFrom ?? null,
+    });
     return recordProvenanceEvent({
       actorType: "external_ai",
       actorId: modelUsed || provider,
@@ -475,6 +503,7 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
       latencyMs: Math.round(performance.now() - started),
       modelUsed: `nvidia:${nv.model}`,
       providerUsed: "nvidia",
+      usage: nv.usage,
     };
   }
   // NVIDIA failed (or wasn't configured) — record why and fall through
@@ -507,6 +536,7 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
       latencyMs: Math.round(performance.now() - started),
       modelUsed: `gemini:${gem.model}`,
       providerUsed: "gemini",
+      usage: gem.usage,
     };
   }
   const fallbackNote = `gemini:${gem.errorKind ?? "error"}`;
@@ -605,6 +635,11 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
       ) => Promise<{
         choices?: Array<{ message?: { content?: string } }>;
         model?: string;
+        usage?: {
+          prompt_tokens?: number;
+          completion_tokens?: number;
+          prompt_tokens_details?: { cached_tokens?: number };
+        };
       }>;
       const callPromise = createWithOptions(
         createParams,
@@ -641,6 +676,7 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
         latencyMs: Math.round(performance.now() - started),
         modelUsed: (completion as { model?: string }).model,
         providerUsed: "zai",
+        usage: parseOpenAiUsage(completion.usage),
         // Z.AI served after NVIDIA + Gemini both failed (or were
         // unconfigured). Use combinedFallback to record the full
         // cascade. When NVIDIA wasn't configured and Gemini was, this

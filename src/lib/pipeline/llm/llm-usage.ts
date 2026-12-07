@@ -1,0 +1,225 @@
+/**
+ * llm-usage.ts — the meter (operator directive, 2026-12-07).
+ *
+ * The retro cost audit found LOOP records success/failure for 3,522
+ * mutation attempts, 9,423 self-predictions and 392 postmortems — and
+ * ZERO usage records for any of it, which is why spend had to be
+ * reconstructed from DB row counts after the fact. From now on every
+ * llmComplete invocation (and the direct-leg callers in
+ * model-independence.ts) lands one LlmUsage row: provider, model,
+ * in/out/cached tokens, list-price cost estimate, correlation
+ * (taskId / mutationId / artifactPath / purpose) and outcome.
+ *
+ * Contract: fire-and-forget. Metering must never add latency to the
+ * serialized LLM queue and must never become a new failure gate — the
+ * same rule the provenance ledger lives by. A metering failure is
+ * swallowed, not surfaced.
+ *
+ * Pricing: GLM-class list rates from the 2026-12-07 retro cost audit —
+ * $0.60/M input, $2.20/M output, $0.11/M cached input (audit scenario A).
+ * The meter therefore answers "what would this loop cost if it were paid"
+ * in exactly the units the audit used, so the historical estimate and the
+ * live meter stay comparable. Per-model overrides can be added below when
+ * a leg has known distinct list pricing.
+ */
+
+import { db } from "@/lib/db";
+import {
+  estimateTokens,
+  type LlmUsageSnapshot,
+} from "./usage-snapshot";
+
+const USD_PER_M_INPUT = 0.6;
+const USD_PER_M_OUTPUT = 2.2;
+const USD_PER_M_CACHED = 0.11;
+
+/** List-price cost estimate for one call, in USD. */
+function computeCostUsd(inputTokens: number, cachedTokens: number, outputTokens: number): number {
+  const billableInput = Math.max(0, inputTokens - cachedTokens);
+  return (
+    (billableInput * USD_PER_M_INPUT + cachedTokens * USD_PER_M_CACHED + outputTokens * USD_PER_M_OUTPUT) / 1e6
+  );
+}
+
+export interface LlmUsageRecordInput {
+  provider: string;
+  /** Model id as served; null when the chain failed before any leg served. */
+  model: string | null;
+  ok: boolean;
+  /** Provider-measured usage. Absent → chars/4 estimate (flagged). */
+  usage?: LlmUsageSnapshot;
+  /** Char lengths used ONLY for the estimate fallback. */
+  inputChars?: number;
+  outputChars?: number;
+  taskId?: string | null;
+  mutationId?: string | null;
+  artifactPath?: string | null;
+  purpose?: string | null;
+  attempts?: number;
+  latencyMs?: number;
+  errorKind?: string | null;
+  fallbackFrom?: string | null;
+}
+
+/** Persist one metering row. Never throws, never awaits — fire-and-forget. */
+export function recordLlmUsage(input: LlmUsageRecordInput): void {
+  try {
+    let inputTokens = 0;
+    let outputTokens = 0;
+    let cachedTokens = 0;
+    let estimated = false;
+    if (input.usage) {
+      inputTokens = input.usage.inputTokens ?? 0;
+      outputTokens = input.usage.outputTokens ?? 0;
+      cachedTokens = input.usage.cachedTokens ?? 0;
+    } else if (input.ok) {
+      // Provider omitted usage — estimate honestly and flag it. A silent
+      // 0 would understate spend exactly the way the pre-meter era did.
+      estimated = true;
+      inputTokens = estimateTokens(String(input.inputChars ?? ""));
+      outputTokens = estimateTokens(String(input.outputChars ?? ""));
+    }
+    // ok:false without usage: the call died before tokens were counted
+    // (quota gate, network error). Record the event at zero tokens —
+    // the row's value is the outcome + correlation, not the spend.
+    const costUsd = computeCostUsd(inputTokens, cachedTokens, outputTokens);
+    void db.llmUsage
+      .create({
+        data: {
+          provider: input.provider,
+          model: input.model,
+          ok: input.ok,
+          inputTokens,
+          cachedTokens,
+          outputTokens,
+          estimated,
+          costUsd,
+          taskId: input.taskId ?? null,
+          mutationId: input.mutationId ?? null,
+          artifactPath: input.artifactPath ?? null,
+          purpose: input.purpose ?? null,
+          attempts: input.attempts ?? 0,
+          latencyMs: Math.round(input.latencyMs ?? 0),
+          errorKind: input.errorKind ?? null,
+          fallbackFrom: input.fallbackFrom ?? null,
+        },
+      })
+      .catch(() => undefined);
+  } catch {
+    // Metering must never throw into the caller — see contract above.
+  }
+}
+
+export interface LlmUsageSummary {
+  totals: {
+    calls: number;
+    ok: number;
+    failed: number;
+    inputTokens: number;
+    cachedTokens: number;
+    outputTokens: number;
+    costUsd: number;
+    estimatedCalls: number;
+  };
+  byProvider: Array<{ provider: string; calls: number; inputTokens: number; outputTokens: number; costUsd: number }>;
+  byModel: Array<{ model: string; calls: number; inputTokens: number; outputTokens: number; costUsd: number }>;
+  byDay: Array<{ day: string; calls: number; inputTokens: number; outputTokens: number; costUsd: number }>;
+  recent: Array<{
+    at: string;
+    provider: string;
+    model: string | null;
+    ok: boolean;
+    inputTokens: number;
+    outputTokens: number;
+    costUsd: number;
+    estimated: boolean;
+    taskId: string | null;
+    purpose: string | null;
+    latencyMs: number;
+    errorKind: string | null;
+  }>;
+}
+
+/** Aggregate the meter for dashboards / distiller digests / audits. */
+export async function getLlmUsageSummary(): Promise<LlmUsageSummary> {
+  const [totalsAgg, byProvider, byModel, byDayRaw, recent] = await Promise.all([
+    db.llmUsage.aggregate({
+      _count: true,
+      _sum: { inputTokens: true, cachedTokens: true, outputTokens: true, costUsd: true },
+    }),
+    db.llmUsage.groupBy({
+      by: ["provider"],
+      _count: true,
+      _sum: { inputTokens: true, outputTokens: true, costUsd: true },
+      orderBy: { _count: { provider: "desc" } },
+    }),
+    db.llmUsage.groupBy({
+      by: ["model"],
+      where: { model: { not: null } },
+      _count: true,
+      _sum: { inputTokens: true, outputTokens: true, costUsd: true },
+      orderBy: { _count: { model: "desc" } },
+      take: 10,
+    }),
+    db.$queryRaw<{ day: string; calls: bigint; input: bigint; output: bigint; cost: number | null }[]>`
+      SELECT date("at") AS day, count(*) AS calls,
+             COALESCE(sum("inputTokens"), 0) AS input,
+             COALESCE(sum("outputTokens"), 0) AS output,
+             COALESCE(sum("costUsd"), 0) AS cost
+      FROM "LlmUsage" GROUP BY day ORDER BY day DESC LIMIT 14`,
+    db.llmUsage.findMany({ orderBy: { at: "desc" }, take: 20 }),
+  ]);
+
+  const okCount = await db.llmUsage.count({ where: { ok: true } });
+  const estimatedCount = await db.llmUsage.count({ where: { estimated: true } });
+
+  const num = (v: unknown): number => (typeof v === "bigint" ? Number(v) : Number(v ?? 0));
+
+  return {
+    totals: {
+      calls: totalsAgg._count,
+      ok: okCount,
+      failed: totalsAgg._count - okCount,
+      inputTokens: totalsAgg._sum.inputTokens ?? 0,
+      cachedTokens: totalsAgg._sum.cachedTokens ?? 0,
+      outputTokens: totalsAgg._sum.outputTokens ?? 0,
+      costUsd: Math.round((totalsAgg._sum.costUsd ?? 0) * 1e6) / 1e6,
+      estimatedCalls: estimatedCount,
+    },
+    byProvider: byProvider.map((r) => ({
+      provider: r.provider,
+      calls: r._count,
+      inputTokens: r._sum.inputTokens ?? 0,
+      outputTokens: r._sum.outputTokens ?? 0,
+      costUsd: Math.round((r._sum.costUsd ?? 0) * 1e6) / 1e6,
+    })),
+    byModel: byModel.map((r) => ({
+      model: r.model ?? "(null)",
+      calls: r._count,
+      inputTokens: r._sum.inputTokens ?? 0,
+      outputTokens: r._sum.outputTokens ?? 0,
+      costUsd: Math.round((r._sum.costUsd ?? 0) * 1e6) / 1e6,
+    })),
+    byDay: byDayRaw.map((r) => ({
+      day: String(r.day),
+      calls: num(r.calls),
+      inputTokens: num(r.input),
+      outputTokens: num(r.output),
+      costUsd: Math.round(num(r.cost) * 1e6) / 1e6,
+    })),
+    recent: recent.map((r) => ({
+      at: r.at.toISOString(),
+      provider: r.provider,
+      model: r.model,
+      ok: r.ok,
+      inputTokens: r.inputTokens,
+      outputTokens: r.outputTokens,
+      costUsd: Math.round(r.costUsd * 1e6) / 1e6,
+      estimated: r.estimated,
+      taskId: r.taskId,
+      purpose: r.purpose,
+      latencyMs: r.latencyMs,
+      errorKind: r.errorKind,
+    })),
+  };
+}

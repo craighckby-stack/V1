@@ -45,6 +45,7 @@
  */
 import { db } from "@/lib/db";
 import { openToken } from "../crypto/token-vault";
+import { parseOpenAiUsage, type LlmUsageSnapshot } from "./usage-snapshot";
 
 const SINGLETON_ID = "singleton";
 
@@ -184,6 +185,8 @@ export interface NvidiaCallResult {
   error?: string;
   latencyMs: number;
   model: string;
+  /** Provider-measured token usage, when NIM reports it. Absent on failures. */
+  usage?: LlmUsageSnapshot;
   // Error classification — mirrors GeminiCallResult's errorKind enum so
   // agent-llm.ts can switch uniformly. Omitted when ok:true.
   errorKind?:
@@ -308,6 +311,11 @@ async function callNvidiaOnce(
 
     const json = (await res.json()) as {
       choices?: Array<{ message?: { content?: string }; finish_reason?: string }>;
+      usage?: {
+        prompt_tokens?: number;
+        completion_tokens?: number;
+        prompt_tokens_details?: { cached_tokens?: number };
+      };
       error?: { message?: string };
     };
 
@@ -349,6 +357,7 @@ async function callNvidiaOnce(
         content,
         latencyMs: Math.round(performance.now() - started),
         model,
+        usage: parseOpenAiUsage(json.usage),
       },
       transient: false,
       overload: false,
