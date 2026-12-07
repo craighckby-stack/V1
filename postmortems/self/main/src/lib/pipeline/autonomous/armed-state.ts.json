@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): ARMED_STATE_DIR",
   "evidence": "Original: 6100 bytes, Refactored: 6059 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): ARMED_STATE_DIR",
   "constraints": "The previous refactor of src/lib/pipeline/autonomous/armed-state.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 31,
-  "parentHash": "357f9eb1231e7e940b02c5cb770115f8865049b0d5210e84a4036b90599e4641",
-  "hash": "be2f8b7337b10756c7896f445fd77ff7a24eb14d640b6ca081a0810e6e86aaaf",
-  "lastAttemptAt": "2026-12-06T23:57:02.497Z",
+  "attempts": 32,
+  "parentHash": "1cf6e8412137b43fc24b9a5fe5381d23932f13b7d3aa784ab00af301ac9d5a33",
+  "hash": "cb37a8126291a530d664c04de134726f5a287519e19b81cafbffc8a1a8bf151c",
+  "lastAttemptAt": "2026-12-07T06:00:37.677Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.253Z",
-  "updatedAt": "2026-12-06T23:57:02.497Z",
+  "updatedAt": "2026-12-07T06:00:37.677Z",
   "schema": 2
 }
