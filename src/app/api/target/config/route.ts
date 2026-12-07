@@ -44,7 +44,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  let body: { repo?: string; branch?: string } | undefined;
+  let body: { repo?: string; branch?: string };
   let repoContext: string = 'unknown';
 
   try {
