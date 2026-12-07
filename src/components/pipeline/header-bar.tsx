@@ -21,7 +21,9 @@ interface StatusBadgeProps {
 }
 
 const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
-  if (!status || !STATUS_COLOR_MAP[status]) {
+  const colorClass = getLoopStatusColor(status);
+
+  if (!STATUS_COLOR_MAP[status]) {
     return (
       <Badge variant="outline" className="text-[10px] uppercase tracking-widest transition-colors duration-150">
         Unknown Status
@@ -29,8 +31,6 @@ const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
     );
   }
   
-  const colorClass = getLoopStatusColor(status);
-
   return (
     <Badge
       variant="outline"
