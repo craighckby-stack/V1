@@ -31,17 +31,12 @@ const getConsensusClass = (consensus: string): string => {
 
 // Correcting the signature to reflect the actual possible inputs based on usage.
 const getCycleStatusDisplay = (status: string | undefined | null): string => {
-    if (!status) return "UNKNOWN";
-    switch (status) {
-        case "running":
-            return "RUNNING";
-        case "completed":
-            return "COMPLETED";
-        case "halted":
-            return "HALTED";
-        default:
-            return "UNKNOWN";
-    }
+    const statusMap: Record<string, string> = {
+        "running": "RUNNING",
+        "completed": "COMPLETED",
+        "halted": "HALTED",
+    };
+    return statusMap[status as keyof typeof statusMap] || "UNKNOWN";
 };
 
 const getCycleSummary = (status: string, totalFiles: number, pushedFiles: number, firstProofHash: string | undefined): string => {
@@ -100,23 +95,30 @@ export function CurrentCycle() {
   // Safely determine firstProofHash only if files exist
   const firstProofHash = totalFiles > 0 ? fileResults[0]?.proofHash : undefined;
 
-  let cardBgClass = "bg-rose-950/30 border-rose-800/50";
-  let cardBadgeClass = "bg-rose-500/15 text-rose-300 border-rose-500/40 hover:bg-rose-500/20";
-  let activityColor = "text-slate-400";
+  const statusStyles: Record<string, { bgClass: string, badgeClass: string, activityColor: string }> = {
+    "RUNNING": {
+      bgClass: "bg-cyan-950/40 border-cyan-700/50",
+      badgeClass: "bg-cyan-500/15 text-cyan-300 border-cyan-500/40 hover:bg-cyan-500/20",
+      activityColor: "text-cyan-400 animate-pulse",
+    },
+    "COMPLETED": {
+      bgClass: "bg-emerald-950/30 border-emerald-800/50",
+      badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/20",
+      activityColor: "text-slate-400",
+    },
+    "HALTED": {
+      bgClass: "bg-amber-950/30 border-amber-800/50",
+      badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/20",
+      activityColor: "text-slate-400",
+    },
+    "UNKNOWN": {
+      bgClass: "bg-rose-950/30 border-rose-800/50",
+      badgeClass: "bg-rose-500/15 text-rose-300 border-rose-500/40 hover:bg-rose-500/20",
+      activityColor: "text-slate-400",
+    }
+  };
 
-  if (status === "RUNNING") {
-    cardBgClass = "bg-cyan-950/40 border-cyan-700/50";
-    cardBadgeClass = "bg-cyan-500/15 text-cyan-300 border-cyan-500/40 hover:bg-cyan-500/20";
-    activityColor = "text-cyan-400 animate-pulse";
-  } else if (status === "COMPLETED") {
-    cardBgClass = "bg-emerald-950/30 border-emerald-800/50";
-    cardBadgeClass = "bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/20";
-    activityColor = "text-slate-400";
-  } else if (status === "HALTED") {
-    cardBgClass = "bg-amber-950/30 border-amber-800/50";
-    cardBadgeClass = "bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/20";
-    activityColor = "text-slate-400";
-  }
+  const { bgClass, badgeClass, activityColor } = statusStyles[status] || statusStyles["UNKNOWN"];
 
   const cycleSummary = getCycleSummary(status, totalFiles, pushedFiles, firstProofHash);
 
@@ -124,7 +126,7 @@ export function CurrentCycle() {
     <Card
       className={cn(
         "backdrop-blur border transition-colors duration-200 shadow-lg",
-        cardBgClass
+        bgClass
       )}
       aria-live="polite"
     >
@@ -147,7 +149,7 @@ export function CurrentCycle() {
             variant="outline"
             className={cn(
               "uppercase text-[10px] tracking-widest px-3 py-1 transition-colors",
-              cardBadgeClass
+              badgeClass
             )}
             aria-label={`Current cycle status: ${status}`}
           >
