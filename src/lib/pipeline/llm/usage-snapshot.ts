@@ -63,6 +63,24 @@ export function parseGeminiUsage(
   };
 }
 
+/** Z.AI SDK usage block. */
+export function parseZaiUsage(
+  u?: {
+    input_tokens?: number;
+    output_tokens?: number;
+    cached_tokens?: number;
+  } | null
+): LlmUsageSnapshot | undefined {
+  if (!u || (u.input_tokens === undefined && u.output_tokens === undefined)) {
+    return undefined;
+  }
+  return {
+    inputTokens: u.input_tokens ?? 0,
+    outputTokens: u.output_tokens ?? 0,
+    cachedTokens: u.cached_tokens,
+  };
+}
+
 /** chars/4 fallback. The meter flags rows built from this as `estimated` —
  *  an estimate must never masquerade as provider-measured usage. */
 export function estimateTokens(text: string): number {
