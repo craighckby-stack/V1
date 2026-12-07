@@ -22,8 +22,7 @@ const STATUS_COLOR: Record<string, string> = {
  * @returns The corresponding CSS class string.
  */
 const getCycleStatus = (status: string | undefined | null): string => {
-  if (!status) return STATUS_COLOR.error;
-  return STATUS_COLOR[status] || STATUS_COLOR.error;
+  return STATUS_COLOR[status as keyof typeof STATUS_COLOR] || STATUS_COLOR.error;
 };
 
 export function RecentCycles() {
@@ -96,7 +95,6 @@ export function RecentCycles() {
   });
   
   // Process API data, only adding if not already seen (i.e., not in WS store)
-  // This ensures WS data takes precedence for existing IDs.
   fetched.forEach((c) => {
     if (c && c.id && !seen.has(c.id)) {
       seen.set(c.id, c);
