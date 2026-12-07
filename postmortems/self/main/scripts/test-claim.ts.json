@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/test-claim.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: scripts/test-claim.ts(46,7): error TS2345: Argument of type '{ id: string; filePath: string; status: string; createdAt: Date; evidence: string; attempts: number; updatedAt: Date; kind: string; line: number; priority: number; deferred: number; lastError: string | null; fixSummary: string | null; commitSha: string | null; doneAt: Date | null; } | null' is not assignable to parameter of type 'TaskDisplay | undefined'.\n  Type 'null' is not assignable to type 'TaskDisplay | undefined'.; scripts/test-claim.ts(51,7): error TS2345: Argument of type '{ id: string; filePath: string; status: string; createdAt: Date; evidence: string; attempts: number; updatedAt: Date; kind: string; line: number; priority: number; deferred: number; lastError: string | null; fixSummary: string | null; commitSha: string | null; doneAt: Date | null; } | null' is not assignable to parameter of type 'TaskDisplay | undefined'.\n  Type 'null' is not assignable to type 'TaskDisplay | undefined'.",
@@ -12,8 +12,8 @@
   "parentHash": "bdd22120e2e6653229a749245aafe1cb35ecdf1b18c43b00d4efd208f75e0e2b",
   "hash": "8c4568d7569d259d62cc8abd5ea1077ec2289f0339be1f2c5df1b7a082dad0fa",
   "lastAttemptAt": "2026-12-07T00:17:18.861Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-07T16:18:07.188Z",
   "createdAt": "2026-11-23T03:29:46.530Z",
-  "updatedAt": "2026-12-07T00:17:18.861Z",
+  "updatedAt": "2026-12-07T16:18:07.188Z",
   "schema": 2
 }

@@ -41,7 +41,7 @@ export function parseOpenAiUsage(
   return {
     inputTokens: u.prompt_tokens ?? 0,
     outputTokens: u.completion_tokens ?? 0,
-    cachedTokens: u.prompt_tokens_details?.cached_tokens,
+    cachedTokens: u.prompt_tokens_details?.cached_tokens ?? undefined,
   };
 }
 
@@ -59,7 +59,7 @@ export function parseGeminiUsage(
   return {
     inputTokens: u.promptTokenCount ?? 0,
     outputTokens: u.candidatesTokenCount ?? 0,
-    cachedTokens: u.cachedContentTokenCount,
+    cachedTokens: u.cachedContentTokenCount ?? undefined,
   };
 }
 
@@ -77,7 +77,7 @@ export function parseZaiUsage(
   return {
     inputTokens: u.input_tokens ?? 0,
     outputTokens: u.output_tokens ?? 0,
-    cachedTokens: u.cached_tokens,
+    cachedTokens: u.cached_tokens ?? undefined,
   };
 }
 
