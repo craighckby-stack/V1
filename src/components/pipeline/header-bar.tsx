@@ -16,20 +16,17 @@ const getLoopStatusColor = (status: string): string => {
   return STATUS_COLOR_MAP[status] || STATUS_COLOR_MAP.idle;
 };
 
+const getLoopStatusText = (status: string): string => {
+  return status.charAt(0).toUpperCase() + status.slice(1);
+};
+
 interface StatusBadgeProps {
   status: string;
 }
 
 const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
   const colorClass = getLoopStatusColor(status);
-
-  if (!STATUS_COLOR_MAP[status]) {
-    return (
-      <Badge variant="outline" className="text-[10px] uppercase tracking-widest transition-colors duration-150">
-        Unknown Status
-      </Badge>
-    );
-  }
+  const statusText = getLoopStatusText(status);
   
   return (
     <Badge
@@ -42,7 +39,7 @@ const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
           status === "running" ? "bg-emerald-400 animate-pulse" : "bg-current"
         )}
       />
-      loop: {status}
+      loop: {statusText}
     </Badge>
   );
 };

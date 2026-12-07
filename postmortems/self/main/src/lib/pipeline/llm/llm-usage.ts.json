@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/llm/llm-usage.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/llm/llm-usage.ts(157,27): error TS2344: Type 'TotalsAggregate' does not satisfy the constraint 'LlmUsageAggregateArgs<DefaultArgs>'.\n  Types of property '_count' are incompatible.\n    Type 'number' is not assignable to type 'true | LlmUsageCountAggregateInputType | undefined'.",
@@ -12,8 +12,8 @@
   "parentHash": "f5d4af5aacaa89449a6b360354e812125496ae54c5bf1258f21c703464eb2c35",
   "hash": "386d5bc6d8bf376f9c43ba4f8c115f983ef4798bf544c968b6e95f6a6d96fac8",
   "lastAttemptAt": "2026-12-07T06:39:46.463Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-07T16:20:55.510Z",
   "createdAt": "2026-12-07T06:02:43.286Z",
-  "updatedAt": "2026-12-07T06:39:46.463Z",
+  "updatedAt": "2026-12-07T16:20:55.510Z",
   "schema": 2
 }
