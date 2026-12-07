@@ -61,8 +61,18 @@ export interface LlmUsageRecordInput {
   fallbackFrom?: string | null;
 }
 
+/** Checks if the essential fields for a metering record are present. */
+function isUsageRecordValid(input: LlmUsageRecordInput): boolean {
+  return !!input.provider;
+}
+
 /** Persist one metering row. Never throws, never awaits — fire-and-forget. */
 export function recordLlmUsage(input: LlmUsageRecordInput): void {
+  if (!isUsageRecordValid(input)) {
+    // Cannot meter without a provider identifier. Silently drop as per contract.
+    return;
+  }
+
   try {
     let inputTokens = 0;
     let outputTokens = 0;
