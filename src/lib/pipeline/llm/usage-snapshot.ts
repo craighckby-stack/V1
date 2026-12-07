@@ -35,7 +35,9 @@ export function parseOpenAiUsage(
     prompt_tokens_details?: { cached_tokens?: number };
   } | null
 ): LlmUsageSnapshot | undefined {
-  if (!u || (u.prompt_tokens === undefined && u.completion_tokens === undefined)) return undefined;
+  if (!u || (u.prompt_tokens === undefined && u.completion_tokens === undefined)) {
+    return undefined;
+  }
   return {
     inputTokens: u.prompt_tokens ?? 0,
     outputTokens: u.completion_tokens ?? 0,
@@ -51,7 +53,9 @@ export function parseGeminiUsage(
     cachedContentTokenCount?: number;
   } | null
 ): LlmUsageSnapshot | undefined {
-  if (!u || (u.promptTokenCount === undefined && u.candidatesTokenCount === undefined)) return undefined;
+  if (!u || (u.promptTokenCount === undefined && u.candidatesTokenCount === undefined)) {
+    return undefined;
+  }
   return {
     inputTokens: u.promptTokenCount ?? 0,
     outputTokens: u.candidatesTokenCount ?? 0,
