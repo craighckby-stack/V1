@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/llm/usage-snapshot.test.ts",
+  "status": "active",
+  "verificationStatus": "candidate",
+  "failureType": "WEAK_RATCHET",
+  "symptom": "Red-team attacker (divergence): In parseOpenAiUsage, if only `prompt_tokens` is present (e.g., { prompt_tokens: 10 }), the function returns { inputToken",
+  "evidence": "Attacker suggested fix: The test 'parseOpenAiUsage correctly parses minimal required tokens' should be updated to test the case where only prompt_tokens is present, or the implementation should be changed to strictly require both prompt_tokens and completion_tokens if that is the intended 'minimal required' state.",
+  "constraints": "The ratchet pin on this module has a reported weakness (divergence). It is a CANDIDATE finding — verify before acting. Do not weaken the pin to make it pass.",
+  "attempts": 1,
+  "parentHash": "22c07c4f9fbb67ece0a341c1c9be6b85f1a1fd967903edb36191c9cdfe5bb54c",
+  "hash": "655b7f44c24403bbc17e6e380627074298b5909700e3ec2df098ac7d794bccdc",
+  "lastAttemptAt": "2026-12-07T06:25:40.923Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-07T06:25:40.924Z",
+  "updatedAt": "2026-12-07T06:25:40.924Z",
+  "schema": 2
+}

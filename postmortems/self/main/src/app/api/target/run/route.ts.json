@@ -8,12 +8,12 @@
   "symptom": "Test gate failed: test failed (sandboxed): src/app/api/target/run/route.test.ts — \nsrc/app/api/target/run/route.test.ts:\n(pass) route constants > dynamic is 'force-dynamic' [0.04ms]\n(pass) route constants > runtime is 'nodejs' [0.01ms]\n(pass) route constants > maxDuration is 300 (f",
   "evidence": "1 test file(s) checked. The refactor broke existing behavior.",
   "constraints": "The previous refactor of src/app/api/target/run/route.ts broke existing tests. Do not change observable behavior.",
-  "attempts": 45,
-  "parentHash": "bde6b6c0d781188c5986fab76b84e02f418325c152ea1208012c8b3d80e8973e",
-  "hash": "f0e2a828086053c9032c5d3acd29efde4e7ae61a55ce86f7bdc2ab8c72467882",
-  "lastAttemptAt": "2026-12-07T00:32:24.729Z",
+  "attempts": 46,
+  "parentHash": "4ee1655b319853cd93035d344778bdba78d6520028638be82a56bfd480abb47c",
+  "hash": "45192c9d613adf4359010e4642e499474891f8beb8ad44e62aafa8c221c0270e",
+  "lastAttemptAt": "2026-12-07T06:11:59.605Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.347Z",
-  "updatedAt": "2026-12-07T00:32:24.729Z",
+  "updatedAt": "2026-12-07T06:11:59.605Z",
   "schema": 2
 }

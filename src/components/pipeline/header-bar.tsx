@@ -12,24 +12,40 @@ const STATUS_COLOR_MAP: Record<string, string> = {
   error: "bg-rose-500/15 text-rose-300 border-rose-500/40",
 };
 
+const getLoopStatusColor = (status: string): string => {
+  return STATUS_COLOR_MAP[status] || STATUS_COLOR_MAP.idle;
+};
+
 interface StatusBadgeProps {
   status: string;
 }
 
-const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => (
-  <Badge
-    variant="outline"
-    className={cn("text-[10px] uppercase tracking-widest whitespace-nowrap", STATUS_COLOR_MAP[status])}
-  >
-    <span
-      className={cn(
-        "mr-1 inline-block h-1.5 w-1.5 rounded-full",
-        status === "running" ? "bg-emerald-400 animate-pulse" : "bg-current"
-      )}
-    />
-    loop: {status}
-  </Badge>
-);
+const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {
+  if (!status || !STATUS_COLOR_MAP[status]) {
+    return (
+      <Badge variant="outline" className="text-[10px] uppercase tracking-widest">
+        Unknown Status
+      </Badge>
+    );
+  }
+  
+  const colorClass = getLoopStatusColor(status);
+
+  return (
+    <Badge
+      variant="outline"
+      className={cn("text-[10px] uppercase tracking-widest whitespace-nowrap", colorClass)}
+    >
+      <span
+        className={cn(
+          "mr-1 inline-block h-1.5 w-1.5 rounded-full",
+          status === "running" ? "bg-emerald-400 animate-pulse" : "bg-current"
+        )}
+      />
+      loop: {status}
+    </Badge>
+  );
+};
 
 export function HeaderBar() {
   const { wsConnected, loopState } = usePipelineStore((s) => ({
