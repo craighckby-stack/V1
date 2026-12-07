@@ -140,7 +140,7 @@ export function CurrentCycle() {
               )}
               aria-hidden="true"
             />
-            <span className="font-semibold">Cycle #{cycle.cycleNumber ?? 1}</span>
+            <span className="font-semibold text-base">Cycle #{cycle.cycleNumber ?? 1}</span>
             <span className="text-xs text-slate-400 font-normal uppercase tracking-widest hidden sm:inline ml-1">
               {cycle.mode ?? 'N/A'}
             </span>
@@ -148,7 +148,7 @@ export function CurrentCycle() {
           <Badge
             variant="outline"
             className={cn(
-              "uppercase text-[10px] tracking-widest px-3 py-1 transition-colors",
+              "uppercase text-[10px] tracking-widest px-3 py-1 transition-colors duration-150",
               badgeClass
             )}
             aria-label={`Current cycle status: ${status}`}
@@ -156,8 +156,8 @@ export function CurrentCycle() {
             {status}
           </Badge>
         </div >
-        <div className="text-xs text-slate-500 font-mono mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-800/60 pt-3">
-          <span aria-label={`Target repository: ${cycle.targetRepo} on branch ${cycle.branch}`}>
+        <div className="text-xs text-slate-400 font-mono mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-slate-800/60 pt-3">
+          <span aria-label={`Target repository: ${cycle.targetRepo} on branch ${cycle.branch}`} className="flex items-center gap-1">
             <GitBranch className="h-3 w-3 text-slate-500 shrink-0" aria-hidden="true" />
             {cycle.targetRepo ?? 'N/A'}:{cycle.branch ?? 'N/A'}
           </span>
@@ -172,7 +172,7 @@ export function CurrentCycle() {
           </span>
         </div >
         {isStale && (
-            <div className="text-xs text-red-400 font-bold mt-2 flex items-center gap-1">
+            <div className="text-xs text-red-400 font-medium mt-2 flex items-center gap-1">
                 <X className="h-3 w-3" aria-hidden="true" />
                 Cycle appears stale (no updates in 10+ mins). Check pipeline health.
             </div>
