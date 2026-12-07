@@ -41,33 +41,33 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  let repoOverride: string | undefined;
-  
   try {
     const body = await req.json();
-    if (isRepoString(body?.repo)) {
-      repoOverride = (body.repo as string).trim();
-    } else {
+    const repo = body?.repo;
+
+    if (!isRepoString(repo)) {
       // Input validation failed: missing or invalid 'repo' field.
       return NextResponse.json(
         { error: "Invalid request body: 'repo' must be a non-empty string." },
         BAD_REQUEST_RESPONSE,
       );
     }
-  } catch {
-    // JSON parsing failed (e.g., malformed body)
-    return NextResponse.json(
-      { error: "Failed to parse request body: must be valid JSON." },
-      BAD_REQUEST_RESPONSE,
-    );
-  }
 
-  try {
+    const repoOverride = (repo as string).trim();
+
     const result = await ingestAutoFork(undefined, repoOverride);
     return NextResponse.json(result);
   } catch (err) {
+    if (err instanceof SyntaxError) {
+      // JSON parsing failed (e.g., malformed body)
+      return NextResponse.json(
+        { error: "Failed to parse request body: body must be valid JSON." },
+        BAD_REQUEST_RESPONSE,
+      );
+    }
+    // Handle other potential errors during request reading or processing
     return NextResponse.json(
-      { error: `autofork ingest failed: ${(err as Error).message}` },
+      { error: `Request processing failed: ${(err as Error).message}` },
       { status: INTERNAL_SERVER_ERROR_STATUS },
     );
   }
