@@ -42,21 +42,19 @@ export function MemoryBank() {
       const abortController = new AbortController();
       abortControllerRef.current = abortController;
       
-      const timeoutPromise = new Promise<Response>((_, reject) => {
-        const timeoutId = setTimeout(() => {
-          abortController.abort();
-          reject(new Error("Request timeout after 10 seconds"));
-        }, 10000);
-        return () => clearTimeout(timeoutId);
-      });
+      const timeoutId = setTimeout(() => {
+        abortController.abort();
+      }, 10000);
 
       try {
         const fetchPromise = fetch("/api/memory/entries", {
           signal: abortController.signal
         });
         
-        const res = await Promise.race([fetchPromise, timeoutPromise]);
+        const res = await Promise.race([fetchPromise, new Promise<Response>((_, reject) => setTimeout(() => reject(new Error("Request timeout after 10 seconds")), 10000))]);
         
+        clearTimeout(timeoutId);
+
         if (!res.ok) {
           throw new Error(`Failed to fetch memory entries: HTTP status ${res.status} for endpoint /api/memory/entries`);
         }
@@ -72,6 +70,7 @@ export function MemoryBank() {
         setEntries(data.entries);
         hasFetchedRef.current = true;
       } catch (error) {
+        clearTimeout(timeoutId); // Ensure timeout is cleared even on error
         const errorMessage = error instanceof Error ? error.message : String(error);
         
         if (error instanceof Error) {
