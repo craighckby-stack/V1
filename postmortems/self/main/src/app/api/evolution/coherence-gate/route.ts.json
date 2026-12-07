@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/evolution/coherence-gate/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/evolution/coherence-gate/route.ts:64:10 'getDriftRatioForEmptyOriginal' is defined but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "61a8251c39107f6d88ea8deb23cd3f6a7b764ddd006db48ceddc4dbf44b6f190",
   "hash": "77ac831ac3bdda1cd3b691faccb104a7a16758b0fffc84a8e2bc487b0d4e111c",
   "lastAttemptAt": "2026-12-06T23:23:29.856Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-07T00:05:28.291Z",
   "createdAt": "2026-11-23T03:29:46.399Z",
-  "updatedAt": "2026-12-06T23:23:29.856Z",
+  "updatedAt": "2026-12-07T00:05:28.291Z",
   "schema": 2
 }

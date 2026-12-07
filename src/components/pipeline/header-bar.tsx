@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, Wifi, WifiOff, Cpu, ShieldCheck, Brain } from "lucide-react";
+import { Activity, Wifi, WifiOff, Cpu } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { usePipelineStore } from "@/lib/pipeline-store";
 import { cn } from "@/lib/utils";
@@ -60,7 +60,7 @@ export function HeaderBar() {
             className="text-[10px] uppercase tracking-widest bg-emerald-900/40 text-emerald-300 border-emerald-700/40"
             title="Real LLM via z-ai-web-dev-sdk"
           >
-            <Brain className="h-3 w-3 mr-1 text-emerald-400" />
+            <Activity className="h-3 w-3 mr-1 text-emerald-400" />
             LLM
           </Badge>
           <Badge
@@ -75,7 +75,7 @@ export function HeaderBar() {
             variant="outline"
             className="text-[10px] uppercase tracking-widest bg-slate-900/60 text-slate-300 border-slate-700/60"
           >
-            <ShieldCheck className="h-3 w-3 mr-1 text-rose-400" />
+            <Activity className="h-3 w-3 mr-1 text-rose-400" />
             Sanitizer
           </Badge>
           <Badge
