@@ -55,13 +55,14 @@ export async function POST(req: Request) {
         );
     }
     
-    // If it's an Error object (thrown by validateDebateRequest) or a string, use its message.
+    // Handle validation errors (Error instance) or other unexpected errors during parsing
     let errorMessage: string;
     if (e instanceof Error) {
         errorMessage = e.message;
     } else if (typeof e === 'string') {
         errorMessage = e;
     } else {
+        // Catch non-serializable/unknown errors during parsing/validation
         errorMessage = "Unknown input error during request parsing.";
     }
     
