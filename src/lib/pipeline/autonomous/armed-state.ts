@@ -132,3 +132,17 @@ export function isArmed(): boolean {
   const state = readArmedState();
   return state?.armed ?? false;
 }
+
+/**
+ * Retrieves the current armed state along with metadata for diagnostics.
+ * Returns null if the state is absent or malformed (fail-closed).
+ * @returns An object containing the state and diagnostic info, or null.
+ */
+export function getArmedStateInfo(): { state: ArmedState | null; armed: boolean; lastChangeAt: string | null; changedBy: string | null } {
+    const state = readArmedState();
+    const armed = state?.armed ?? false;
+    const lastChangeAt = state?.at ?? null;
+    const changedBy = state?.by ?? null;
+
+    return { state, armed, lastChangeAt, changedBy };
+}

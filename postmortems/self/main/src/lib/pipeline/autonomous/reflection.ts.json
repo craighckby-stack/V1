@@ -9,11 +9,11 @@
   "evidence": "Original: 4345b, Refactored: 1909b. The LLM hit its output token limit before finishing.",
   "constraints": "The previous refactor of src/lib/pipeline/autonomous/reflection.ts was truncated by the LLM's output limit. Make smaller, more targeted changes — do not rewrite the whole file.",
   "attempts": 74,
-  "parentHash": "b323ba20e3885be04b61d9df1f0f26b107a7ee20776c5d2fde07a2dbfa99a21f",
-  "hash": "2d35aa3906c49fafe666c344e5f40af7ccca6ccd40d224ecd565231c62a1dbd8",
-  "lastAttemptAt": "2026-12-07T06:11:19.577Z",
+  "parentHash": "eac2e150b645f580de1b42afac2d55c9fc5cee13eb23e66fc54995ccb69ec5dc",
+  "hash": "34d982aaa1db667695bf7b4e6a1598b892485249ce22f267d3bb8e981af9f635",
+  "lastAttemptAt": "2026-12-07T06:57:47.415Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.248Z",
-  "updatedAt": "2026-12-07T06:11:19.577Z",
+  "updatedAt": "2026-12-07T06:57:47.415Z",
   "schema": 2
 }
