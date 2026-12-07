@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/evolution/debate/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/app/api/evolution/debate/route.test.ts — \nsrc/app/api/evolution/debate/route.test.ts:\n(pass) route constants > dynamic constant must be 'force-dynamic' [0.08ms]\n(pass) route constants > runtime constant must be 'nodejs' [1.05ms]\n(pass) POST ",
@@ -12,8 +12,8 @@
   "parentHash": "272d3ef2397badc53e24574427d7628d1e0869d86886762b223f8c8c240eff7c",
   "hash": "d73aa5a31b684a628f0e2ab723546eee5888c8e11e72998036ba27bbc0c5069e",
   "lastAttemptAt": "2026-12-06T23:10:28.967Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-07T00:18:57.404Z",
   "createdAt": "2026-11-23T03:29:46.401Z",
-  "updatedAt": "2026-12-06T23:10:28.967Z",
+  "updatedAt": "2026-12-07T00:18:57.404Z",
   "schema": 2
 }

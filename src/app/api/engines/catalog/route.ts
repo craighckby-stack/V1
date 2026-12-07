@@ -98,6 +98,7 @@ function getValidCatalogEntries(sources: unknown[]): { validSources: CatalogEntr
  */
 export async function GET() {
   const INTERNAL_SERVER_ERROR_STATUS = 500;
+  const BAD_REQUEST_STATUS = 400;
   if (!SIPHON_SOURCES) {
     return NextResponse.json(
       { error: "Catalog sources not available: SIPHON_SOURCES is undefined or null. Check pipeline initialization." },
@@ -124,7 +125,7 @@ export async function GET() {
         error: "Input validation failed: One or more siphon sources are invalid.", 
         invalidSources: invalidSources
       },
-      { status: 400 }
+      { status: BAD_REQUEST_STATUS }
     );
   }
     
