@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: isOwnerSlug. Public API must be preserved.",
   "evidence": "Original: 10145 bytes, Refactored: 9934 bytes. Errors: [SYMBOL_DROPPED] Top-level export(s) dropped: isOwnerSlug. Public API must be preserved.",
   "constraints": "The previous refactor of mini-services/fleet-harvester/src/lib/sources.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 17,
-  "parentHash": "670045110bc88d56250ae0cfb997e3c439c1e76930e481c176e77c719cb2a379",
-  "hash": "5c67701f5701ae4c3f383994f5d279d79fac91c0ffd824a31260485cf52a989a",
-  "lastAttemptAt": "2026-12-07T05:59:42.495Z",
+  "attempts": 18,
+  "parentHash": "3c04d93997138a3c43b6d0af5b71850e259b7d450649ea93c6da38033a9d992c",
+  "hash": "5989ea0a7952a350cc8a4a3de533503805dbdec682695739593f704c66d0a57a",
+  "lastAttemptAt": "2026-12-07T06:47:42.667Z",
   "resolvedAt": null,
   "createdAt": "2026-11-26T08:14:22.686Z",
-  "updatedAt": "2026-12-07T05:59:42.495Z",
+  "updatedAt": "2026-12-07T06:47:42.667Z",
   "schema": 2
 }

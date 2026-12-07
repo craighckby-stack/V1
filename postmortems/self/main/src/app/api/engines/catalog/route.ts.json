@@ -9,11 +9,11 @@
   "evidence": "Original: 3538 bytes, Refactored: 3237 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): InvalidSource, ValidationResult",
   "constraints": "The previous refactor of src/app/api/engines/catalog/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
   "attempts": 64,
-  "parentHash": "2364d7c3d2e5ab85a670ee55724147fe9e4ad2703121196a9a916b98e774d0fd",
-  "hash": "eb8588ef3877976b8022989c95b945ed096513cba317a7a8446f7c3b84186412",
-  "lastAttemptAt": "2026-12-07T06:07:38.881Z",
+  "parentHash": "7c43bf586babec64eaee8ec7505f09e09e7c29896fdcd649626a08996efe9d7f",
+  "hash": "89403c63c0a9af79b78f19d1ea2f9fdd9ec5e705f1ad78042b0830b65b576041",
+  "lastAttemptAt": "2026-12-07T06:47:57.264Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.406Z",
-  "updatedAt": "2026-12-07T06:07:38.881Z",
+  "updatedAt": "2026-12-07T06:47:57.264Z",
   "schema": 2
 }

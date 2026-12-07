@@ -47,9 +47,9 @@ export function computeGitHubCooldown(input: GitHubRateInput | undefined): Coold
 
   let waitMsFromReset = NaN;
   if (isRateLimitExhausted) {
-    // Calculate waitMsFromReset: ensure it's not negative, and clamp minimum wait to 0 if calculation yields less than 1000ms but positive.
+    // Calculate waitMsFromReset: ensure it's not negative. Removed arbitrary +500ms offset.
     const calculatedWait = (resetEpochSec * 1000) - now;
-    waitMsFromReset = Math.max(0, calculatedWait + 500);
+    waitMsFromReset = Math.max(0, calculatedWait);
   }
   const canWaitFromReset = !Number.isNaN(waitMsFromReset) && waitMsFromReset <= MAX_AUTO_WAIT_MS;
 
