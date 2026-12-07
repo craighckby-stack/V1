@@ -43,7 +43,7 @@ async function main() {
       errorInfo = e;
     } else {
       // Handle non-Error objects gracefully without assuming they have stack/name properties
-      errorInfo = new Error(`Non-Error object caught: ${String(e)}`);
+      errorInfo = new Error(`Non-Error object caught during task claim peek: ${String(e)}`);
     }
 
     console.error(
