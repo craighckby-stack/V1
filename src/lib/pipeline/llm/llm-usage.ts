@@ -152,7 +152,15 @@ export interface LlmUsageSummary {
 
 /** Aggregate the meter for dashboards / distiller digests / audits. */
 export async function getLlmUsageSummary(): Promise<LlmUsageSummary> {
-  const [totalsAgg, byProvider, byModel, byDayRaw, recent] = await Promise.all([
+  const [
+    totalsAgg,
+    byProvider,
+    byModel,
+    byDayRaw,
+    recent,
+    okCount,
+    estimatedCount,
+  ] = await Promise.all([
     db.llmUsage.aggregate({
       _count: true,
       _sum: { inputTokens: true, cachedTokens: true, outputTokens: true, costUsd: true },
@@ -182,18 +190,17 @@ export async function getLlmUsageSummary(): Promise<LlmUsageSummary> {
              COALESCE(sum("costUsd"), 0) AS cost
       FROM "LlmUsage" GROUP BY day ORDER BY day DESC LIMIT 14`,
     db.llmUsage.findMany({ orderBy: { at: "desc" }, take: 20 }),
+    db.llmUsage.count({ where: { ok: true } }),
+    db.llmUsage.count({ where: { estimated: true } }),
   ]);
-
-  const okCount = await db.llmUsage.count({ where: { ok: true } });
-  const estimatedCount = await db.llmUsage.count({ where: { estimated: true } });
 
   const num = (v: unknown): number => (typeof v === "bigint" ? Number(v) : Number(v ?? 0));
 
   return {
     totals: {
-      calls: totalsAgg._count,
+      calls: Number(totalsAgg._count),
       ok: okCount,
-      failed: totalsAgg._count - okCount,
+      failed: Number(totalsAgg._count) - okCount,
       inputTokens: totalsAgg._sum.inputTokens ?? 0,
       cachedTokens: totalsAgg._sum.cachedTokens ?? 0,
       outputTokens: totalsAgg._sum.outputTokens ?? 0,
@@ -202,14 +209,14 @@ export async function getLlmUsageSummary(): Promise<LlmUsageSummary> {
     },
     byProvider: byProvider.map((r) => ({
       provider: r.provider,
-      calls: r._count,
+      calls: Number(r._count),
       inputTokens: r._sum.inputTokens ?? 0,
       outputTokens: r._sum.outputTokens ?? 0,
       costUsd: Math.round((r._sum.costUsd ?? 0) * 1e6) / 1e6,
     })),
     byModel: byModel.map((r) => ({
       model: r.model ?? "(null)",
-      calls: r._count,
+      calls: Number(r._count),
       inputTokens: r._sum.inputTokens ?? 0,
       outputTokens: r._sum.outputTokens ?? 0,
       costUsd: Math.round((r._sum.costUsd ?? 0) * 1e6) / 1e6,
