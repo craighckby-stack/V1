@@ -45,10 +45,6 @@ export function OracleTaskFeedPanel() {
   const [isLoadingInitial, setIsLoadingInitial] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // In-flight guard via ref (not the `isRefreshing` STATE: a state read
-  // inside the useCallback closure is stale — it never blocked, and
-  // listing `isRefreshing` in the deps would churn the callback identity
-  // and re-arm the polling effect on every toggle).
   const isRefreshingRef = useRef(false);
 
   const fetchTasks = useCallback(async (isInitialLoad: boolean = false) => {
@@ -72,7 +68,7 @@ export function OracleTaskFeedPanel() {
       const data = await response.json();
       
       // Validate API response structure and extract tasks safely
-      const rawTasks = (data as { tasks?: unknown }).tasks;
+      const rawTasks = data?.tasks;
       if (typeof rawTasks !== 'object' || rawTasks === null || !Array.isArray(rawTasks)) {
         throw new Error("API response validation failed: Expected an object containing a 'tasks' array.");
       }
@@ -118,7 +114,7 @@ export function OracleTaskFeedPanel() {
     
     return () => {
       clearInterval(intervalId);
-      isRefreshingRef.current = false; // Reset ref immediately to prevent blocking pending fetches
+      isRefreshingRef.current = false; // Reset ref immediately on unmount/cleanup
     };
   }, [fetchTasks]);
 
@@ -211,7 +207,7 @@ export function OracleTaskFeedPanel() {
                   </li>
                 );
               })}
-            </ul >
+            </ul>
           </ScrollArea>
         )}
       </CardContent>
