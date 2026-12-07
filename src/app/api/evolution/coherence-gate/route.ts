@@ -67,10 +67,11 @@ function calculateCoherence(originalLen: number, propLen: number): { structuralD
  * @returns NextResponse.json with 400 status if validation fails, otherwise null.
  */
 function validateCoherenceRequest(body: unknown): NextResponse | null {
+  const BAD_REQUEST_STATUS = 400;
   if (typeof body !== 'object' || body === null) {
     return NextResponse.json(
         { error: "Request body must be a valid JSON object." },
-        { status: 400 }
+        { status: BAD_REQUEST_STATUS }
     );
   }
   
@@ -79,14 +80,14 @@ function validateCoherenceRequest(body: unknown): NextResponse | null {
   if (typeof typedBody.originalCode !== "string" || typeof typedBody.proposedCode !== "string") {
     return NextResponse.json(
       { error: "originalCode and proposedCode must be provided as strings" },
-      { status: 400 }
+      { status: BAD_REQUEST_STATUS }
     );
   }
 
   if (typedBody.originalCode.trim() === "" || typedBody.proposedCode.trim() === "") {
     return NextResponse.json(
       { error: "originalCode and proposedCode must be non-empty strings" },
-      { status: 400 }
+      { status: BAD_REQUEST_STATUS }
     );
   }
   return null;

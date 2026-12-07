@@ -1,0 +1,76 @@
+# HANDOVER — boot-from-disk pack for a fresh chat
+
+> Purpose: this file lets a brand-new chat take over the operator/assistant role
+> without re-deriving history. Read this FIRST, then work from "Pending".
+> Written 2026-12-07 before a planned session rebuild. No code changes are part of this file.
+
+## What this system is (60 seconds)
+
+LOOP: a self-enhancement system running on this Next.js 16 project. Loop worker on port 3004
+(batch runner executes cycles in-process), loop-ws on 3003, shared SQLite at `db/custom.db`.
+All mutations pass a fail-closed mutation gate keyed on `LOOP_API_KEY` (external endpoints);
+the in-process batch runner path bypasses it by design. Own worklog: `worklog.md`.
+Audit trail: git (3,236+ commits) + postmortems/ + DB (predictions, prophecies, postmortems).
+
+## Recently completed (2026-12-05 → 12-07)
+
+1. **restore-as-merge fix** — `scripts/loop-state.ts`: snapshot import was id-upsert; under the
+   shared-DB architecture (live DB never empty) natural-key rows with different cuids exploded on
+   unique constraints (`SelfModelFile.filePath`, `LoopGoal.text` were the whole failure surface).
+   Now identity-key merge: findFirst on cuid PK or natural unique key → skip if exists, else create.
+   Verified: 2,003 rows committed, 111 skipped; learning history recovered (self-predictions 949 → 9,423,
+   prophecy corpus, calibration data). Empty-DB behavior unchanged.
+2. **Lint gate zeroed** — `scripts/loop-touch.test.ts` dead variables removed; 6 stale
+   eslint-disable stripped from `.zscripts/replay-model-independence.ts`.
+3. **Model independence experiment (Step 3) — RUN, done.** Result doc:
+   `docs/SECTION14-MODEL-INDEPENDENCE-RESULT.md` (39/39 pairs, exact-prompt replay across
+   zai/nvidia/gemini legs through the loop's own gates). NOTE: raw data `tool-results/replay-run.jsonl`
+   referenced by the doc is missing from disk — only the result doc survives; regenerate if raw needed.
+4. **Token metering — DONE** (commit `61264159`): every LLM call lands an `LlmUsage` row
+   (provider, model, measured in/out/cached tokens, list-price cost estimate, correlation keys,
+   outcome). Endpoint: `GET /api/self-enhance/usage`. Verified live.
+5. **Retro cost audit — delivered and now persisted**: `docs/COST-AUDIT-2026-12.md`.
+
+## Standing operator decisions (locked — do not relitigate in a new chat)
+
+1. **No compile-error pre-submission gating.** The 479 COMPILE_ERRORs are intentional free
+   failure data ("burn one to the ground until it stops working, it's free").
+2. Git history is NOT a proxy for workload (uncommitted work exists; deletion commits are churn;
+   auto-commits can absorb operator-authored work, e.g. `42c19bd9`).
+3. Uncertainty in estimates is bilateral — models may over- or under-count; say so explicitly.
+4. Operator secrets (`LOOP_API_KEY`, `LOOP_UNLOCK_PIN`) are the operator's — never invent/set them.
+
+## Pending (work from here)
+
+1. **Operator action — restore gate secrets**: `.env` currently has ONLY `DATABASE_URL`.
+   `LOOP_API_KEY` and `LOOP_UNLOCK_PIN` were lost when `.env` was rewritten on 12-06 20:15.
+   Until restored: external mutation endpoints stay locked (fail-closed); the batch runner's
+   in-process path still works. `.env.example` confirms the loss surface is exactly these two.
+2. **Review Step 3 result** (`docs/SECTION14-MODEL-INDEPENDENCE-RESULT.md`) and decide the next
+   action it implies (provider weighting vs. process fix, per its conclusions).
+3. **Watch the new usage meter** (`GET /api/self-enhance/usage`) for the first weeks — it
+   replaces forensic cost audits forever.
+4. **Recreate the keepalive cron in the new chat** (cron jobs are session-scoped). Protocol:
+   check healthz → 200 'healthy'; fail → retry 5s → 'healthy (recovered)'; process alive but
+   failing → 'degraded but process alive'; no process → restart with the specified command.
+   Never `bun run build`, never modify source in a keepalive, reply under 30 words.
+5. Optional: regenerate `tool-results/replay-run.jsonl` if raw Step 3 data is ever needed.
+
+## Dev conventions that were active
+
+- `bun run dev` on port 3000 (background), read `/home/z/my-project/dev.log` for server state.
+- `bun run lint` for code quality (ESLint hard errors block the loop's preflight too).
+- Prisma: edit `prisma/schema.prisma` then `bun run db:push`; DB file in `db/`.
+- Never expose absolute localhost URLs in frontend fetches; gateway uses relative paths +
+  `XTransformPort` for cross-port services; websocket via `io('/?XTransformPort=<port>')`.
+- Preview for the user = Preview Panel (never localhost URLs in chat).
+
+## Boot prompt for the fresh chat (paste as first message)
+
+```
+Read HANDOVER.md and docs/COST-AUDIT-2026-12.md in the project root, then
+docs/SECTION14-MODEL-INDEPENDENCE-RESULT.md. Do not re-derive history — it is
+all on disk. Continue from the "Pending" list in HANDOVER.md, starting with
+whatever does not require my secrets. Ask nothing about past decisions; they
+are locked in the handover.
+```
