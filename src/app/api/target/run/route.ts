@@ -58,5 +58,9 @@ export async function POST(req: Request) {
   markOperatorTouch("target-mode");
 
   const result = await runTargetMutation({ dryRun, landOnMain });
-  return NextResponse.json(result, { status: result.ok ? SUCCESS_STATUS : CLIENT_ERROR_STATUS });
+  
+  // Ensure result object is valid before accessing 'ok' to prevent crashes if runTargetMutation returns an unexpected structure.
+  const status = (result && typeof result === 'object' && 'ok' in result && result.ok ? SUCCESS_STATUS : CLIENT_ERROR_STATUS);
+  
+  return NextResponse.json(result, { status });
 }
