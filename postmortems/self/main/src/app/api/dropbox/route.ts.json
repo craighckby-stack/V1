@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): getDropboxStatusSafe",
   "evidence": "Original: 3550 bytes, Refactored: 3418 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): getDropboxStatusSafe",
   "constraints": "The previous refactor of src/app/api/dropbox/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 45,
-  "parentHash": "93556013910cd84103002930a3d142821cdf667435b52b0a6382a309fca80b01",
-  "hash": "c769e68442d8e587653953812d72e464565090cf52d0ebad1492c3aa22562d61",
-  "lastAttemptAt": "2026-12-06T23:22:59.931Z",
+  "attempts": 46,
+  "parentHash": "3eadf288942e83fbdcff29904bb1e21e31a3ea82fac9d4f7ecb4706bcd3633df",
+  "hash": "88e91d1a6806cd23a13a9a70b94df341379f1b1cd92ddb748bc5947dcc268d4a",
+  "lastAttemptAt": "2026-12-07T00:02:59.298Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.355Z",
-  "updatedAt": "2026-12-06T23:22:59.931Z",
+  "updatedAt": "2026-12-07T00:02:59.298Z",
   "schema": 2
 }
