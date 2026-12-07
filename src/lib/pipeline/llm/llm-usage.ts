@@ -162,7 +162,11 @@ export async function getLlmUsageSummary(): Promise<LlmUsageSummary> {
       take: 10,
     }),
     db.$queryRaw<{ day: string; calls: bigint; input: bigint; output: bigint; cost: number | null }[]>`
-      SELECT date("at") AS day, count(*) AS calls,
+      -- Prisma v6 stores SQLite DateTime as INTEGER epoch-MILLISECONDS
+      -- (verified: printf('%d') → 1796620402763). date() needs the value
+      -- divided to seconds plus the unixepoch modifier; bare date("at")
+      -- returns NULL because a 13-digit integer is not a valid timestring.
+      SELECT date("at" / 1000, 'unixepoch') AS day, count(*) AS calls,
              COALESCE(sum("inputTokens"), 0) AS input,
              COALESCE(sum("outputTokens"), 0) AS output,
              COALESCE(sum("costUsd"), 0) AS cost
