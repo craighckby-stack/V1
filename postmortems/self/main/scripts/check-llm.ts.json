@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/check-llm.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): Both reviewers oppose the change because the implementation contradicts the stated goals (removal of redundant functions) and introduces new complexity. Critically, the security reviewer identified a potential information disclosure vulnerability by logging the presence of `geminiApiKey`. The refactoring must be corrected to fully remove redundant functions, simplify control flow using `validateConfigFields`, and immediately fix the logging vulnerability to prevent secret exposure. No low-value churn is acceptable here; the implementation must align with the stated constraints and security best practices.",
@@ -12,8 +12,8 @@
   "parentHash": "e61018506c92a283febeafd3af5cc0ca2271b5a3dbc4f702865ad3c554de01e1",
   "hash": "c94fc9ed31733d70184890e0b37a766232205ed937da6bdbeb5d90e68305bfb9",
   "lastAttemptAt": "2026-12-07T06:41:57.190Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-07T16:32:53.922Z",
   "createdAt": "2026-11-23T20:41:26.451Z",
-  "updatedAt": "2026-12-07T06:41:57.190Z",
+  "updatedAt": "2026-12-07T16:32:53.922Z",
   "schema": 2
 }

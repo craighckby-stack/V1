@@ -44,6 +44,29 @@ function isConfigMissing(row: {
 }
 
 /**
+ * Checks if required fields are present but have incorrect types (e.g., model is number instead of string).
+ * @param row The LLM configuration record.
+ * @returns {boolean} True if types are incorrect for essential fields.
+ */
+function isConfigInvalid(row: {
+  geminiModel?: string;
+  geminiApiKey?: string;
+  lastError?: string | null;
+}): boolean {
+  const modelTypeOk = typeof row.geminiModel === 'string';
+  const apiKeyTypeOk = typeof row.geminiApiKey === 'string';
+  const lastErrorTypeOk = typeof row.lastError === 'string' || row.lastError === null;
+
+  // Check if fields exist but fail type validation, and if they are not missing/empty (which is handled by isConfigMissing)
+  // This checks for type mismatch when the field is present but wrong type.
+  return (
+    (row.geminiModel !== undefined && !modelTypeOk) ||
+    (row.geminiApiKey !== undefined && !apiKeyTypeOk) ||
+    (row.lastError !== undefined && !lastErrorTypeOk)
+  );
+}
+
+/**
  * Checks the LLM configuration record for the 'singleton' ID and logs status/errors.
  * @returns {Promise<void>}
  */
@@ -61,8 +84,11 @@ async function checkLLMConfig() {
     console.log("model:", row.geminiModel, "hasKey:", !!row.geminiApiKey, "lastError:", row.lastError);
   } else if (isConfigMissing(row)) {
     console.warn("LLM configuration record found, but essential fields (geminiModel, geminiApiKey, lastError) are entirely missing or empty for 'singleton'.");
-  } else {
+  } else if (isConfigInvalid(row)) {
     console.warn("LLM configuration record found, but essential fields are invalid (e.g., wrong type) for 'singleton'.");
+  } else {
+    // Should theoretically not be reached if logic is exhaustive, but serves as a final safeguard.
+    console.warn("LLM configuration record found, but status could not be determined (neither missing, valid, nor invalid by type check) for 'singleton'.");
   }
 }
 
