@@ -48,6 +48,13 @@ export interface WorkerResult<T = unknown> {
 
 export type WorkerStatus = 'healthy' | 'spawning' | 'unconfigured' | 'failed';
 
+/**
+ * Returns true if the worker URL is configured.
+ */
+export function isWorkerUnconfigured(): boolean {
+    return !WORKER_URL || WORKER_URL.trim() === "";
+}
+
 /** Fetch a worker endpoint. Resolves null on ANY transport failure
  *  (unreachable, timeout, non-JSON) — callers decide the fallback. */
 export async function workerFetch<T = unknown>(
@@ -151,7 +158,7 @@ export async function workerFetch<T = unknown>(
  *  worker is reachable when this resolves. Never throws. */
 export async function ensureWorkerRunning(): Promise<boolean> {
   // Check for empty or undefined URL configuration
-  if (!WORKER_URL || WORKER_URL.trim() === "") {
+  if (isWorkerUnconfigured()) {
     console.error("WORKER_URL is not configured or is empty. Cannot ensure worker is running.");
     spawnGuard.healthCheckSuccessful = false;
     return false;
@@ -276,7 +283,7 @@ export function isWorkerRunning(): boolean {
  * Returns the granular status of the worker based on the spawn guard state.
  */
 export function getWorkerStatus(): WorkerStatus {
-    if (!WORKER_URL || WORKER_URL.trim() === "") {
+    if (isWorkerUnconfigured()) {
         return 'unconfigured';
     }
     if (spawnGuard.isSpawning) {
