@@ -89,7 +89,7 @@ export async function GET_SUMMARY() : Promise<NextResponse<unknown>> {
  *   Returns the IngestResult. The operator uses this via the
  *   `dropbox scan` console command.
  */
-export async function POST() {
+export async function POST() : Promise<NextResponse<unknown>> {
   try {
     const result = await ingestDropbox();
     return NextResponse.json(result);
