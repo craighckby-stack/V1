@@ -359,10 +359,11 @@ export function MergeBackPanel({ open, onClose }: Props) {
               style={{
                 maxHeight: "180px",
                 overflowY: "auto",
+                overflowX: "auto",
                 border: `1px solid ${DIM_COLOR}`,
               }}
             >
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9em" }}>
+              <table style={{ width: "100%", minWidth: "560px", borderCollapse: "collapse", fontSize: "0.9em" }}>
                 <thead>
                   <tr style={{ borderBottom: `1px solid ${DIM_COLOR}`, color: DIM_COLOR, textAlign: "left" }}>
                     <th style={{ padding: "5px 8px", width: "70px" }}>branch</th>

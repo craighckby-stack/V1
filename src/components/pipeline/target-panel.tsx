@@ -41,6 +41,8 @@ const btnStyle: React.CSSProperties = {
   fontSize: "12px",
   padding: "2px 8px",
   cursor: "pointer",
+  whiteSpace: "nowrap",
+  flexShrink: 0,
 };
 
 interface HistoryRun {

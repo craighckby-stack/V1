@@ -4,7 +4,6 @@ import {
   parseGeminiUsage,
   estimateTokens,
   ZERO_USAGE,
-  type LlmUsageSnapshot,
 } from "./usage-snapshot";
 
 describe("Usage Snapshot Utilities", () => {
@@ -16,7 +15,7 @@ describe("Usage Snapshot Utilities", () => {
 
   test("parseOpenAiUsage returns undefined if input is null or lacks required tokens", () => {
     expect(parseOpenAiUsage(null)).toBeUndefined();
-    expect(parseOpenAiUsage({} as any)).toBeUndefined();
+    expect(parseOpenAiUsage({} as unknown as Parameters<typeof parseOpenAiUsage>[0])).toBeUndefined();
   });
 
   test("parseOpenAiUsage correctly parses minimal required tokens", () => {
@@ -37,7 +36,7 @@ describe("Usage Snapshot Utilities", () => {
 
   test("parseGeminiUsage returns undefined if input is null or lacks required tokens", () => {
     expect(parseGeminiUsage(null)).toBeUndefined();
-    expect(parseGeminiUsage({} as any)).toBeUndefined();
+    expect(parseGeminiUsage({} as unknown as Parameters<typeof parseGeminiUsage>[0])).toBeUndefined();
   });
 
   test("parseGeminiUsage correctly parses minimal required tokens", () => {

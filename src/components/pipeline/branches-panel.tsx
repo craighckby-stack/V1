@@ -218,7 +218,7 @@ export function BranchesPanel({ open, onClose }: Props) {
 
         {loading && !data && (
           <div style={{ color: DIM_COLOR, padding: "12px 0" }}>
-            Fetching branch list from GitHub...
+            Fetching branch list from GitHub&hellip; <span style={{ color: DIM_COLOR }}>(GitHub API — can take ~10s)</span>
           </div>
         )}
 
@@ -272,12 +272,14 @@ export function BranchesPanel({ open, onClose }: Props) {
                 style={{
                   maxHeight: "55vh",
                   overflowY: "auto",
+                  overflowX: "auto",
                   border: `1px solid ${DIM_COLOR}`,
                 }}
               >
                 <table
                   style={{
                     width: "100%",
+                    minWidth: "620px",
                     borderCollapse: "collapse",
                     fontFamily: "inherit",
                     fontSize: "0.92em",
