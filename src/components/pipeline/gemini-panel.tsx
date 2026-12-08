@@ -69,7 +69,19 @@ interface LlmConfigView {
   lastUsedAt?: string | null;
   lastError?: string | null;
   providerOrder?: string;
+  /** Legacy top-level health field (pre-NVIDIA refactor). Kept as a
+   *  fallback; the live route nests health under `gemini`. */
   geminiHealth?: GeminiHealth;
+  /** The route's actual response shape (llm-config GET): per-leg objects.
+   *  The Gemini leg's health (geo-block cooldown, breakers, proxy) lives
+   *  HERE — reading the legacy top-level field rendered neither. */
+  gemini?: {
+    configured: boolean;
+    model?: string;
+    lastUsedAt?: string | null;
+    lastError?: string | null;
+    health?: GeminiHealth;
+  };
 }
 
 interface Props {
@@ -110,7 +122,11 @@ export function GeminiPanel({ open, onClose }: Props) {
   const poll = useCallback(async () => {
     try {
       const res = await fetch("/api/self-enhance/llm-config", { cache: "no-store" });
-      if (!res.ok) {
+      // 404 = "no config row yet" — the route's documented empty state,
+      // with the same JSON shape (configured:false + health snapshots).
+      // Treating it as an error spammed the console every 2.5s while the
+      // panel was open unconfigured and never showed the honest STATUS.
+      if (!res.ok && res.status !== 404) {
         throw new Error(`Failed to fetch LLM config: HTTP status ${res.status} for endpoint /api/self-enhance/llm-config`);
       }
       const data = await res.json();
@@ -121,19 +137,23 @@ export function GeminiPanel({ open, onClose }: Props) {
 
       const typedData = data as LlmConfigView;
 
-      // Optimization: Only update state if configuration has actually changed
-      if (cfg && JSON.stringify(typedData) !== JSON.stringify(cfg)) {
-        setCfg(typedData);
-        if (!syncedModelRef.current && typedData.model && MODEL_OPTIONS.includes(typedData.model)) {
+      // Unconditional sync — the old `if (cfg && …)` guard was dead on
+      // arrival (cfg starts null, so the first poll — and every poll
+      // after — skipped setCfg, freezing STATUS at "not configured" and
+      // hiding [REBOOT LOOP NOW]/[CLEAR KEY] even with a key saved).
+      setCfg(typedData);
+      if (!syncedModelRef.current) {
+        const storedModel = typedData.gemini?.model ?? typedData.model;
+        if (storedModel && MODEL_OPTIONS.includes(storedModel)) {
           syncedModelRef.current = true;
-          setModel(typedData.model);
+          setModel(storedModel);
         }
       }
     } catch (error) {
       // Poll failure is non-fatal — keep the last snapshot on screen, but log the error for debugging.
       console.error("Error during LLM config polling from /api/self-enhance/llm-config:", error instanceof Error ? error.message : String(error));
     }
-  }, [cfg]);
+  }, []);
 
   // Poll while open; tick every second so the geo-block countdown animates.
   useEffect(() => {
@@ -323,7 +343,12 @@ export function GeminiPanel({ open, onClose }: Props) {
     }
   };
 
-  const health = cfg?.geminiHealth;
+  // Prefer the route's nested Gemini leg; fall back to the legacy fields.
+  const geminiLeg = cfg?.gemini;
+  const geminiConfigured = geminiLeg?.configured ?? cfg?.configured ?? false;
+  const geminiModel = geminiLeg?.model ?? cfg?.model;
+  const geminiLastError = geminiLeg?.lastError ?? cfg?.lastError;
+  const health = geminiLeg?.health ?? cfg?.geminiHealth;
   const geoBlockedForMs = health ? Math.max(0, (health.locationBlockedUntilMs ?? 0) - nowTick) : 0;
   const activeBreakers = Object.entries(health?.breakers ?? {});
 
@@ -394,12 +419,12 @@ export function GeminiPanel({ open, onClose }: Props) {
         <div style={{ borderTop: `1px solid ${DIM_COLOR}`, paddingTop: "8px", marginBottom: "12px" }}>
           <div style={{ color: DIM_COLOR, marginBottom: "4px" }}>STATUS</div>
           <div>
-            {cfg?.configured ? (
+            {geminiConfigured ? (
               <>
-                configured · model <span style={{ color: OK_COLOR }}>{cfg.model}</span>
-                {cfg.lastUsedAt && (
+                configured · model <span style={{ color: OK_COLOR }}>{geminiModel}</span>
+                {(geminiLeg?.lastUsedAt ?? cfg?.lastUsedAt) && (
                   <span style={{ color: DIM_COLOR }}>
-                    {" "}· last used {new Date(cfg.lastUsedAt).toLocaleTimeString()}
+                    {" "}· last used {new Date((geminiLeg?.lastUsedAt ?? cfg?.lastUsedAt) as string).toLocaleTimeString()}
                   </span>
                 )}
               </>
@@ -407,9 +432,9 @@ export function GeminiPanel({ open, onClose }: Props) {
               <span style={{ color: WARN_COLOR }}>not configured — loop runs on the Z.AI quota only</span>
             )}
           </div>
-          {cfg?.lastError && (
+          {geminiLastError && (
             <div style={{ color: ERROR_COLOR, marginTop: "4px", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
-              last error: {cfg.lastError}
+              last error: {geminiLastError}
             </div>
           )}
           {geoBlockedForMs > 0 && (
@@ -507,7 +532,7 @@ export function GeminiPanel({ open, onClose }: Props) {
           >
             {loading ? "[ … ]" : "[ SAVE · VERIFY ]"}
           </button>
-          {cfg?.configured && (
+          {geminiConfigured && (
             <button
               type="button"
               onClick={rebootNow}
@@ -523,7 +548,7 @@ export function GeminiPanel({ open, onClose }: Props) {
               {rebooting ? "[ … ]" : "[ REBOOT LOOP NOW ]"}
             </button>
           )}
-          {cfg?.configured && (
+          {geminiConfigured && (
             <button
               type="button"
               onClick={clear}

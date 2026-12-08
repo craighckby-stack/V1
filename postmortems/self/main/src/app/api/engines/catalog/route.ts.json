@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/engines/catalog/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): InvalidSource, ValidationResult",
@@ -12,8 +12,8 @@
   "parentHash": "435202263ce7c4737e479881250223e6634f7f6546120dd26e71849b10285148",
   "hash": "f78da5f4c90dfd5007274753de2a8f5ffce2dd6b11d48707061cc5a1bcc0bed2",
   "lastAttemptAt": "2026-12-08T02:15:57.143Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-08T02:24:38.801Z",
   "createdAt": "2026-11-23T03:29:46.406Z",
-  "updatedAt": "2026-12-08T02:15:57.143Z",
+  "updatedAt": "2026-12-08T02:24:38.801Z",
   "schema": 2
 }

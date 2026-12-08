@@ -494,8 +494,8 @@ export function SelfModelPanel({ open, onClose }: Props) {
             PER-FILE SELF-KNOWLEDGE — what the bandit knows (sorted by attempts)
           </div>
           {status && status.files.length > 0 ? (
-            <div style={{ maxHeight: "300px", overflowY: "auto", border: `1px solid ${DIM_COLOR}` }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px" }}>
+            <div style={{ maxHeight: "300px", overflowY: "auto", overflowX: "auto", border: `1px solid ${DIM_COLOR}` }}>
+              <table style={{ width: "100%", minWidth: "560px", borderCollapse: "collapse", fontSize: "11px" }}>
                 <thead>
                   <tr style={{ borderBottom: `1px solid ${DIM_COLOR}`, color: DIM_COLOR, textAlign: "left" }}>
                     <th style={{ padding: "4px 6px" }}>file</th>

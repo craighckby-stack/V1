@@ -129,7 +129,10 @@ export function NvidiaPanel({ open, onClose }: Props) {
   const poll = useCallback(async () => {
     try {
       const res = await fetch("/api/self-enhance/llm-config", { cache: "no-store" });
-      if (!res.ok) {
+      // 404 = "no config row yet" — the route's documented empty state
+      // (configured:false + health snapshots), not an error. Treating it
+      // as one spammed the console every 5s while unconfigured.
+      if (!res.ok && res.status !== 404) {
         // Throw with specific context for better debugging/logging downstream
         throw new Error(`Failed to fetch LLM config from /api/self-enhance/llm-config: HTTP status ${res.status}`);
       }
@@ -156,6 +159,12 @@ export function NvidiaPanel({ open, onClose }: Props) {
 
   // Poll while open; tick every second so the breaker countdown animates.
   useEffect(() => {
+    // Guard: this panel stays MOUNTED even when closed (page.tsx keeps it
+    // rendered for mutual-exclusivity state). Without this early return the
+    // closed panel polled llm-config every 5s and re-rendered a nowTick
+    // state every 1s — forever, for every visitor, burning battery and
+    // server cycles on a panel nobody is looking at.
+    if (!open) return;
     // Set the real wall-clock value NOW (before the first interval tick at
     // +1000ms) so the countdown is correct on the first visible frame.
     // The useState initializer is 0 to avoid the hydration mismatch

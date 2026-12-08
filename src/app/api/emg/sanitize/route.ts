@@ -56,7 +56,7 @@ function getSanitizationErrorContext(err: unknown, code: string): string {
   return `Sanitization failed for input code starting with: ${inputSnippet}... Error: ${errorMessage}`;
 }
 
-export async function POST(req: Request) {
+export async function POST(req: Request) : Promise<NextResponse<unknown>> {
   const validationResponse = await parseSanitizeRequest(req);
 
   if (validationResponse instanceof NextResponse) {

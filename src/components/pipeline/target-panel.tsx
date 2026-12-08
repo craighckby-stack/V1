@@ -212,6 +212,9 @@ export function TargetPanel({ open, onClose }: Props) {
         alignItems: "center",
         justifyContent: "center",
         zIndex: 1000,
+        // Same 16px gutter as every other modal — without it the 980px-max
+        // body sat flush against a phone's screen edges.
+        padding: "16px",
       }}
       onClick={onClose}
     >

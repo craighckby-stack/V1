@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import {
   Play,
   Loader2,
@@ -323,16 +322,18 @@ export function ManualPipelineRunner({
       return;
     }
 
-    // NOTE: form.repo and form.branch are not in scope here and would crash.
-    // Assuming the API endpoint does not strictly require them if the report is present,
-    // or they should be passed in opts if required for the endpoint.
-    // For safety, I remove the dependency on undefined 'form' variables.
+    // The route validates repo+branch FIRST (getRepoAndBranch throws "Invalid
+    // repo" on a missing field → HTTP 500) — and both ARE in scope here via
+    // the component closure. Every previous omission sent a body the route
+    // could never accept, so no manual feedback ever landed (no scars, no
+    // resolutions, no toasts). Send the full contract.
     try {
       const res = await fetch("/api/pipeline/manual/finish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          // Removed form.repo and form.branch as they are undefined in this scope
+          repo: form.repo.trim(),
+          branch: form.branch.trim() || "main",
           report,
           pushed: opts.pushed === true,
           ...(opts.commitSha ? { commitSha: opts.commitSha } : {}),
@@ -587,6 +588,3 @@ export function ManualPipelineRunner({
     </Card>
   );
 }
-
-// motion is imported but unused here — keep for future transitions.
-void motion;

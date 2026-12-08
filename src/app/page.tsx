@@ -13,7 +13,9 @@ import { BootSplash } from "@/components/pipeline/boot-splash";
 import { ApiUnlock } from "@/components/pipeline/api-unlock";
 import { GeminiPanel } from "@/components/pipeline/gemini-panel";
 import { NvidiaPanel } from "@/components/pipeline/nvidia-panel";
+import { AstDiffModal } from "@/components/pipeline/ast-diff-modal";
 import { useLoopSocket } from "@/hooks/use-loop-socket";
+import { usePipelineStore } from "@/lib/pipeline-store";
 
 interface LogEntry {
   timestamp: string;
@@ -191,6 +193,7 @@ const WARN_COLOR = "#ffaa33"; // LLM cooldown countdown + other warn-state chips
 // Shared styles for the config panel (kept DOS-themed to match the terminal)
 const cfgInputStyle = {
   flex: 1,
+  minWidth: 0, // allow shrink below intrinsic width in squeezed flex rows (mobile PAT paste)
   background: "#000",
   border: `1px solid ${DIM_COLOR}`,
   color: USER_INPUT_COLOR,
@@ -275,6 +278,10 @@ export default function Home() {
   // but was never mounted: the header permanently showed "ws idle" and
   // the dashboard silently ran on HTTP-poll fallback.)
   useLoopSocket();
+  // WS transport indicator (the comment above promised one for months —
+  // this is it). Reads the connection flag the hook flips on
+  // connect/disconnect/connect_error; rendered in the header strip below.
+  const wsConnected = usePipelineStore((s) => s.wsConnected);
 
   const [status, setStatus] = useState<SelfEnhanceStatus | null>(null);
   const [pushTarget, setPushTarget] = useState<PushTargetInfo | null>(null);
@@ -665,6 +672,11 @@ export default function Home() {
         if (mounted && llmCfgRes.ok) {
           const lc = (await llmCfgRes.json()) as { configured: boolean; nvidia?: { configured: boolean } };
           setLlmConfig({ configured: lc.configured, nvidiaConfigured: lc.nvidia?.configured === true });
+        } else if (mounted && llmCfgRes.status === 404) {
+          // 404 = no config row yet — the route's documented empty state
+          // ("everything unconfigured"). Record it so the [START]
+          // prerequisite tooltip reflects reality instead of absence-of-data.
+          setLlmConfig({ configured: false, nvidiaConfigured: false });
         }
         if (mounted && hotSwapRes.ok) {
           const hs = await hotSwapRes.json();
@@ -3010,6 +3022,21 @@ export default function Home() {
           }
         `}</style>
         <div className="lbtn-row">
+          {/* WS transport chip — live/idle state of the socket.io link to
+              the loop-ws mini-service (:3003 via the gateway). Green when
+              connected (same chrome as a hot lswap), dim when idle. The
+              dashboard itself runs on the 2s HTTP poll; this chip only
+              reports the real-time channel's health. */}
+          <span
+            className="lswap"
+            data-hot={wsConnected || undefined}
+            title={wsConnected
+              ? "WebSocket live — real-time loop-state channel connected (loop-ws :3003)."
+              : "WebSocket idle — real-time channel not connected; the dashboard runs on the 2s HTTP poll."}
+            aria-label={`WebSocket ${wsConnected ? "live" : "idle"}`}
+          >
+            ws {wsConnected ? "live" : "idle"}
+          </span>
           {/* Hot-swap indicator — shows the running pipeline fingerprint +
               swap count. Pulled from /api/hot-swap/status. When the swap
               count ticks up, the system just replaced its own running
@@ -3426,8 +3453,14 @@ export default function Home() {
                 style={{
                   color: DIM_COLOR,
                   fontSize: "10px",
-                  whiteSpace: "nowrap",
+                  // Mobile: the line runs 110–150 chars (~600–900px at 10px
+                  // mono) — nowrap clipped it past a 375px viewport with no
+                  // way to read the tail. It wraps at the " · " separators
+                  // on narrow screens and stays one line on wide ones.
+                  whiteSpace: "normal",
+                  maxWidth: "100%",
                   letterSpacing: "0.5px",
+                  textAlign: "right",
                 }}
               >
                 {statsLine}
@@ -3991,6 +4024,10 @@ export default function Home() {
       <MergeBackPanel open={mergeBackOpen} onClose={() => setMergeBackOpen(false)} />
       <GeminiPanel open={geminiOpen} onClose={() => setGeminiOpen(false)} />
       <NvidiaPanel open={nvidiaOpen} onClose={() => setNvidiaOpen(false)} />
+      {/* AST diff viewer — the consumer for the runners' [ View AST Diff ]
+          buttons (store-driven, so it mounts once here rather than inside
+          each runner). Renders only while an inspectorFile is set. */}
+      <AstDiffModal />
 
       {/* Boot splash — the CRT cold/warm boot ceremony. Sits above
           everything (z-1000) until the observer presses ENTER THE LOOP.

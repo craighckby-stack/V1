@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/target-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): btnStyle",
@@ -12,8 +12,8 @@
   "parentHash": "423e50cc51c1d5fecc5ff4bca7f066911e119451144398456db2bce9901cb5f3",
   "hash": "10c65125f91a02ab25413de3b7842da2cbd3c717f66e18de940a4c01c8435eab",
   "lastAttemptAt": "2026-12-08T02:03:02.748Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-08T02:24:38.812Z",
   "createdAt": "2026-11-23T03:29:46.441Z",
-  "updatedAt": "2026-12-08T02:03:02.748Z",
+  "updatedAt": "2026-12-08T02:24:38.812Z",
   "schema": 2
 }

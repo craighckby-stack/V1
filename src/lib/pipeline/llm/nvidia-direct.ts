@@ -604,6 +604,15 @@ export async function verifyNvidiaKey(
       },
       body: JSON.stringify({
         model,
+        // BUGFIX (2026-12-08, config-error audit): the probe body shipped
+        // WITHOUT a `messages` array. The comment said "say OK" probe, but
+        // an empty input tripped NVIDIA NIM's content-safety screen →
+        // HTTP 422 "input rejected by content safety screening" for EVERY
+        // key, valid or not. With forceSave off (the default) the route
+        // then refused to store a perfectly good key. Send the messages
+        // array the comment always promised: a 3-token reply proves the
+        // key authenticates AND the model answers.
+        messages: [{ role: "user", content: "say OK" }],
         temperature: 0,
         max_tokens: 3,
       }),

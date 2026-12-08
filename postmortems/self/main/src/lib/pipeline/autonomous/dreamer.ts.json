@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/dreamer.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "LLM output truncated: parse error at end of output: Unterminated regular expression literal.",
@@ -12,8 +12,8 @@
   "parentHash": "26f73af6178779197855b3f33c37d54a72120f39c4cce680f13607cb402b770e",
   "hash": "0b56ea2d84bc38dd89139859f61bb0663347f54e6671475fa788a994db4906cd",
   "lastAttemptAt": "2026-12-08T02:19:36.698Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-08T02:24:38.636Z",
   "createdAt": "2026-11-23T03:29:46.305Z",
-  "updatedAt": "2026-12-08T02:19:36.698Z",
+  "updatedAt": "2026-12-08T02:24:38.636Z",
   "schema": 2
 }
