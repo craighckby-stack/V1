@@ -8,12 +8,12 @@
   "symptom": "Duress purge executed",
   "evidence": "{\"keysPurged\":{\"tier2\":true,\"tier3\":true,\"db\":true},\"readBack\":{\"tier2Gone\":true,\"tier3Gone\":true,\"dbGone\":true,\"allGone\":true},\"safeModeRaised\":true,\"reason\":\"manual operator trigger from defense panel\"}",
   "constraints": "The system executed a duress purge. Reason: manual operator trigger from defense panel. PAT is confirmed purged. Safe-mode is raised. An operator must clear it via the API after verifying the PAT situation.",
-  "attempts": 8,
-  "parentHash": "1ed3a4b919cedabe0158068bca1653888171a0727e1a5af09e3f74d996bd4b6e",
-  "hash": "69dabc569538dff928310f49da4dab5fed6b267b29d4a2445a48ee41296c4ea5",
-  "lastAttemptAt": "2026-11-30T05:32:07.231Z",
+  "attempts": 9,
+  "parentHash": "23a2d91a6d21ac0b41385e5aae122643eabdf92a4f8d0400400075f4ce28f498",
+  "hash": "90cdf6dad39a505fff7cbe0ffb6ff7e6b7bed61046744afc1ac97795f9b6ab94",
+  "lastAttemptAt": "2026-12-08T04:19:46.172Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.519Z",
-  "updatedAt": "2026-11-30T05:32:07.231Z",
+  "updatedAt": "2026-12-08T04:19:46.172Z",
   "schema": 2
 }
