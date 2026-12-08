@@ -476,6 +476,27 @@ export async function distillLessons(): Promise<number> {
     // D1: sharpen first so the distiller sees the new phrasing below.
     await sharpenHighLapseLessons();
 
+    // Corpus-grounded verdict audit (2026-12-08): every distillation runs
+    // on fresh measurements. The audit deactivates/demotes lessons that
+    // measurably HURT (delta vs baseline), so the distiller both sees the
+    // updated existingTag list (pruned/advisory) and can never re-derive
+    // a rule the corpus just convicted. Best-effort — a failed audit
+    // degrades to the pre-audit distill behavior.
+    try {
+      const audit = await auditLessonOutcomes();
+      if (audit) {
+        const harmful = audit.rows.filter((r) => r.action !== "none");
+        console.log(
+          `[LESSON-AUDIT] baseline ${audit.baselinePp.toFixed(1)}% over ${audit.comparableAttempts} comparable attempts — ${audit.rows.length} lesson(s) measured, ${harmful.length} action(s) taken`,
+        );
+        for (const r of harmful) {
+          console.log(`[LESSON-AUDIT] ${r.action} (${r.verdict}, ${r.deltaPp.toFixed(1)}pp, n=${r.attempts}): ${r.contentPreview}`);
+        }
+      }
+    } catch (auditErr) {
+      console.error(`[LESSON-AUDIT] failed (non-fatal):`, auditErr instanceof Error ? auditErr.message : auditErr);
+    }
+
     const [digest, existing] = await Promise.all([
       buildHistoryDigest(),
       l.findMany({ select: { content: true, active: true, kind: true, revokedAt: true }, orderBy: { createdAt: "asc" } }),
@@ -648,6 +669,138 @@ export async function getLessonOutcomes(): Promise<{
     };
   } catch {
     return { helped: 0, hindered: 0, activeLessons: 0, medianScore: 0 };
+  }
+}
+
+// ── CORPUS-GROUNDED VERDICT AUDIT (operator "fix all", 2026-12-08) ──────
+// THE MEASUREMENT FLAW THIS CLOSES: the incremental score (helped /
+// helped+hindered) is an ABSOLUTE pass rate — it says nothing about
+// whether a lesson beats the counterfactual of running WITHOUT it. The
+// 2026-12-07 retrospective judged the two long-lived procedures
+// "net-harmful" on exactly that flaw (score 0.29 < the 0.35 judgment
+// floor) — but the corpus says the opposite: attempts carrying them
+// pass at 21.6% vs a 12.8% baseline (+8.8pp over 897 comparable
+// attempts each). They are the most measurably USEFUL lessons in the
+// system, and an absolute-score purge would have killed them.
+//
+// The verdict rule is therefore a DELTA against the corpus baseline:
+//   pass rate of attempts with the lesson injected  vs  pass rate of
+//   all comparable attempts (every attempt that reached a verdict —
+//   llm-unavailable and skipped-too-large carry no signal and are
+//   excluded).
+// A lesson is NET-HARMFUL when its delta is ≤ -5pp over a minimum
+// sample. The action follows D2 semantics: judgments deactivate
+// (pruned by measurement); procedures demote to advisory (visible to
+// the distiller for dedupe, never injected again). The measurement
+// itself is written into revocationReason so the operator can audit
+// the auditor.
+export const AUDIT_MIN_SAMPLE = 25;
+export const AUDIT_HARM_PP = -5; // percentage-point delta that convicts
+export const AUDIT_HELP_PP = 5; // percentage-point delta that exonerates
+
+const AUDIT_NON_VERDICT_OUTCOMES = ["llm-unavailable", "skipped-too-large"];
+
+export interface LessonAuditRow {
+  id: string;
+  contentPreview: string;
+  kind: string;
+  wasActive: boolean;
+  attempts: number;
+  passed: number;
+  passRatePp: number; // lesson pass rate, percentage points
+  deltaPp: number; // vs baseline, percentage points
+  verdict: "insufficient-sample" | "net-harmful" | "net-helpful" | "neutral";
+  action: "none" | "deactivated" | "demoted-to-advisory";
+}
+
+export async function auditLessonOutcomes(): Promise<{
+  baselinePp: number;
+  comparableAttempts: number;
+  rows: LessonAuditRow[];
+  changed: number;
+} | null> {
+  const l = lessons();
+  const c = (db as unknown as {
+    mutationCorpus?: { findMany: (args?: Record<string, unknown>) => Promise<Array<{ lessonIdsInjected: string | null; gateOutcome: string | null }>> };
+  }).mutationCorpus;
+  if (!l || !c) return null; // model not live yet (pre-restart process)
+
+  try {
+    const [lessonRows, corpusRows] = await Promise.all([
+      l.findMany({ select: { id: true, content: true, kind: true, active: true } }),
+      c.findMany({ select: { lessonIdsInjected: true, gateOutcome: true } }),
+    ]);
+
+    const comparable = corpusRows.filter(
+      (r) => !AUDIT_NON_VERDICT_OUTCOMES.includes(r.gateOutcome ?? ""),
+    );
+    const passed = (r: { gateOutcome: string | null }) => r.gateOutcome === "enhanced";
+    const baselinePp = comparable.length > 0
+      ? (comparable.filter(passed).length / comparable.length) * 100
+      : 0;
+
+    const rows: LessonAuditRow[] = [];
+    let changed = 0;
+
+    for (const lesson of lessonRows) {
+      const withLesson = comparable.filter((r) => {
+        try {
+          const ids = JSON.parse(r.lessonIdsInjected ?? "[]") as unknown;
+          return Array.isArray(ids) && (ids as unknown[]).includes(lesson.id);
+        } catch {
+          return false;
+        }
+      });
+      const attempts = withLesson.length;
+      const passedCount = withLesson.filter(passed).length;
+      const passRatePp = attempts > 0 ? (passedCount / attempts) * 100 : 0;
+      const deltaPp = attempts > 0 ? passRatePp - baselinePp : 0;
+
+      let verdict: LessonAuditRow["verdict"] = "neutral";
+      if (attempts < AUDIT_MIN_SAMPLE) verdict = "insufficient-sample";
+      else if (deltaPp <= AUDIT_HARM_PP) verdict = "net-harmful";
+      else if (deltaPp >= AUDIT_HELP_PP) verdict = "net-helpful";
+
+      let action: LessonAuditRow["action"] = "none";
+      const reason = `corpus-audit: ${verdict} — pass ${passRatePp.toFixed(1)}% vs baseline ${baselinePp.toFixed(1)}% over ${attempts} comparable attempts (delta ${deltaPp >= 0 ? "+" : ""}${deltaPp.toFixed(1)}pp)`;
+
+      if (verdict === "net-harmful" && lesson.active) {
+        if ((lesson.kind ?? "judgment") === "procedure") {
+          // D2: a procedure killed by measurement demotes to advisory —
+          // the content stays visible to the distiller (never re-derived)
+          // but it can no longer inject into prompts.
+          action = "demoted-to-advisory";
+          await l.update({
+            where: { id: lesson.id },
+            data: { kind: "advisory", revocationReason: reason },
+          });
+        } else {
+          action = "deactivated";
+          await l.update({
+            where: { id: lesson.id },
+            data: { active: false, revocationReason: reason },
+          });
+        }
+        changed++;
+      }
+
+      rows.push({
+        id: lesson.id,
+        contentPreview: lesson.content.slice(0, 60),
+        kind: lesson.kind ?? "judgment",
+        wasActive: lesson.active,
+        attempts,
+        passed: passedCount,
+        passRatePp,
+        deltaPp,
+        verdict,
+        action,
+      });
+    }
+
+    return { baselinePp, comparableAttempts: comparable.length, rows, changed };
+  } catch {
+    return null; // best-effort — the audit must never break the distiller
   }
 }
 

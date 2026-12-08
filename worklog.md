@@ -2228,3 +2228,65 @@ LIVE VERIFICATION (all via curl with operator key + agent-browser):
 Verified: 866/866 bun tests, eslint 0 problems, tsc clean. dev.log:
 only benign ECONNRESET swallow-logs from probe timeouts (process
 survived, by design).
+
+---
+
+## 2026-12-08 — operator "fix all" session (assistant): the runner's first breath
+
+Three standing gaps, all closed with data. No gates touched; no locked
+decision relitigated.
+
+1. EPISODIC RUNNER UNBLOCKED (was: never ran a single cycle in its life).
+   Every heartbeat since 12-06 said "restore failed: 1". Root causes,
+   from the real Actions logs (fetched via API, not guessed):
+   a) FK violation — MutationCorpus.postmortemId → Postmortem is the
+      schema's ONLY cross-table FK; the corpus exports carried 554
+      references into a Postmortem table that intentionally never
+      traveled (markdown-rehydrate design), and the CI DB is fresh-empty.
+      Local imports never saw it because the live shared DB satisfies the
+      FKs. Fix: Postmortem joins the export set (UNCAPPED — 394 rows /
+      ~600KB, referenced tables first) + an import-side FK fallback that
+      NULLs dangling references (matches onDelete: SetNull) + absent-table
+      tolerance (a snapshot predating a table's export = 0 rows, not
+      corruption; deletion-corruption still hard-fails via manifest).
+   b) Exit code swallowed — main() returned 1 on restore failure but
+      nothing consumed it: process exited 0, Actions showed green steps
+      while the heartbeat said ok:false. Now process.exitCode = code.
+   c) Hygiene — main TRACKED a stale loop-state/ snapshot (loop commits
+      bypass .gitignore for tracked files; the ignore rule says "must
+      never be committed"). Untracked; the branch is the sole durable copy.
+      Also dropped the retired LOOP_UNLOCK_PIN from loop.yml env.
+   Verified in TWO fresh clones: old snapshot → 2,198 rows committed /
+   40 dangling FKs nulled (restore that never worked now completes);
+   new-format snapshot → 1,807 committed / 1,416 skipped / 0 nulled.
+   Live verify: manual workflow_dispatch after push.
+
+2. STEP-3 OPTION A IMPLEMENTED (fence-aware extraction, agent-llm.ts).
+   The doc's smoking gun was deterministic: first-fence regex sliced a
+   faithful response at any embedded ``` run (reflection.ts/dreamer.ts —
+   50/481 COMPILE_ERRORs, 19-22× hot retries, unlearnable via prompts).
+   Fix: CommonMark-faithful fence scanner — a delimiter must START ITS
+   OWN LINE (≤3 spaces), so mid-line runs inside regex literals are
+   content; close = first later delimiter of length ≥ opener's (a ```
+   run can never close a ```` opener — same seal debate-llm.ts already
+   has). No qualifying pair → exact legacy fallback. 8/8 repro cases
+   pass incl. the doc's own 4345→cut case and trailing-example safety
+   (first-qualifying-close wins, so contract-violating trailing fences
+   are NOT swallowed). All extract callers share the fix
+   (self-enhance-loop, target-runner, tasks, clean-room).
+
+3. LESSON VERDICT RULE = corpus-grounded delta audit (lesson-store.ts).
+   The 12-07 "2 survivors net-harmful" claim was REFUTED by measurement:
+   both procedures pass at 21.6% vs 12.8% baseline (+8.8pp over 897
+   comparable attempts each) — they are the most measurably USEFUL
+   lessons in the system; the old verdict used absolute score (0.29 <
+   0.35 floor) with no counterfactual. New auditLessonOutcomes():
+   per-lesson pass rate vs corpus baseline over comparable attempts
+   (llm-unavailable/skipped-too-large excluded), MIN_SAMPLE 25,
+   net-harm at ≤ -5pp → judgments deactivate, procedures demote to
+   advisory (D2), measurement written to revocationReason (audit the
+   auditor). Runs at every distillation; today's verdict: 0 actions
+   (honest — nothing is measurably harmful; the purge instinct was the
+   error).
+
+Verified: eslint 0, tsc clean, 866/866 tests. Restore repros: 2 clones.

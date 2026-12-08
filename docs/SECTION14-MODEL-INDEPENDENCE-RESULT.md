@@ -76,3 +76,26 @@ Decomposition of the fingerprint:
 - **Option B (keep burning):** leave as-is; the fence class stays a known ~10% constant in the metrics and the flat-trend baseline stays pure.
 
 Operator chose maximal-data collection for Step 2 (no compile gate). Note: Option A is not a Step-2 gate — it is an extractor correctness fix. Recorded as an open decision; no code changed in this experiment.
+
+---
+
+## CLOSING NOTE (2026-12-08, operator "fix all"): Option A IMPLEMENTED
+
+The recorded open decision above is closed. `extractSummaryAndCode` / `extractCodeBlock`
+(`agent-llm.ts`) are now fence-aware, mirroring the audited `debate-llm.ts` mechanism in the
+parse direction:
+
+- A fence run is a DELIMITER only if it starts its own line (≤3 leading spaces) — the ``` runs
+  inside regex literals (`text.match(/```…/)` in reflection.ts / dreamer.ts) are file CONTENT,
+  never boundaries.
+- Close = first later delimiter run of length ≥ the opener's — a ``` run can never close a ````
+  opener (same seal the debate fix uses).
+- No qualifying pair → exact legacy fallback (whole response = code), so truncation-suspect and
+  the no-fence paths are byte-identical to before.
+- First-qualifying-close wins, so a contract-violating trailing example fence is NOT swallowed.
+
+Verified against this doc's own repro (the 4345-byte cut case now extracts whole) plus 7 edge
+cases; all `extract*` callers (self-enhance-loop, target-runner, task-executor, chat-task,
+clean-room-runtime, model-independence replay) share the fix. The ~10% deterministic
+COMPILE_ERROR class this doc identified is expected to vanish from the corpus going forward —
+measurable via the corpus's `typecheck-fail`/`error` trend on the two hot files.

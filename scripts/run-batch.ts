@@ -542,8 +542,20 @@ async function main(): Promise<number> {
   return exportOk ? 0 : 1;
 }
 
-main().catch((err) => {
-  console.error("[batch] FATAL:", err instanceof Error ? err.stack : err);
-  writeHeartbeat({ ok: false, error: `fatal: ${err instanceof Error ? err.message : String(err)}`, durationMs: 0, preflight: { typecheck: false, lint: false } });
-  process.exit(1);
-});
+// EXIT-CODE PROPAGATION FIX (2026-12-08): main() returns the batch's
+// exit status, but nothing used to consume it — the process exited 0 on
+// the restore-failure path, so GitHub marked the "Run batch" step green
+// while the heartbeat honestly said ok:false. Three runs (47631832758 →
+// 47996695808) show the result: step success + "restore failed: 1" +
+// cyclesAttempted 0, the failure visible ONLY if you read the JSON.
+// process.exitCode makes the step red (and the run a failure) without
+// killing the graceful-shutdown paths that rely on normal return.
+main()
+  .then((code) => {
+    process.exitCode = code ?? 0;
+  })
+  .catch((err) => {
+    console.error("[batch] FATAL:", err instanceof Error ? err.stack : err);
+    writeHeartbeat({ ok: false, error: `fatal: ${err instanceof Error ? err.message : String(err)}`, durationMs: 0, preflight: { typecheck: false, lint: false } });
+    process.exit(1);
+  });

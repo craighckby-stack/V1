@@ -14,6 +14,28 @@ Audit trail: git (3,236+ commits) + postmortems/ + DB (predictions, prophecies, 
 
 ## Recently completed (2026-12-05 → 12-08)
 
+0b. **"Fix all" session (2026-12-08, operator directive)** — the three standing gaps, closed:
+   (a) **Episodic runner unblocked** — it had NEVER completed a cycle (every heartbeat since 12-06:
+   `restore failed: 1`). Root cause from real Actions logs: the schema's only cross-table FK
+   (`MutationCorpus.postmortemId → Postmortem`) dangled in the fresh CI DB because postmortems
+   never traveled. Now: Postmortem exports (uncapped, before MutationCorpus), import-side FK
+   fallback (NULL dangling refs, = onDelete:SetNull), absent-table tolerance for snapshots that
+   predate a table, and run-batch's swallowed exit code fixed (`process.exitCode` — Actions steps
+   were green while heartbeats said ok:false). Stale loop-state/ untracked from main; retired PIN
+   dropped from loop.yml. Verified in two fresh clones (old snapshot: 2,198 rows restored; new
+   format: 1,807 committed/1,416 skipped/0 nulled). (b) **Step-3 Option A implemented** —
+   fence-aware extraction in agent-llm.ts (CommonMark rule: fence delimiters start their own line;
+   mid-line ``` runs are content; close ≥ opener length). Kills the deterministic
+   fence-escape COMPILE_ERROR class (50/481 rows, reflection.ts/dreamer.ts 19-22× retries).
+   8/8 repro cases; trailing fences not swallowed. (c) **Lesson verdict rule** —
+   `auditLessonOutcomes()` measures each lesson's pass rate DELTA vs the corpus baseline
+   (min sample 25, harm ≤ -5pp → judgment deactivate / procedure demote to advisory, measurement
+   recorded in revocationReason); runs at every distillation. IMPORTANT: the 12-07 "2 net-harmful
+   survivors" claim was REFUTED — both procedures are +8.8pp over 897 attempts (21.6% vs 12.8%
+   baseline); the old verdict used absolute score with no counterfactual. Today's audit: 0 actions.
+
+## Recently completed (2026-12-05 → 12-08, earlier)
+
 0. **UI hardening + full button E2E + keys installed + pushed (2026-12-08)** — operator-directed
    session. Fixed 4 broken controls: (a) manual-runner `finishManual` now sends repo+branch
    (every call used to 500 — no manual feedback ever landed; verified 200 live);
@@ -65,8 +87,9 @@ Audit trail: git (3,236+ commits) + postmortems/ + DB (predictions, prophecies, 
 1. ~~**Operator action — restore gate secrets**~~ DONE 2026-12-08, then MOOT the same day:
    `LOOP_API_KEY` restored+rotated by the operator (still active); `LOOP_UNLOCK_PIN` was
    restored but then RETIRED (unfreeze/unrestricted are PINless — see rule 4).
-2. **Review Step 3 result** (`docs/SECTION14-MODEL-INDEPENDENCE-RESULT.md`) and decide the next
-   action it implies (provider weighting vs. process fix, per its conclusions).
+2. ~~**Review Step 3 result**~~ DONE 2026-12-08 ("fix all"): Option A implemented
+   (fence-aware extraction in agent-llm.ts — see item 0b). The provider-delta
+   question stays open only as observation; the measured lever was process.
 3. **Watch the new usage meter** (`GET /api/self-enhance/usage`) for the first weeks — it
    replaces forensic cost audits forever.
 4. **Recreate the keepalive cron in the new chat** (cron jobs are session-scoped). Protocol:

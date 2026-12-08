@@ -11,6 +11,17 @@ const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 const LEARNING_TABLES = [
   "Prophecy",
   "SelfPrediction",
+  // Postmortem MUST precede MutationCorpus: corpus rows carry a
+  // postmortemId FK, and the CI restore path is a FRESH-EMPTY DB where
+  // nothing else satisfies that reference (the live shared DB always
+  // had the postmortem rows, which is why local imports never saw this).
+  // Three consecutive Actions runs (47631832758 → 47996695808, all
+  // "restore failed: 1", cyclesAttempted=0) died on exactly this:
+  // `Foreign key constraint violated` at the first corpus create.
+  // Exporting postmortems does not weaken the markdown tier — the
+  // tracked postmortems/ files remain the human-durable copy; the JSON
+  // here is the FK-consistent machine tier. Same repo, same scans.
+  "Postmortem",
   "MutationCorpus",
   "Lesson",
   "MemoryEntry",
@@ -25,6 +36,7 @@ type TableName = (typeof LEARNING_TABLES)[number];
 const PK_FIELD: Record<TableName, string> = {
   Prophecy: "id",
   SelfPrediction: "id",
+  Postmortem: "id",
   MutationCorpus: "id",
   Lesson: "id",
   MemoryEntry: "id",
@@ -32,6 +44,19 @@ const PK_FIELD: Record<TableName, string> = {
   MetaParam: "key",
   LoopGoal: "id",
   ExternalGraft: "id",
+};
+
+/** FK fields carried by learning-table rows. Each entry names the
+ *  table the value references. The import uses this to (a) rely on
+ *  LEARNING_TABLES ordering putting referenced tables first, and
+ *  (b) NULL the field when the target row genuinely doesn't exist in
+ *  the target DB — matching the schema's onDelete: SetNull semantics
+ *  instead of failing the whole restore on one dangling reference.
+ *  Today the schema's ONLY cross-table FK is MutationCorpus.postmortemId
+ *  → Postmortem.id; this map exists so the next FK added to the schema
+ *  gets an explicit decision here rather than a silent CI outage. */
+const FK_REFERENCES: Partial<Record<TableName, Record<string, { table: TableName }>>> = {
+  MutationCorpus: { postmortemId: { table: "Postmortem" } },
 };
 
 interface StateManifest {
@@ -78,6 +103,11 @@ async function cmdExport(destArg?: string): Promise<number> {
         MutationCorpus: 1000,
         SelfModelFile: 500,
         ExternalGraft: 500,
+        // Postmortem deliberately UNCAPPED: every exported MutationCorpus
+        // row's postmortemId must resolve on the CI fresh DB, so the
+        // referenced table can never travel smaller than the corpus that
+        // points into it. Observed size 394 rows / ~340KB JSON — no cap
+        // pressure for years at the current postmortem rate.
       };
       const cap = caps[table];
       let rows: unknown[];
@@ -162,6 +192,18 @@ async function cmdImport(srcArg?: string): Promise<number> {
   for (const table of LEARNING_TABLES) {
     const entry = manifest?.tables[table];
     const file = manifest ? entry?.file : `${table}.json`;
+
+    // ABSENT-TABLE tolerance (2026-12-08): a snapshot written before a
+    // table joined the export set (Postmortem is the first case — the
+    // branch's manifest predates it) carries no entry for it. Absence is
+    // legitimate versioning, not corruption: import 0 rows and move on.
+    // Everything that IS present still gets the full strict validation
+    // below (checksum, row count, PK) — and a manifest entry whose FILE
+    // is missing still hard-fails, so deletion-corruption stays loud.
+    if (manifest && !entry) {
+      console.log(`[loop-state] import: ${table} absent from snapshot manifest — 0 rows`);
+      continue;
+    }
     if (!file || file !== `${table}.json`) {
       console.error(`[loop-state] import missing or invalid manifest entry: ${table}`);
       return 1;
@@ -173,8 +215,12 @@ async function cmdImport(srcArg?: string): Promise<number> {
 
     const jsonPath = path.join(dbDir, file);
     if (!existsSync(jsonPath)) {
-      console.error(`[loop-state] import missing table file: ${file}`);
-      return 1;
+      if (manifest) {
+        console.error(`[loop-state] import missing table file: ${file} (manifest lists it — possible snapshot corruption)`);
+        return 1;
+      }
+      console.log(`[loop-state] import: ${file} absent from legacy snapshot — 0 rows`);
+      continue;
     }
 
     try {
@@ -225,6 +271,7 @@ async function cmdImport(srcArg?: string): Promise<number> {
     LoopGoal: "text",
   };
   let skipped = 0;
+  let fkNulled = 0;
   try {
     await db.$transaction(async (tx: unknown) => {
       const models = tx as unknown as Record<string, {
@@ -235,6 +282,28 @@ async function cmdImport(srcArg?: string): Promise<number> {
         const model = models[snapshot.table.charAt(0).toLowerCase() + snapshot.table.slice(1)];
         if (!model) throw new Error(`no Prisma model for ${snapshot.table}`);
         for (const row of snapshot.rows) {
+          // FK fallback (see FK_REFERENCES): LEARNING_TABLES ordering puts
+          // referenced tables first, so an in-snapshot reference resolves
+          // by the time its dependent row is reached. This fallback only
+          // fires when the target genuinely doesn't exist in the target DB
+          // (pruned postmortem in the source, a table capped below its
+          // dependents, or a legacy snapshot) — NULL it, matching the
+          // schema's onDelete: SetNull, instead of failing the whole
+          // restore on one dangling reference.
+          const fks = FK_REFERENCES[snapshot.table];
+          if (fks) {
+            for (const [field, ref] of Object.entries(fks)) {
+              const fkVal = row[field];
+              if (fkVal === undefined || fkVal === null) continue;
+              const targetModel = models[ref.table.charAt(0).toLowerCase() + ref.table.slice(1)];
+              if (!targetModel) continue;
+              const targetExists = await targetModel.findFirst({ where: { id: fkVal } });
+              if (!targetExists) {
+                row[field] = null;
+                fkNulled++;
+              }
+            }
+          }
           const pkValue = row[snapshot.pkField];
           const identityKeys: Record<string, unknown>[] = [{ [snapshot.pkField]: pkValue }];
           const alt = ALT_UNIQUE[snapshot.table];
@@ -258,7 +327,7 @@ async function cmdImport(srcArg?: string): Promise<number> {
   }
 
   const total = prepared.reduce((n, item) => n + item.rows.length, 0);
-  console.log(`[loop-state] import complete: ${total - skipped} rows committed, ${skipped} skipped (already present) — atomically`);
+  console.log(`[loop-state] import complete: ${total - skipped} rows committed, ${skipped} skipped (already present), ${fkNulled} dangling FK(s) nulled — atomically`);
   return 0;
 }
 

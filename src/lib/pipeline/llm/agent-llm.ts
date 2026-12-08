@@ -769,17 +769,96 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
 }
 
 /**
+ * FENCE-AWARE EXTRACTION (Step-3 Option A, operator "fix all", 2026-12-08).
+ *
+ * THE BUG THIS FIXES (deterministic, proven in
+ * docs/SECTION14-MODEL-INDEPENDENCE-RESULT.md): the old first-fence regex
+ * `/```(?:lang)?\n([\s\S]*?)```/` sliced a faithful model response at the
+ * FIRST ``` run — but files like reflection.ts / dreamer.ts CONTAIN ``` runs
+ * inside regex literals (`text.match(/```.../)`). A model following the
+ * OUTPUT FORMAT contract echoes the file inside one ```typescript fence, the
+ * embedded run "closes" it, and the extracted code is cut mid-regex
+ * (4345→3838 bytes, "Unterminated regular expression literal"). 50/481
+ * COMPILE_ERROR rows (10%) are exactly this class — unlearnable via prompt
+ * lessons, feeding 19-22× hot-file retry loops. The debate tribunal already
+ * got a fence fix (four-backtick sealing, debate-llm.ts:179); the enhance
+ * extraction path never did. This closes it.
+ *
+ * THE MECHANISM (CommonMark-faithful, deterministic, no LLM involved):
+ *   1. A fence run can only be a DELIMITER if it starts its own line
+ *      (≤3 leading spaces) — a ``` mid-line, like inside a regex literal,
+ *      is file CONTENT, never a fence boundary.
+ *   2. The opener is the first delimiter run (same "model leads with the
+ *      answer" contract as before); its length N seals the block: the close
+ *      is the first following delimiter run of length ≥ N. A ``` run can
+ *      never close a ```` opener (same seal the debate fix uses).
+ *   3. No qualifying opener/close → fall back to the exact old behavior
+ *      (whole response = code), so truncation-suspect and the no-fence
+ *      paths behave byte-identically to before.
+ */
+interface FenceRun {
+  start: number;
+  end: number;
+  len: number;
+  isDelimiter: boolean;
+}
+
+function scanFenceRuns(raw: string): FenceRun[] {
+  const runs: FenceRun[] = [];
+  const re = /`{3,}/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(raw)) !== null) {
+    const start = m.index;
+    const lineStart = raw.lastIndexOf("\n", start) + 1;
+    const indent = raw.slice(lineStart, start);
+    runs.push({
+      start,
+      end: start + m[0].length,
+      len: m[0].length,
+      // CommonMark: an opening/closing fence may be indented by at most
+      // three spaces and must otherwise start its own line. Mid-line runs
+      // (regex literals, string content) are content, not delimiters.
+      isDelimiter: /^ {0,3}$/.test(indent),
+    });
+  }
+  return runs;
+}
+
+/** Locate the code block: opener (first delimiter run followed by an
+ *  optional lang tag and a newline) + close (first later delimiter run of
+ *  length ≥ opener's). Returns null when the response has no usable fence
+ *  pair, letting callers fall back to their legacy no-fence behavior. */
+function locateFenceBlock(raw: string): { codeStart: number; codeEnd: number } | null {
+  const runs = scanFenceRuns(raw);
+  const opener = runs.find((r) => r.isDelimiter);
+  if (!opener) return null;
+  // Opener contract (same as the old regex): the run is followed by an
+  // optional lang tag, then a newline — ```\n or ```typescript\n.
+  const langEnd = raw.indexOf("\n", opener.end);
+  const langPart = raw.slice(opener.end, langEnd === -1 ? raw.length : langEnd);
+  if (!/^[a-zA-Z0-9_+-]*$/.test(langPart) || langEnd === -1) return null;
+  const close = runs.find((r) => r.isDelimiter && r.start > opener.end && r.len >= opener.len);
+  if (!close) return null;
+  return { codeStart: langEnd + 1, codeEnd: close.start };
+}
+
+/**
  * Strip an LLM response down to just the code block. Handles ```lang\n...\n```
  * fences as well as raw code. If the model adds commentary before/after the
  * code, this isolates the FIRST fenced block (the code the model leads with
  * is the answer; later fences are usually illustrative examples or repeats).
  * If there are no fences, returns the trimmed original.
+ *
+ * Fence-aware (see scanFenceRuns above): ``` runs INSIDE the block that sit
+ * mid-line never close it, and a 4+-backtick opener can only be closed by a
+ * run at least as long — files containing fence-matching regexes survive
+ * extraction whole instead of being cut at their first embedded ```.
  */
 export function extractCodeBlock(raw: string): string {
   if (!raw) return "";
-  const fenceMatch = raw.match(/```(?:[a-zA-Z0-9_+-]*)?\n([\s\S]*?)```/);
-  if (fenceMatch && fenceMatch[1]) {
-    return fenceMatch[1].trim();
+  const block = locateFenceBlock(raw);
+  if (block) {
+    return raw.slice(block.codeStart, block.codeEnd).trim();
   }
   // No fence — assume the whole response is code (after stripping common commentary)
   return raw.trim();
@@ -789,15 +868,21 @@ export function extractCodeBlock(raw: string): string {
  * Extract BOTH the summary (text before the code block) AND the code block
  * from an LLM response. Used when the prompt asks the LLM to explain what it
  * changed before showing the code. Returns { summary, code }.
+ *
+ * Fence-aware — see extractCodeBlock / scanFenceRuns: the fence-escape fix
+ * applies here first (this is the enhance path's extractor), with identical
+ * semantics for every caller (self-enhance-loop, target-runner, tasks).
  */
 export function extractSummaryAndCode(raw: string): { summary: string; code: string } {
   if (!raw) return { summary: "", code: "" };
-  const fenceMatch = raw.match(/```(?:[a-zA-Z0-9_+-]*)?\n([\s\S]*?)```/);
-  if (fenceMatch && fenceMatch[1]) {
-    const code = fenceMatch[1].trim();
-    // Everything before the opening fence is the summary
-    const fenceStart = raw.indexOf("```");
-    const summary = fenceStart > 0 ? raw.slice(0, fenceStart).trim() : "";
+  const block = locateFenceBlock(raw);
+  if (block) {
+    const code = raw.slice(block.codeStart, block.codeEnd).trim();
+    // Everything before the opening fence is the summary — walk back from
+    // the block start to the line the opener began on.
+    const runs = scanFenceRuns(raw);
+    const opener = runs.find((r) => r.isDelimiter);
+    const summary = opener && opener.start > 0 ? raw.slice(0, opener.start).trim() : "";
     return { summary, code };
   }
   // No fence — whole response is code, no summary

@@ -72,7 +72,6 @@ jobs:
           LOOP_API_KEY: ${{ secrets.LOOP_API_KEY }}
           LOOP_PUSH_TOKEN: ${{ secrets.LOOP_PUSH_TOKEN }}
           LOOP_PUSH_REPO: ${{ secrets.LOOP_PUSH_REPO }}
-          LOOP_UNLOCK_PIN: ${{ secrets.LOOP_UNLOCK_PIN }}
 
       - name: Save learning state to loop-state branch
         if: always()
