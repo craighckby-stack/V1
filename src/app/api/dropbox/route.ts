@@ -73,7 +73,7 @@ export async function GET() : Promise<NextResponse<unknown>> {
  * GET /api/dropbox/status-summary — focused ingestion status.
  * Read-only, low latency.
  */
-export async function GET_SUMMARY() {
+export async function GET_SUMMARY() : Promise<NextResponse<unknown>> {
     try {
         const status = await getDropboxIngestionStatus();
         return NextResponse.json(status);
