@@ -31,12 +31,14 @@ const getConsensusClass = (consensus: string): string => {
 
 // Correcting the signature to reflect the actual possible inputs based on usage.
 const getCycleStatusDisplay = (status: string | undefined | null): string => {
+    if (!status) return "UNKNOWN";
     const statusMap: Record<string, string> = {
         "running": "RUNNING",
         "completed": "COMPLETED",
         "halted": "HALTED",
     };
-    return statusMap[status as keyof typeof statusMap] || "UNKNOWN";
+    // Use the status directly as key, ensuring it exists in the map or defaults to UNKNOWN
+    return statusMap[status] || "UNKNOWN";
 };
 
 const getCycleSummary = (status: string, totalFiles: number, pushedFiles: number, firstProofHash: string | undefined): string => {

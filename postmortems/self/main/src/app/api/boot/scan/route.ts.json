@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/boot/scan/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/boot/scan/route.ts(98,15): error TS2339: Property 'code' does not exist on type 'Error'.; src/app/api/boot/scan/route.ts(98,38): error TS2339: Property 'code' does not exist on type 'Error'.",
@@ -12,8 +12,8 @@
   "parentHash": "933901cee26d508c51042c31525ac67f413cc720bfd572afaacd6c87ba6f12d7",
   "hash": "da97e563ee9b103ccfaeceb6c5d5b8bae177274a6d8c66a5fd289a80f6a32296",
   "lastAttemptAt": "2026-12-07T16:25:19.943Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-08T02:01:51.750Z",
   "createdAt": "2026-11-23T03:29:46.409Z",
-  "updatedAt": "2026-12-07T16:25:19.943Z",
+  "updatedAt": "2026-12-08T02:01:51.750Z",
   "schema": 2
 }
