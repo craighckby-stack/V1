@@ -29,34 +29,39 @@ export function computeGitHubCooldown(input: GitHubRateInput | undefined): Coold
   }
   const now = input.nowMs ?? Date.now();
 
-  const resetHeaderValue = input.resetHeader?.trim();
-  const retryAfterHeaderValue = input.retryAfterHeader?.trim();
+  const parsedHeaders = parseRateLimitHeaders(
+    input.remainingHeader,
+    input.resetHeader,
+    input.retryAfterHeader
+  );
 
-  const isResetHeaderValid = resetHeaderValue && resetHeaderValue !== '';
-  const resetEpochSec = isResetHeaderValid ? Number(resetHeaderValue) : NaN;
-  const retryAfterSec = retryAfterHeaderValue && retryAfterHeaderValue !== '' ? Number(retryAfterHeaderValue) : NaN;
+  if (!parsedHeaders) {
+    // If headers cannot be parsed, we cannot determine rate limit state accurately.
+    // Fall through to baseline pacing/cooldown unless status dictates otherwise.
+  }
+
+  const { remaining: remainingNum, resetEpochSec: resetEpochSecNum, retryAfterSec: retryAfterSecNum } = parsedHeaders || {
+    remaining: null,
+    resetEpochSec: null,
+    retryAfterSec: null,
+  };
 
   // Only consider rate limit exhausted if resetEpochSec is a positive, valid number
   const isRateLimitExhausted =
-    isResetHeaderValid && !Number.isNaN(resetEpochSec) && resetEpochSec > 0;
-
-  const remaining =
-    input.remainingHeader && input.remainingHeader.trim() !== ''
-      ? Number(input.remainingHeader.trim())
-      : NaN;
+    resetEpochSecNum !== null && resetEpochSecNum > 0;
 
   let waitMsFromReset = NaN;
   if (isRateLimitExhausted) {
     // Calculate waitMsFromReset: ensure it's not negative. Removed arbitrary +500ms offset.
-    const calculatedWait = (resetEpochSec * 1000) - now;
+    const calculatedWait = (resetEpochSecNum * 1000) - now;
     waitMsFromReset = Math.max(0, calculatedWait);
   }
   const canWaitFromReset = !Number.isNaN(waitMsFromReset) && waitMsFromReset <= MAX_AUTO_WAIT_MS;
 
   // Hard rate-limit or secondary abuse response
   if (typeof input.status === 'number' && (input.status === 403 || input.status === 429)) {
-    if (retryAfterSec > 0 && !Number.isNaN(retryAfterSec)) {
-      const waitMs = Math.ceil(retryAfterSec * 1000) + 250;
+    if (retryAfterSecNum !== null && retryAfterSecNum > 0) {
+      const waitMs = Math.ceil(retryAfterSecNum * 1000) + 250;
       if (waitMs <= MAX_AUTO_WAIT_MS) {
         return {
           waitMs,
@@ -72,7 +77,7 @@ export function computeGitHubCooldown(input: GitHubRateInput | undefined): Coold
     }
 
     // Check exhaustion based on reset time AND remaining quota being zero or not present/NaN (if reset is present)
-    if (isRateLimitExhausted && (remaining === 0 || Number.isNaN(remaining))) {
+    if (isRateLimitExhausted && (remainingNum === 0 || remainingNum === null || isNaN(remainingNum))) {
       if (canWaitFromReset) {
         return {
           waitMs: waitMsFromReset,
@@ -80,7 +85,7 @@ export function computeGitHubCooldown(input: GitHubRateInput | undefined): Coold
           reason: `GitHub primary rate limit exhausted — cooling down ${Math.ceil(waitMsFromReset / 1000)}s until reset.`,
         };
       }
-      const resetTime = new Date(resetEpochSec * 1000).toLocaleTimeString();
+      const resetTime = new Date(resetEpochSecNum * 1000).toLocaleTimeString();
       return {
         waitMs: 0,
         shouldRetry: false,
@@ -96,7 +101,7 @@ export function computeGitHubCooldown(input: GitHubRateInput | undefined): Coold
         reason: `GitHub secondary rate limit (HTTP 429) — cooling down 5s before retry.`,
       };
     }
-    if (input.status === 403 && remaining > 0) {
+    if (input.status === 403 && remainingNum !== null && remainingNum > 0) {
       return {
         waitMs: 8000,
         shouldRetry: true,
@@ -106,21 +111,21 @@ export function computeGitHubCooldown(input: GitHubRateInput | undefined): Coold
   }
 
   // Proactive pacing based on remaining quota
-  if (!Number.isNaN(remaining)) {
+  if (remainingNum !== null && !isNaN(remainingNum)) {
     // Check for exhaustion based on reset time (only if not handled above, e.g., status wasn't 403/429)
-    if (isRateLimitExhausted && remaining === 0 && canWaitFromReset) {
+    if (isRateLimitExhausted && remainingNum === 0 && canWaitFromReset) {
       return {
         waitMs: waitMsFromReset,
         shouldRetry: true,
         reason: `GitHub quota reached 0 — cooling down ${Math.ceil(waitMsFromReset / 1000)}s until reset.`,
       };
-    } else if (remaining < 20) {
+    } else if (remainingNum < 20) {
       return {
         waitMs: 1500,
         shouldRetry: false,
-        reason: `GitHub quota low (${remaining} remaining) — slowing pace to 1.5s/request.`,
+        reason: `GitHub quota low (${remainingNum} remaining) — slowing pace to 1.5s/request.`,
       };
-    } else if (remaining < 100) {
+    } else if (remainingNum < 100) {
       return { waitMs: 450, shouldRetry: false };
     }
   }

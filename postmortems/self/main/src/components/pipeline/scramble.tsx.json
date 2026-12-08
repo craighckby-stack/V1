@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): getScrambleGlyph",
   "evidence": "Original: 3838 bytes, Refactored: 3714 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): getScrambleGlyph",
   "constraints": "The previous refactor of src/components/pipeline/scramble.tsx did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 15,
-  "parentHash": "425f8c02fcca607de6551b0cf1bf82d3530c6ac97c8334fc3814ab5f4c43c15c",
-  "hash": "724672ddc03bed468c6c11c21b995877e3fbf71a764311bacc9f0382be5fff53",
-  "lastAttemptAt": "2026-12-07T06:42:14.732Z",
+  "attempts": 16,
+  "parentHash": "4a7f7adbbf3b11e12a0630ea57579032df89b0b57198cac09f18e8887a73d444",
+  "hash": "d9267b6028146e86b581e2d96c2bad032de15cef8ebba96d5466dd6b52bed6cc",
+  "lastAttemptAt": "2026-12-08T02:11:41.073Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.422Z",
-  "updatedAt": "2026-12-07T06:42:14.732Z",
+  "updatedAt": "2026-12-08T02:11:41.073Z",
   "schema": 2
 }

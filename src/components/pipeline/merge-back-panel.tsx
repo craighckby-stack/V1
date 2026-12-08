@@ -41,6 +41,8 @@ const btnStyle: React.CSSProperties = {
   fontSize: "inherit",
   padding: "4px 10px",
   cursor: "pointer",
+  whiteSpace: "nowrap",
+  flexShrink: 0,
 };
 
 const dangerBtnStyle: React.CSSProperties = {

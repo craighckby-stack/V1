@@ -208,6 +208,10 @@ const cfgBtnStyle = {
   fontSize: "inherit",
   padding: "4px 10px",
   cursor: "pointer",
+  /* Panel action keys must never wrap: in a squeezed mobile header row
+     '[ MAKE PUBLIC ]' used to break into a 3-line vertical stack. */
+  whiteSpace: "nowrap" as const,
+  flexShrink: 0 as const,
 };
 
 /** Cap for the unified console stream — long sessions (the loop never
@@ -2979,14 +2983,30 @@ export default function Home() {
             color: #44dd88;
             border-color: rgba(68, 221, 136, 0.5);
           }
+          /* ≤640px: the header becomes a single horizontal scroll strip
+             (terminal-ticker style). The previous mobile rules let 14
+             nowrap keys wrap into 5 ragged right-aligned rows (~40% of a
+             phone viewport) with MERGE-BACK orphaned alone on the last
+             line — worse than useless on a phone. One scrollable row
+             keeps every key reachable and the console visible. */
           @media (max-width: 640px) {
-            .lbtn-row { gap: 4px; }
-            .lbtn { font-size: 11px; padding: 5px 8px; }
-            .lswap { font-size: 11px; padding: 5px 6px; }
+            .lbtn-row {
+              flex-wrap: nowrap;
+              overflow-x: auto;
+              overflow-y: hidden;
+              justify-content: flex-start;
+              gap: 5px;
+              padding-bottom: 2px;
+              scrollbar-width: none;
+            }
+            .lbtn-row::-webkit-scrollbar { display: none; }
+            .lbtn, .lswap { font-size: 11px; padding: 5px 9px; }
           }
-          /* Coarse pointers (phones/tablets): 44px touch targets. */
+          /* Coarse pointers (phones/tablets): 44px touch targets. Height
+             only — the old 16px side-padding override also landed here and
+             turned every key into a pill twice its label width. */
           @media (pointer: coarse) {
-            .lbtn { min-height: 44px; padding: 10px 16px; }
+            .lbtn { min-height: 44px; }
           }
         `}</style>
         <div className="lbtn-row">
@@ -3614,16 +3634,23 @@ export default function Home() {
             title="Scrollback mode — you are reading history while new logs keep appending below. Click here (or press Shift+End, or scroll to the bottom) to resume tail-follow."
             onClick={() => scrollConsoleTo("bottom")}
             style={{
+              /* Full-width statusline, not a floating chip: the old
+                 top-right absolute chip was ~330px of semi-transparent
+                 text parked ON TOP of log lines on a phone — it looked
+                 like the terminal was printing garbage. A solid bordered
+                 bar across the console edge reads as chrome, not content. */
               position: "absolute",
-              top: 4,
-              right: 8,
+              top: 0,
+              left: 0,
+              right: 0,
               display: "flex",
               alignItems: "center",
+              justifyContent: "center",
               gap: "6px",
-              padding: "1px 8px",
-              background: "rgba(0,0,0,0.85)",
-              border: `1px solid ${DIM_COLOR}`,
-              borderRadius: 2,
+              padding: "3px 8px",
+              background: "#000",
+              borderTop: `1px solid ${DIM_COLOR}`,
+              borderBottom: `1px solid ${DIM_COLOR}`,
               color: DIM_COLOR,
               fontSize: "10px",
               letterSpacing: "0.08em",

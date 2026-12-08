@@ -43,6 +43,10 @@ const btnStyle: React.CSSProperties = {
   fontSize: "inherit",
   padding: "4px 10px",
   cursor: "pointer",
+  /* Panel keys never wrap: '[ CLOSE ]' stacked into 3 vertical lines when
+     the mobile header row squeezed this button. */
+  whiteSpace: "nowrap",
+  flexShrink: 0,
 };
 
 interface Prophecy {
