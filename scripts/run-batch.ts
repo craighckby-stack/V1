@@ -314,7 +314,7 @@ async function main(): Promise<number> {
     const state = readMutationFreezeState();
     console.log(`[batch] FROZEN — refusing to run cycles. Freeze state: ${JSON.stringify(state)}`);
     writeHeartbeat({ ok: true, frozen: true, preflight: pf, durationMs: Date.now() - t0, error: "frozen — operator must unfreeze before the batch can run cycles" });
-    console.log("[batch] heartbeat written. To start the 10-week run: unfreeze the system (operator PIN), then re-trigger the workflow.");
+    console.log("[batch] heartbeat written. To start the 10-week run: unfreeze the system ([UNFREEZE] → confirm), then re-trigger the workflow.");
     return 0;
   }
 

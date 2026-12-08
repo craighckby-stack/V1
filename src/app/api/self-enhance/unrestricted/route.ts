@@ -4,7 +4,6 @@ import {
   readUnrestrictedFilesState,
   unrestrictedFilesNotice,
 } from "@/lib/pipeline/autonomous/unrestricted-files";
-import { constantTimeEqual } from "@/lib/pipeline/core/constant-time";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -43,14 +42,19 @@ export async function GET() {
  * retention, structural validation, the sandboxed test gate, typecheck,
  * the debate tribunal, the commit-message guard.
  *
- *   { unrestricted: true, pin } — ENABLE. Operator PIN required: lifting
- *                       the protection set is the DANGEROUS direction, the
- *                       same one that proves operator presence (mirrors
- *                       the freeze route's PIN rule, inverted to match —
- *                       there, unlocking is dangerous; here, opening is).
- *                       Constant-time compare; the PIN is never logged.
- *   { unrestricted: false } — RESTORE. No PIN: restoring protection is
- *                       the SAFE direction.
+ *   { unrestricted: true }  — ENABLE. PINLESS (operator, 2026-12-08):
+ *                       the last remaining PIN was retired from the
+ *                       dangerous-direction transitions (it protected
+ *                       nothing the gate chain doesn't already protect,
+ *                       and a lost secret while restrictions were off
+ *                       created a deadlock class we lived through). The
+ *                       danger is handled where it actually lives: a
+ *                       deliberate confirm dialog in the UI, the
+ *                       operator-set reason on the persisted record, and
+ *                       the fact that RESTORE is always one click away.
+ *                       Content gates still enforce in every mode.
+ *   { unrestricted: false } — RESTORE. The SAFE direction: re-arms the
+ *                       full protection set instantly.
  *
  * The persisted tier (.git/info/loop-unrestricted-files.json) is
  * wipe-proof (never committed, survives restarts and sandbox rollbacks)
@@ -70,7 +74,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { unrestricted, pin, reason } = body;
+    const { unrestricted, reason } = body;
     if (typeof unrestricted !== "boolean") {
       return NextResponse.json(
         {
@@ -83,43 +87,11 @@ export async function POST(req: Request) {
     }
     const reasonStr = typeof reason === "string" ? reason.trim() : "";
 
-    // ── ENABLE: operator PIN required (dangerous direction) ──────────
+    // ── ENABLE: PINless (operator, 2026-12-08) ─────────────────────
+    // A legacy `pin` field from old UI payloads is accepted and dropped.
+    // The deliberate-action proof now lives in the UI confirm dialog +
+    // the operator-set reason on the persisted record.
     if (unrestricted) {
-      // AUDIT FIX: the fallback used to be the literal "691" — hardcoded
-      // in a PUBLIC repo. Fail closed: unset = route refuses (same
-      // contract as LOOP_API_KEY), never fall back to a committed secret.
-      const operatorPin = (process.env.LOOP_UNLOCK_PIN ?? "").trim();
-      if (!operatorPin) {
-        return NextResponse.json(
-          {
-            ok: false,
-            error:
-              "LOOP_UNLOCK_PIN is not configured on the server — unrestricted mode is disabled (fail-closed). Set LOOP_UNLOCK_PIN in .env and restart.",
-          },
-          { status: 503 }
-        );
-      }
-      const pinStr = typeof pin === "string" ? pin.trim() : "";
-      if (!pinStr) {
-        return NextResponse.json(
-          {
-            ok: false,
-            error:
-              "pin is required to enable unrestricted files — lifting every path restriction proves operator presence (operator PIN documented mid-README)",
-          },
-          { status: 400 }
-        );
-      }
-      // Constant-time compare — same class of protection as the unfreeze
-      // path: a !== chain leaks PIN-prefix knowledge through timing.
-      if (!constantTimeEqual(pinStr, operatorPin)) {
-        // Never log the submitted PIN — outcome only.
-        console.warn("[UNRESTRICTED] enable refused: wrong PIN");
-        return NextResponse.json(
-          { ok: false, error: "wrong PIN — enabling unrestricted files refused" },
-          { status: 403 }
-        );
-      }
       markUnrestrictedFiles(true, "operator-enable", reasonStr || undefined);
       console.log(
         "[UNRESTRICTED] unrestricted-files mode ENGAGED — every path restriction lifted; content gates still enforce"
@@ -130,7 +102,7 @@ export async function POST(req: Request) {
         state: readUnrestrictedFilesState(),
         notice: unrestrictedFilesNotice(),
         message:
-          "UNRESTRICTED FILES engaged — every path restriction is lifted (protected files, prefixes, scaffolding): all files are in scope. Content gates (evil tokens, secret scan, AST, sandboxed tests, typecheck, debate) still enforce. The next scan/task cycle sees the open scope; restrictions can be restored any time via [RESTRICT] (no PIN).",
+          "UNRESTRICTED FILES engaged — every path restriction is lifted (protected files, prefixes, scaffolding): all files are in scope. Content gates (evil tokens, secret scan, AST, sandboxed tests, typecheck, debate) still enforce. The next scan/task cycle sees the open scope; restrictions can be restored any time via [RESTRICT] (one click).",
       });
     }
 

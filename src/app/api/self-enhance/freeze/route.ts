@@ -5,7 +5,6 @@ import {
   readMutationFreezeState,
 } from "@/lib/pipeline/autonomous/mutation-freeze";
 import { markSelfEnhanceArmed } from "@/lib/pipeline/autonomous/self-enhance-armed-state";
-import { constantTimeEqual } from "@/lib/pipeline/core/constant-time";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -23,16 +22,22 @@ export const runtime = "nodejs";
  *                       [START], never a surprise auto-start, and asks the
  *                       worker to stand its continuous loop down gracefully.
  *
- *   { frozen: false, pin } — UNLOCK. PIN required (operator PIN documented
- *                       mid-README). The direction that re-enables self-
- *                       mutation is the one that must prove operator
- *                       presence. The master-PIN acceptance was RETIRED
- *                       (2026-11-26) — one PIN, one meaning: this is the
- *                       only PIN left in the system, and it guards exactly
- *                       the dangerous-direction transition. The PIN is
- *                       validated constant-time here, never logged, and
- *                       the write itself is refused for test origins
- *                       inside markMutationFrozen.
+ *   { frozen: false } — UNLOCK. PINLESS (operator, 2026-12-08): the last
+ *                       remaining PIN (the old operator/unlock PIN) was
+ *                       retired from the dangerous-direction transitions.
+ *                       It protected nothing the gate chain doesn't
+ *                       already protect — the loop can read process.env,
+ *                       the dashboard is not public, and every mutation
+ *                       still passes mutation-guard → structural → AST →
+ *                       secret-scan → sandboxed tests → typecheck → debate
+ *                       regardless of freeze state. What the PIN DID cost
+ *                       was a real deadlock class: lose the secret (the
+ *                       2026-12-06 .env rewrite) while frozen = system
+ *                       stuck until manual intervention. Resuming after a
+ *                       pause is now a deliberate one-click confirm in the
+ *                       UI, symmetric with freeze. A stale `pin` field in
+ *                       the body is accepted and ignored (old payloads
+ *                       and bookmarks keep working).
  *
  * The persisted tier (.git/info/loop-mutation-freeze.json) is wipe-proof
  * (never committed, survives restarts and sandbox rollbacks) and is read
@@ -51,7 +56,9 @@ export async function POST(req: Request) {
       );
     }
 
-    const { frozen, pin, reason } = body;
+    // A legacy `pin` field in the body is accepted and ignored (dropped
+    // by destructuring — old payloads and bookmarks keep working).
+    const { frozen, reason } = body;
     if (typeof frozen !== "boolean") {
       return NextResponse.json(
         { ok: false, error: "'frozen' must be a boolean (true = lock, false = unlock)" },
@@ -60,47 +67,13 @@ export async function POST(req: Request) {
     }
     const reasonStr = typeof reason === "string" ? reason.trim() : "";
 
-    // ── UNFREEZE: operator PIN required ──────────────────────────
-    // The one remaining PIN in the system (2026-11-26): the master tier
-    // was retired, so ONLY the operator PIN (LOOP_UNLOCK_PIN) unfreezes.
+    // ── UNFREEZE: PINless (operator, 2026-12-08) ───────────────────
+    // The last PIN in the system was retired from this transition. A
+    // stale `pin` field from old UI payloads is accepted and dropped
+    // (same contract as the unlock route's legacy pin). Resuming is a
+    // deliberate one-click confirm in the UI; the real safety is the
+    // gate chain every mutation passes, which no freeze ever touched.
     if (!frozen) {
-      // AUDIT FIX: the fallback used to be the literal "691" — hardcoded
-      // in a PUBLIC repo, so the "proof of operator presence" was
-      // provable by anyone who could read GitHub. Fail closed (same
-      // contract as LOOP_API_KEY: unset = route refuses), never fall
-      // back to a committed secret.
-      const operatorPin = (process.env.LOOP_UNLOCK_PIN ?? "").trim();
-      if (!operatorPin) {
-        return NextResponse.json(
-          {
-            ok: false,
-            error:
-              "LOOP_UNLOCK_PIN is not configured on the server — unfreeze is disabled (fail-closed). Set LOOP_UNLOCK_PIN in .env and restart.",
-          },
-          { status: 503 }
-        );
-      }
-      const pinStr = typeof pin === "string" ? pin.trim() : "";
-      if (!pinStr) {
-        return NextResponse.json(
-          {
-            ok: false,
-            error:
-              "pin is required to unfreeze — re-enabling self-mutation proves operator presence (operator PIN documented mid-README)",
-          },
-          { status: 400 }
-        );
-      }
-      // Constant-time compare (constantTimeEqual, 2026-11-25 audit): the
-      // old !== chain leaked PIN-prefix knowledge through response timing.
-      if (!constantTimeEqual(pinStr, operatorPin)) {
-        // Never log the submitted PIN — outcome only.
-        console.warn("[FREEZE] unfreeze refused: wrong PIN");
-        return NextResponse.json(
-          { ok: false, error: "wrong PIN — unfreeze refused" },
-          { status: 403 }
-        );
-      }
       markMutationFrozen(false, "operator-unfreeze", reasonStr || undefined);
       console.log("[FREEZE] mutation freeze lifted by operator");
       return NextResponse.json({
@@ -142,7 +115,7 @@ export async function POST(req: Request) {
       stopped: stopRes?.ok === true,
       at: state?.at,
       message:
-        "MUTATION FREEZE engaged — the system is locked in its current state. Code, commits, and pushes are refused everywhere; the dashboard, ingest, oracle feed, and health monitoring keep operating. Unfreeze requires the operator PIN.",
+        "MUTATION FREEZE engaged — the system is locked in its current state. Code, commits, and pushes are refused everywhere; the dashboard, ingest, oracle feed, and health monitoring keep operating. Unfreeze is one click ([UNFREEZE] → confirm).",
     });
   } catch (err) {
     return NextResponse.json(

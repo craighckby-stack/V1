@@ -10,7 +10,7 @@
  * second provider to drain onto.
  *
  * This panel:
- *   - Polls GET /api/self-enhance/llm-config every 5s while open
+ *   - Polls GET /api/self-enhance/llm-config every 2.5s while open
  *     (status, model, last error, geo-block cooldown, per-model
  *     circuit breakers, proxy presence). The key itself is NEVER
  *     returned by the API.

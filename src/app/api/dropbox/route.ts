@@ -38,23 +38,6 @@ async function getDropboxStatusSafe() {
 }
 
 /**
- * Retrieves a focused ingestion status (e.g., pending/total files) without full status retrieval overhead.
- * @returns An object containing relevant ingestion metrics.
- */
-async function getDropboxIngestionStatus() {
-    const status = await getDropboxStatusSafe();
-    // Assuming status object contains totalFiles, ingestedFiles, pendingFiles
-    if (typeof status.totalFiles === 'undefined' || typeof status.ingestedFiles === 'undefined' || typeof status.pendingFiles === 'undefined') {
-        throw new Error("Dropbox status object is missing required ingestion fields (totalFiles, ingestedFiles, pendingFiles).");
-    }
-    return {
-        totalFiles: status.totalFiles,
-        ingestedFiles: status.ingestedFiles,
-        pendingFiles: status.pendingFiles,
-    };
-}
-
-/**
  * GET /api/dropbox — the dropbox ingester status.
  *   { configured, totalFiles, ingestedFiles, pendingFiles,
  *     candidateLessons, bySystem: [{ system, lessons }] }
@@ -68,20 +51,6 @@ export async function GET() : Promise<NextResponse<unknown>> {
     return createErrorResponse(err, RETRIEVING_DROPBOX_STATUS_CONTEXT, INTERNAL_SERVER_ERROR_STATUS);
   }
 }
-
-/**
- * GET /api/dropbox/status-summary — focused ingestion status.
- * Read-only, low latency.
- */
-export async function GET_SUMMARY() : Promise<NextResponse<unknown>> {
-    try {
-        const status = await getDropboxIngestionStatus();
-        return NextResponse.json(status);
-    } catch (err) {
-        return createErrorResponse(err, "retrieving Dropbox ingestion summary", INTERNAL_SERVER_ERROR_STATUS);
-    }
-}
-
 
 /**
  * POST /api/dropbox — trigger a scan now (operator gesture).

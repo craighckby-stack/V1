@@ -56,12 +56,15 @@ Audit trail: git (3,236+ commits) + postmortems/ + DB (predictions, prophecies, 
 2. Git history is NOT a proxy for workload (uncommitted work exists; deletion commits are churn;
    auto-commits can absorb operator-authored work, e.g. `42c19bd9`).
 3. Uncertainty in estimates is bilateral — models may over- or under-count; say so explicitly.
-4. Operator secrets (`LOOP_API_KEY`, `LOOP_UNLOCK_PIN`) are the operator's — never invent/set them.
+4. Operator secrets (`LOOP_API_KEY`) are the operator's — never invent/set them.
+   (`LOOP_UNLOCK_PIN` was RETIRED 2026-12-08: unfreeze + unrestricted are PINless
+   now, dangerous directions guarded by UI confirm dialogs; see README table.)
 
 ## Pending (work from here)
 
-1. ~~**Operator action — restore gate secrets**~~ DONE 2026-12-08: `.env` has `LOOP_API_KEY`
-   (48 chars) + `LOOP_UNLOCK_PIN` (6 chars), restored+rotated by the operator.
+1. ~~**Operator action — restore gate secrets**~~ DONE 2026-12-08, then MOOT the same day:
+   `LOOP_API_KEY` restored+rotated by the operator (still active); `LOOP_UNLOCK_PIN` was
+   restored but then RETIRED (unfreeze/unrestricted are PINless — see rule 4).
 2. **Review Step 3 result** (`docs/SECTION14-MODEL-INDEPENDENCE-RESULT.md`) and decide the next
    action it implies (provider weighting vs. process fix, per its conclusions).
 3. **Watch the new usage meter** (`GET /api/self-enhance/usage`) for the first weeks — it

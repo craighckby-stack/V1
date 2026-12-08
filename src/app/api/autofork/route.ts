@@ -22,11 +22,6 @@ const isRepoString = (input: unknown): boolean => {
  *   { configured, seedsCount, enabledSeeds, seeds: [{repo, enabled, reason}],
  *     ingestedFiles, candidateLessons, bySystem: [{system, lessons}] }
  * Read-only.
- *
- * POST /api/autofork — trigger a scan now (operator gesture).
- *   Runs ingestAutoFork() — one repo per scan, up to 3 files, budget-capped.
- *   Returns the AutoForkResult. The operator uses this via the
- *   `autofork scan` console command.
  */
 export async function GET() {
   try {
@@ -40,20 +35,34 @@ export async function GET() {
   }
 }
 
+/**
+ * POST /api/autofork — trigger a scan now (operator gesture).
+ *   Body: { repo?: string }
+ *   - { }          — ingest the next enabled seed from autofork-seeds.json
+ *                    (the lib picks the first enabled seed; budget-capped,
+ *                    up to 3 files per scan).
+ *   - { repo }     — ingest a specific repo (ad-hoc, any public repo,
+ *                    any language).
+ *   Returns the AutoForkResult. The operator uses this via the
+ *   `autofork scan` / `autofork scan <owner/repo>` console commands.
+ */
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => ({}));
     const repo = body?.repo;
 
-    if (!isRepoString(repo)) {
-      // Input validation failed: missing or invalid 'repo' field.
+    // repo is OPTIONAL: an empty body means "ingest the next enabled
+    // seed" (the ingester's default path). A repo that is present must
+    // be a non-empty string (it may not have been normalized).
+    if (repo !== undefined && !isRepoString(repo)) {
+      // Input validation failed: 'repo' provided but invalid.
       return NextResponse.json(
         { error: "Invalid request body: 'repo' must be a non-empty string." },
         BAD_REQUEST_RESPONSE,
       );
     }
 
-    const repoOverride = (repo as string).trim();
+    const repoOverride = isRepoString(repo) ? (repo as string).trim() : undefined;
 
     const result = await ingestAutoFork(undefined, repoOverride);
     return NextResponse.json(result);

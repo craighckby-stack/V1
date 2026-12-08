@@ -1,4 +1,5 @@
-import { describe, test, expect } from "bun:test";
+import { describe, test, expect, mock } from "bun:test";
+import * as targetStore from "@/lib/pipeline/target/target-store";
 import {
   isTargetConfigured,
   isRepoConfigured,
@@ -90,16 +91,26 @@ describe("POST endpoint validation", () => {
   });
 
   test("POST returns 422 if no GitHub token is available", async () => {
-    // Simulating resolveTargetToken() returning null
-    // This requires mocking resolveTargetToken to return null.
-    // Assuming the path leads to the token check failure:
-    const mockReq = { json: async () => ({ repo: "owner/name" }) } as unknown as Request;
-    // We assert against the expected 422 status code for token failure
-    const response = await POST(mockReq);
-    expect(response.status).toBe(422);
-    const body = await response.json();
-    expect(body.ok).toBe(false);
-    expect(body.error).toContain("No GitHub token available");
+    // Deterministic unit isolation: mock ONLY resolveTargetToken → null,
+    // keeping every other target-store export live (bun's mock.module
+    // patches the already-imported module's live bindings). The old
+    // version relied on "no token configured in the environment" — on a
+    // machine with a sealed PAT in the vault it fell through to the
+    // reachability check and failed with a different 422 message.
+    mock.module("@/lib/pipeline/target/target-store", () => ({
+      ...targetStore,
+      resolveTargetToken: async () => null,
+    }));
+    try {
+      const mockReq = { json: async () => ({ repo: "owner/name" }) } as unknown as Request;
+      const response = await POST(mockReq);
+      expect(response.status).toBe(422);
+      const body = await response.json();
+      expect(body.ok).toBe(false);
+      expect(body.error).toContain("No GitHub token available");
+    } finally {
+      mock.restore();
+    }
   });
 });
 

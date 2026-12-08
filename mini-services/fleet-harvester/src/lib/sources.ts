@@ -217,9 +217,13 @@ export function deriveLogPaths(
   const extMap: Record<string, string> = {
     'json': 'json',
     'md': 'md',
+    // ArchiveFormat union uses 'markdown' (types/git.ts) — map it to the
+    // real file extension. Without this entry, a markdown archive derived
+    // .json paths (the fallback) while the formatter wrote markdown.
+    'markdown': 'md',
     'csv': 'csv',
   };
-  const ext = extMap[format] || 'json'; // Default to json if format is unrecognized
+  const ext = extMap[String(format).toLowerCase()] || 'json'; // Default to json if format is unrecognized
   
   // Clean basePath if provided, otherwise use DEFAULT_BASE_PATH
   const inputBase = (basePath && basePath.trim().length > 0) ? basePath.trim() : DEFAULT_BASE_PATH;

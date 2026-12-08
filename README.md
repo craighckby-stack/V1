@@ -99,7 +99,7 @@ Durable state lives in wipe-proof tiers: `.git/info/` (survives DB wipes and rol
 | **Mutation freeze** | Operator switch that suspends all self-mutation; content guards stay on even in unrestricted mode. |
 | **SAFE-MODE circuit breaker** | 5 consecutive real push failures (auth, divergence, corruption — network timeouts are exempt) halt the loop loudly until an operator clears it. |
 | **Crash budget** | 3 crashes of the same kind in a window → armed-pause, not a crash loop. |
-| **Duress PIN** | Under duress, the operator can wipe secrets + halt via the panel; the freeze/unfreeze and unrestricted toggles require a constant-time-compared PIN. |
+| **Duress PIN** | Under duress, the operator can wipe secrets + halt via the panel. (2026-12-08: the freeze/unfreeze and unrestricted toggles no longer require a PIN — dangerous directions are guarded by deliberate confirm dialogs instead; the duress wipe/halt panel is unchanged.) |
 | **Secret-scan** | Sealed-token vault + scans keep PATs out of source, prompts, and postmortems. |
 | **Red-team gate-integrity probe** | 16 probes verify the protection lists are intact in every mode. |
 | **Dead-man's switch** | 24h without a scheduled heartbeat → the loop ARMED-PAUSES (loud, never silent). |

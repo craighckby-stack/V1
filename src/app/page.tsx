@@ -853,12 +853,12 @@ export default function Home() {
 
   // Focus input on click anywhere — but NOT while any modal panel is open
   // (the panel's inputs need the click to land + keep focus), and NOT when
-  // the click landed inside a fixed in-page dialog/prompt. The operator-PIN
-  // unlock prompt and the API-key unlock panel are both role="dialog"
-  // fixed overlays that aren't tracked by `anyPanelOpen`; without this
-  // guard, clicking into their inputs bubbles to document and yanks focus
-  // back to the terminal, so the typed PIN/key never reaches the prompt
-  // (the PIN field appears focused, then immediately blurs on each click).
+  // the click landed inside a fixed in-page dialog/prompt. The API-key
+  // unlock panel is a role="dialog" fixed overlay that isn't tracked by
+  // `anyPanelOpen`; without this guard, clicking into its inputs bubbles
+  // to document and yanks focus back to the terminal, so the typed key
+  // never reaches the field (it appears focused, then immediately blurs
+  // on each click).
   useEffect(() => {
     const handler = (e: MouseEvent) => {
       if (anyPanelOpen) return;
@@ -954,22 +954,22 @@ export default function Home() {
   /** Toggle the operator mutation freeze from the header [FREEZE]/[UNFREEZE]
    *  button.
    *
-   *  FREEZE (safe direction, no PIN): locks the system in its current
-   *  state — every code-mutation surface (loop cycles, SelfTasks, chat
+   *  FREEZE (safe direction): locks the system in its current state —
+   *  every code-mutation surface (loop cycles, SelfTasks, chat
    *  code-writes, merge-backs, commits, pushes) refuses everywhere, in
    *  both the server and the worker, and the lock survives restarts
    *  (.git/info wipe-proof tier). Operations continue: dashboard, ingest,
    *  oracle feed, health monitoring.
    *
-   *  UNFREEZE (PIN required): re-enabling self-mutation proves operator
-   *  presence — the operator PIN (documented mid-README) or the master
-   *  PIN. Collected via a blocking prompt (user-initiated, so it never
-   *  fights the 2s status poll). */
+   *  UNFREEZE (PINless, 2026-12-08): the operator-PIN prompt was retired
+   *  — it protected nothing the gate chain doesn't already protect, and
+   *  a lost secret while frozen created a real deadlock class (the
+   *  2026-12-06 .env rewrite). Resuming is a deliberate confirm dialog
+   *  (user-initiated, so it never fights the 2s status poll). */
   const [freezeBusy, setFreezeBusy] = useState(false);
   async function toggleFreeze() {
     if (freezeBusy) return;
     const wantFrozen = !frozen;
-    let pin: string | undefined;
     let reason: string | undefined;
     if (wantFrozen) {
       // Optional note for the lock record — Cancel aborts the freeze;
@@ -983,11 +983,13 @@ export default function Home() {
       }
       reason = note.trim() || undefined;
     } else {
-      pin = window.prompt(
-        "Operator PIN required to unfreeze — re-enabling self-mutation proves operator presence (operator PIN from the README):"
-      ) ?? "";
-      if (!pin.trim()) {
-        emitOutput(["[FREEZE] Unfreeze cancelled — no PIN entered. The system stays locked."]);
+      // Deliberate-action confirm (replaces the retired operator-PIN
+      // prompt): one explicit click, no secret to lose.
+      const confirmed = window.confirm(
+        "Lift the mutation freeze?\n\nSelf-mutation re-arms: the loop can write, commit, and push again. Every mutation still passes the full gate chain (mutation-guard, structural, AST, secret-scan, sandboxed tests, typecheck, debate).\n\nArming after an unfreeze stays explicit — press [START] to run the loop."
+      );
+      if (!confirmed) {
+        emitOutput(["[FREEZE] Unfreeze cancelled — the system stays locked."]);
         return;
       }
     }
@@ -998,7 +1000,6 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           frozen: wantFrozen,
-          ...(pin ? { pin } : {}),
           ...(reason ? { reason } : {}),
         }),
       });
@@ -1024,29 +1025,31 @@ export default function Home() {
   /** Toggle the operator unrestricted-files mode from the header
    *  [UNRESTRICTED]/[RESTRICT] button.
    *
-   *  ENABLE (PIN required): lifting every path restriction is the
+   *  ENABLE (PINless, 2026-12-08): lifting every path restriction is the
    *  DANGEROUS direction — the protected set (runtime, gates, control
    *  surface) and the scaffolding set (package.json, schema, Caddyfile)
-   *  all become in-scope. The PIN proves operator presence, same rule as
-   *  the freeze route's unlock. Content gates (evil tokens, secret scan,
-   *  AST, sandboxed tests, typecheck, debate) still enforce in every
-   *  mode — unrestricted FILES is not unrestricted CODE.
+   *  all become in-scope. The old operator-PIN prompt was retired (same
+   *  rationale as the freeze route's unfreeze); the deliberate-action
+   *  proof is now the confirm dialog + the operator-set reason on the
+   *  persisted record. Content gates (evil tokens, secret scan, AST,
+   *  sandboxed tests, typecheck, debate) still enforce in every mode —
+   *  unrestricted FILES is not unrestricted CODE.
    *
-   *  RESTORE (safe direction, no PIN): re-arms the full protection set
-   *  instantly in every process (wipe-proof tier, read live mid-cycle). */
+   *  RESTORE (safe direction): re-arms the full protection set instantly
+   *  in every process (wipe-proof tier, read live mid-cycle). */
   const [unrestrictedBusy, setUnrestrictedBusy] = useState(false);
   async function toggleUnrestricted() {
     if (unrestrictedBusy) return;
     const wantUnrestricted = !filesUnrestricted;
-    let pin: string | undefined;
     let reason: string | undefined;
     if (wantUnrestricted) {
-      pin =
-        window.prompt(
-          "Enable UNRESTRICTED FILES?\n\nEvery path restriction is lifted — protected files (runtime, gates, control surface, UI) and scaffolding (package.json, prisma schema, Caddyfile, tsconfig) all become mutation scope. Content gates (evil tokens, secret scan, AST, sandboxed tests, typecheck, debate) still enforce.\n\nOperator PIN required — lifting protections proves operator presence:"
-        ) ?? "";
-      if (!pin.trim()) {
-        emitOutput(["[UNRESTRICTED] Enable cancelled — no PIN entered. Restrictions stay active."]);
+      // Deliberate-action confirm (replaces the retired operator-PIN
+      // prompt) — one explicit click with the danger stated plainly.
+      const confirmed = window.confirm(
+        "Enable UNRESTRICTED FILES?\n\nEvery path restriction is lifted — protected files (runtime, gates, control surface, UI) and scaffolding (package.json, prisma schema, Caddyfile, tsconfig) all become mutation scope. Content gates (evil tokens, secret scan, AST, sandboxed tests, typecheck, debate) still enforce.\n\nYou can restore restrictions any time via [RESTRICT]."
+      );
+      if (!confirmed) {
+        emitOutput(["[UNRESTRICTED] Enable cancelled — restrictions stay active."]);
         return;
       }
       reason =
@@ -1061,7 +1064,6 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           unrestricted: wantUnrestricted,
-          ...(pin ? { pin } : {}),
           ...(reason && reason.trim() ? { reason: reason.trim() } : {}),
         }),
       });
@@ -2784,8 +2786,8 @@ export default function Home() {
               aria-label="Mutation freeze active — system locked in current state"
               title={
                 status?.freezeState
-                  ? `MUTATION FREEZE — locked ${status.freezeState.at.replace("T", " ").slice(0, 19)} UTC by ${status.freezeState.by}${status.freezeState.reason ? `: "${status.freezeState.reason}"` : ""}. Code, commits, and pushes are refused everywhere; dashboard, ingest, and health monitoring keep operating. [UNFREEZE] requires the operator PIN.`
-                  : "MUTATION FREEZE active — the system is locked in its current state. [UNFREEZE] requires the operator PIN."
+                  ? `MUTATION FREEZE — locked ${status.freezeState.at.replace("T", " ").slice(0, 19)} UTC by ${status.freezeState.by}${status.freezeState.reason ? `: "${status.freezeState.reason}"` : ""}. Code, commits, and pushes are refused everywhere; dashboard, ingest, and health monitoring keep operating. [UNFREEZE] lifts the lock (confirm, no PIN).`
+                  : "MUTATION FREEZE active — the system is locked in its current state. [UNFREEZE] lifts the lock (confirm, no PIN)."
               }
               style={{
                 color: WARN_COLOR,
@@ -3084,12 +3086,12 @@ export default function Home() {
             </span>
           )}
           {/* [FREEZE] — the operator's "stop evolving, hold this state"
-              lock. While unfrozen the button offers the lock (no PIN —
-              locking down is the safe direction); while frozen it offers
-              the unlock (operator PIN required — re-enabling self-mutation
-              proves operator presence). Styled as a danger-family button
-              when it ARMS a lock (destructive-to-evolution) and standard
-              while it releases one. */}
+              lock. While unfrozen the button offers the lock (safe
+              direction); while frozen it offers the unlock (PINless since
+              2026-12-08 — a deliberate confirm dialog, no secret to
+              lose). Styled as a danger-family button when it ARMS a lock
+              (destructive-to-evolution) and standard while it releases
+              one. */}
           <button
             type="button"
             onClick={(e) => {
@@ -3099,21 +3101,22 @@ export default function Home() {
             disabled={freezeBusy}
             title={
               frozen
-                ? "UNFREEZE — re-enable self-mutation (operator PIN required). The loop then starts only via an explicit [START]."
+                ? "UNFREEZE — re-enable self-mutation (confirm dialog; the loop then starts only via an explicit [START])."
                 : "FREEZE — lock the system in its current state: all code mutation, commits, and pushes refuse everywhere (survives restarts). Dashboard, ingest, and health monitoring keep operating."
             }
-            aria-label={frozen ? "Unfreeze self-mutation (operator PIN required)" : "Freeze self-mutation — lock the current state"}
+            aria-label={frozen ? "Unfreeze self-mutation (confirm dialog)" : "Freeze self-mutation — lock the current state"}
             className={frozen ? "lbtn" : "lbtn lbtn--danger"}
           >
             [{freezeBusy ? "···" : frozen ? "UNFREEZE" : "FREEZE"}]
           </button>
           {/* [UNRESTRICTED]/[RESTRICT] — the operator's "unrestricted all
               files" toggle. While restricted the button offers UNRESTRICTED
-              (operator PIN required — lifting every path restriction is the
-              dangerous direction and proves operator presence); while
-              unrestricted it offers RESTRICT (no PIN — re-arming protection is
-              the safe direction). Styled as danger-family while it ARMS the
-              open mode and standard while it releases one. */}
+              (confirm dialog since 2026-12-08 — lifting every path
+              restriction is the dangerous direction, now guarded by a
+              deliberate confirm instead of a PIN); while unrestricted it
+              offers RESTRICT (safe direction). Styled as danger-family
+              while it ARMS the open mode and standard while it releases
+              one. */}
           <button
             type="button"
             onClick={(e) => {
@@ -3123,10 +3126,10 @@ export default function Home() {
             disabled={unrestrictedBusy}
             title={
               filesUnrestricted
-                ? "RESTRICT — re-arm the full protection set (protected files, prefixes, scaffolding) instantly in every process. No PIN — restoring protection is the safe direction."
-                : "UNRESTRICTED — lift EVERY path restriction: protected files (runtime, gates, control surface, UI) and scaffolding (package.json, prisma schema, Caddyfile, tsconfig) all become mutation scope. Content gates (evil tokens, secret scan, AST, sandboxed tests, typecheck, debate) still enforce. Operator PIN required."
+                ? "RESTRICT — re-arm the full protection set (protected files, prefixes, scaffolding) instantly in every process. Restoring protection is the safe direction."
+                : "UNRESTRICTED — lift EVERY path restriction: protected files (runtime, gates, control surface, UI) and scaffolding (package.json, prisma schema, Caddyfile, tsconfig) all become mutation scope. Content gates (evil tokens, secret scan, AST, sandboxed tests, typecheck, debate) still enforce. Confirm dialog required."
             }
-            aria-label={filesUnrestricted ? "Restrict files — re-arm the full protection set" : "Unrestrict all files — lift every path restriction (operator PIN required)"}
+            aria-label={filesUnrestricted ? "Restrict files — re-arm the full protection set" : "Unrestrict all files — lift every path restriction (confirm dialog)"}
             className={filesUnrestricted ? "lbtn" : "lbtn lbtn--danger"}
           >
             [{unrestrictedBusy ? "···" : filesUnrestricted ? "RESTRICT" : "UNRESTRICTED"}]
@@ -3140,7 +3143,7 @@ export default function Home() {
             disabled={loopBusy || frozen || (pushTarget?.configured !== true && !running)}
             title={
               frozen
-                ? "MUTATION FREEZE active — [START] is refused while the system is locked. Press [UNFREEZE] (operator PIN) first."
+                ? "MUTATION FREEZE active — [START] is refused while the system is locked. Press [UNFREEZE] first (confirm dialog)."
                 : pushTarget?.configured !== true
                 ? "Onboarding: 1. [CONFIG] — paste a Git token + repo → 2. [NVIDIA] or [GEMINI] — paste an LLM key (optional, Z.AI is the fallback) → 3. [START]"
                 : llmConfig?.configured !== true && llmConfig?.nvidiaConfigured !== true

@@ -1,6 +1,7 @@
 /**
  * Constant-time string equality — the ONE helper for every secret compare
- * (API keys, operator PIN, master PIN, worker ingest token).
+ * (API keys, worker ingest token; the operator/master PIN compares were
+ * retired 2026-12-08 when the PIN gates became confirm-dialog guarded).
  *
  * WHY NOT `===`: a direct string compare short-circuits on the first
  * differing byte, leaking how much of the secret matched through response

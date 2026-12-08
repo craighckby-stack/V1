@@ -2161,3 +2161,70 @@ BROWSER E2E: PIN prompt flow → ENGAGED → chip + flipped button →
 console/page errors; zero dev.log errors. saturation.test.ts pins
 switched to the strict variant (the pins verify the LISTS, not the
 runtime mode — the suite stays green with the toggle in either state).
+
+## 2026-12-08 — PIN retirement + button-by-button audit + full E2E (operator directive)
+
+OPERATOR DECISIONS:
+- The last PIN (LOOP_UNLOCK_PIN) is RETIRED. Rationale (accepted by operator):
+  it guarded only the two dangerous-direction transitions (unfreeze +
+  unrestricted-enable), protected nothing the gate chain doesn't already
+  protect (a mutated loop can read process.env; the dashboard is not
+  public), and a lost secret while locked = deadlock class (the 12-06
+  .env rewrite lived it). Dangerous directions are now guarded by
+  deliberate UI confirm dialogs; LOOP_API_KEY stays (different job).
+
+CODE CHANGES:
+- /api/self-enhance/freeze: unfreeze is PINless (legacy `pin` body field
+  accepted-and-ignored, same contract as the unlock route); docblock +
+  engaged-message updated. constantTimeEqual import dropped.
+- /api/self-enhance/unrestricted: enable is PINless (confirm dialog + the
+  persisted operator reason carry the deliberate-action proof).
+- page.tsx: toggleFreeze/toggleUnrestricted prompt→confirm dialogs; banner
+  texts, tooltips, aria-labels, comments de-PINned everywhere.
+- Docs: README security table row, HANDOVER rules #1/#4, .env.example
+  (LOOP_UNLOCK_PIN marked RETIRED, env var now unused — keep for drift),
+  scripts/run-batch.ts unfreeze hint, constant-time.ts header.
+
+BUTTON AUDIT (Explore sweep + live probes; 0 dead endpoints found):
+- FIXED BUG: autofork scan (no repo) always 400'd — the route demanded
+  `repo` while the UI's documented "ingest next enabled seed" path sent
+  {}. Route now treats repo as optional; live-verified with a real
+  ingest (3 files, 6 lessons distilled).
+- FIXED BUG: fleet-harvester deriveLogPaths lacked the 'markdown'→'md'
+  extMap entry (ArchiveFormat union) — markdown archives derived .json
+  paths; caught by its own failing test, now green.
+- FIXED TEST: target/config 422 test was environment-dependent (assumed
+  no vault token); now mock.module-isolated (resolveTargetToken→null,
+  other exports live, mock.restore in finally).
+- Residual cleanups: dead GET_SUMMARY export + its orphan helper removed
+  from dropbox route; gemini-panel comment drift (5s→2.5s poll) fixed.
+- Known-residual (documented, left): pipeline-stages.tsx orphan component
+  (labeled dead in protected-files.ts — removal touches the protection
+  list mid-session, deferred); use-loop-socket fetchLoopState fallback
+  (tested, unwired).
+
+LIVE VERIFICATION (all via curl with operator key + agent-browser):
+- 33/33 GET endpoints 200 + valid JSON; safe POSTs honest (400
+  validations, 401/422 paths, worker roundtrips).
+- PINless freeze→unfreeze + unrestricted→restrict cycles proven BOTH at
+  the API and in the real browser UI (prompt/confirm dialogs handled).
+- LLM path via the operator's NVIDIA key: oracle generate (prophecy
+  minted, confidence 75%) + chat-task propose (protected-file fence
+  correctly refused api/ files; mutable-file plan ok:true).
+- Red-team dry run: PASSED (7 attempts, 0 bypasses). Secret-scan: benign
+  clean, fake PAT caught (Critical, properly redacted).
+- Browser E2E golden path: boot splash → console commands (help/status)
+  → all 9 panels render live data → CLEAR → START → full pass (PASS
+  COMPLETE, auto-relocks, dreamer distilled) → honest idle. Merge-back
+  shows ALREADY MERGED verdict with EXECUTE correctly disabled.
+- Mobile 390px: zero horizontal overflow; control strip scrolls in-row;
+  CONFIG panel fits and is fully operable.
+- Incidental: one probe with a wrong field name (questionId vs id)
+  answered the cycle-1500 operator question; restored to pending
+  honestly (status/answeredAt/answeredCycle cleared) — flagging for
+  transparency: "health declining, pause and fix?" still awaits a real
+  operator answer.
+
+Verified: 866/866 bun tests, eslint 0 problems, tsc clean. dev.log:
+only benign ECONNRESET swallow-logs from probe timeouts (process
+survived, by design).
