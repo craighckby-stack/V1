@@ -1,0 +1,11 @@
+{
+  "id": "auto-580c2d5b64b05f0b",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Improved JSON extraction robustness by handling cases where the AI response embeds the JSON array within a markdown code block surrounded by additional text or conversational fluff, rather than strictly at the start and end.\n\n```typescript\nfunction extractJsonArray(rawText: string): unknown[] {\n  const cleaned = rawText\n    .replace(/^[\\s\\S]*?```json\\s*/i, \"\")\n    .replace(/^[\\s\\S]*?```\\s*/i, \"\")\n    .replace(/```[\\s\\S]*$/i, \"\")\n    .trim();\n  try {\n    const parsed = JSON.parse(cleaned) as unknown;\n    if (Array.isArray(parsed)) return parsed;\n    if (parsed && typeof parsed === \"object\" && \"verdicts\" in parsed) {\n      const v = (parsed as { verdicts?: unknown }).verdicts;\n      if (Array.isArray(v)) return v;\n    }\n  } catch {\n    // Fallback: search for first bracket pair in raw text if standard markdown extraction failed\n    try {\n      const firstBracket = rawText.indexOf(\"[\");\n      const lastBracket = rawText.lastIndexOf(\"]\");\n      if (firstBracket !== -1 && lastBracket !== -1 && lastBracket > firstBracket) {\n        const substring = rawText.slice(firstBracket, lastBracket + 1);\n        const parsedSub = JSON.parse(substring) as unknown;\n        if (Array.isArray(parsedSub)) return parsedSub;\n      }\n    } catch {\n      /* fall through to empty */\n    }\n  }\n  return [];\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-06T10:06:53.185624+00:00",
+  "runId": "47636666192"
+}

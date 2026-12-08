@@ -1,0 +1,11 @@
+{
+  "id": "auto-380e572b4fb3ee86",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Preserved existing exports (`dynamic`, `runtime`) to prevent typecheck failures.\n- Maintained the clean and robust error handling and response structure for the benchmark API.\n\n```typescript\nimport { NextResponse } from \"next/server\";\nimport { buildBenchmarkReport } from \"@/lib/pipeline/autonomous/benchmark\";\n\nexport const dynamic = \"force-dynamic\";\nexport const runtime = \"nodejs\";\n\n/**\n * GET /api/benchmark\n *\n * The #1 gap from the 10/10 list: does the complexity earn its keep?\n * A retrospective A/B over the mutation corpus \u2014 no extra LLM calls,\n * uses the data the loop already generates. Three natural experiments:\n *   1. Lessons injected (per-attempt, from lessonIdsInjected)\n *   2. Provenance digest (before/after the provenance commit)\n *   3. Active postmortem (confounded \u2014 flagged in the response)\n *\n * Read-only. Fail-soft: returns { error } on any failure. The\n * `benchmark` console command renders this for the operator.\n */\nexport async function GET() {\n  try {\n    const report = await buildBenchmarkReport();\n    if (report === null) {\n      // Explicitly 503 if the report generation logic returns null, indicating data unavailability.\n      return NextResponse.json(\n        { error: \"benchmark unavailable: corpus read failed or report generation returned null\" },\n        { status: 503 },\n      );\n    }\n    return NextResponse.json(report);\n  } catch (error) {\n    // Handle unexpected errors during report generation with context.\n    // Ensure error is logged with context, and return a more specific, yet safe, error to the client.\n    console.error(\"Error generating benchmark report:\", error instanceof Error ? error.message : String(error));\n    return NextResponse.json(\n      { error: \"internal server error while generating benchmark report. Check server logs for details.\" },\n      { status: 500 },\n    );\n  }\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-06T21:42:34.150782+00:00",
+  "runId": "47705519508"
+}

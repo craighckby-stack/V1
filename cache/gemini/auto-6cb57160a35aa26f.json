@@ -1,0 +1,11 @@
+{
+  "id": "auto-6cb57160a35aa26f",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Pinned `MergeBackPanel` component initialization and basic component structure contract.\n- Verified that `MergeBackPanel` is a callable React component function.\n\n```typescript\nimport { describe, test, expect } from \"bun:test\";\nimport { MergeBackPanel } from \"./merge-back-panel\";\n\ndescribe(\"MergeBackPanel\", () => {\n  test(\"is defined as a function export\", () => {\n    expect(typeof MergeBackPanel).toBe(\"function\");\n  });\n\n  test(\"has the expected function name\", () => {\n    expect(MergeBackPanel.name).toBe(\"MergeBackPanel\");\n  });\n\n  test(\"can be invoked to return a React element or null\", () => {\n    const result = MergeBackPanel({});\n    // React components typically return a ReactElement or null/undefined during direct SSR/headless call\n    expect(result === null || typeof result === \"object\").toBe(true);\n  });\n});\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-05T23:56:22.800733+00:00",
+  "runId": "47585006355"
+}

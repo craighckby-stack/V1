@@ -1,0 +1,11 @@
+{
+  "id": "auto-9d6c94da8b46980e",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "{\n  \"stance\": \"OPPOSE\",\n  \"points\": [\n    \"The change description states that unused constants (`MAX_MATCHED_TERMS`, `MAX_SAMPLE_HITS`, `MAX_KEYWORD_LENGTH`, `DEFAULT_DEMO_KEYWORD`) were removed, but the provided candidate code still includes all four constants.\",\n    \"There is a direct contradiction between the stated intent (removing unused constants) and the actual code submission (retaining them and using them in `searchEngines(keyword, MAX_SAMPLE_HITS)`).\",\n    \"Value density assessment: Retaining constants while claiming their removal indicates hallucinated or desynchronized patch descriptions, representing code churn and maintenance confusion rather than a valid design or performance advancement.\"\n  ],\n  \"cognitiveFriction\": 0.45,\n  \"citations\": [\n    \"src/app/api/memory/corpus/route.ts\"\n  ]\n}",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-06T10:07:07.679260+00:00",
+  "runId": "47636666192"
+}

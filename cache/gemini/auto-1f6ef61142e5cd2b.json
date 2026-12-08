@@ -1,0 +1,11 @@
+{
+  "id": "auto-1f6ef61142e5cd2b",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "```json\n{\n  \"stance\": \"OPPOSE\",\n  \"points\": [\n    \"The candidate code is entirely empty or missing, providing no implementation to review.\",\n    \"Without code changes, this submission presents no architectural value, modularity improvements, or type safety enhancements.\"\n  ],\n  \"cognitiveFriction\": 0.1,\n  \"citations\": [\n    \"test.ts\"\n  ]\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-06T10:07:01.364684+00:00",
+  "runId": "47636666192"
+}

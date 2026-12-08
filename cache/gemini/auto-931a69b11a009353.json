@@ -1,0 +1,11 @@
+{
+  "id": "auto-931a69b11a009353",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Applied archival history metadata persistence pattern adapted from DGM outer loop architecture (External Lesson 1, 3): added deterministic ID structuring and robust harvest timestamp tracking in `buildUnredactedEngineRecord` to ensure traceable state reconstruction across pipeline runs.\n\n```typescript\nexport function buildUnredactedEngineRecord(params: {\n  repo: string;\n  branch: string;\n  filePath: string;\n  rawUrl: string;\n  treeSha?: string;\n  fullCode: string;\n  repoCommits: RawCommit[];\n  harvestedAt?: string;\n}): SiphonedEngine {\n  if (!params.repo || !params.branch || !params.filePath || !params.rawUrl || !params.repoCommits) {\n    throw new Error('buildUnredactedEngineRecord requires repo, branch, filePath, rawUrl, and repoCommits to be defined.');\n  }\n  \n  const ast = scanEngineAst(params.fullCode, params.filePath);\n  if (!ast) {\n    throw new Error(`Failed to scan AST for file ${params.filePath} in repo ${params.repo}. AST object is null or undefined.`);\n  }\n  \n  if (!ast.classNames || !ast.functionNames) {\n    throw new Error(`AST for file ${params.filePath} is missing required properties (classNames or functionNames) necessary for commit linking.`);\n  }\n\n  const relatedCommitShas = linkCommitsToEngine(\n    params.filePath,\n    ast.classNames,\n    ast.functionNames,\n    params.repoCommits\n  );\n\n  return {\n    id: `${params.repo}@${params.branch}:${params.filePath}`,\n    repo: params.repo,\n    branch: params.branch,\n    ...(params.treeSha ? { treeSha: params.treeSha } : {}),\n    filePath: params.filePath,\n    rawUrl: params.rawUrl,\n    language: ast.language,\n    role: ast.role,\n    byteSize: ast.byteSize,\n    lineCount: ast.lineCount,\n    classNames: ast.classNames,\n    functionNames: ast.functionNames,\n    imports: ast.imports,\n    relatedCommitShas,\n    redacted: false,\n    fullCode: params.fullCode,\n    harvestedAt: params.harvestedAt ?? new Date().toISOString(),\n  };\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-05T23:56:02.940354+00:00",
+  "runId": "47585006355"
+}
