@@ -12,7 +12,25 @@ All mutations pass a fail-closed mutation gate keyed on `LOOP_API_KEY` (external
 the in-process batch runner path bypasses it by design. Own worklog: `worklog.md`.
 Audit trail: git (3,236+ commits) + postmortems/ + DB (predictions, prophecies, postmortems).
 
-## Recently completed (2026-12-05 → 12-07)
+## Recently completed (2026-12-05 → 12-08)
+
+0. **UI hardening + full button E2E + keys installed + pushed (2026-12-08)** — operator-directed
+   session. Fixed 4 broken controls: (a) manual-runner `finishManual` now sends repo+branch
+   (every call used to 500 — no manual feedback ever landed; verified 200 live);
+   (b) gemini-panel cfg-init dead guard removed (STATUS/REBOOT/CLEAR buttons were permanently
+   hidden); (c) nvidia-panel polls no longer run while closed; (d) `verifyNvidiaKey` probe was
+   missing its `messages` array — every key failed verification with NVIDIA 422 content-screen.
+   Also: llm-config 404 treated as valid empty state (no console spam); new `ast-diff-modal.tsx`
+   restores the two dead [View AST Diff] buttons; `ws live/idle` header chip finally delivers the
+   socket-indicator promise; stale duplicate `executeCommand` dispatcher (~780 lines) deleted from
+   console-commands.ts; mobile fixes (banner stats wrap, cfg input shrink, self-model table
+   overflow-x, TARGET modal gutter). Keys: operator-rotated NVIDIA nvapi key installed + NVIDIA-verified
+   (sealed); gate secrets restored by operator in .env (item below DONE); GitHub push used operator
+   token (one-off URL, not persisted). main↔origin/main divergence RESOLVED (merge commit `7df9eabf`,
+   absorbed 6 remote gemini-prefetch runs) and PUSHED (`bb3ef030..fe1cb74a`). E2E browser-verified:
+   freeze/unfreeze(PIN), unrestricted/restrict(PIN), start/stop, purge-PAT full real cycle + recovery
+   via CONFIG CONNECT & PUSH, oracle generate/evaluate, red-team dry-run, secret-scan BLOCK, reboot,
+   manual 6-stage gauntlet COMPLETED/APPROVED, task propose→deny, answer validation, 375px mobile fit.
 
 1. **restore-as-merge fix** — `scripts/loop-state.ts`: snapshot import was id-upsert; under the
    shared-DB architecture (live DB never empty) natural-key rows with different cuids exploded on
@@ -42,10 +60,8 @@ Audit trail: git (3,236+ commits) + postmortems/ + DB (predictions, prophecies, 
 
 ## Pending (work from here)
 
-1. **Operator action — restore gate secrets**: `.env` currently has ONLY `DATABASE_URL`.
-   `LOOP_API_KEY` and `LOOP_UNLOCK_PIN` were lost when `.env` was rewritten on 12-06 20:15.
-   Until restored: external mutation endpoints stay locked (fail-closed); the batch runner's
-   in-process path still works. `.env.example` confirms the loss surface is exactly these two.
+1. ~~**Operator action — restore gate secrets**~~ DONE 2026-12-08: `.env` has `LOOP_API_KEY`
+   (48 chars) + `LOOP_UNLOCK_PIN` (6 chars), restored+rotated by the operator.
 2. **Review Step 3 result** (`docs/SECTION14-MODEL-INDEPENDENCE-RESULT.md`) and decide the next
    action it implies (provider weighting vs. process fix, per its conclusions).
 3. **Watch the new usage meter** (`GET /api/self-enhance/usage`) for the first weeks — it
@@ -55,6 +71,10 @@ Audit trail: git (3,236+ commits) + postmortems/ + DB (predictions, prophecies, 
    failing → 'degraded but process alive'; no process → restart with the specified command.
    Never `bun run build`, never modify source in a keepalive, reply under 30 words.
 5. Optional: regenerate `tool-results/replay-run.jsonl` if raw Step 3 data is ever needed.
+6. Two pre-existing test failures (not from 12-08 session): fleet-harvester `core.test.ts`
+   deriveLogPaths; `api/target/config/route.test.ts` "422 when no token" — now that a push-target
+   PAT is stored again, that test's precondition (token absent) no longer holds. Fix = make the
+   test stub its own token-less state, or accept as environment-dependent.
 
 ## Dev conventions that were active
 
