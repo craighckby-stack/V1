@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/current-cycle.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/components/pipeline/current-cycle.tsx:92:9 'isFinished' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "7d861e12a611232e770542ba292207074dae575df3cbb6180cce90dd0a1e8590",
   "hash": "032b16f33c87124c11a45eefc47378ce21986adbf67b669b30cb35af8907e845",
   "lastAttemptAt": "2026-12-07T16:22:48.706Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-08T02:09:05.406Z",
   "createdAt": "2026-11-23T03:29:46.418Z",
-  "updatedAt": "2026-12-07T16:22:48.706Z",
+  "updatedAt": "2026-12-08T02:09:05.406Z",
   "schema": 2
 }

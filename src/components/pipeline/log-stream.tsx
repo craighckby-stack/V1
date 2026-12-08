@@ -7,7 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { usePipelineStore } from "@/lib/pipeline-store";
 import { cn } from "@/lib/utils";
 import { memo, useMemo } from "react";
-import { Terminal } from "lucide-react"; // Keep explicit import for CardTitle usage
+import { Terminal } from "lucide-react";
 
 interface LogEntry {
   type: string;
@@ -40,16 +40,16 @@ type SourceKey = keyof typeof SOURCE_COLOR;
 const MAX_LOG_ENTRIES = 100; // Prevent unbounded memory growth
 
 const LogEntryComponent = memo(({ entry }: { entry: LogEntry }) => {
-  // Safely determine typeKey, defaulting to 'info' if type is unknown
-  const typeKey = (entry.type in TYPE_COLOR) ? entry.type as ColorKey : 'info';
   
-  // Retrieve Icon and Color based on the determined key
-  const Icon = TYPE_ICON[typeKey as TypeKey] || Terminal;
-  const color = TYPE_COLOR[typeKey as ColorKey] || "text-slate-400";
+  const typeKey = Object.keys(TYPE_COLOR).find(key => entry.type === key) as ColorKey | undefined;
+  const sourceKey = Object.keys(SOURCE_COLOR).find(key => entry.source === key) as SourceKey | undefined;
   
-  // Safely determine sourceKey, defaulting to 'pipeline'
-  const sourceKey = (entry.source in SOURCE_COLOR) ? entry.source as SourceKey : 'pipeline';
-  const sourceColor = SOURCE_COLOR[sourceKey as SourceKey] || "bg-slate-700/15 text-slate-300 border-slate-700/30";
+  // Retrieve Icon and Color based on the determined key, defaulting safely
+  const Icon = typeKey ? TYPE_ICON[typeKey as TypeKey] || Terminal : Terminal;
+  const color = typeKey ? TYPE_COLOR[typeKey as ColorKey] : "text-slate-400";
+  
+  // Retrieve sourceColor, defaulting safely
+  const sourceColor = sourceKey ? SOURCE_COLOR[sourceKey as SourceKey] : "bg-slate-700/15 text-slate-300 border-slate-700/30";
   
   // Validate timestamp and provide fallback
   const timestamp = entry.timestamp || 'N/A';
@@ -71,9 +71,9 @@ const LogEntryComponent = memo(({ entry }: { entry: LogEntry }) => {
           "shrink-0 text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border",
           sourceColor
         )}
-        aria-label={`Source: ${sourceKey}`}
+        aria-label={`Source: ${sourceKey || entry.source}`}
       >
-        {sourceKey}
+        {(sourceKey || entry.source)}
       </span>
       <span className="text-slate-200 leading-snug break-all flex-1 text-sm">{entry.message ?? ''}</span>
     </motion.div>
