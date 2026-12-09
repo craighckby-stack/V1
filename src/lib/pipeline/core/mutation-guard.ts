@@ -419,12 +419,12 @@ const CONVERGENT_MOVE_LEXICON: ReadonlyArray<RegExp> = [
  *  throw). This is the escape hatch that lets legitimate defensive
  *  work that also adds a new helper pass through. */
 const BEHAVIORAL_SIGNAL_LEXICON: ReadonlyArray<RegExp> = [
-  // New exports
-  /\bexport\s+(?:async\s+)?(?:function|const|let|var|class|default|interface|type|enum)\s+\w+/,
-  // New function declarations (not arrow, not re-declarations)
-  /\bfunction\s+\w+\s*\(/,
+  // New function/method declarations (not arrow functions, not re-declarations)
+  /\b(?:function|method)\s+\w+\s*\(/,
   // New class declarations
-  /\bclass\s+\w+/,
+  /\bclass\s+\w+\s*(?:extends\s+\w+)?\s*{/,
+  // New exported declarations (function, const, let, var, class, default, interface, type, enum)
+  /\bexport\s+(?:async\s+)?(?:function|const|let|var|class|default|interface|type|enum)\s+\w+/,
   // New throw of a constructed error (not a re-throw of an existing one)
   /\bthrow\s+new\s+\w*Error\b/,
   // New interface/type declarations (extends the public contract)
