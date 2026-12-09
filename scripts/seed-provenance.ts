@@ -34,6 +34,12 @@ async function main() {
     if (await recordProvenanceEvent(event)) saved++;
   }
 
+  if (!db) {
+    console.error("[provenance-seed] Database connection (db) is not available. Skipping count verification.");
+    process.stdout.write(JSON.stringify({ inserted: saved, totalEvents: null, note: "Duplicate bootstrap events are left unchanged. DB unavailable." }) + "\n");
+    return;
+  }
+
   const d = (db as unknown as { provenanceEvent?: { count?: () => Promise<number> } }).provenanceEvent;
   let count: number | null = null;
 
@@ -41,8 +47,8 @@ async function main() {
     try {
       count = await d.count();
     } catch (e) {
-      // Log error but continue, ensuring we don't crash the seed process
-      console.error("[provenance-seed] Error counting existing provenance events:", e);
+      // Log error with context, ensuring we don't crash the seed process
+      console.error("[provenance-seed] Error counting existing provenance events: Failed to execute count query on provenanceEvent. Context: Check DB connection or schema.", e);
     }
   }
   
