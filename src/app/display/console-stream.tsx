@@ -177,6 +177,25 @@ function formatTs(ts: string | undefined | null): string {
 }
 
 /**
+ * Determines the appropriate CSS style object for a given ConsoleLine.
+ */
+function getLineStyle(line: ConsoleLine): React.CSSProperties {
+  switch (line.type) {
+    case "command":
+      return LINE_STYLE_COMMAND;
+    case "log":
+      if (line.logType === "error") {
+        return LINE_STYLE_ERROR;
+      }
+      return LINE_STYLE_BASE;
+    case "system":
+    case "output":
+    default:
+      return LINE_STYLE_BASE;
+  }
+}
+
+/**
  * Reorder runs of consecutive "log" lines so they read oldest→newest
  * (top→bottom), while "system"/"command"/"output" lines stay exactly
  * where they are as immovable anchors. This is what keeps a command
@@ -278,25 +297,7 @@ export function ConsoleStream({ lines, logRef, onScroll }: ConsoleStreamProps) {
         // — nothing else can reach this map, so no per-line validation
         // (and no per-line console.error) is needed here.
 
-        // Pick the static style object — React diffs by reference, so
-        // returning the same module-scope object lets the commit skip
-        // the per-line style-diff. Only the error logType needs a
-        // distinct color; everything else shares LINE_STYLE_BASE.
-        let style: React.CSSProperties = LINE_STYLE_BASE;
-
-        switch (line.type) {
-          case "command":
-            style = LINE_STYLE_COMMAND;
-            break;
-          case "log":
-            if (line.logType === "error") {
-              style = LINE_STYLE_ERROR;
-            }
-            break;
-          default:
-            // system and output default to LINE_STYLE_BASE
-            break;
-        }
+        const style = getLineStyle(line);
 
         const textContent = line.text || "\u00a0";
 
