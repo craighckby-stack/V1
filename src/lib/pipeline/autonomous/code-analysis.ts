@@ -55,44 +55,47 @@ interface MaskMode {
  * contents visible, which is the safe direction for masking).
  */
 function regexAllowedAfter(prev: ts.SyntaxKind): boolean {
-  switch (prev) {
-    case ts.SyntaxKind.Identifier:
-    case ts.SyntaxKind.StringLiteral:
-    case ts.SyntaxKind.NumericLiteral:
-    case ts.SyntaxKind.BigIntLiteral:
-    case ts.SyntaxKind.NoSubstitutionTemplateLiteral:
-    case ts.SyntaxKind.TemplateTail:
-    case ts.SyntaxKind.RegularExpressionLiteral:
-    case ts.SyntaxKind.CloseParenToken:
-    case ts.SyntaxKind.CloseBracketToken:
-    case ts.SyntaxKind.CloseBraceToken:
-      return false;
-    default:
-      // Keyword range check (FirstKeyword..LastKeyword are public enum
-      // markers; ts.isKeywordKind is not part of the public API surface).
-      if (prev >= ts.SyntaxKind.FirstKeyword && prev <= ts.SyntaxKind.LastKeyword) {
-        switch (prev) {
-          case ts.SyntaxKind.ReturnKeyword:
-          case ts.SyntaxKind.TypeOfKeyword:
-          case ts.SyntaxKind.VoidKeyword:
-          case ts.SyntaxKind.DeleteKeyword:
-          case ts.SyntaxKind.InstanceOfKeyword:
-          case ts.SyntaxKind.InKeyword:
-          case ts.SyntaxKind.OfKeyword:
-          case ts.SyntaxKind.NewKeyword:
-          case ts.SyntaxKind.CaseKeyword:
-          case ts.SyntaxKind.DoKeyword:
-          case ts.SyntaxKind.ElseKeyword:
-          case ts.SyntaxKind.YieldKeyword:
-          case ts.SyntaxKind.AwaitKeyword:
-          case ts.SyntaxKind.ThrowKeyword:
-            return true;
-          default:
-            return false;
-        }
-      }
-      return true; // operators / punctuation / unknown → regex position
+  const nonRegexAllowedKinds = new Set([
+    ts.SyntaxKind.Identifier,
+    ts.SyntaxKind.StringLiteral,
+    ts.SyntaxKind.NumericLiteral,
+    ts.SyntaxKind.BigIntLiteral,
+    ts.SyntaxKind.NoSubstitutionTemplateLiteral,
+    ts.SyntaxKind.TemplateTail,
+    ts.SyntaxKind.RegularExpressionLiteral,
+    ts.SyntaxKind.CloseParenToken,
+    ts.SyntaxKind.CloseBracketToken,
+    ts.SyntaxKind.CloseBraceToken,
+  ]);
+
+  if (nonRegexAllowedKinds.has(prev)) {
+    return false;
   }
+
+  // Check for specific keywords that allow regex following them
+  const allowedKeywords = new Set([
+    ts.SyntaxKind.ReturnKeyword,
+    ts.SyntaxKind.TypeOfKeyword,
+    ts.SyntaxKind.VoidKeyword,
+    ts.SyntaxKind.DeleteKeyword,
+    ts.SyntaxKind.InstanceOfKeyword,
+    ts.SyntaxKind.InKeyword,
+    ts.SyntaxKind.OfKeyword,
+    ts.SyntaxKind.NewKeyword,
+    ts.SyntaxKind.CaseKeyword,
+    ts.SyntaxKind.DoKeyword,
+    ts.SyntaxKind.ElseKeyword,
+    ts.SyntaxKind.YieldKeyword,
+    ts.SyntaxKind.AwaitKeyword,
+    ts.SyntaxKind.ThrowKeyword,
+  ]);
+
+  if (prev >= ts.SyntaxKind.FirstKeyword && prev <= ts.SyntaxKind.LastKeyword) {
+    return allowedKeywords.has(prev);
+  }
+
+  // Operators / punctuation / unknown kinds default to allowing regex
+  return true;
 }
 
 /**
