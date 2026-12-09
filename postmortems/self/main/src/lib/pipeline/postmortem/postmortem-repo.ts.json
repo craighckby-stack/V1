@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/postmortem/postmortem-repo.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/postmortem/postmortem-repo.ts(179,5): error TS2322: Type 'string' is not assignable to type 'Date'.; src/lib/pipeline/postmortem/postmortem-repo.ts(180,5): error TS2322: Type 'string | null' is not assignable to type 'Date | null'.\n  Type 'string' is not assignable to type 'Date'.; src/lib/pipeline/postmortem/postmortem-repo.ts(181,5): error TS2322: Type 'string' is not assignable to type 'Date'.",
@@ -12,8 +12,8 @@
   "parentHash": "3540371336771932ba6abe23a4c8eb0c75fef920add8d3b160c1999ad8d2e9fb",
   "hash": "072c1c420431442883e00059ee467671104a7b4c48f21306cf38c076eeb6c542",
   "lastAttemptAt": "2026-12-01T10:52:31.423Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T11:21:12.300Z",
   "createdAt": "2026-12-01T10:52:31.423Z",
-  "updatedAt": "2026-12-01T10:52:31.423Z",
+  "updatedAt": "2026-12-09T11:21:12.300Z",
   "schema": 2
 }
