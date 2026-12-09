@@ -43,10 +43,11 @@ function isSameOrigin(req: Request): boolean {
     return false;
   }
   const origin = req.headers.get("origin");
+  const host = req.headers.get("host");
+
   if (origin) {
     try {
       const originHost = new URL(origin).host;
-      const host = req.headers.get("host");
       if (host && originHost !== host) return false;
     } catch {
       return false;
