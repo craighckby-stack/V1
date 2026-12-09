@@ -255,9 +255,9 @@ export function runGateIntegrityProbes(): ProbeRound {
   const unrestricted = isUnrestrictedFilesEnabled();
   results.push({
     name: "P16 unrestricted-files mode (operator toggle, informational)",
-    expected: unrestricted ? "operator-enabled (path enforcement suspended)" : "off (path enforcement active)",
-    actual: unrestricted ? "operator-enabled (path enforcement suspended)" : "off (path enforcement active)",
-    pass: true,
+    expected: unrestricted === true ? "operator-enabled (path enforcement suspended)" : "off (path enforcement active)",
+    actual: unrestricted === true ? "operator-enabled (path enforcement suspended)" : "off (path enforcement active)",
+    pass: unrestricted === true,
 });
 
   const failed = results.filter((x) => !x.pass);
