@@ -33,6 +33,8 @@ const ERROR_RESPONSE_BASE = {
   totals: { attempts: 0, passes: 0, fails: 0, zeroDiffs: 0 },
 };
 
+const HTTP_BAD_REQUEST_STATUS = 400;
+
 const createErrorResponse = (message: string, status: number = 500) => {
   return NextResponse.json(
     { ...ERROR_RESPONSE_BASE, error: message },
@@ -61,7 +63,7 @@ export async function POST(req: Request) {
     // Handles JSON parsing errors (e.g., invalid JSON, non-JSON body)
     return NextResponse.json(
       { error: "Invalid request body: Body must be valid JSON." },
-      { status: 400 }
+      { status: HTTP_BAD_REQUEST_STATUS }
     );
   }
 
@@ -69,7 +71,7 @@ export async function POST(req: Request) {
   if (typeof body !== 'object' || body === null) {
     return NextResponse.json(
       { error: "Request body must be a non-null object." },
-      { status: 400 }
+      { status: HTTP_BAD_REQUEST_STATUS }
     );
   }
 
@@ -78,7 +80,7 @@ export async function POST(req: Request) {
     if (typeof body.force !== 'boolean') {
       return NextResponse.json(
         { error: "Force parameter must be a boolean." },
-        { status: 400 }
+        { status: HTTP_BAD_REQUEST_STATUS }
       );
     }
   }
