@@ -51,6 +51,7 @@ function lineDiff(a: string, b: string): DiffResult {
   while (start < al.length && start < bl.length && al[start] === bl[start]) start++;
   let endA = al.length, endB = bl.length;
   while (endA > start && endB > start && al[endA - 1] === bl[endB - 1]) { endA--; endB--; }
+  
   const midA = al.slice(start, endA);
   const midB = bl.slice(start, endB);
 
@@ -59,6 +60,13 @@ function lineDiff(a: string, b: string): DiffResult {
 
   // LCS table over the middle sections.
   const n = midA.length, m = midB.length;
+  
+  if (n === 0 && m === 0) {
+      // Files were identical or only had common prefix/suffix
+      for (let k = endA; k < al.length; k++) rows.push({ kind: "same", text: al[k] });
+      return { diff: rows, isTooLarge: false };
+  }
+
   const dp = new Int32Array((n + 1) * (m + 1));
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
@@ -67,6 +75,7 @@ function lineDiff(a: string, b: string): DiffResult {
         : Math.max(dp[(i + 1) * (m + 1) + j], dp[i * (m + 1) + j + 1]);
     }
   }
+  
   let i = 0, j = 0;
   while (i < n && j < m) {
     if (midA[i] === midB[j]) {
@@ -82,6 +91,7 @@ function lineDiff(a: string, b: string): DiffResult {
   }
   while (i < n) { rows.push({ kind: "del", text: midA[i] }); i++; }
   while (j < m) { rows.push({ kind: "add", text: midB[j] }); j++; }
+  
   for (let k = endA; k < al.length; k++) rows.push({ kind: "same", text: al[k] });
   return { diff: rows, isTooLarge: false };
 }
@@ -284,7 +294,7 @@ export function AstDiffModal() {
         ) : (
             // Fallback for unexpected null diff when not identical and not too large
             <div style={{ color: ERROR_COLOR }}>
-                Error calculating diff: inputs were invalid or unexpected state reached (diff is null, not identical, and not too large).
+                Error calculating diff: inputs were invalid or unexpected state reached (diff is null, not identical, and not too large). Check original/evolved string integrity.
             </div>
         )}
 
