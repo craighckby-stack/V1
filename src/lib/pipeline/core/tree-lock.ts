@@ -87,14 +87,17 @@ function holderName(): string {
   return process.env.LOOP_WORKER === "1" ? "loop-worker" : "next-server";
 }
 
-/** True if the pid is running (EPERM = exists under another uid = alive). */
+/** True if the pid is running (EPERM = exists under another uid = alive, ESRCH = dead). */
 function pidAlive(pid: number): boolean {
   if (!Number.isFinite(pid) || pid <= 0) return false;
   try {
     process.kill(pid, 0);
     return true;
   } catch (e) {
-    return (e as NodeJS.ErrnoException).code === "EPERM";
+    const err = e as NodeJS.ErrnoException;
+    // EPERM means process exists but we lack permission (i.e., different UID), so it's alive.
+    // ESRCH means No such process, so it's dead.
+    return err.code === "EPERM";
   }
 }
 
@@ -226,14 +229,20 @@ export async function withTreeLock<T>(fn: () => Promise<T> | T): Promise<T> {
   try {
     // ── Cross-process acquire (poll + stale-break) ────────────────────
     const deadline = Date.now() + LOCK_WAIT_TIMEOUT_MS;
+    let lastContent: LockFileContent | null = null;
     for (;;) {
       fileToken = tryAcquireFileLock();
       if (fileToken) break;
+      
+      const content = readLockFile();
+      lastContent = content;
+
       // Held elsewhere. Break it if the holder provably died or the lock
       // went ancient — then retry immediately; otherwise wait a poll.
       if (breakStaleLock()) continue;
+      
       if (Date.now() > deadline) {
-        const holder = readLockFile();
+        const holder = lastContent;
         const holderName = holder?.holder ?? "unknown";
         const holderPid = holder?.pid ?? "?";
         throw new Error(
