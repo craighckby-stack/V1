@@ -41,13 +41,6 @@ export function computeGitHubCooldown(input: GitHubRateInput | undefined): Coold
     retryAfterSec: null,
   };
 
-  // Only consider rate limit exhausted if resetEpochSec is a positive, valid number
-  const isRateLimitExhausted =
-    resetEpochSecNum !== null && resetEpochSecNum > 0;
-
-  const waitMsFromReset = calculateWaitFromReset(now, resetEpochSecNum);
-  const canWaitFromReset = !Number.isNaN(waitMsFromReset) && waitMsFromReset <= MAX_AUTO_WAIT_MS;
-
   // Hard rate-limit or secondary abuse response
   if (typeof input.status === 'number' && (input.status === 403 || input.status === 429)) {
     if (retryAfterSecNum !== null && retryAfterSecNum > 0) {
@@ -67,7 +60,12 @@ export function computeGitHubCooldown(input: GitHubRateInput | undefined): Coold
     }
 
     // Check exhaustion based on reset time AND remaining quota being zero or not present/NaN (if reset is present)
+    const isRateLimitExhausted = resetEpochSecNum !== null && resetEpochSecNum > 0;
+
     if (isRateLimitExhausted && (remainingNum === 0 || remainingNum === null || isNaN(remainingNum))) {
+      const waitMsFromReset = calculateWaitFromReset(now, resetEpochSecNum);
+      const canWaitFromReset = !Number.isNaN(waitMsFromReset) && waitMsFromReset <= MAX_AUTO_WAIT_MS;
+
       if (canWaitFromReset) {
         return {
           waitMs: waitMsFromReset,
@@ -103,6 +101,10 @@ export function computeGitHubCooldown(input: GitHubRateInput | undefined): Coold
   // Proactive pacing based on remaining quota
   if (remainingNum !== null && !isNaN(remainingNum)) {
     // Check for exhaustion based on reset time (only if not handled above, e.g., status wasn't 403/429)
+    const isRateLimitExhausted = resetEpochSecNum !== null && resetEpochSecNum > 0;
+    const waitMsFromReset = calculateWaitFromReset(now, resetEpochSecNum);
+    const canWaitFromReset = !Number.isNaN(waitMsFromReset) && waitMsFromReset <= MAX_AUTO_WAIT_MS;
+
     if (isRateLimitExhausted && remainingNum === 0 && canWaitFromReset) {
       return {
         waitMs: waitMsFromReset,
