@@ -154,7 +154,7 @@ export async function GET() {
           false,
           null,
           "loop worker unreachable on :3004 — the dev-watchdog or instrumentation respawn owns recovery; if this persists, the extinction alert is REAL",
-          r?.data?.stats?.lastEnhancementAt ?? null
+          null
         ),
         { status: 200 } // 200 on purpose: the ROUTE works; the status field carries the truth
       );
