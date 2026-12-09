@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/boot/scan/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
@@ -12,8 +12,8 @@
   "parentHash": "4eb3987b335ec9dd0091d3a5b3e3c1e840ba1e8cf050434ae5e09a4e0fe6cacc",
   "hash": "cea0ec96a538f5ceeffcc474545ff85a2d6cb1e29026dcb6b3289e0a70092def",
   "lastAttemptAt": "2026-12-09T06:37:29.406Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T07:14:02.567Z",
   "createdAt": "2026-11-23T03:29:46.409Z",
-  "updatedAt": "2026-12-09T06:37:29.406Z",
+  "updatedAt": "2026-12-09T07:14:02.567Z",
   "schema": 2
 }

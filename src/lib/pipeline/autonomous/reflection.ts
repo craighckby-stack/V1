@@ -63,6 +63,9 @@ function extractReflectionText(text: string): string | null {
  * Returns { reflected, reason } — never throws.
  */
 export async function maybeReflectAfterFailure(params: ReflectParams): Promise<ReflectResult> {
+  if (!params) {
+    return { reflected: false, reason: "Input parameters for reflection were null or undefined" };
+  }
   const { filePath, failureType, symptom, constraints, attempts } = params;
   if (attempts < 2) {
     return { reflected: false, reason: "first failure — constraint first, diagnosis later" };
@@ -79,15 +82,16 @@ Rules:
 
     const user = `File: ${filePath}
 Failure type: ${failureType}
-Symptom: ${symptom.slice(0, 300)}
+Symptom: ${symptom}
 Constraints that were given to you (and apparently ignored or misapplied):
-${constraints.slice(0, 400)}
+${constraints}
 
 This was attempt #${attempts} for this file. In 2 sentences: what about your reasoning produced this failure?`;
 
     const res = await llmComplete({ systemPrompt: system, userPrompt: user, temperature: 0.4 });
     if (!res.ok) {
-      return { reflected: false, reason: `llm unavailable: ${res.error?.slice(0, 80)}` };
+      const errorDetail = res.error ? res.error.slice(0, 80) : "Unknown error structure";
+      return { reflected: false, reason: `llm unavailable: ${errorDetail}` };
     }
 
     if (!res.content) {
