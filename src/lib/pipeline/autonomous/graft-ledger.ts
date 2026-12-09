@@ -59,7 +59,6 @@ export async function recordGrafts(candidates: GraftCandidate[]): Promise<number
   if (!Array.isArray(candidates) || candidates.length === 0) return 0;
 
   const writePromises = candidates
-    .filter((c): c is GraftCandidate => typeof c === 'object' && c !== null)
     .map(async (c) => {
       // Defensive field hygiene: a study prompt could return a malformed
       // lesson (empty, oversized, or non-string). Clamp + skip empties so
@@ -82,7 +81,7 @@ export async function recordGrafts(candidates: GraftCandidate[]): Promise<number
         });
         return true;
       } catch (err) {
-        console.error(`[graft-ledger] failed to store lesson (skipped):`, err instanceof Error ? err.message : err);
+        console.error(`[graft-ledger] failed to store lesson for system ${c.systemId} (skipped):`, err instanceof Error ? err.message : String(err));
         return false;
       }
     });
@@ -122,7 +121,7 @@ export async function getGraftHints(limit = 3): Promise<GraftCandidate[]> {
 /** Focused query for candidate lessons belonging to a specific system.
  *  Fail-soft: returns empty array on failure. */
 export async function getGraftCandidatesBySystem(systemId: string): Promise<GraftCandidate[]> {
-  if (!systemId || typeof systemId !== 'string' || systemId.length === 0) {
+  if (typeof systemId !== 'string' || systemId.length === 0) {
     return [];
   }
   try {
@@ -201,10 +200,14 @@ export function pickNextSystemToStudy(
   if (menu.length === 0) {
     throw new Error("external menu is empty — nothing to study");
   }
+  
   let best = menu[0];
   let bestTs: Date | null = lastStudied.get(best.id) ?? null;
-  for (const s of menu.slice(1)) {
+  
+  for (let i = 1; i < menu.length; i++) {
+    const s = menu[i];
     const ts = lastStudied.get(s.id) ?? null;
+
     // ts === null sorts before any real date (never-studied first).
     if (ts === null && bestTs !== null) {
       best = s;
@@ -212,10 +215,9 @@ export function pickNextSystemToStudy(
     } else if (ts !== null && bestTs !== null && ts < bestTs) {
       best = s;
       bestTs = ts;
-    } else if (ts === null && bestTs === null) {
-      // Both never-studied: keep menu order (best stays the earlier one).
-      continue;
-    }
+    } 
+    // If both are null, keep current 'best' (menu order tie-break).
+    // If bestTs is null and ts is null, keep current 'best' (menu order tie-break).
   }
   return best;
 }
