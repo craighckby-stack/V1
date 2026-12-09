@@ -13,9 +13,6 @@
  * module ports those checks. Each is a structural comparison between
  * the ORIGINAL and the REFACTORED code — no typecheck needed (that's
  * the other gate). Run BEFORE typecheck because it's cheap.
- *
- * Used by verify-refactor.ts as the first gate: if structure is broken,
- * reject without spending 10s on a full tsc run.
  */
 
 export interface StructureIssue {
@@ -26,6 +23,22 @@ export interface StructureIssue {
 export interface StructureResult {
   ok: boolean;
   issues: StructureIssue[];
+}
+
+/**
+ * Checks if the refactored code exceeds the maximum allowed file size (18000 bytes).
+ * @param code The code content to check.
+ * @returns An issue if the size limit is exceeded, otherwise null.
+ */
+function checkFileLength(code: string): StructureIssue | null {
+  const MAX_BYTES = 18000;
+  if (new TextEncoder().encode(code).length > MAX_BYTES) {
+    return {
+      code: "FILE_TOO_LARGE",
+      message: `Refactored code exceeds the maximum allowed size of ${MAX_BYTES} bytes. Current size: ${new TextEncoder().encode(code).length} bytes.`,
+    };
+  }
+  return null;
 }
 
 /**
@@ -44,6 +57,12 @@ export function validateStructure(
       ok: false,
       issues: [{ code: "EMPTY_FILE", message: "Refactored code is empty." }],
     };
+  }
+
+  // Check file size constraint first
+  const sizeIssue = checkFileLength(refactoredCode);
+  if (sizeIssue) {
+    issues.push(sizeIssue);
   }
 
   // 1. DESTRUCTIVE TRUNCATION — >30% line drop on files >= 15 lines.
