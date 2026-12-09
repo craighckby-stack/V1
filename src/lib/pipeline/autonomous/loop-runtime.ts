@@ -766,6 +766,10 @@ class AutonomousLoopRuntime {
   }
 
   public updateConfig(patch: Partial<LoopConfig>): LoopConfig {
+    if (!patch) {
+      // Input validation: patch must not be null or undefined
+      return this.config;
+    }
     // An operator config PATCH counts as a "touch" for the dead-man's
     // switch — the operator is interacting with the system, so the 24h
     // auto-pause timer resets. Recorded first so a throw later in this
