@@ -215,14 +215,14 @@ function mainTouchedSinceFork(mergeBase: string): Set<string> {
       { cwd: PROJECT_ROOT, encoding: "utf-8", timeout: 10000, stdio: "pipe" },
     );
     
-    if (out == null) {
+    const trimmedOut = out.toString().trim();
+    if (trimmedOut.length === 0) {
       return new Set();
     }
     
-    const trimmedOut = out.trim();
-    return new Set(trimmedOut.length > 0 ? trimmedOut.split("\n").map((l) => l.trim()).filter(Boolean) : []);
+    return new Set(trimmedOut.split("\n").map((l) => l.trim()).filter(Boolean));
   } catch (error) {
-    console.error(`Failed to get diff between ${mergeBase} and main:`, error);
+    console.error(`Failed to get diff between ${mergeBase} and main: Ensure mergeBase is valid and git is accessible. Error:`, error);
     return new Set();
   }
 }
