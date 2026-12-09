@@ -28,37 +28,33 @@ export async function GET() {
   // read-only proxy — importing self-enhance-loop here would construct a
   // second singleton whose boot auto-start honors the armed tier.
   const r = await workerFetch("/status", { timeoutMs: 4000 });
-  // Lesson OUTCOME metrics — queried here (not in the worker) so the
-  // worker stays a thin proxy and the DB read is local. Best-effort: if
-  // the DB is unavailable, lessonOutcomes falls to all-zeros and the
-  // dashboard shows "lessons helped:0 hindered:0" honestly.
-  const lessonOutcomes = await getLessonOutcomes().catch(() => ({
-    helped: 0,
-    hindered: 0,
-    activeLessons: 0,
-    medianScore: 0,
-  }));
-  // Codebase HEALTH trend — the EXTERNAL objective signal (test count,
-  // tsc errors, lint errors). Queried here for the same reason as
-  // lessonOutcomes: keeps the worker a thin proxy. Best-effort: null if
-  // the DB is unavailable or no snapshots exist yet. NOTE: requires a
-  // dev-server restart after a schema push that adds the codebaseHealth
-  // model — the Next.js dev server caches the Prisma Client on
-  // globalThis; a mid-session db:push doesn't invalidate it.
-  const healthTrend = await getHealthTrend().catch(() => null);
-  // Operator mutation-freeze state — read from the shared wipe-proof file
-  // SERVER-SIDE (authoritative; the worker reports the same file, but an
-  // older worker binary may lack the field, and the worker-down fallback
-  // below needs it regardless). The lock must be visible on the dashboard
-  // even when the mutation machinery is fully stood down.
-  const freezeState = readMutationFreezeState();
+
+  // Fetch independent metrics concurrently to reduce latency.
+  const [
+    lessonOutcomesPromise,
+    healthTrendPromise,
+    freezeStatePromise,
+    unrestrictedStatePromise,
+  ] = await Promise.all([
+    getLessonOutcomes().catch(() => ({
+      helped: 0,
+      hindered: 0,
+      activeLessons: 0,
+      medianScore: 0,
+    })),
+    getHealthTrend().catch(() => null),
+    readMutationFreezeState(),
+    readUnrestrictedFilesState(),
+  ]);
+
+  const lessonOutcomes = lessonOutcomesPromise;
+  const healthTrend = healthTrendPromise;
+  const freezeState = freezeStatePromise;
+  const unrestrictedState = unrestrictedStatePromise;
+
   const mutationFrozen = freezeState?.frozen === true;
-  // Operator unrestricted-files mode — read from the shared wipe-proof file
-  // SERVER-SIDE for the same reason as the freeze: the mode must be visible
-  // on the dashboard even when the worker is down, and an older worker
-  // binary may not report the field itself.
-  const unrestrictedState = readUnrestrictedFilesState();
   const filesUnrestricted = unrestrictedState?.enabled === true;
+
   if (r?.ok && r.data) {
     // Cripple-check F8: surface worker reachability explicitly. Without
     // this flag, "loop stopped" and "worker process dead/respawning"
