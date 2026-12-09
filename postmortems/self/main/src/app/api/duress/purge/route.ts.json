@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/duress/purge/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/duress/purge/route.ts:28:14 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "4794aab169be76cf9e266e21f7402227107babb3c24829bd8f1619432765bd21",
   "hash": "adfc99c4a309b59089c2622635dada3ce12593a12c21e6405eb09ed65eac1e78",
   "lastAttemptAt": "2026-12-01T06:08:33.282Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T11:43:45.351Z",
   "createdAt": "2026-11-30T07:28:02.061Z",
-  "updatedAt": "2026-12-01T06:08:33.282Z",
+  "updatedAt": "2026-12-09T11:43:45.351Z",
   "schema": 2
 }
