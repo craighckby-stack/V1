@@ -21,7 +21,8 @@ async function main() {
   }
 
   // Determine repo: use envRepo if present, otherwise use default.
-  const repo = envRepo || "craighckby-stack/V1";
+  // Validate envRepo if present to ensure it's not just whitespace
+  const repo = envRepo && envRepo.length > 0 ? envRepo : "craighckby-stack/V1";
 
   try {
     // Run initial and final state fetches in parallel to reduce latency
@@ -37,12 +38,14 @@ async function main() {
     process.exit(0);
   } catch (e) {
     // Provide actionable error context if setting the push target fails
-    console.error(`Failed to seal push token for repository ${repo}. Error:`, e instanceof Error ? e.message : String(e));
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    console.error(`Failed to seal push token for repository ${repo}. Ensure LOOP_PUSH_TOKEN is valid and permissions are correct. Error: ${errorMessage}`);
     process.exit(3);
   }
 }
 
 main().catch((e) => {
-  console.error("ERR during initialization or final execution:", e instanceof Error ? e.message : String(e));
+  const errorMessage = e instanceof Error ? e.message : String(e);
+  console.error("ERR during initialization or final execution: Could not complete token sealing process. Error: " + errorMessage);
   process.exit(3);
 });
