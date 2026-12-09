@@ -38,6 +38,14 @@ function detectProjectRoot(): string {
   // Not running from the repo root (unexpected invocation, or a future
   // entry point we didn't anticipate) — fall back to the sandbox path so
   // the deployed environment keeps working exactly as before.
+  //
+  // Do NOT fail loudly here: the sandbox itself relies on this fallback.
+  // But warn once (this module initializer runs exactly once per process)
+  // — on a non-sandbox host this resolves the WRONG root and every
+  // file-reading gate silently breaks; the warn is the only visible trace.
+  console.warn(
+    "paths.ts: PROJECT_ROOT resolved via sandbox fallback — cwd validation failed; pass LOOP_PROJECT_DIR if this is not the sandbox",
+  );
   return "/home/z/my-project";
 }
 

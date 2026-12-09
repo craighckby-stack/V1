@@ -649,7 +649,15 @@ export default function Home() {
   useEffect(() => {
     let mounted = true;
 
+    // In-flight guard (same pattern as target-panel.tsx): a stalled server
+    // must not stack overlapping 2s polls — every tick used to fire a fresh
+    // fetch round even while the previous one was still hanging, compounding
+    // load during an outage. Skip the tick while a round is in flight.
+    let pollInFlight = false;
+
     async function poll() {
+      if (pollInFlight) return;
+      pollInFlight = true;
       try {
         const [statusRes, targetRes, hotSwapRes, llmCfgRes] = await Promise.all([
           fetch("/api/self-enhance/status"),
@@ -657,52 +665,62 @@ export default function Home() {
           fetch("/api/hot-swap/status"),
           fetch("/api/self-enhance/llm-config", { cache: "no-store" }),
         ]);
+        // Parse-guards: the four bodies are read via readJsonSafe so ONE
+        // non-JSON 200 (gateway HTML page during a dev-server restart)
+        // skips only its own update instead of aborting the whole tick.
         if (mounted && statusRes.ok) {
-          const s = (await statusRes.json()) as SelfEnhanceStatus;
-          // ── Clock-skew fix: re-anchor the gate's `endsAtMs` to the
-          // CLIENT clock before storing. The server returns both
-          // `remainingMs` (a relative duration, accurate at the moment
-          // it generated the response) and `endsAtMs` (the server's
-          // absolute epoch). The render below computes
-          // `gateEndsAt - nowTick` where `nowTick = Date.now()` (client
-          // epoch) — diffing a server epoch against a client epoch
-          // turns any server/client clock skew directly into countdown
-          // drift (a client 30s ahead of the server shows 30s less
-          // remaining than is actually left). Re-anchoring to
-          // `Date.now() + remainingMs` makes BOTH values client-epoch,
-          // so the diff is skew-free; each 2s poll re-anchors, so
-          // drift only accumulates within one poll window (≤2s).
-          if (s.llmGate?.active && typeof s.llmGate.remainingMs === "number") {
-            s.llmGate.endsAtMs = Date.now() + s.llmGate.remainingMs;
-          }
-          setStatus(s);
-          // Diff incoming logs against what's already in the unified stream.
-          // Only genuinely new logs (timestamp|message not yet seen) are
-          // appended — prevents duplicates when the server re-sends its
-          // fixed-size log buffer on every poll.
-          const newLogs = (s.logs ?? []).filter(
-            (l) => !seenLogKeys.current.has(`${l.timestamp}|${l.message}`)
-          );
-          if (newLogs.length > 0) {
-            for (const l of newLogs) rememberLogKey(`${l.timestamp}|${l.message}`);
-            setConsoleLines((prev) =>
-              [
-                ...prev,
-                ...newLogs.map((l) => ({
-                  id: nextId(),
-                  type: "log" as const,
-                  text: l.message,
-                  ts: l.timestamp,
-                  logType: l.type,
-                })),
-              ].slice(-CONSOLE_LINE_CAP)
+          const s = await readJsonSafe<SelfEnhanceStatus>(statusRes);
+          if (s) {
+            // ── Clock-skew fix: re-anchor the gate's `endsAtMs` to the
+            // CLIENT clock before storing. The server returns both
+            // `remainingMs` (a relative duration, accurate at the moment
+            // it generated the response) and `endsAtMs` (the server's
+            // absolute epoch). The render below computes
+            // `gateEndsAt - nowTick` where `nowTick = Date.now()` (client
+            // epoch) — diffing a server epoch against a client epoch
+            // turns any server/client clock skew directly into countdown
+            // drift (a client 30s ahead of the server shows 30s less
+            // remaining than is actually left). Re-anchoring to
+            // `Date.now() + remainingMs` makes BOTH values client-epoch,
+            // so the diff is skew-free; each 2s poll re-anchors, so
+            // drift only accumulates within one poll window (≤2s).
+            if (s.llmGate?.active && typeof s.llmGate.remainingMs === "number") {
+              s.llmGate.endsAtMs = Date.now() + s.llmGate.remainingMs;
+            }
+            setStatus(s);
+            // Diff incoming logs against what's already in the unified stream.
+            // Only genuinely new logs (timestamp|message not yet seen) are
+            // appended — prevents duplicates when the server re-sends its
+            // fixed-size log buffer on every poll.
+            const newLogs = (s.logs ?? []).filter(
+              (l) => !seenLogKeys.current.has(`${l.timestamp}|${l.message}`)
             );
+            if (newLogs.length > 0) {
+              for (const l of newLogs) rememberLogKey(`${l.timestamp}|${l.message}`);
+              setConsoleLines((prev) =>
+                [
+                  ...prev,
+                  ...newLogs.map((l) => ({
+                    id: nextId(),
+                    type: "log" as const,
+                    text: l.message,
+                    ts: l.timestamp,
+                    logType: l.type,
+                  })),
+                ].slice(-CONSOLE_LINE_CAP)
+              );
+            }
           }
         }
-        if (mounted && targetRes.ok) setPushTarget(await targetRes.json());
+        if (mounted && targetRes.ok) {
+          const t = await readJsonSafe<PushTargetInfo>(targetRes);
+          if (t) setPushTarget(t);
+        }
         if (mounted && llmCfgRes.ok) {
-          const lc = (await llmCfgRes.json()) as { configured: boolean; nvidia?: { configured: boolean } };
-          setLlmConfig({ configured: lc.configured, nvidiaConfigured: lc.nvidia?.configured === true });
+          const lc = await readJsonSafe<{ configured: boolean; nvidia?: { configured: boolean } }>(llmCfgRes);
+          if (lc) {
+            setLlmConfig({ configured: lc.configured, nvidiaConfigured: lc.nvidia?.configured === true });
+          }
         } else if (mounted && llmCfgRes.status === 404) {
           // 404 = no config row yet — the route's documented empty state
           // ("everything unconfigured"). Record it so the [START]
@@ -710,14 +728,18 @@ export default function Home() {
           setLlmConfig({ configured: false, nvidiaConfigured: false });
         }
         if (mounted && hotSwapRes.ok) {
-          const hs = await hotSwapRes.json();
-          setHotSwapStatus({
-            swapCount: hs.swapCount ?? 0,
-            runningFingerprint: hs.runningFingerprint ?? "?",
-          });
+          const hs = await readJsonSafe<{ swapCount?: number; runningFingerprint?: string }>(hotSwapRes);
+          if (hs) {
+            setHotSwapStatus({
+              swapCount: hs.swapCount ?? 0,
+              runningFingerprint: hs.runningFingerprint ?? "?",
+            });
+          }
         }
       } catch {
-        // ignore
+        // ignore — fetch-level failure; the next tick retries
+      } finally {
+        pollInFlight = false;
       }
     }
 
@@ -772,15 +794,23 @@ export default function Home() {
   useEffect(() => {
     let mounted = true;
 
+    // In-flight guard: skip a tick while the previous queue fetch is still
+    // hanging (a stalled server must not stack overlapping 5s polls).
+    let pollInFlight = false;
+
     async function pollQueue() {
+      if (pollInFlight) return;
+      pollInFlight = true;
       try {
         const res = await fetch("/api/self-enhance/tasks?limit=1");
         if (mounted && res.ok) {
-          const data = (await res.json()) as { queue: QueueCounts };
-          setQueue(data.queue);
+          const data = await readJsonSafe<{ queue: QueueCounts }>(res);
+          if (data?.queue) setQueue(data.queue);
         }
       } catch {
         // ignore
+      } finally {
+        pollInFlight = false;
       }
     }
 
@@ -804,15 +834,22 @@ export default function Home() {
     let mounted = true;
     let cursor: number | undefined;
 
+    // In-flight guard: skip a tick while the previous events fetch is still
+    // hanging (a stalled server must not stack overlapping 5s polls).
+    let pollInFlight = false;
+
     async function pollOracleEvents() {
+      if (pollInFlight) return;
+      pollInFlight = true;
       try {
         const url = cursor === undefined ? "/api/oracle/events" : `/api/oracle/events?since=${cursor}`;
         const res = await fetch(url);
         if (!mounted || !res.ok) return;
-        const data = (await res.json()) as {
+        const data = await readJsonSafe<{
           events: Array<{ timestamp: string; message: string; type: string; source: string }>;
           seq: number;
-        };
+        }>(res);
+        if (!data) return;
         cursor = data.seq;
         if ((data.events ?? []).length === 0) return;
         // Dedup against what the unified stream already holds.
@@ -835,6 +872,8 @@ export default function Home() {
         );
       } catch {
         // ignore — next poll will retry
+      } finally {
+        pollInFlight = false;
       }
     }
 
@@ -975,7 +1014,11 @@ export default function Home() {
         ]);
         return;
       }
-      if (sres.ok) setStatus(await sres.json());
+      if (sres.ok) {
+        const s = await readJsonSafe<SelfEnhanceStatus>(sres);
+        if (s) setStatus(s);
+        else emitOutput([`[LOOP] Status refresh returned a non-JSON response (HTTP ${sres.status}) — server restarting?`]);
+      }
       // Surface the server's own error verbatim when a start was refused
       // (e.g. the 423 mutation-freeze refusal) — the message explains WHY.
       // audit 2026-12-09: POSITIVE success checks — `=== false` fell through
@@ -1054,7 +1097,11 @@ export default function Home() {
       });
       const data = await res.json().catch(() => ({ ok: false, error: "non-JSON response" }));
       const sres = await fetch("/api/self-enhance/status");
-      if (sres.ok) setStatus(await sres.json());
+      if (sres.ok) {
+        const s = await readJsonSafe<SelfEnhanceStatus>(sres);
+        if (s) setStatus(s);
+        else emitOutput([`[FREEZE] Status refresh returned a non-JSON response (HTTP ${sres.status}) — server restarting?`]);
+      }
       if (data.ok) {
         emitOutput([
           wantFrozen
@@ -1118,7 +1165,11 @@ export default function Home() {
       });
       const data = await res.json().catch(() => ({ ok: false, error: "non-JSON response" }));
       const sres = await fetch("/api/self-enhance/status");
-      if (sres.ok) setStatus(await sres.json());
+      if (sres.ok) {
+        const s = await readJsonSafe<SelfEnhanceStatus>(sres);
+        if (s) setStatus(s);
+        else emitOutput([`[UNRESTRICTED] Status refresh returned a non-JSON response (HTTP ${sres.status}) — server restarting?`]);
+      }
       if (data.ok) {
         emitOutput([
           wantUnrestricted
@@ -1157,19 +1208,23 @@ export default function Home() {
     try {
       const res = await fetch("/api/self-enhance/push-target");
       if (res.ok) {
-        const t = (await res.json()) as PushTargetInfo;
-        configuredNow = t.configured;
-        setCfgTarget(t);
-        if (t.configured && t.repo) setCfgRepo(t.repo);
-        // Pull current visibility from GitHub so the button reflects the
-        // real state (the owner may have flipped it on github.com).
-        if (t.configured) {
-          fetch("/api/self-enhance/visibility")
-            .then((r) => r.json())
-            .then((v: { private?: boolean; error?: string }) => {
-              if (typeof v.private === "boolean") setCfgRepoPrivate(v.private);
-            })
-            .catch(() => { /* best-effort — button just stays neutral */ });
+        const t = await readJsonSafe<PushTargetInfo>(res);
+        if (!t) {
+          setCfgError(`Target status returned a non-JSON response (HTTP ${res.status}) — server restarting?`);
+        } else {
+          configuredNow = t.configured;
+          setCfgTarget(t);
+          if (t.configured && t.repo) setCfgRepo(t.repo);
+          // Pull current visibility from GitHub so the button reflects the
+          // real state (the owner may have flipped it on github.com).
+          if (t.configured) {
+            fetch("/api/self-enhance/visibility")
+              .then((r) => readJsonSafe<{ private?: boolean; error?: string }>(r))
+              .then((v) => {
+                if (v && typeof v.private === "boolean") setCfgRepoPrivate(v.private);
+              })
+              .catch(() => { /* best-effort — button just stays neutral */ });
+          }
         }
       }
     } catch {
@@ -1212,8 +1267,14 @@ export default function Home() {
    *  stream and ALWAYS refreshes status after the attempt — the next 2s
    *  poll would catch up, but an immediate refresh closes the "I clicked
    *  and nothing visibly changed" gap. */
+  // Per-file in-flight flags for the saturation [unlock] buttons (rapid
+  // clicks used to fire duplicate POSTs — the button disables while its
+  // request runs, matching the header's *Busy flag pattern).
+  const [unlockBusyPaths, setUnlockBusyPaths] = useState<ReadonlySet<string>>(new Set());
   async function unlockFileDirect(filePath: string) {
+    if (unlockBusyPaths.has(filePath)) return;
     const short = filePath.split("/").pop() ?? filePath;
+    setUnlockBusyPaths((prev) => new Set(prev).add(filePath));
     try {
       const res = await fetch("/api/self-enhance/unlock", {
         method: "POST",
@@ -1236,10 +1297,19 @@ export default function Home() {
     } catch (err) {
       emitOutput([`[LOOP] ${short} unlock failed — ${(err as Error).message}`]);
     } finally {
+      setUnlockBusyPaths((prev) => {
+        const next = new Set(prev);
+        next.delete(filePath);
+        return next;
+      });
       // ALWAYS refresh — success or failure, the panel must reflect truth.
       try {
         const sres = await fetch("/api/self-enhance/status");
-        if (sres.ok) setStatus(await sres.json());
+        if (sres.ok) {
+          const s = await readJsonSafe<SelfEnhanceStatus>(sres);
+          if (s) setStatus(s);
+          else emitOutput([`[LOOP] Status refresh returned a non-JSON response (HTTP ${sres.status}) — server restarting?`]);
+        }
       } catch {
         /* the 2s poll will recover */
       }
@@ -1592,8 +1662,8 @@ export default function Home() {
             fetch("/api/self-enhance/status"),
             fetch("/api/self-enhance/tasks?limit=1"),
           ]);
-          const st = sres.ok ? ((await sres.json()) as SelfEnhanceStatus) : null;
-          const q = qres.ok ? ((await qres.json()) as { queue: QueueCounts }).queue : null;
+          const st = sres.ok ? await readJsonSafe<SelfEnhanceStatus>(sres) : null;
+          const q = qres.ok ? ((await readJsonSafe<{ queue: QueueCounts }>(qres))?.queue ?? null) : null;
           if (st) setStatus(st);
           if (q) setQueue(q);
 
@@ -1612,6 +1682,9 @@ export default function Home() {
             `  Current file:     ${st?.currentFile ?? "(starting first cycle...)"}`,
             `  Task queue:        ${q ? `${q.pending} pending / ${q.done} done / ${q.failed} failed / ${q.skipped} skipped` : "?"}`,
           ];
+          if (sres.ok && st === null) {
+            lines.push("  (status refresh returned a non-JSON response — server restarting? stats may be stale)");
+          }
           // Show the last few meaningful gate verdicts from the log buffer
           const recentLogs = (st?.logs ?? []).slice(-6).reverse();
           if (recentLogs.length > 0) {
@@ -1903,13 +1976,16 @@ export default function Home() {
         try {
           const res = await fetch("/api/self-enhance/files");
           if (!res.ok) return [`Error: files endpoint returned ${res.status}`];
-          const data = (await res.json()) as {
+          const data = await readJsonSafe<{
             root: string;
             totalFiles: number;
             protectedCount: number;
             enhanceableCount: number;
             files: Array<{ path: string; protectedFile: boolean }>;
-          };
+          }>(res);
+          if (!data) {
+            return [`Error: files endpoint returned a non-JSON response (HTTP ${res.status}) — server restarting?`];
+          }
           const byDir = new Map<string, string[]>();
           for (const f of data.files) {
             const parts = f.path.split("/");
@@ -1948,7 +2024,10 @@ export default function Home() {
           if (statusFilter) params.set("status", statusFilter);
           const res = await fetch(`/api/self-enhance/tasks?${params.toString()}`);
           if (!res.ok) return [`Error: tasks endpoint returned ${res.status}`];
-          const data = (await res.json()) as { tasks: SelfTask[]; queue: QueueCounts };
+          const data = await readJsonSafe<{ tasks: SelfTask[]; queue: QueueCounts }>(res);
+          if (!data) {
+            return [`Error: tasks endpoint returned a non-JSON response (HTTP ${res.status}) — server restarting?`];
+          }
           const q = data.queue;
           const lines = [
             "TASK QUEUE — the system's self-defined input",
@@ -2295,9 +2374,12 @@ export default function Home() {
           if (!arg1 || arg1 === "list") {
             const res = await fetch("/api/operator-questions");
             if (!res.ok) return [`Error: operator-questions endpoint returned ${res.status}`];
-            const data = (await res.json()) as {
+            const data = await readJsonSafe<{
               pending: Array<{ id: string; cycleNumber: number; text: string; rationale: string | null; createdAt: string }>;
-            };
+            }>(res);
+            if (!data) {
+              return [`Error: operator-questions endpoint returned a non-JSON response (HTTP ${res.status}) — server restarting?`];
+            }
             if (data.pending.length === 0) {
               return ["No pending questions from the loop."];
             }
@@ -2334,7 +2416,10 @@ export default function Home() {
             answer = answerToken as "yes" | "no";
             const res = await fetch("/api/operator-questions");
             if (!res.ok) return [`Error: could not fetch pending questions (${res.status})`];
-            const data = (await res.json()) as { pending: Array<{ id: string }> };
+            const data = await readJsonSafe<{ pending: Array<{ id: string }> }>(res);
+            if (!data) {
+              return [`Error: could not fetch pending questions — non-JSON response (HTTP ${res.status}) — server restarting?`];
+            }
             const match = data.pending.find((q) => q.id.endsWith(shortId));
             if (!match) {
               return [`No pending question matching id '${shortId}'. Type 'answer' to list pending.`];
@@ -2353,7 +2438,10 @@ export default function Home() {
             const err = await res.json().catch(() => ({}));
             return [`Error recording answer: ${(err as { error?: string }).error ?? res.status}`];
           }
-          const result = (await res.json()) as { text: string; status: string };
+          const result = await readJsonSafe<{ text: string; status: string }>(res);
+          if (!result) {
+            return [`The answer was sent, but the confirmation returned a non-JSON response (HTTP ${res.status}) — server restarting?`];
+          }
           return [
             `Answer recorded: ${result.status.replace("answered_", "").toUpperCase()}`,
             `  Question: ${result.text}`,
@@ -2453,7 +2541,7 @@ export default function Home() {
             const err = await res.json().catch(() => ({}));
             return [`provenance lookup failed (${res.status}): ${(err as { error?: string }).error ?? "unknown"}`];
           }
-          const data = (await res.json()) as {
+          const data = await readJsonSafe<{
             file: string;
             summary: {
               total: number; shown: number;
@@ -2465,7 +2553,10 @@ export default function Home() {
               at: string; kind: string; actor: string; title: string;
               details: Record<string, unknown>;
             }>;
-          };
+          }>(res);
+          if (!data) {
+            return [`provenance lookup returned a non-JSON response (HTTP ${res.status}) — server restarting?`];
+          }
           if (data.timeline.length === 0) {
             return [
               `provenance: ${data.file}`,
@@ -2528,7 +2619,7 @@ export default function Home() {
             const err = await res.json().catch(() => ({}));
             return [`benchmark unavailable (${res.status}): ${(err as { error?: string }).error ?? "unknown"}`];
           }
-          const r = (await res.json()) as {
+          const r = await readJsonSafe<{
             overall: {
               lifetime: { enhanced: number; failed: number; passRatePct: number };
               recent: { enhanced: number; failed: number; passRatePct: number; trend: string };
@@ -2544,7 +2635,10 @@ export default function Home() {
               confidence: string;
               verdict: string;
             }>;
-          };
+          }>(res);
+          if (!r) {
+            return [`benchmark returned a non-JSON response (HTTP ${res.status}) — server restarting?`];
+          }
           const o = r.overall;
           const lines = [
             "BENCHMARK — does the complexity earn its keep?",
@@ -2584,7 +2678,7 @@ export default function Home() {
             const err = await res.json().catch(() => ({}));
             return [`policy unavailable (${res.status}): ${(err as { error?: string }).error ?? "unknown"}`];
           }
-          const r = (await res.json()) as {
+          const r = await readJsonSafe<{
             verdict: string;
             trainedAt: string;
             own: {
@@ -2601,7 +2695,10 @@ export default function Home() {
               cells: Array<{ family: string; successfulCommits: number; failedCommits: number; successRate: number }>;
             };
             constants: Record<string, number>;
-          };
+          }>(res);
+          if (!r) {
+            return [`policy returned a non-JSON response (HTTP ${res.status}) — server restarting?`];
+          }
           const lines = [
             "MUTATION POLICY — the loop's learned transform prior (10/10 #6)",
             `verdict: ${r.verdict}`,
@@ -2819,6 +2916,23 @@ export default function Home() {
     }
   }
 
+  // Post-command status refresh (in handleSubmit below): the bare setTimeout
+  // was never tracked — on unmount it could still fire, fetch, and setState
+  // on a dead component. Track the timer id (cleared on unmount) and guard
+  // the async continuation with a mounted flag.
+  const statusRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const statusRefreshMountedRef = useRef(true);
+  useEffect(() => {
+    statusRefreshMountedRef.current = true;
+    return () => {
+      statusRefreshMountedRef.current = false;
+      if (statusRefreshTimerRef.current !== null) {
+        clearTimeout(statusRefreshTimerRef.current);
+        statusRefreshTimerRef.current = null;
+      }
+    };
+  }, []);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cmd = input;
@@ -2856,13 +2970,27 @@ export default function Home() {
       );
     }
 
-    // Force a status poll
-    setTimeout(async () => {
+    // Force a status poll (tracked: cleared on unmount, continuation
+    // guarded so a late fetch never touches state after the page is gone).
+    if (statusRefreshTimerRef.current !== null) {
+      clearTimeout(statusRefreshTimerRef.current);
+    }
+    statusRefreshTimerRef.current = setTimeout(async () => {
+      statusRefreshTimerRef.current = null;
+      if (!statusRefreshMountedRef.current) return;
       try {
         const res = await fetch("/api/self-enhance/status");
-        if (res.ok) setStatus(await res.json());
+        if (!statusRefreshMountedRef.current) return;
+        if (res.ok) {
+          const s = await readJsonSafe<SelfEnhanceStatus>(res);
+          if (s) {
+            setStatus(s);
+          } else {
+            emitOutput([`[LOOP] Status refresh returned a non-JSON response (HTTP ${res.status}) — server restarting?`]);
+          }
+        }
       } catch {
-        /* ignore */
+        /* ignore — the 2s poll will recover */
       }
     }, 500);
   }
@@ -3818,6 +3946,7 @@ export default function Home() {
                         // auto-relock backoff controls churn.
                         unlockFileDirect(path);
                       }}
+                      disabled={unlockBusyPaths.has(path)}
                       aria-label={`Unlock ${short} for the next cycle now`}
                       title={
                         (det
@@ -3832,9 +3961,10 @@ export default function Home() {
                         color: det ? WARN_COLOR : PROMPT_COLOR,
                         borderColor: det ? WARN_COLOR : PROMPT_COLOR,
                         opacity: det ? 0.85 : 1,
+                        cursor: unlockBusyPaths.has(path) ? "wait" : "pointer",
                       }}
                     >
-                      [unlock]
+                      {unlockBusyPaths.has(path) ? "[···]" : "[unlock]"}
                     </button>
                   )}
                 </span>

@@ -147,13 +147,23 @@ const gracefulShutdown = (signal: string) => {
 process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
 process.on("SIGINT", () => gracefulShutdown("SIGINT"));
 
-// Handle uncaught exceptions and unhandled promise rejections
+// A long-lived sibling service must stay up: log and continue, never let
+// one stray rejection kill the harvester while the other mini-services
+// keep serving (mirrors mini-services/loop-worker/index.ts). Graceful
+// shutdown stays reserved for the explicit signals above (SIGINT/SIGTERM)
+// — an uncaughtException/unhandledRejection here no longer exits.
 process.on("uncaughtException", (err) => {
-  console.error("[fleet-harvester] uncaught exception:", err);
-  gracefulShutdown("uncaughtException");
+  console.error(
+    "[fleet-harvester] UNCAUGHT EXCEPTION (service stays up):",
+    err instanceof Error ? err.stack : err,
+  );
 });
 
 process.on("unhandledRejection", (reason, promise) => {
-  console.error("[fleet-harvester] unhandled rejection at:", promise, "reason:", reason);
-  gracefulShutdown("unhandledRejection");
+  console.error(
+    "[fleet-harvester] UNHANDLED REJECTION (service stays up) at:",
+    promise,
+    "reason:",
+    reason instanceof Error ? reason.stack : reason,
+  );
 });

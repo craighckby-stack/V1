@@ -261,8 +261,18 @@ export async function recordLessonOutcome(ids: string[], passed: boolean): Promi
   const minObsSeed = await getMetaInt("MIN_OBSERVATIONS", MIN_OBSERVATIONS);
   for (const id of ids) {
     try {
-      const row = await l.findUnique({ where: { id } });
-      if (!row || !row.active) continue;
+      // audit 2026-12-09: the read-modify-write below used to run outside a
+      // transaction — two concurrent verdict writers could both read the
+      // same helped/hindered and lose one bump. Prisma serializes writes on
+      // SQLite, but the READ still raced; the interactive transaction makes
+      // read+decide+write atomic per lesson. NOTE: $transaction lives on
+      // the client, not the LessonDelegate — so the delegate is re-extracted
+      // from the transaction client, same fail-soft shape as lessons().
+      await db.$transaction(async (client) => {
+      const tx = (client as unknown as { lesson?: LessonDelegate }).lesson;
+      if (!tx || typeof tx.findUnique !== "function") return;
+      const row = await tx.findUnique({ where: { id } });
+      if (!row || !row.active) return;
       const helped = row.helped + (passed ? 1 : 0);
       const hindered = row.hindered + (passed ? 0 : 1);
       const observations = helped + hindered;
@@ -290,7 +300,7 @@ export async function recordLessonOutcome(ids: string[], passed: boolean): Promi
       // so it can die honestly by the judgment rules.
       const demoteBack = isProcedure && (row.lapseCount ?? 0) >= 8 && score < 0.3;
 
-      await l.update({
+      await tx.update({
         where: { id },
         data: {
           helped,
@@ -304,6 +314,7 @@ export async function recordLessonOutcome(ids: string[], passed: boolean): Promi
             ? "contradicted by 4 consecutive failures after score >= 0.6"
             : (row.revocationReason ?? null),
         },
+      });
       });
     } catch {
       /* next verdict will retry the counters */
@@ -726,9 +737,19 @@ export async function auditLessonOutcomes(): Promise<{
   if (!l || !c) return null; // model not live yet (pre-restart process)
 
   try {
+    // audit 2026-12-09: both findMany calls used to be unbounded — the
+    // corpus grows every cycle, and this is O(lessons × rows) JSON.parse
+    // per distill. take: 2000 mirrors the retention lookback used
+    // elsewhere (MutationCorpus trims to roughly this scale); the audit
+    // is a history digest, not a ledger, so the newest window is the
+    // relevant population. Order by newest-first so take keeps recent rows.
     const [lessonRows, corpusRows] = await Promise.all([
       l.findMany({ select: { id: true, content: true, kind: true, active: true } }),
-      c.findMany({ select: { lessonIdsInjected: true, gateOutcome: true } }),
+      c.findMany({
+        select: { lessonIdsInjected: true, gateOutcome: true },
+        orderBy: { createdAt: "desc" },
+        take: 2000,
+      }),
     ]);
 
     const comparable = corpusRows.filter(

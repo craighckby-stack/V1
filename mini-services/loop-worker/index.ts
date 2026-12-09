@@ -536,9 +536,12 @@ async function main() {
   // is the reliable cadence owner — same pattern as the health monitor
   // above. scripts/loop-db-tier.ts is registry-protected AND this file
   // is too: the system being recovered can never rewrite its own
-  // recovery cadence. dev.sh still spawns .zscripts/db-tier-loop.sh at
-  // boot (belt-and-braces for windows where the worker is down); the
-  // tier script's VACUUM-INTO slot handling makes overlap safe.
+  // recovery cadence. (consolidation, 2026-12-04) The cadence is owned by
+  // THIS worker plus the in-app supervisor's 10-min interval
+  // (src/lib/supervise/supervisor.ts) — dev.sh no longer spawns
+  // .zscripts/db-tier-loop.sh at boot (that file is orphaned, kept only
+  // for manual tier maintenance); the tier script's VACUUM-INTO slot
+  // handling makes overlap safe anyway.
   const TIER_BACKUP_INTERVAL_MS = 10 * 60 * 1000;
   const runTierBackup = (why: string) => {
     if (!why || typeof why !== 'string' || why.trim().length === 0) {

@@ -17,6 +17,6 @@
     },
     "types": ["bun-types"]
   },
-  "include": ["loop-worker/**/*.ts", "loop-ws-service/**/*.ts", "dev-watchdog/**/*.ts"],
+  "include": ["loop-worker/**/*.ts", "loop-ws-service/**/*.ts", "fleet-harvester/**/*.ts"],
   "exclude": ["**/*.test.ts"]
 }

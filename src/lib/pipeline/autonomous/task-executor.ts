@@ -31,6 +31,7 @@ import { getTaskMethod } from "./self-task-generator";
 // project location) — a hardcoded "/home/z/my-project" here broke every
 // other machine this repo is cloned onto.
 import { PROJECT_ROOT } from "../core/paths";
+import { isRepoRelativePath } from "@/lib/api/validate";
 import { isMutationFrozen, mutationFreezeNotice } from "./mutation-freeze";
 
 export interface TaskExecutionResult {
@@ -443,6 +444,20 @@ function replaceImportLine(code: string, decl: ts.ImportDeclaration, sf: ts.Sour
  * verifies the result IN MEMORY. Returns verified newCode (not written).
  */
 export async function executeTask(task: TaskRow): Promise<TaskExecutionResult> {
+  // 2026-12-09 audit — path traversal guard: task.filePath is DB-sourced
+  // (SelfTask rows). A corrupted/injected row ("../x", "/etc/passwd") made
+  // join(PROJECT_ROOT, filePath) read — and downstream write — outside the
+  // repo root. isRepoRelativePath() existed for exactly this but was never
+  // wired in; it now gates every fs access below (executeMissingReturnType
+  // and the deterministic fixers all receive task.filePath from here).
+  if (!isRepoRelativePath(task.filePath)) {
+    return {
+      status: "failed",
+      method: "deterministic",
+      summary: "invalid task path",
+      error: `refusing task.filePath outside the repo root: ${task.filePath.slice(0, 80)}`,
+    };
+  }
   // Operator mutation freeze — belt-and-braces: runCycle checks before
   // claiming tasks, but this is the shared execution surface; any future
   // caller (API route, test harness, operator script) hits the same

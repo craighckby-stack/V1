@@ -36,6 +36,12 @@ type DiffRow = { kind: "same" | "del" | "add"; text: string };
 
 /** Line-level LCS diff. Returns null when a side exceeds the guard. */
 function lineDiff(a: string, b: string): DiffRow[] | null {
+  if (typeof a !== 'string' || typeof b !== 'string') {
+    // Input validation: ensure inputs are strings before processing
+    console.error("lineDiff received non-string input.");
+    return null;
+  }
+
   const al = a.length === 0 ? [] : a.split("\n");
   const bl = b.length === 0 ? [] : b.split("\n");
   if (al.length > MAX_DIFF_LINES || bl.length > MAX_DIFF_LINES) return null;

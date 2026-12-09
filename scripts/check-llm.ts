@@ -107,6 +107,10 @@ async function main() {
 
     // Improved error context for database operation failure
     console.error("CRITICAL: Error during LLM configuration check (DB access failed). Ensure database connection is active and schema is correct. Details:", errorMessage);
+    // The script must FAIL when the check could not run — exiting 0 here
+    // made a dead DB connection indistinguishable from a healthy check
+    // for every caller (CI steps, shell guards, cron).
+    process.exitCode = 1;
   }
 }
 main();

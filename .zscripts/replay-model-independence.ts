@@ -46,8 +46,11 @@ import { evaluateAstDiff } from "../src/lib/pipeline/core/ast-diff-gate";
 import { stripComments } from "../src/lib/pipeline/autonomous/code-analysis";
 import { PROJECT_ROOT } from "../src/lib/pipeline/core/paths";
 
-const OUT_JSONL = "/home/z/my-project/tool-results/replay-run.jsonl";
-const OUT_CASES = "/home/z/my-project/tool-results/replay-cases.json";
+// audit: outputs were hardcoded to the sandbox-only
+// /home/z/my-project/tool-results — anchor them to the PROJECT_ROOT this
+// script already imports (paths.ts) so the replay works on any host.
+const OUT_JSONL = resolve(PROJECT_ROOT, "tool-results", "replay-run.jsonl");
+const OUT_CASES = resolve(PROJECT_ROOT, "tool-results", "replay-cases.json");
 
 const IDEA_TEMPERATURE = 0.4; // current MetaParam value (verified before run)
 const MAX_FAIL_FILES = 10;

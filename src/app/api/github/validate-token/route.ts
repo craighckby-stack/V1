@@ -52,14 +52,16 @@ async function validateTokenWithGithub(token: string): Promise<{ success: boolea
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    // audit 2026-12-10: malformed JSON body → the route's normal 400
+    // envelope ({ valid:false, error }) instead of a raw SyntaxError 500.
+    const body = (await req.json().catch(() => null)) as { token?: unknown } | null;
     if (!body || typeof body !== 'object' || !('token' in body)) {
       return NextResponse.json(
         { valid: false, error: "Request body must be a JSON object containing a 'token' field." },
         { status: 400 }
       );
     }
-    const token = getUsableToken(body.token);
+    const token = getUsableToken((body as { token?: unknown }).token);
     if (!token) {
       return NextResponse.json(
         { valid: false, error: "Invalid or missing GitHub token" },

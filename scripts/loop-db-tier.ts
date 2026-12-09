@@ -117,7 +117,18 @@ async function cmdBackup(): Promise<number> {
     } catch (err) {
       console.warn(`[db-tier] prev-generation rotate failed (continuing): ${String(err)}`);
     }
-    unlinkSync(TIER_DB);
+    // audit: unlinkSync used to sit outside any try — EBUSY/EPERM (a
+    // reader holding the file open, an AV/backup lock) escaped as an
+    // uncaught stack instead of the script's graceful rollback contract.
+    // Degrade to exit 1: the slot still holds the current generation, the
+    // prev-generation copy above succeeded, and the next backup interval
+    // simply retries.
+    try {
+      unlinkSync(TIER_DB);
+    } catch (err) {
+      console.error(`[db-tier] could not clear the primary slot for VACUUM INTO (will retry next interval): ${String(err)}`);
+      return 1;
+    }
   }
 
   // SQLite-safe copy under concurrent writers: VACUUM INTO runs a proper

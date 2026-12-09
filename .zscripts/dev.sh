@@ -178,12 +178,36 @@ log_step_end "bun run db:push"
 #   - .env has the key                    → refresh the tier from .env
 #     (operator rotations propagate; never overwrites a live key)
 ENV_TIER="$PROJECT_DIR/.git/info/loop-env-tier.env"
-if [ -f "$ENV_TIER" ] && ! grep -q '^LOOP_API_KEY=' "$PROJECT_DIR/.env" 2>/dev/null; then
+# audit (env-heal.ts parity): grep '^LOOP_API_KEY=' also matches an EMPTY
+# value ("LOOP_API_KEY=") — after a platform .env wipe the regenerated
+# .env can hold the bare key with no value, and the old check then skipped
+# the restore (boot with no key → middleware fail-closed). Both checks
+# below require a non-empty value ('^LOOP_API_KEY=..'), matching
+# scripts/env-heal.ts readKeyed() semantics.
+if [ -f "$ENV_TIER" ] && ! grep -q '^LOOP_API_KEY=..' "$PROJECT_DIR/.env" 2>/dev/null; then
         echo "[ENV-TIER] LOOP_API_KEY missing from .env — restoring from wipe-proof tier"
         cat "$ENV_TIER" >> "$PROJECT_DIR/.env"
-elif grep -q '^LOOP_API_KEY=' "$PROJECT_DIR/.env" 2>/dev/null; then
-        grep '^LOOP_API_KEY=' "$PROJECT_DIR/.env" > "$ENV_TIER"
-        chmod 600 "$ENV_TIER" 2>/dev/null || true
+elif grep -q '^LOOP_API_KEY=..' "$PROJECT_DIR/.env" 2>/dev/null; then
+        # audit: the refresh used to be
+        #   grep '^LOOP_API_KEY=' .env > "$ENV_TIER"
+        # which OVERWROTE the whole tier file, destroying every
+        # non-managed line already stored there. Port env-heal.ts's merge
+        # semantics: compose managed lines (from .env, last match wins) +
+        # every preserved non-managed line already in the tier, and only
+        # rewrite on an actual change (idempotent, same as env-heal.ts).
+        TIER_TMP="$(mktemp "${TMPDIR:-/tmp}/loop-env-tier.XXXXXX")"
+        {
+                grep '^LOOP_API_KEY=' "$PROJECT_DIR/.env" | tail -n 1 || true
+                if [ -f "$ENV_TIER" ]; then
+                        grep -Ev '^[[:space:]]*LOOP_API_KEY=|^[[:space:]]*$' "$ENV_TIER" || true
+                fi
+        } > "$TIER_TMP"
+        if ! cmp -s "$TIER_TMP" "$ENV_TIER" 2>/dev/null; then
+                mv "$TIER_TMP" "$ENV_TIER"
+                chmod 600 "$ENV_TIER" 2>/dev/null || true
+        else
+                rm -f "$TIER_TMP"
+        fi
 fi
 
 log_step_start "Starting Next.js dev server"

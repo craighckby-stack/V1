@@ -128,10 +128,23 @@ interface TrialState {
   proposedBy: string;
 }
 
-let inFlight: TrialState | null = null;
-/** Round-robin cursor over TUNABLES + alternating direction flag. */
-let tunableCursor = 0;
-let nextDirection: 1 | -1 = 1;
+interface MetaTunerMemory {
+  inFlight: TrialState | null;
+  tunableCursor: number;
+  nextDirection: 1 | -1;
+}
+// audit 2026-12-09: these were module-local `let`s — per-module-instance
+// under Turbopack dev, the exact fragmentation the codebase's own audits
+// document in loop-worker-client.ts:22 and agent-llm.ts:26. A second
+// module graph could start a second A/B trial on the same row. Lives on
+// globalThis — one slot per PROCESS (same pattern as spawnGuard).
+const tunerMemory: MetaTunerMemory = (() => {
+  const g = globalThis as unknown as { __metaTunerMemory?: MetaTunerMemory };
+  if (!g.__metaTunerMemory) {
+    g.__metaTunerMemory = { inFlight: null, tunableCursor: 0, nextDirection: 1 };
+  }
+  return g.__metaTunerMemory;
+})();
 
 /** The next proposal for the round-robin tunable, or null when every
  *  direction of every tunable clamps out. Uses the value mirror, which
@@ -143,14 +156,14 @@ let nextDirection: 1 | -1 = 1;
  *  row. IDEA_TEMPERATURE is the first such knob (operator, 2026-11-30). */
 function nextProposal(): { key: string; from: number; to: number; dir: 1 | -1 } | null {
   for (let i = 0; i < TUNABLES.length; i++) {
-    const t = TUNABLES[(tunableCursor + i) % TUNABLES.length];
+    const t = TUNABLES[(tunerMemory.tunableCursor + i) % TUNABLES.length];
     if (t.tuneBy && t.tuneBy !== "ab") continue; // stagnation-tuned: not ours to A/B
     const from = valueMirror.get(t.key) ?? t.seed;
-    for (const dir of [nextDirection, (-nextDirection as 1 | -1)]) {
+    for (const dir of [tunerMemory.nextDirection, (-tunerMemory.nextDirection as 1 | -1)]) {
       const to = round(t.valueType, from + dir * t.step);
       if (to >= t.min && to <= t.max && to !== from) {
-        tunableCursor = (tunableCursor + i + 1) % TUNABLES.length;
-        nextDirection = dir === 1 ? -1 : 1; // alternate for the NEXT proposal anywhere
+        tunerMemory.tunableCursor = (tunerMemory.tunableCursor + i + 1) % TUNABLES.length;
+        tunerMemory.nextDirection = dir === 1 ? -1 : 1; // alternate for the NEXT proposal anywhere
         return { key: t.key, from, to, dir };
       }
     }
@@ -191,8 +204,8 @@ export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcom
     await refreshMirror();
 
     // ── 1. In-flight trial: judge / early-abort ─────────────────────
-    if (inFlight) {
-      const trial = inFlight;
+    if (tunerMemory.inFlight) {
+      const trial = tunerMemory.inFlight;
       const cyclesIn = cyclesCompleted - trial.startCycle;
 
       // Early abort: actively hurting (0.5x baseline, >= 4 attempts).
@@ -208,7 +221,7 @@ export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcom
             baselineValue: trial.baselineValue,
           });
           const detail = `META-TUNER: ${trial.key} ${trial.from}→${trial.to} ABORTED at cycle ${cyclesIn} (trial ${trialRate.toFixed(2)} < 0.5× baseline ${base.toFixed(2)}) — rolled back`;
-          inFlight = null;
+          tunerMemory.inFlight = null;
           valueMirror.set(trial.key, trial.baselineValue);
           return { action: "aborted", detail };
         }
@@ -226,7 +239,7 @@ export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcom
             baselineValue: trial.baselineValue,
           });
           const detail = `META-TUNER: ${trial.key} ${trial.from}→${trial.to} inconclusive (window attempts < ${MIN_WINDOW_ATTEMPTS}) — rolled back conservatively`;
-          inFlight = null;
+          tunerMemory.inFlight = null;
           valueMirror.set(trial.key, trial.baselineValue);
           return { action: "rolled-back", detail };
         }
@@ -240,7 +253,7 @@ export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcom
           });
           const to = valueMirror.get(trial.key) ?? trial.baselineValue;
           const detail = `META-TUNER: ${trial.key} ${trial.from}→${to} ACCEPTED (trial ${trialRate.toFixed(2)} vs baseline ${base.toFixed(2)}, +${(trialRate - base).toFixed(2)})`;
-          inFlight = null;
+          tunerMemory.inFlight = null;
           return { action: "accepted", detail };
         }
         // Failed to beat baseline: rollback.
@@ -248,7 +261,7 @@ export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcom
           baselineValue: trial.baselineValue,
         });
         const detail = `META-TUNER: ${trial.key} ${trial.from}→${trial.to} ROLLED BACK (trial ${trialRate.toFixed(2)} vs baseline ${base.toFixed(2)}, needed +${ACCEPT_MARGIN})`;
-        inFlight = null;
+        tunerMemory.inFlight = null;
         valueMirror.set(trial.key, trial.baselineValue);
         return { action: "rolled-back", detail };
       }
@@ -282,7 +295,7 @@ export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcom
     const row = await m.findUnique({ where: { key: proposal.key } });
     const prevProvenance: "seed" | "meta-tuned" = row?.acceptedAt ? "meta-tuned" : "seed";
 
-    inFlight = {
+    tunerMemory.inFlight = {
       key: proposal.key,
       startCycle: cyclesCompleted,
       baselineValue: proposal.from,
@@ -293,7 +306,7 @@ export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcom
     };
     await setMetaValue(proposal.key, proposal.to, "trial", {
       baselineValue: proposal.from,
-      proposedBy: inFlight.proposedBy,
+      proposedBy: tunerMemory.inFlight.proposedBy,
       baselinePassRate: baselineRate,
     });
     valueMirror.set(proposal.key, proposal.to);

@@ -21,8 +21,10 @@ interface FetchFileRequest {
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as FetchFileRequest;
-    if (!body.repo || !body.path) {
+    // audit 2026-12-10: malformed JSON body → the route's normal 400
+    // envelope instead of a raw SyntaxError 500.
+    const body = (await req.json().catch(() => null)) as FetchFileRequest | null;
+    if (!body || !body.repo || !body.path) {
       return NextResponse.json(
         { error: "repo and path are required" },
         { status: 400 }
@@ -64,8 +66,10 @@ export async function POST(req: Request) {
       path: data.path ?? body.path,
     });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/github/fetch-file]", err);
     return NextResponse.json(
-      { error: (err as Error).message },
+      { error: "internal error — see server log" },
       { status: 500 }
     );
   }

@@ -82,7 +82,16 @@ jobs:
             ''|*[!0-9]*) CYCLES="15" ;;
           esac
           if [ "$CYCLES" -lt 1 ] || [ "$CYCLES" -gt 100 ]; then CYCLES="15"; fi
-          bun scripts/run-batch.ts --cycles="$CYCLES" --minutes=${{ github.event.inputs.minutes || '20' }}
+          # audit: same guard + quoting as CYCLES above — the dispatch input
+          # is interpolated into this shell line, so an unvalidated/unquoted
+          # value is a shell-injection vector. Bound 1-55 mirrors the job's
+          # timeout-minutes budget.
+          MINUTES="${{ github.event.inputs.minutes || '20' }}"
+          case "$MINUTES" in
+            ''|*[!0-9]*) MINUTES="20" ;;
+          esac
+          if [ "$MINUTES" -lt 1 ] || [ "$MINUTES" -gt 55 ]; then MINUTES="20"; fi
+          bun scripts/run-batch.ts --cycles="$CYCLES" --minutes="$MINUTES"
         env:
           # Same workspace-anchored absolute path as the db:push step above
           # (audit 2026-12-09 — see the comment there).

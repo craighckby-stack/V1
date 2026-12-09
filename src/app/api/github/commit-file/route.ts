@@ -90,10 +90,13 @@ async function ensureBranch(
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as CommitFileRequest;
+    // audit 2026-12-10: malformed JSON body previously threw a raw
+    // SyntaxError → 500 with internal text. Catch the parse failure and
+    // answer the route's normal 400 envelope instead.
+    const body = (await req.json().catch(() => null)) as CommitFileRequest | null;
     // Audit 2, item 17: `!body.content` rejected the legitimate empty-string
     // file (a valid thing to commit). Type-check instead of truthiness.
-    if (!body.repo || !body.path || !body.branch || typeof body.content !== "string" || !body.message) {
+    if (!body || !body.repo || !body.path || !body.branch || typeof body.content !== "string" || !body.message) {
       return NextResponse.json(
         { error: "repo, path, branch, content (string, may be empty), and message are required" },
         { status: 400 }
@@ -151,8 +154,11 @@ export async function POST(req: Request) {
     const data = (await res.json().catch(() => ({}))) as GitHubCommitResponse;
     return NextResponse.json(data, { status: res.status });
   } catch (err) {
+    // audit 2026-12-10: the raw error text (internal paths, GitHub SDK
+    // details) used to ride to the client. Full detail stays server-side.
+    console.error("[api/github/commit-file]", err);
     return NextResponse.json(
-      { error: (err as Error).message },
+      { error: "internal error — see server log" },
       { status: 500 }
     );
   }

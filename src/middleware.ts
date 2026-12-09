@@ -28,20 +28,33 @@ import { NextRequest, NextResponse } from "next/server";
  *     env reload is honored without recompiling.
  *
  * Rate limiting (mutations only):
- *   - In-memory sliding window per client IP: max 60 requests / 60s → 429.
+ *   - In-memory sliding window: max 60 requests / 60s → 429.
+ *   - TWO buckets (operator hardening 2026-12-10: split the shared pool):
+ *       "authed" — requests whose x-loop-key MATCHES the configured key.
+ *       <ip>     — requests that do NOT match (or omit) the key.
+ *     The old single per-IP pool let any unauthenticated attacker spend
+ *     the shared 60/min budget and 429-lock the OPERATOR's own mutations
+ *     out indefinitely. The key comparison now runs BEFORE the limiter:
+ *     authed traffic is accounted separately and an attacker without the
+ *     key can never touch that budget.
+ *   - The limiter still runs BEFORE the 401 for NON-matching requests, so
+ *     unauthenticated x-loop-key guesses are counted (the old-old order
+ *     returned 401 before any accounting — unlimited brute force on the
+ *     API key). With no key configured the fail-closed 503 short-circuits
+ *     before accounting — there is no key to brute force in that state.
  *   - IP comes from the first x-forwarded-for segment ONLY when
  *     TRUST_PROXY=1 (set it only if the fronting proxy is configured to
  *     OVERWRITE client-supplied XFF). Without TRUST_PROXY every client
  *     shares the single "local" bucket — an XFF-spoofing client cannot
  *     rotate rate-limit identities, which is exactly the spoof the old
  *     permissive XFF read enabled (reviewer finding, 2026-11-23).
- *   - The IP map is capped at ~1000 entries; when the cap is exceeded the
- *     OLDEST entries are evicted (the old wholesale clear() reset every
+ *   - The bucket map is capped at ~1000 entries; when the cap is exceeded
+ *     the LEAST-RECENTLY-USED entries are evicted (touch on every hit —
+ *     Map.set on an existing key does NOT refresh insertion order, so the
+ *     old eviction was FIFO and could evict an ACTIVE client while a
+ *     stale identity lingered; the old wholesale clear() reset every
  *     IP's window — a spoofed-XFF flood rotating identities got a fresh
  *     window each time and the limit never tripped).
- *   - The limiter runs BEFORE the auth check so unauthenticated x-loop-key
- *     guesses are counted too (the old order returned 401 before any
- *     accounting — unlimited brute force on the API key).
  *
  * Runtime: EDGE — middleware.ts compiles to the Edge Runtime in this
  * setup (verified live 2026-11-23: a node:crypto import failed the Edge
@@ -54,15 +67,20 @@ import { NextRequest, NextResponse } from "next/server";
 /** Verbs that mutate state — the only ones this middleware gates. */
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
-/** Sliding-window rate limit: max mutations per client IP… */
+/** Sliding-window rate limit: max mutations per bucket… */
 const RATE_LIMIT_MAX = 60;
 /** …inside this window. */
 const RATE_LIMIT_WINDOW_MS = 60_000;
-/** Cap on tracked client IPs — the map is cleared when exceeded. */
+/** Cap on tracked buckets — the map is trimmed when exceeded. */
 const RATE_LIMIT_MAX_IPS = 1000;
 
-/** ip → timestamps (ms) of accepted mutating requests still in the window. */
+/** bucket → timestamps (ms) of accepted mutating requests still in the
+ *  window. Buckets are "authed" (x-loop-key matched) and client IPs. */
 const hitsByIp = new Map<string, number[]>();
+
+/** Bucket key for requests whose x-loop-key matched LOOP_API_KEY — a
+ *  private pool the operator never shares with unauthenticated traffic. */
+const AUTHED_BUCKET = "authed";
 
 /** Fail-closed warning fires at most once per server process. */
 let warnedUnconfigured = false;
@@ -76,6 +94,41 @@ function clientBucket(req: NextRequest): string {
     if (xff) return xff;
   }
   return "local";
+}
+
+/** Consume one rate-limit token for `bucket`. Returns false when the
+ *  sliding window is exhausted (the caller answers 429).
+ *
+ *  LRU fix (audit 2026-12-10): the entry is delete()d and re-set() on
+ *  EVERY hit so Map insertion order always reflects most-recent use.
+ *  Map.set on an existing key updates the value but NOT the position —
+ *  the old eviction loop was therefore FIFO (evicting the longest-lived
+ *  ACTIVE clients while stale identities lingered), not LRU. The
+ *  rate-limited path also re-sets the trimmed window so the client stays
+ *  blocked until the window slides. */
+function consumeRateToken(bucket: string): boolean {
+  const now = Date.now();
+  // Cap the bucket map by evicting the LEAST-RECENTLY-USED entries (Map
+  // preserves insertion order, and every touch moves the entry to the
+  // end). The old wholesale clear() reset every IP's window when a
+  // spoofed-XFF flood rotated past the cap — the flood itself never got
+  // limited and legit clients lost their counts too.
+  while (hitsByIp.size > RATE_LIMIT_MAX_IPS) {
+    const oldestKey = hitsByIp.keys().next().value;
+    if (oldestKey === undefined) break;
+    hitsByIp.delete(oldestKey);
+  }
+
+  const windowStart = now - RATE_LIMIT_WINDOW_MS;
+  const recent = (hitsByIp.get(bucket) ?? []).filter((t) => t > windowStart);
+  hitsByIp.delete(bucket); // refresh insertion order (LRU touch)
+  if (recent.length >= RATE_LIMIT_MAX) {
+    hitsByIp.set(bucket, recent);
+    return false;
+  }
+  recent.push(now);
+  hitsByIp.set(bucket, recent);
+  return true;
 }
 
 /** Constant-time key comparison (operator, 2026-11-23 round 3): the old
@@ -126,37 +179,20 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  // ── 2. Rate limit FIRST: sliding window per client IP, authed or not ───
-  // (The old order ran auth before accounting, so 401 brute-force guesses
-  // were never counted and the API key could be guessed unthrottled.)
-  const ip = clientBucket(req);
-  const now = Date.now();
-  // Cap the tracked-IP map by evicting the OLDEST entries (Map preserves
-  // insertion order). The old wholesale clear() reset every IP's window
-  // when a spoofed-XFF flood rotated past the cap — the flood itself never
-  // got limited and legit clients lost their counts too.
-  while (hitsByIp.size > RATE_LIMIT_MAX_IPS) {
-    const oldestKey = hitsByIp.keys().next().value;
-    if (oldestKey === undefined) break;
-    hitsByIp.delete(oldestKey);
-  }
-
-  const windowStart = now - RATE_LIMIT_WINDOW_MS;
-  const recent = (hitsByIp.get(ip) ?? []).filter((t) => t > windowStart);
-  if (recent.length >= RATE_LIMIT_MAX) {
-    // Keep the trimmed window so the client stays blocked until it slides.
-    hitsByIp.set(ip, recent);
-    return NextResponse.json({ error: "rate limited" }, { status: 429 });
-  }
-  recent.push(now);
-  hitsByIp.set(ip, recent);
-
-  // ── 3. Auth gate ──────────────────────────────────────────────────────────
-  // Read per-request so an env reload (next dev watches .env files) is
-  // picked up without touching this module.
+  // ── 2. Auth compare FIRST (constant-time) ────────────────────────────
+  // The compare runs BEFORE the limiter so a matched request can be
+  // accounted in its own private bucket. The limiter-before-401 order is
+  // preserved BELOW for non-matching requests, so key guesses stay
+  // counted (brute-force throttle). Read per-request so an env reload
+  // (next dev watches .env files) is picked up without touching this
+  // module.
   const expectedKey = process.env.LOOP_API_KEY;
   if (!expectedKey) {
     // FAIL-CLOSED: no key configured → the gate is LOCKED, not open.
+    // Short-circuits before rate accounting: there is no key to brute
+    // force in this state, and letting the flood consume the shared
+    // bucket would hand an attacker a free 429-lockout lever against
+    // nobody — the gate is closed for everyone here anyway.
     if (!warnedUnconfigured) {
       warnedUnconfigured = true;
       console.error(
@@ -172,8 +208,20 @@ export async function middleware(req: NextRequest) {
       { status: 503 }
     );
   }
-  const providedKey = req.headers.get("x-loop-key");
-  if (!(await keyMatches(providedKey, expectedKey))) {
+  const authed = await keyMatches(req.headers.get("x-loop-key"), expectedKey);
+
+  // ── 3. Rate limit — split buckets ────────────────────────────────────
+  // Authed requests consume the private "authed" pool; everything else
+  // shares the per-client-IP pool and is accounted BEFORE the 401 so
+  // x-loop-key guesses cannot be fired unthrottled. An attacker without
+  // the key can no longer spend the operator's mutation budget
+  // (shared-bucket 429-lockout finding, 2026-12-10).
+  if (!consumeRateToken(authed ? AUTHED_BUCKET : clientBucket(req))) {
+    return NextResponse.json({ error: "rate limited" }, { status: 429 });
+  }
+
+  // ── 4. Unauthorized — only AFTER accounting (see section 3) ──────────
+  if (!authed) {
     return NextResponse.json(
       {
         error:

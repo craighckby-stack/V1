@@ -35,8 +35,10 @@ interface RepoFileEntry {
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as RepoTreeRequest;
-    if (!body.repo) {
+    // audit 2026-12-10: malformed JSON body → the route's normal 400
+    // envelope instead of a raw SyntaxError 500.
+    const body = (await req.json().catch(() => null)) as RepoTreeRequest | null;
+    if (!body || !body.repo) {
       return NextResponse.json(
         { error: "repo is required (format: owner/name)" },
         { status: 400 }
@@ -96,8 +98,10 @@ export async function POST(req: Request) {
       resolvedBranch,
     });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/github/repo-tree]", err);
     return NextResponse.json(
-      { error: (err as Error).message },
+      { error: "internal error — see server log" },
       { status: 500 }
     );
   }

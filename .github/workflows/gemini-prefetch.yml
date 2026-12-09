@@ -124,7 +124,14 @@ jobs:
               rid = str(req.get("id", "")).strip()
               prompt = str(req.get("prompt", "")).strip()
               model = str(req.get("model") or "gemini-2.5-flash").strip()
-              attempts = int(req.get("attempts", 0))
+              # audit: a malformed attempts value (string, dict, null …)
+              # used to raise out of the whole python block, skipping every
+              # remaining queue line for the run. Guard with an int
+              # fallback of 0 — one bad line costs one retry, not the run.
+              try:
+                  attempts = int(req.get("attempts", 0))
+              except (TypeError, ValueError):
+                  attempts = 0
               if not rid or not prompt:
                   print("SKIP request missing id/prompt")
                   continue

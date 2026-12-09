@@ -92,6 +92,33 @@ def start():
                 signal.signal(signal.SIGHUP, signal.SIG_DFL)
                 signal.signal(signal.SIGTERM, signal.SIG_DFL)
                 signal.signal(signal.SIGINT, signal.SIG_IGN)
+                # Heal .env from the wipe-proof tier BEFORE exec. This
+                # daemon execs `next dev` DIRECTLY, bypassing `bun run dev`
+                # (which heals via scripts/env-heal.ts first) — without
+                # this, a machine resume that wipes LOOP_API_KEY boots the
+                # daemon fail-closed and locks out every mutation (the
+                # 2026-12-09 operator lockout class). Best-effort: a heal
+                # failure is logged but MUST NOT prevent boot — same
+                # contract as env-heal.ts itself.
+                try:
+                    heal = subprocess.run(
+                        ["bun", "scripts/env-heal.ts"],
+                        cwd=ROOT,
+                        capture_output=True,
+                        text=True,
+                        timeout=30,
+                    )
+                    heal_out = (heal.stdout or "").strip()
+                    if heal_out:
+                        print(heal_out, flush=True)
+                    if heal.returncode != 0:
+                        print(
+                            f"env heal exited {heal.returncode} "
+                            f"(non-fatal): {(heal.stderr or '').strip()}",
+                            flush=True,
+                        )
+                except Exception as e:
+                    print(f"env heal failed (non-fatal, boot continues): {e}", flush=True)
                 # Exec the dev server — `next dev` directly (NOT `bun run dev`,
                 # whose `| tee` pipeline is another fragile process tree).
                 os.execv(

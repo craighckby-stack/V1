@@ -14,8 +14,10 @@ export const runtime = "nodejs";
  */
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as { goal?: string };
-    if (!body.goal || !body.goal.trim()) {
+    // audit 2026-12-10: malformed JSON body → the route's normal 400
+    // envelope ({ ok:false, error }) instead of a raw SyntaxError 500.
+    const body = (await req.json().catch(() => null)) as { goal?: string } | null;
+    if (!body || !body.goal || !body.goal.trim()) {
       return NextResponse.json(
         { ok: false, error: "A goal is required" },
         { status: 400 }
@@ -25,8 +27,11 @@ export async function POST(req: Request) {
     const plan = await proposeTaskPlan(body.goal.trim());
     return NextResponse.json(plan);
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client
+    // (the raw text used to leak LLM-provider and internal stack details).
+    console.error("[api/self-enhance/chat-task/propose]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 }
     );
   }

@@ -66,7 +66,21 @@ try {
   for (const [key, value] of tierKeys) {
     if (!envKeys.has(key)) {
       try {
-        appendFileSync(ENV_FILE, `${key}=${value}\n`);
+        // audit: append used to assume the file ends with a newline. The
+        // platform-regenerated .env can come back WITHOUT a trailing \n —
+        // appending then fuses the last line with this key
+        // (DATABASE_URL=…LOOP_API_KEY=xxx), corrupting both. Check the
+        // tail and prepend a newline when missing.
+        let prefix = "";
+        try {
+          if (existsSync(ENV_FILE)) {
+            const raw = readFileSync(ENV_FILE, "utf8");
+            if (raw.length > 0 && !raw.endsWith("\n")) prefix = "\n";
+          }
+        } catch {
+          /* tail unreadable — the append below surfaces its own failure */
+        }
+        appendFileSync(ENV_FILE, `${prefix}${key}=${value}\n`);
         missing.push(key);
       } catch {
         /* append failed — stay fail-closed, don't block boot */

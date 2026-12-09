@@ -50,7 +50,16 @@ jobs:
             exit 0
           fi
 
-          HEARTBEAT_OK=$(node -e "console.log(String(JSON.parse(require('fs').readFileSync('loop-state/last-run.json','utf8')).ok))" 2>/dev/null | tr -d '\r' || echo "true")
+          # audit: the old `|| echo "true"` fallback made an unparseable
+          # .ok read as HEALTHY — the exact opposite of what an extinction
+          # detector may assume. Mirror the .at guard above: a parse
+          # failure yields "" and is treated as stale/unhealthy.
+          HEARTBEAT_OK=$(node -e "console.log(String(JSON.parse(require('fs').readFileSync('loop-state/last-run.json','utf8')).ok))" 2>/dev/null | tr -d '\r' || echo "")
+          if [ -z "$HEARTBEAT_OK" ]; then
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            echo "reason=Heartbeat file exists but .ok is missing or unparseable — treated as unhealthy." >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [ "$HEARTBEAT_OK" = "false" ]; then
             HEARTBEAT_ERR=$(node -e "const j=JSON.parse(require('fs').readFileSync('loop-state/last-run.json','utf8')); console.log(String(j.error||'no error recorded'))" 2>/dev/null | tr '\n\r\t' '   ' | sed 's/  */ /g' | cut -c1-280 || echo "no error recorded")
             echo "heartbeat_at=$HEARTBEAT_AT" >> "$GITHUB_OUTPUT"

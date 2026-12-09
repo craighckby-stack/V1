@@ -1,7 +1,10 @@
 #!/bin/bash
 
 # 配置项
-ROOT_DIR="/home/z/my-project/mini-services"
+# 项目根从脚本位置推导（.zscripts/ 位于项目根的下一级），不再硬编码
+# /home/z/my-project —— 仓库在其他路径检出/部署时原值会指错目录。
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)/mini-services"
 
 main() {
     echo "🚀 开始批量安装依赖..."

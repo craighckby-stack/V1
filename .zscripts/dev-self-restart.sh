@@ -72,8 +72,12 @@ rm -f "$PROJECT_DIR/.next/dev/lock" 2>/dev/null || true
 
 # 4. Relaunch detached, V8 heap-capped. Same shape as the boot path and
 #    the cron keepalive's relaunch command (proven across 1500+ runs).
+#    audit: NO outer redirect — `bun run dev` itself heals .env and pipes
+#    `next dev` through `tee dev.log`; redirecting here too left two
+#    writers holding dev.log open with interleaved duplicate writes. The
+#    inner tee owns the log; only stdin stays detached.
 cd "$PROJECT_DIR"
-NODE_OPTIONS="--max-old-space-size=640" setsid bun run dev > dev.log 2>&1 < /dev/null &
+NODE_OPTIONS="--max-old-space-size=640" setsid bun run dev < /dev/null &
 stamp "relaunched dev server (setsid pid $!)"
 
 # 5. Verify best-effort; log the outcome. The slimmed cron keepalive is

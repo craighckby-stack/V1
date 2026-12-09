@@ -622,9 +622,12 @@ export async function setPushTarget(opts: {
       .map((s) => s.trim())
       .filter(Boolean);
     if (existing.includes("origin")) {
-      execSync(`git remote set-url origin ${remoteUrl}`, { cwd: PROJECT_ROOT, timeout: 5000 });
+      // audit 2026-12-09: argv-form — string-form interpolation of remoteUrl
+      // is one edit away from shell injection (currently gated by
+      // validRepoFormat, but the pattern itself is the hazard).
+      execFileSync("git", ["remote", "set-url", "origin", remoteUrl], { cwd: PROJECT_ROOT, timeout: 5000 });
     } else {
-      execSync(`git remote add origin ${remoteUrl}`, { cwd: PROJECT_ROOT, timeout: 5000 });
+      execFileSync("git", ["remote", "add", "origin", remoteUrl], { cwd: PROJECT_ROOT, timeout: 5000 });
     }
   } catch (err) {
     throw new Error(`Failed to set git remote: ${(err as Error).message}`);
@@ -1321,7 +1324,7 @@ export async function pushCurrentState(opts?: {
       } catch {
         /* no origin to remove */
       }
-      execSync(`git remote add origin ${remoteUrl}`, { cwd: PROJECT_ROOT, timeout: 5000 });
+      execFileSync("git", ["remote", "add", "origin", remoteUrl], { cwd: PROJECT_ROOT, timeout: 5000 });
     }
 
     // 1. Commit if there are changes

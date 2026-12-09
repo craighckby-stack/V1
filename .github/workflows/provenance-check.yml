@@ -14,7 +14,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      DATABASE_URL: "file:./provenance-ci.db"
+      # audit: the relative file: URL resolves against prisma/ (the trap
+      # documented in loop.yml's "Create fresh DB" step) — anchor to the
+      # absolute workspace path, matching loop.yml's fixed pattern.
+      DATABASE_URL: "file:${{ github.workspace }}/db/provenance-ci.db"
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
@@ -30,7 +33,12 @@ jobs:
       - name: Generate Prisma client
         run: bun run db:generate
       - name: Prepare isolated test database
-        run: bun run db:push
+        # mkdir first — db/ holds no committed files and prisma does not
+        # create parent directories for the workspace-anchored SQLite path
+        # above (same shape as loop.yml's "Create fresh DB" step).
+        run: |
+          mkdir -p db
+          bun run db:push
       - name: Typecheck
         run: bun run typecheck
       - name: Run provenance and schema-gate tests

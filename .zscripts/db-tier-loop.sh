@@ -1,4 +1,9 @@
 #!/bin/bash
+# ORPHANED — no longer spawned by dev.sh; kept for manual tier maintenance
+# only. Since the 2026-12-04 consolidation the recurring 10-min backup
+# cadence is owned by the in-app supervisor (src/lib/supervise/supervisor.ts)
+# and the loop-worker's armed interval (mini-services/loop-worker/index.ts).
+#
 # db-tier-loop.sh — recurring DB tier backup (operator, 2026-11-23).
 #
 # WHY THIS FILE EXISTS

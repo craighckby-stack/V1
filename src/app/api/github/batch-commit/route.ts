@@ -33,10 +33,12 @@ interface GitHubCommitResponse {
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as BatchCommitRequest;
+    // audit 2026-12-10: malformed JSON body → the route's normal 400
+    // envelope instead of a raw SyntaxError 500.
+    const body = (await req.json().catch(() => null)) as BatchCommitRequest | null;
     // Audit 2, item 16: an EMPTY files array passed validation and then
     // reported success ("committed 0 of 0") — a no-op dressed as a success.
-    if (!body.repo || !body.branch || !Array.isArray(body.files) || body.files.length === 0 || !body.message) {
+    if (!body || !body.repo || !body.branch || !Array.isArray(body.files) || body.files.length === 0 || !body.message) {
       return NextResponse.json(
         { error: "repo, branch, a non-empty files array, and message are required" },
         { status: 400 }
@@ -118,8 +120,10 @@ export async function POST(req: Request) {
       results,
     });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/github/batch-commit]", err);
     return NextResponse.json(
-      { error: (err as Error).message },
+      { error: "internal error — see server log" },
       { status: 500 }
     );
   }

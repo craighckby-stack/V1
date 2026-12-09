@@ -24,7 +24,7 @@
  * generator and the debate tribunal.
  */
 
-import { execSync } from "child_process";
+import { execFileSync } from "child_process";
 import { readFileSync, existsSync } from "fs";
 import { llmComplete } from "../llm/agent-llm";
 import { listDueProphecies, judgeProphecy } from "./prophecy-store";
@@ -88,14 +88,38 @@ async function gatherEvidenceFor(prophecy: Prophecy): Promise<string> {
   // fixed-window recent log — less precise but still useful.
   try {
     let log: string;
+    // audit 2026-12-09: the old execSync(`git ... ${prophecy.contextSha} ...`)
+    // interpolated a DB-stored string into a shell command — a corrupt or
+    // hostile contextSha row was a shell-injection surface. argv-form
+    // execFileSync passes the SHA as a literal argument; no shell involved.
     if (prophecy.contextSha) {
-      log = execSync(
-        `git -C ${PROJECT_ROOT} log --oneline ${prophecy.contextSha}..HEAD 2>/dev/null | head -n ${MAX_NEW_COMMITS}`,
+      log = execFileSync(
+        "git",
+        [
+          "-C",
+          PROJECT_ROOT,
+          "log",
+          "--oneline",
+          `${prophecy.contextSha}..HEAD`,
+        ],
         { encoding: "utf-8", timeout: 5000 },
-      ).trim();
+      )
+        .split("\n")
+        .slice(0, MAX_NEW_COMMITS)
+        .join("\n")
+        .trim();
     } else {
-      log = execSync(
-        `git -C ${PROJECT_ROOT} log --oneline -n ${MAX_NEW_COMMITS} --since="${prophecy.createdAt.toISOString()}" 2>/dev/null`,
+      log = execFileSync(
+        "git",
+        [
+          "-C",
+          PROJECT_ROOT,
+          "log",
+          "--oneline",
+          "-n",
+          `${MAX_NEW_COMMITS}`,
+          `--since=${prophecy.createdAt.toISOString()}`,
+        ],
         { encoding: "utf-8", timeout: 5000 },
       ).trim();
     }

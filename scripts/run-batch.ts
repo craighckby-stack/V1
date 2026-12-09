@@ -297,10 +297,31 @@ async function main(): Promise<number> {
     timeout: 300_000,
   });
   if (restore.status !== 0) {
-    console.error(`[batch] RESTORE FAILED (exit ${restore.status}): ${restore.stdout}${restore.stderr}`);
+    // audit: a spawn timeout/ENOENT surfaces from spawnSync as status=null
+    // with the cause on .error — the old code logged "restore failed: null"
+    // and never inspected the error object. Distinguish a spawn-level
+    // failure from a real non-zero exit so the heartbeat names the reason.
+    const spawnErr = restore.error instanceof Error
+      ? restore.error.message
+      : restore.error
+        ? String(restore.error)
+        : "";
+    console.error(
+      `[batch] RESTORE FAILED (exit ${restore.status}${spawnErr ? `, spawn: ${spawnErr}` : ""}): ${restore.stdout}${restore.stderr}`,
+    );
     // skipReexport: the DB here is fresh-empty — exporting it would
     // wipe the restored JSON the save step is about to push (R1 guard).
-    writeHeartbeat({ ok: false, error: `restore failed: ${restore.status}`, durationMs: Date.now() - t0, preflight: { typecheck: false, lint: false } }, { skipReexport: true });
+    writeHeartbeat(
+      {
+        ok: false,
+        error: restore.status === null
+          ? `restore failed: spawn (${spawnErr || "no error object"})`
+          : `restore failed: ${restore.status}`,
+        durationMs: Date.now() - t0,
+        preflight: { typecheck: false, lint: false },
+      },
+      { skipReexport: true },
+    );
     return 1;
   }
   console.log(restore.stdout);

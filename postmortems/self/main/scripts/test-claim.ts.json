@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/test-claim.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
@@ -12,8 +12,8 @@
   "parentHash": "da51a13f2e6a87a5c395975efdbdbe57f7e2490d69d745a7dfc03b61dbab6ed5",
   "hash": "fa54055e12cb47a5e376f4710122c6d9f70851d904e43e9ec78821b3cd81cbcd",
   "lastAttemptAt": "2026-12-08T02:03:37.710Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T05:52:51.246Z",
   "createdAt": "2026-11-23T03:29:46.530Z",
-  "updatedAt": "2026-12-08T02:03:37.710Z",
+  "updatedAt": "2026-12-09T05:52:51.246Z",
   "schema": 2
 }

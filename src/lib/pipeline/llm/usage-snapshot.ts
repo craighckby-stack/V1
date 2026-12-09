@@ -63,23 +63,9 @@ export function parseGeminiUsage(
   };
 }
 
-/** Z.AI SDK usage block. */
-export function parseZaiUsage(
-  u?: {
-    input_tokens?: number;
-    output_tokens?: number;
-    cached_tokens?: number;
-  } | null
-): LlmUsageSnapshot | undefined {
-  if (!u || (u.input_tokens === undefined && u.output_tokens === undefined)) {
-    return undefined;
-  }
-  return {
-    inputTokens: u.input_tokens ?? 0,
-    outputTokens: u.output_tokens ?? 0,
-    cachedTokens: u.cached_tokens ?? undefined,
-  };
-}
+// 2026-12-09 audit: parseZaiUsage removed — exported but never imported
+// anywhere in src/ (the Z.AI leg is metered through the SDK path, not this
+// parser). Dead export.
 
 /** chars/4 fallback. The meter flags rows built from this as `estimated` —
  *  an estimate must never masquerade as provider-measured usage. */
