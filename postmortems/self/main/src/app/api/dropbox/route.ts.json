@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/dropbox/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: getDropboxStatusSafe. Public API must be preserved.",
@@ -12,8 +12,8 @@
   "parentHash": "d64255a49c24896eb44bc8e1e46e6bf8f1dc354f66597419eb9a9f0b75f554c4",
   "hash": "b2b81aca0953f6efdbd687a244cf00754f44609cc86463746766f68c4d32ec45",
   "lastAttemptAt": "2026-12-09T07:10:24.725Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T07:47:47.057Z",
   "createdAt": "2026-11-23T03:29:46.355Z",
-  "updatedAt": "2026-12-09T07:10:24.725Z",
+  "updatedAt": "2026-12-09T07:47:47.057Z",
   "schema": 2
 }

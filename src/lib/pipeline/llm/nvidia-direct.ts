@@ -158,7 +158,8 @@ export async function getNvidiaConfig(): Promise<NvidiaConfig | null> {
     return { apiKey, model: row.nvidiaModel || "nvidia/nemotron-3.5-bolt-e4b" };
   } catch (error) {
     // Throw a contextual error on DB failure with full error information
-    throw new Error(`Database error retrieving NVIDIA configuration for ID ${SINGLETON_ID}: ${error instanceof Error ? error.message : String(error)}`);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    throw new Error(`Database error retrieving NVIDIA configuration for ID ${SINGLETON_ID}: ${errorMessage}`);
   }
 }
 
