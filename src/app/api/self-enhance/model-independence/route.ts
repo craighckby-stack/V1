@@ -66,19 +66,18 @@ export async function POST(request: Request) {
     );
   }
   let taskLimit: number | undefined;
-  try {
-    const url = new URL(request.url);
-    const raw = url.searchParams.get("taskLimit");
-    if (raw !== null && raw !== "") {
-      const n = Number.parseInt(raw, 10);
-      // Input validation: taskLimit must be a finite, positive integer.
-      if (Number.isFinite(n) && n > 0) {
-        taskLimit = n;
-      }
+  
+  const url = new URL(request.url);
+  const raw = url.searchParams.get("taskLimit");
+  
+  if (raw !== null && raw !== "") {
+    const n = Number.parseInt(raw, 10);
+    // Input validation: taskLimit must be a finite, positive integer.
+    if (Number.isFinite(n) && n > 0) {
+      taskLimit = n;
     }
-  } catch {
-    // malformed URL — fall through with the default task limit (undefined)
   }
+  
   try {
     const run = await runModelIndependenceExperiment({ taskLimit });
     return NextResponse.json({ ok: true, run });
