@@ -52,10 +52,15 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
         signal: controller.signal,
       });
       if (!res.ok) return false;
-      const data = (await res.json().catch(() => null)) as {
-        key?: unknown;
-        configured?: unknown;
-      } | null;
+      
+      let data: { key?: string; configured?: boolean } | null = null;
+      try {
+        data = await res.json();
+      } catch (e) {
+        console.error("Failed to parse session key response JSON:", e);
+        return false;
+      }
+      
       if (!data || data.configured !== true || typeof data.key !== "string" || !data.key) {
         return false;
       }
@@ -63,8 +68,11 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
     } finally {
       clearTimeout(timer);
     }
-  } catch {
+  } catch (e) {
     // network error / abort — treat as "no key available"
+    if (e instanceof Error && e.name !== "AbortError") {
+      console.error("Error fetching session key:", e);
+    }
     return false;
   }
   if (!key) return false;
@@ -74,9 +82,10 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
     const existing = window.localStorage.getItem(STORAGE_KEY);
     if (existing !== key) window.localStorage.setItem(STORAGE_KEY, key);
     return true;
-  } catch {
+  } catch (e) {
     // private-browsing / storage-denied — the patched fetch also can't
     // read localStorage in that mode, so nothing more we can do here.
+    console.error("Failed to store API key in localStorage:", e);
     return false;
   }
 }

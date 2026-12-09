@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/ast-diff-modal.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/components/pipeline/ast-diff-modal.tsx(114,29): error TS18047: 'inspectorFile' is possibly 'null'.; src/components/pipeline/ast-diff-modal.tsx(114,53): error TS18047: 'inspectorFile' is possibly 'null'.; src/components/pipeline/ast-diff-modal.tsx(115,25): error TS18047: 'inspectorFile' is possibly 'null'.",
@@ -12,8 +12,8 @@
   "parentHash": "3c9f625408a5b0e0f4bf6ed7db9593f9d84988f565b9acd414a73d64fd91d5e3",
   "hash": "5d951680d584381273b525d3dcf0789ca20256374faf85f8baf012a8a74ab2a2",
   "lastAttemptAt": "2026-12-09T08:25:58.968Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T10:56:58.638Z",
   "createdAt": "2026-12-09T07:29:48.652Z",
-  "updatedAt": "2026-12-09T08:25:58.968Z",
+  "updatedAt": "2026-12-09T10:56:58.638Z",
   "schema": 2
 }
