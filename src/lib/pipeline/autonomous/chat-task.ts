@@ -222,6 +222,17 @@ Propose a plan to achieve this goal.`;
  * Parse the LLM's plan response into structured data.
  */
 function parsePlan(raw: string, userGoal: string): ChatTaskPlan {
+  if (typeof raw !== 'string' || raw.length === 0) {
+    return {
+      ok: false,
+      userGoal,
+      understanding: "",
+      files: [],
+      summary: "",
+      error: "Input raw plan string cannot be empty or non-string.",
+    };
+  }
+
   const plan: ChatTaskPlan = {
     ok: true,
     userGoal,
@@ -243,7 +254,8 @@ function parsePlan(raw: string, userGoal: string): ChatTaskPlan {
     for (const line of fileLines) {
       // Match: - path — modify — reason  (em dash)
       // or:    - path - modify - reason  (hyphen)
-      const match = line.match(/^-\s*(\S+)\s*[—-]\s*(modify|create)\s*[—-]\s*(.+)/i);
+      // Consolidated regex to handle both separators robustly: \s*[—\-]\s*
+      const match = line.match(/^-\s*(\S+)\s*[-—]\s*(modify|create)\s*[-—]\s*(.+)/i);
       if (match) {
         plan.files.push({
           path: match[1].trim(),
@@ -256,7 +268,7 @@ function parsePlan(raw: string, userGoal: string): ChatTaskPlan {
 
   if (!plan.understanding && plan.files.length === 0) {
     plan.ok = false;
-    plan.error = "Could not parse LLM plan";
+    plan.error = "Could not parse LLM plan: Missing understanding and file actions.";
   }
 
   return plan;
