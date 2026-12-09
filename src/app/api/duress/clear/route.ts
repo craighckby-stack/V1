@@ -26,9 +26,9 @@ export async function POST(req: Request) {
       by = body.by.trim().slice(0, 60);
     }
   } catch (e) {
-    // If JSON parsing fails, we proceed with default 'operator' and log the input error,
-    // but do not treat it as a fatal server error unless clearSafeMode fails.
-    console.warn("[api/duress/clear] Failed to parse request body:", e instanceof Error ? e.message : String(e));
+    // If JSON parsing fails, we proceed with default 'operator' and log the input error.
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    console.warn("[api/duress/clear] Failed to parse request body:", errorMessage);
   }
 
   try {
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/duress/clear] Failed to clear safe mode:", err);
     return NextResponse.json(
-      { ok: false, error: "Failed to clear safe mode. Check server logs for details on the underlying duress protocol error." },
+      { ok: false, error: "Failed to clear safe mode. The underlying duress protocol error requires server log inspection for details." },
       { status: 500 }
     );
   }
