@@ -201,9 +201,10 @@ export async function GET() {
     try {
       const t = await getPassRateTrend();
       if (t) {
+        const PERCENTAGE_MULTIPLIER = 100;
         return {
-          lastWindowPct: t.lastWindow.passRate === null ? null : Math.round(t.lastWindow.passRate * 100),
-          overallPct: t.overallPassRate === null ? null : Math.round(t.overallPassRate * 100),
+          lastWindowPct: t.lastWindow.passRate === null ? null : Math.round(t.lastWindow.passRate * PERCENTAGE_MULTIPLIER),
+          overallPct: t.overallPassRate === null ? null : Math.round(t.overallPassRate * PERCENTAGE_MULTIPLIER),
           lastWindowAttempts: t.lastWindow.attempts,
           trend: t.trend,
         };
