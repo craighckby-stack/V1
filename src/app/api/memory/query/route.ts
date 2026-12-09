@@ -4,6 +4,8 @@ import { emgRagInstance, type VectorEntry } from "@/lib/pipeline/emg/emg-rag";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+const INTERNAL_SERVER_ERROR_STATUS = 500;
+
 /**
  * GET /api/memory/query?q=<text>
  * Returns TF-IDF ranked top fixes + top failures with similarity scores,
@@ -16,7 +18,7 @@ export async function GET(req: Request) {
   if (!emgRagInstance) {
     return NextResponse.json(
       { error: "RAG service not properly initialized." },
-      { status: 500 }
+      { status: INTERNAL_SERVER_ERROR_STATUS }
     );
   }
 
@@ -43,7 +45,7 @@ export async function GET(req: Request) {
     if (!queryResultSequential) {
       return NextResponse.json(
         { error: "RAG query returned no result." },
-        { status: 500 }
+        { status: INTERNAL_SERVER_ERROR_STATUS }
       );
     }
 
@@ -53,7 +55,7 @@ export async function GET(req: Request) {
         typeof queryResultSequential.epistemicRuling === 'undefined') {
       return NextResponse.json(
         { error: "RAG query returned malformed result data. Missing required properties (topFixes, topFailures, cognitiveFrictionScore, or epistemicRuling)." },
-        { status: 500 }
+        { status: INTERNAL_SERVER_ERROR_STATUS }
       );
     }
 
@@ -95,7 +97,7 @@ export async function GET(req: Request) {
         error: `Failed to execute memory query for "${q}". The RAG service encountered an internal error. Please check system logs for details.`,
         operation: "memory query"
       }, 
-      { status: 500 }
+      { status: INTERNAL_SERVER_ERROR_STATUS }
     );
   }
 }
