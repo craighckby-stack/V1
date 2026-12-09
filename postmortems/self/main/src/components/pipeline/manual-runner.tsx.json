@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/manual-runner.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/components/pipeline/manual-runner.tsx:296:18 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "44447d18b7bcb6d1873ff53d16922dd8bf8273f8aaf9fc50299d8f942510f2c8",
   "hash": "b17db7a3ffb4778053a9adaed8954059278018282d780bf7fdf57cd83bb234c2",
   "lastAttemptAt": "2026-12-05T08:22:57.405Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T07:58:04.794Z",
   "createdAt": "2026-11-26T06:45:07.497Z",
-  "updatedAt": "2026-12-05T08:22:57.405Z",
+  "updatedAt": "2026-12-09T07:58:04.794Z",
   "schema": 2
 }
