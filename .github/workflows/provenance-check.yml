@@ -16,10 +16,13 @@ jobs:
     env:
       DATABASE_URL: "file:./provenance-ci.db"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          # audit 2026-12-09: pinned to match loop.yml — `latest` drifted
+          # across runner images and broke reproducibility between the two
+          # workflows.
+          bun-version: "1.3.14"
       - name: Install dependencies
         run: bun install --frozen-lockfile
       - name: Validate Prisma schema

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { REPO_REGEX } from "@/lib/api/validate";
 import { getUsableToken, githubHeaders } from "@/lib/pipeline/api/github-helpers";
 
 export const dynamic = "force-dynamic";
@@ -41,11 +42,17 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+    // audit 2026-12-09: repo format + branch encoding (raw interpolation
+    // into the GitHub URL; REPO_REGEX was documented for this route but
+    // never applied).
+    if (!REPO_REGEX.test(body.repo)) {
+      return NextResponse.json({ error: "repo must be owner/repo (alphanumeric, ., _, - only)" }, { status: 400 });
+    }
     const branch = body.branch || "main";
     const token = getUsableToken(body.token);
 
     let res = await fetch(
-      `https://api.github.com/repos/${body.repo}/git/trees/${branch}?recursive=1`,
+      `https://api.github.com/repos/${encodeURIComponent(body.repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`,
       { headers: githubHeaders(token) }
     );
     let resolvedBranch = branch;
@@ -53,7 +60,7 @@ export async function POST(req: Request) {
     if (!res.ok && branch === "main") {
       // Fall back to "master" if the default branch isn't "main".
       res = await fetch(
-        `https://api.github.com/repos/${body.repo}/git/trees/master?recursive=1`,
+        `https://api.github.com/repos/${encodeURIComponent(body.repo)}/git/trees/master?recursive=1`,
         { headers: githubHeaders(token) }
       );
       resolvedBranch = "master";

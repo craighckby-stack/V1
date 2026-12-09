@@ -53,6 +53,7 @@
 import { db } from "@/lib/db";
 import { openToken } from "../crypto/token-vault";
 import { parseGeminiUsage, ZERO_USAGE, type LlmUsageSnapshot } from "./usage-snapshot";
+import { PROJECT_ROOT } from "../core/paths";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "fs";
 import { join } from "path";
 import { createHash } from "crypto";
@@ -403,8 +404,15 @@ function isTransientBody(errText: string): boolean {
 // by hand, run the same hash (sha256(system + "\u0000" + user), first
 // 16 hex chars) and name the cache file auto-<hash>.json.
 
-const PREFETCH_CACHE_DIR = join(process.cwd(), "cache", "gemini");
-const PREFETCH_QUEUE_FILE = join(process.cwd(), "gemini-queue.jsonl");
+// audit 2026-12-09: anchor BOTH paths to PROJECT_ROOT. process.cwd() is
+// NOT reliable here — the loop worker legitimately runs with cwd =
+// mini-services/loop-worker (its lock-holder identity check treats that
+// as the valid form), and a cwd-anchored queue stranded worker-appended
+// requests in mini-services/loop-worker/gemini-queue.jsonl (50 entries,
+// found live on disk) while the prefetch workflow consumed only the root
+// queue — duplicated LLM spend, permanently missed prefetch answers.
+const PREFETCH_CACHE_DIR = join(PROJECT_ROOT, "cache", "gemini");
+const PREFETCH_QUEUE_FILE = join(PROJECT_ROOT, "gemini-queue.jsonl");
 const PREFETCH_QUEUE_MAX_PENDING = 50;
 const PREFETCH_MAX_PROMPT_CHARS = 120_000;
 
@@ -732,7 +740,10 @@ async function probeGemini(cfg: GeminiConfig, model: string): Promise<{ ok: bool
  * in ~60s instead of waiting out the full 10min.
  *
  * Google Gemini generateContent REST format:
- *   POST v1beta/models/{model}:generateContent?key=KEY
+ *   POST v1beta/models/{model}:generateContent
+ *   header: x-goog-api-key: KEY  (audit 2026-12-04: the key moved OUT of
+ *           the ?key= query parameter — proxies log query strings, which
+ *           leaked the credential into every hop's access log)
  *   body: { contents: [{role, parts:[{text}]}], systemInstruction?, generationConfig? }
  *   resp: { candidates: [{content: {parts: [{text}], role}}] }
  */

@@ -71,14 +71,19 @@ const server = createServer(async (req, res) => {
       return;
     }
 
+    // Stamp the cooldown BEFORE the attempt (audit 2026-12-09): stamping
+    // only on success left the window open while the provider kept erroring,
+    // so the unauthenticated-cost-guarded route could be hammered during an
+    // outage, and two concurrent requests could both pass the check before
+    // either stamped. Stamp-first throttles failures too and serializes
+    // concurrent callers; the success-path response is unchanged.
+    lastLlmTestAt = Date.now();
     try {
-      // Execute dynamic import and connection test. Only proceed if cooldown passed.
+      // Execute dynamic import and connection test (cooldown already
+      // stamped above — see the note there for why it precedes the attempt).
       const { testLlmConnection } = await import("./src/lib/aiOrchestrator");
       const result = await testLlmConnection();
-      
-      // Only update timestamp upon successful execution
-      lastLlmTestAt = Date.now(); 
-      
+
       res.writeHead(200, { "content-type": "application/json" });
       res.end(JSON.stringify({ ok: true, ...result }));
     } catch (err) {

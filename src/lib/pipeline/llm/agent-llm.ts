@@ -479,13 +479,38 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
   // The attempt still runs on the process-wide serialization queue
   // (llmComplete chains every performLlmComplete) — parallel callers
   // can't hammer NVIDIA any more than they could Z.AI.
-  const nv = await nvidiaComplete({
-    systemPrompt: opts.systemPrompt,
-    userPrompt: opts.userPrompt,
-    temperature: opts.temperature,
-    maxTokens: opts.maxTokens,
-    guidedJson: opts.guidedJson,
-  });
+  // audit 2026-12-09 (S1): nvidiaComplete can REJECT — getNvidiaConfig
+  // deliberately throws on a DB read failure (unlike getGeminiConfig,
+  // which catches the identical failure and returns not-configured). An
+  // unguarded await here made llmComplete reject instead of returning
+  // ok:false, violating the module's documented contract and forcing
+  // every caller to defensively try/catch an exception the signature
+  // doesn't advertise. Classify a throw as a not-configured-style leg
+  // failure and fall through to Gemini, exactly like an NVIDIA error.
+  let nv: Awaited<ReturnType<typeof nvidiaComplete>>;
+  try {
+    nv = await nvidiaComplete({
+      systemPrompt: opts.systemPrompt,
+      userPrompt: opts.userPrompt,
+      temperature: opts.temperature,
+      maxTokens: opts.maxTokens,
+      guidedJson: opts.guidedJson,
+    });
+  } catch (e) {
+    console.error("[agent-llm] nvidiaComplete threw (DB read failure?) — falling through to Gemini:", (e as Error).message);
+    nv = {
+      ok: false,
+      content: "",
+      error: `NVIDIA leg threw: ${(e as Error).message?.slice(0, 160)}`,
+      latencyMs: 0,
+      model: "",
+      // "network" (not "not-configured") — the leg WAS configured; a throw
+      // is a transient server-side failure, so the fallback provenance
+      // must still record it (the S2 rule below skips unconfigured legs
+      // only).
+      errorKind: "network",
+    };
+  }
   if (nv.ok) {
     // NVIDIA success. The Z.AI 429 gate is on a SEPARATE quota — an
     // NVIDIA success says nothing about whether Z.AI's quota has reset,
@@ -540,15 +565,19 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
     };
   }
   const fallbackNote = `gemini:${gem.errorKind ?? "error"}`;
-  // When BOTH NVIDIA and Gemini failed (and both were configured), record
-  // both failure reasons so the task engine's records show the full
-  // cascade. When only Gemini was configured (NVIDIA not-configured),
-  // nvFallbackNote is undefined and we record just the Gemini reason —
-  // preserving the historical single-fallback format for that case.
-  const combinedFallback =
-    nvFallbackNote && gem.errorKind !== "not-configured"
-      ? `${nvFallbackNote} → ${fallbackNote}`
-      : fallbackNote;
+  // audit 2026-12-09 (S2): record the FULL cascade of configured-leg
+  // failures. The old shape dropped the NVIDIA reason when Gemini was
+  // unconfigured — an NVIDIA-only setup (no Gemini key) recorded
+  // fallbackFrom "gemini:not-configured" while the actual trigger
+  // (nvidia:<errorKind>) was discarded, so the provenance field lied
+  // about which leg failed. Rule: include each configured leg's failure
+  // reason in chain order; unconfigured legs contribute nothing.
+  const combinedFallback = [
+    nvFallbackNote,
+    gem.errorKind !== "not-configured" ? fallbackNote : null,
+  ]
+    .filter(Boolean)
+    .join(" → ");
 
   // Fix A: gate check. If a previous call (in this process, by any caller)
   // set the gate, return immediately — no in-call retries, no backoff sleep.

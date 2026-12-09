@@ -5,11 +5,13 @@
  * the manual validation gate (step 3) before the autonomous scheduler
  * (step 4) wires it to fire on its own.
  *
- * USAGE (from mini-services/fleet-harvester/):
- *   bun run src/harvest/cli.ts                                  # full fleet (needs GITHUB_TOKEN)
+ * USAGE (from mini-services/fleet-harvester/) — --repos is REQUIRED
+ * (the CLI exits 2 without it: full-fleet discovery is not wired through
+ * this entry, explicit repo lists only):
+ *   bun run src/harvest/cli.ts --repos=owner/repo[,owner/repo2] # explicit repo list (needs GITHUB_TOKEN)
  *   bun run src/harvest/cli.ts --repos=torvalds/linux           # 1-repo smoke test
  *   bun run src/harvest/cli.ts --repos=vercel/next.js,torvalds/linux --no-push  # 2-repo, local only
- *   bun run src/harvest/cli.ts --dry-run                        # no LLM, no push (heuristic only)
+ *   bun run src/harvest/cli.ts --repos=torvalds/linux --dry-run # no LLM, no push (heuristic only)
  *
  * ENV:
  *   GITHUB_TOKEN   — required for real runs (fleet discovery + V1 push)

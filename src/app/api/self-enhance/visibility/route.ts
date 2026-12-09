@@ -41,7 +41,10 @@ export async function GET() {
   try {
     const t = await getStoredTarget();
     if (!t) return NextResponse.json({ configured: false }, { status: 200 });
-    const r = await ghFetch(`/repos/${t.repo}`, t.token);
+    // audit 2026-12-09: encode segments (stored, but belt-and-braces —
+    // the value flows into a GitHub URL verbatim).
+    const repoUrl = `/repos/${t.repo.split("/").map(encodeURIComponent).join("/")}`;
+    const r = await ghFetch(repoUrl, t.token);
     if (!r.ok) {
       return NextResponse.json(
         { configured: true, repo: t.repo, error: `GitHub ${r.status}` },
@@ -75,7 +78,9 @@ export async function POST(req: Request) {
     if (!t) {
       return NextResponse.json({ ok: false, error: "no push target configured" }, { status: 404 });
     }
-    const r = await ghFetch(`/repos/${t.repo}`, t.token, {
+    // Same encoding as GET (see audit note there).
+    const repoUrl = `/repos/${t.repo.split("/").map(encodeURIComponent).join("/")}`;
+    const r = await ghFetch(repoUrl, t.token, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ private: body.private, name: t.repo.split("/")[1] }),

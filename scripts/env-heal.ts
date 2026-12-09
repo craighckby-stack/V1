@@ -26,14 +26,18 @@
  */
 
 import { appendFileSync, chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 
-// bun run always executes from the project dir (dev.sh, the keepalive
-// cron, and dev-self-restart.sh all cd first) — cwd is the reliable
-// anchor here (import.meta.dir is Bun-only and not in the tsconfig types).
-const PROJECT_DIR = process.cwd();
-const ENV_FILE = join(PROJECT_DIR, ".env");
-const TIER_FILE = join(PROJECT_DIR, ".git", "info", "loop-env-tier.env");
+// audit 2026-12-09: anchored to this script's own location (the exact
+// pattern loop-state.ts uses — path.resolve(dirname(fileURLToPath(...)),
+// "..")) instead of process.cwd(). Boot paths that don't cd to the project
+// dir first previously healed — or tier-refreshed — the wrong .env and
+// .git/info, silently defeating the heal. fileURLToPath is in the tsconfig
+// types via @types/node, unlike Bun-only import.meta.dir.
+const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ENV_FILE = path.join(PROJECT_DIR, ".env");
+const TIER_FILE = path.join(PROJECT_DIR, ".git", "info", "loop-env-tier.env");
 
 /** Keys this heal manages. Only these flow between .env and the tier —
  *  anything else in either file is left untouched. */
@@ -74,13 +78,26 @@ try {
   }
 
   // 2. Tier refresh: .env has managed keys → mirror them into the tier so
-  //    an operator rotation survives the next machine restart. Only write
-  //    when something actually changed (avoid churning the file every boot).
+  //    an operator rotation survives the next machine restart.
+  //    audit 2026-12-09: the refresh used to overwrite the WHOLE tier file,
+  //    destroying any non-managed lines and contradicting this file's
+  //    header contract ("anything else is left untouched"). Parse the
+  //    existing tier, keep every line whose key isn't managed, and write
+  //    managed keys plus those preserved lines. Still idempotent: no write
+  //    when the composed content is unchanged.
   if (envKeys.size > 0) {
     const currentTierRaw = existsSync(TIER_FILE) ? readFileSync(TIER_FILE, "utf8") : "";
-    const fresh = MANAGED_KEYS.filter((k) => envKeys.has(k))
-      .map((k) => `${k}=${envKeys.get(k)}`)
-      .join("\n");
+    const preservedLines = currentTierRaw
+      .split("\n")
+      .filter((line) => {
+        const trimmed = line.trim();
+        if (trimmed === "") return false;
+        const m = /^([A-Z0-9_]+)=/.exec(trimmed);
+        return !(m && MANAGED_KEYS.includes(m[1]));
+      });
+    const managedLines = MANAGED_KEYS.filter((k) => envKeys.has(k))
+      .map((k) => `${k}=${envKeys.get(k)}`);
+    const fresh = [...managedLines, ...preservedLines].join("\n");
     if (currentTierRaw.trim() !== fresh) {
       writeFileSync(TIER_FILE, `${fresh}\n`);
       try {

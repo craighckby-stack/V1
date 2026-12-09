@@ -1,5 +1,7 @@
 "use client";
 
+import { readJsonOrThrow } from "@/lib/http-json";
+
 import { useEffect, useRef, useState } from "react";
 import {
   Play,
@@ -93,12 +95,12 @@ export function ManualPipelineRunner({
         throw new Error(`API validation failed with status ${res.status}: ${errorBody.substring(0, 100)}`);
       }
 
-      const data = await res.json();
-      if (data.valid) {
+      const data = await readJsonOrThrow<{ valid?: boolean; username?: string; avatarUrl?: string; name?: string; scopes?: string; error?: string }>(res, "token validation");
+      if (data.valid && data.username && data.avatarUrl && data.name) {
         setGithubUser({ username: data.username, avatarUrl: data.avatarUrl, name: data.name });
         toast({
           title: "Token valid",
-          description: `Authenticated as ${data.username} (${data.scopes})`,
+          description: `Authenticated as ${data.username} (${data.scopes ?? "no scopes reported"})`,
         });
       } else {
         setGithubUser(null);
@@ -132,14 +134,17 @@ export function ManualPipelineRunner({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(bodyPayload),
       });
-      const data = await res.json();
+      // audit 2026-12-09: route through readJsonOrThrow — parsing before
+      // the ok-check let an HTML gateway page surface as raw
+      // "Unexpected token '<'" (the auto-runner twin was already fixed).
+      const data = await readJsonOrThrow<{ files?: Array<{ path?: string; [k: string]: unknown }>; totalCount?: number; resolvedBranch?: string; error?: string }>(res, "repo scan");
       if (!res.ok) {
         const errorMessage = data?.error 
           ? `API Error (${res.status}): ${data.error}` 
           : `Failed to fetch repo tree. Status: ${res.status}`;
         throw new Error(errorMessage);
       }
-      setRepoFiles(data.files ?? []);
+      setRepoFiles((data.files ?? []) as Parameters<typeof setRepoFiles>[0]);
       toast({
         title: "Repository scanned",
         description: `${data.totalCount} files found on ${data.resolvedBranch}`,
@@ -169,7 +174,7 @@ export function ManualPipelineRunner({
         throw new Error(`API fetch failed for ${path}: ${errorData.error || res.statusText}`);
       }
 
-      const data = await res.json();
+      const data = await readJsonOrThrow<{ content?: string; error?: string }>(res, `file fetch (${path})`);
       
       if (data?.content !== undefined) {
         setCode(data.content);
@@ -233,7 +238,7 @@ export function ManualPipelineRunner({
           token: form.token || undefined,
         }),
       });
-      const data = (await res.json()) as { sha?: string; commit?: { sha?: string }; message?: string; error?: string };
+      const data = await readJsonOrThrow<{ sha?: string; commit?: { sha?: string }; message?: string; error?: string }>(res, "push to evolution branch");
       if (!res.ok) throw new Error(data?.error ?? data?.message ?? `GitHub commit failed (HTTP ${res.status})`);
       const commitSha = data.commit?.sha ?? data.sha ?? "";
       setPushResult({
@@ -283,10 +288,9 @@ export function ManualPipelineRunner({
           triggeredBy: "manual",
         }),
       });
-      const data = await res.json();
+      const data = await readJsonOrThrow<{ error?: string } & PipelineReport>(res, "pipeline run");
       if (!res.ok) {
-        const errorBody = data as { error?: string };
-        throw new Error(errorBody.error ?? `Pipeline API returned status ${res.status} without a specific error message.`);
+        throw new Error(data?.error ?? `Pipeline API returned status ${res.status} without a specific error message.`);
       }
       const pipelineReport = data as PipelineReport;
       setPipelineReport(pipelineReport);
@@ -340,7 +344,7 @@ export function ManualPipelineRunner({
           ...(opts.pushError ? { pushError: opts.pushError } : {}),
         }),
       });
-      const data = (await res.json()) as { feedback?: string[]; postmortem?: string; error?: string };
+      const data = await readJsonOrThrow<{ feedback?: string[]; postmortem?: string; error?: string }>(res, "run feedback");
       if (!res.ok) {
         // Non-fatal: feedback is best-effort. Don't toast an error — the
         // run/push already succeeded. Surface in console only.

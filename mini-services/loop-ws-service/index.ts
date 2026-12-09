@@ -145,12 +145,6 @@ io.on("connection", (socket) => {
 let pollFailureCount = 0;
 
 async function pollNextJsState() {
-  if (cachedState === null && lastPollAt === null) {
-    // Skip initial checks if we haven't established any state yet,
-    // allowing the first poll to run without unnecessary logging/checks.
-    // The initial poll is handled by the startup logic.
-  }
-
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 3000);
@@ -249,22 +243,23 @@ httpServer.listen(PORT, "0.0.0.0", () => {
   }, POLL_INTERVAL_MS);
 });
 
-process.on("SIGTERM", () => {
-  console.log("[LOOP-WS] SIGTERM received, shutting down...");
+// Graceful close with a force-exit backstop (audit 2026-12-09): io.close()
+// waits for every live socket to disconnect — one stuck client would hang
+// shutdown forever. Exit unconditionally after 5s; unref() so the timer
+// never holds the event loop open on its own.
+const shutdown = (signal: string) => {
+  console.log(`[LOOP-WS] ${signal} received, shutting down...`);
+  setTimeout(() => {
+    console.warn("[LOOP-WS] graceful close did not finish in 5s — forcing exit");
+    process.exit(0);
+  }, 5000).unref();
   io.close(() => {
     httpServer.close(() => {
       console.log("[LOOP-WS] closed");
       process.exit(0);
     });
   });
-});
+};
 
-process.on("SIGINT", () => {
-  console.log("[LOOP-WS] SIGINT received, shutting down...");
-  io.close(() => {
-    httpServer.close(() => {
-      console.log("[LOOP-WS] closed");
-      process.exit(0);
-    });
-  });
-});
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

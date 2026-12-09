@@ -63,11 +63,19 @@ async function checkRemoteDivergence(): Promise<boolean> {
             stdio: "pipe",
         });
 
-        // First, check if origin/main exists to avoid errors on fresh repos
-        execSync("git ls-remote origin main", {
+        // First, check if origin/main exists to avoid errors on fresh repos.
+        // audit 2026-12-09: the ls-remote output was previously discarded, so
+        // this check asserted nothing. Capture it — empty output means
+        // origin/main is missing: nothing to diverge from, so the push may
+        // proceed (it will create the branch).
+        const lsRemoteOut = String(execSync("git ls-remote origin main", {
             cwd: PROJECT_ROOT,
             stdio: "pipe",
-        });
+        }));
+        if (lsRemoteOut.trim() === "") {
+            console.log("[push-main] origin/main does not exist yet — nothing to diverge from; push will create it.");
+            return true;
+        }
 
         // Check if local main is ahead of or equal to origin/main
         const status = execSync("git status -uno", {
@@ -77,7 +85,9 @@ async function checkRemoteDivergence(): Promise<boolean> {
         const statusStr = String(status);
 
         // Check for divergence or being behind (e.g., "Your branch is behind 'origin/main' by X commits, and can be fast-forwarded.")
-        if (statusStr.includes("Your branch is behind") || statusStr.includes("Diverged")) {
+        // audit 2026-12-09: git prints lowercase "have diverged" — the old
+        // includes("Diverged") never matched, so divergence never aborted.
+        if (statusStr.includes("Your branch is behind") || /diverged/i.test(statusStr)) {
             console.error("[push-main] Error: Local main branch is behind or diverged from origin/main. Please pull/rebase first.");
             return false;
         }
@@ -96,7 +106,8 @@ async function main() {
     process.exit(1);
   }
 
-  // Validate git state and check divergence in parallel to reduce latency
+  // Validate git state and check remote divergence — both helpers block on
+  // execSync internally, so these run back-to-back despite the Promise.all.
   const [isClean, isDiverged] = await Promise.all([
     validateGitRepoState(),
     checkRemoteDivergence(),
@@ -147,4 +158,9 @@ async function main() {
   }
 }
 
-main();
+// audit 2026-12-09: the floating main() promise could reject unobserved and
+// exit 0 — copy seal-push-token.ts's catch so failures exit non-zero.
+main().catch((e) => {
+  console.error("[push-main] ERR during initialization or final execution:", e instanceof Error ? e.message : String(e));
+  process.exit(1);
+});

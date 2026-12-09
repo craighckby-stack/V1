@@ -31,3 +31,15 @@ export async function readJsonOrThrow<T>(res: Response, phase: string): Promise<
   }
   return data as T;
 }
+
+/** Audit 2026-12-09: the silent twin of readJsonOrThrow for handlers that
+ *  render their own error UI (panels, console commands). Returns the parsed
+ *  body, or null on a non-JSON body — callers show an honest
+ *  "HTTP <status>, try again" message instead of a parser exception. */
+export async function readJsonSafe<T>(res: Response): Promise<T | null> {
+  try {
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  }
+}

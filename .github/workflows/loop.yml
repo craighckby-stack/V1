@@ -48,9 +48,17 @@ jobs:
         run: bun run db:generate
 
       - name: Create fresh DB
-        run: bun run db:push
+        run: |
+          mkdir -p db
+          bun run db:push
         env:
-          DATABASE_URL: "file:./db/custom.db"
+          # audit 2026-12-09: Prisma resolves relative file: URLs against the
+          # schema dir (prisma/), not the project root — "file:./db/custom.db"
+          # landed at prisma/db/custom.db while the scripts anchor db/custom.db
+          # at the checkout root (scripts/loop-db-tier.ts, scripts/state-probe.ts)
+          # and .env.example mandates the absolute form. Anchor to the runner
+          # workspace; mkdir first because db/ holds no committed files.
+          DATABASE_URL: "file:${{ github.workspace }}/db/custom.db"
 
       - name: Restore learning state from loop-state branch
         run: |
@@ -65,9 +73,20 @@ jobs:
           fi
 
       - name: Run batch
-        run: bun scripts/run-batch.ts --cycles=${{ github.event.inputs.cycles || '15' }} --minutes=${{ github.event.inputs.minutes || '20' }}
+        run: |
+          # audit 2026-12-09: the dispatch input is interpolated into a shell
+          # line — quote it and guard the value (numeric 1-100, else fall back
+          # to the 15 default) so a hostile input can't inject shell.
+          CYCLES="${{ github.event.inputs.cycles || '15' }}"
+          case "$CYCLES" in
+            ''|*[!0-9]*) CYCLES="15" ;;
+          esac
+          if [ "$CYCLES" -lt 1 ] || [ "$CYCLES" -gt 100 ]; then CYCLES="15"; fi
+          bun scripts/run-batch.ts --cycles="$CYCLES" --minutes=${{ github.event.inputs.minutes || '20' }}
         env:
-          DATABASE_URL: "file:./db/custom.db"
+          # Same workspace-anchored absolute path as the db:push step above
+          # (audit 2026-12-09 — see the comment there).
+          DATABASE_URL: "file:${{ github.workspace }}/db/custom.db"
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           LOOP_API_KEY: ${{ secrets.LOOP_API_KEY }}
           LOOP_PUSH_TOKEN: ${{ secrets.LOOP_PUSH_TOKEN }}
@@ -77,6 +96,16 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
+
+          # audit 2026-12-09: a failed export can leave loop-state/ partially
+          # rewritten (new db/*.json + old manifest) — publishing that partial
+          # snapshot makes the next run's restore die on checksum mismatch
+          # (extinction loop). scripts/loop-state.ts writes
+          # .git/info/loop-export-ok.json only after a VERIFIED export and
+          # clears it before re-exporting; refuse to publish when the marker
+          # is missing so a failed export leaves the previous good state
+          # branch untouched.
+          test -f .git/info/loop-export-ok.json || { echo "::error::export marker missing — refusing to publish a partial state snapshot"; exit 1; }
 
           git config user.name "loop-batch"
           git config user.email "loop-batch@noreply.githubusers.com"

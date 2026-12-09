@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUsableToken } from "@/lib/pipeline/api/github-helpers";
+import { REPO_REGEX } from "@/lib/api/validate";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -98,6 +99,18 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+    // audit 2026-12-09: repo format + path/branch encoding. These routes were
+    // documented users of REPO_REGEX (validate.ts's own comment) but never
+    // validated — `repo = "../../x"` re-normalizes inside the GitHub URL and
+    // reshapes the request to a different API endpoint. (Path segments are
+    // encoded below; GitHub's contents API expects slash-separated paths,
+    // so ONLY the segments are encoded, never the separators.)
+    if (!REPO_REGEX.test(body.repo)) {
+      return NextResponse.json(
+        { error: "repo must be owner/repo (alphanumeric, ., _, - only)" },
+        { status: 400 }
+      );
+    }
 
     const token = getUsableToken(body.token);
     if (!token) {
@@ -113,7 +126,8 @@ export async function POST(req: Request) {
     // the PUT below so the real failure reaches the client.
     await ensureBranch(body.repo, body.branch, body.baseBranch, token);
 
-    const url = `https://api.github.com/repos/${body.repo}/contents/${body.path}`;
+    const encodedPath = body.path.split("/").map(encodeURIComponent).join("/");
+    const url = `https://api.github.com/repos/${encodeURIComponent(body.repo)}/contents/${encodedPath}`;
     const payload: Record<string, unknown> = {
       message: body.message,
       content: Buffer.from(body.content).toString("base64"),

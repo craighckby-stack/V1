@@ -161,8 +161,14 @@ export function SelfModelPanel({ open, onClose }: Props) {
           return;
         }
         const data = (await res.json()) as SelfModelStatus;
-        // Optimization: Skip state update if data hasn't changed (shallow comparison is sufficient)
-        if (active && status !== data) {
+        // audit 2026-12-09: the old `status !== data` identity compare never
+        // skipped anything — res.json() always allocates a new object. And
+        // worse: `status` in the deps array made every setStatus re-run this
+        // effect, tearing down + recreating the intervals and re-fetching
+        // IMMEDIATELY — a network-bound hot loop hammering /api/self-model
+        // for as long as the panel is open. Deps are [open] only; the 8s
+        // cadence in the comment is now the actual cadence.
+        if (active) {
           setStatus(data);
           setError(null);
         }
@@ -192,7 +198,7 @@ export function SelfModelPanel({ open, onClose }: Props) {
       clearInterval(timer);
       clearInterval(goalsTimer);
     };
-  }, [open, status]);
+  }, [open]);
 
   async function rebootstrap() {
     setLoading(true);

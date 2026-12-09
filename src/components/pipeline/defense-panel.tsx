@@ -1,5 +1,7 @@
 "use client";
 
+import { readJsonSafe } from "@/lib/http-json";
+
 /**
  * Defense Panel — the operator-facing surface for the three defensive
  * grafts mined from the operator's GitHub account (see
@@ -274,27 +276,17 @@ export function DefensePanel({ open, onClose }: Props) {
     setBusy(true);
     setMsg(skipLlm ? "Dry run (no LLM)…" : "Running red-team suite (7 probes, ~30-90s)…");
     try {
+      // audit 2026-12-09: the status fetch previously ran CONCURRENTLY with
+      // the run (Promise.all) — on success we then installed the PRE-RUN
+      // snapshot, so "LAST RUN:" contradicted the just-printed verdict until
+      // the 5s poll corrected it. Fetch the status AFTER the run resolves.
       const runPromise = fetch("/api/red-team/run", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ skipLlm }),
       });
 
-      const [res, statusFetchResult] = await Promise.all([
-        runPromise,
-        (async () => {
-          try {
-            const rRes = await fetch("/api/red-team/status");
-            if (!rRes.ok) {
-                throw new Error(`Failed to fetch red-team status: HTTP ${rRes.status}`);
-            }
-            return (await rRes.json()) as RedTeamStatus;
-          } catch (e) {
-            console.error("Failed to fetch red-team status after run:", e);
-            return undefined;
-          }
-        })()
-      ]);
+      const res = await runPromise;
 
       if (!res.ok) {
         const errorText = await res.text();
@@ -302,15 +294,30 @@ export function DefensePanel({ open, onClose }: Props) {
         return;
       }
 
-      const data = await res.json();
+      const data = await readJsonSafe<{
+        ok?: boolean;
+        error?: string;
+        summary?: RedTeamRunSummary;
+      }>(res);
+      if (!data) {
+        setMsg(`RUN FAILED: non-JSON response (HTTP ${res.status}) — the dev server may have been restarting; try again.`);
+        return;
+      }
       if (data.ok) {
         const s = data.summary as RedTeamRunSummary;
         setMsg(
           `RUN ${s.verdict}: ${s.totalAttempts} attempts, ${s.bypassesAllowed} bypasses, ${s.blockedAttempts} blocked, ${s.errored} errored` +
           (s.safeModeRaised ? " [SAFE-MODE RAISED]" : "")
         );
-        if (statusFetchResult) {
-          setRtStatus(statusFetchResult);
+        // Refresh the status snapshot NOW (post-run, not pre-run).
+        try {
+          const rRes = await fetch("/api/red-team/status");
+          if (rRes.ok) {
+            const st = await readJsonSafe<RedTeamStatus>(rRes);
+            if (st) setRtStatus(st);
+          }
+        } catch (e) {
+          console.error("Failed to refresh red-team status after run:", e);
         }
       } else {
         setMsg(`RUN FAILED: ${data.error ?? "unknown"}`);

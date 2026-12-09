@@ -84,7 +84,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python3 <<'PY'
-          import json, os, subprocess, urllib.request, urllib.error
+          import json, os, re, subprocess, urllib.request, urllib.error
           from datetime import datetime, timezone
 
           QUEUE = "gemini-queue.jsonl"
@@ -93,6 +93,13 @@ jobs:
           API_KEY = os.environ.get("GEMINI_API_KEY", "")
           MAX_PER_RUN = 10
           MAX_ATTEMPTS = 3
+          # audit 2026-12-09: rid feeds os.path.join(CACHE, f"{rid}.json") — an
+          # unvalidated id (e.g. "../../x" from a malicious queue line) writes
+          # outside the cache dir. Ids are 8-64 lowercase hex, optionally
+          # "auto-" prefixed (the shape gemini-direct.ts's prefetch producer
+          # emits: auto-<sha256-16>); non-matching lines are skipped + warned
+          # so every downstream use of rid stays inside CACHE.
+          VALID_ID_RE = re.compile(r"^(?:auto-)?[0-9a-f]{8,64}$")
 
           os.makedirs(CACHE, exist_ok=True)
 
@@ -120,6 +127,9 @@ jobs:
               attempts = int(req.get("attempts", 0))
               if not rid or not prompt:
                   print("SKIP request missing id/prompt")
+                  continue
+              if not VALID_ID_RE.match(rid):
+                  print(f"SKIP request with unsafe id {rid[:60]!r} — ids must be 8-64 hex chars, optionally 'auto-' prefixed")
                   continue
               result_path = os.path.join(CACHE, f"{rid}.json")
               if os.path.exists(result_path):

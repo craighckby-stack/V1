@@ -144,10 +144,18 @@ function lintRefactor(filePath: string, code: string): { ok: boolean; errors: st
         return { ok: false, errors: [`eslint crashed: ${(result.stderr || stdout).slice(0, 200)}`] };
       }
     }
-    // Non-zero exit but no parsed errors — treat as pass (don't let an
-    // eslint quirk block every mutation; the batch preflight is the
-    // whole-project backstop).
-    return { ok: true, errors: [] };
+    // audit 2026-12-09 (fail-open fix): the old tail treated ANY non-zero
+    // exit with unparseable output as a pass — including exit 1, which by
+    // the eslint contract means "lint errors exist". With --quiet only
+    // errors reach stdout, so exit 1 should always carry parseable JSON;
+    // arriving here with a non-zero status and no parsed errors means the
+    // gate output is UNTRUSTWORTHY, and an untrusted gate result must not
+    // green-light a mutation. Fail closed — the batch preflight (whole-
+    // project eslint) remains the backstop that surfaces the real cause.
+    return {
+      ok: false,
+      errors: [`eslint exited ${result.status} with unparseable output: ${(result.stderr || stdout || "(no output)").slice(0, 200)}`],
+    };
   } catch (err) {
     // spawnSync itself threw (bunx not found, etc.) — fail-closed.
     return { ok: false, errors: [`lint gate failed to run: ${(err as Error).message}`] };

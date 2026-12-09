@@ -15,6 +15,7 @@
 
 "use client";
 
+import { readJsonSafe } from "./http-json";
 
 /**
  * Target-mode console commands (external-target mode — DIRECTIONS.md
@@ -34,17 +35,20 @@ export async function executeTargetCommand(
   try {
     if (!sub || sub === "status") {
       const res = await fetch("/api/target/config");
-      const data = (await res.json()) as {
+      // audit 2026-12-09: guarded parses — an HTML gateway page (dev-server
+      // restarting) surfaced as raw "Unexpected token '<'" in the console.
+      const data = (await readJsonSafe<{
         config: { repo: string; branch: string | null; updatedAt: string } | null;
-        lastRun: {
-          at: string;
-          status: string;
+        lastRun?: {
+          at?: string;
+          status?: string;
           file?: string;
           branch?: string;
           commitSha?: string;
           reason?: string;
         } | null;
-      };
+      }>(res));
+      if (!data) return [`Target status failed — non-JSON response (HTTP ${res.status}). Try again.`];
       if (!data.config) {
         return [
           "No target repository configured.",
@@ -91,7 +95,8 @@ export async function executeTargetCommand(
 
     if (sub === "off") {
       const res = await fetch("/api/target/config", { method: "DELETE" });
-      const data = (await res.json()) as { had?: boolean };
+      const data = (await readJsonSafe<{ had?: boolean }>(res));
+      if (!data) return [`Target off failed — non-JSON response (HTTP ${res.status}). Try again.`];
       return [data.had ? "Target repository disconnected" : "No target was configured"];
     }
 
@@ -114,7 +119,10 @@ export async function executeTargetCommand(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ dryRun: dry, landOnMain }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string; log?: string[] };
+      const data = (await readJsonSafe<{ ok?: boolean; error?: string; log?: string[] }>(res));
+      if (!data) {
+        return [`Target ${sub} failed — non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`];
+      }
       const lines = [...(data.log ?? [])];
       if (!data.ok) lines.push(`FAILED: ${data.error ?? "unknown error"}`);
       return lines.length > 0 ? lines : [`Target ${sub} returned no output (HTTP ${res.status})`];
@@ -129,11 +137,12 @@ export async function executeTargetCommand(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ repo: parts[1], branch: parts[2] }),
       });
-      const data = (await res.json()) as {
+      const data = (await readJsonSafe<{
         ok?: boolean;
         error?: string;
         config?: { repo: string; branch: string | null };
-      };
+      }>(res));
+      if (!data) return [`Target config failed — non-JSON response (HTTP ${res.status}). Try again.`];
       if (!data.ok || !data.config) return [`Target config failed: ${data.error ?? "unknown"}`];
       return [
         `Target configured: github.com/${data.config.repo} (base: ${data.config.branch ?? "repo default"})`,

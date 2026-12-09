@@ -64,7 +64,7 @@
 import { readFileSync, readdirSync, statSync, existsSync, mkdirSync } from "fs";
 import { join, relative, extname, dirname } from "path";
 import { createHash } from "crypto";
-import { execSync } from "child_process";
+import { execFileSync } from "child_process";
 import { db } from "@/lib/db";
 import { llmComplete } from "../llm/agent-llm";
 import { PROJECT_ROOT } from "../core/paths";
@@ -188,11 +188,17 @@ function extractText(absPath: string): { text: string; kind: string } | null {
     // Use pdftotext (poppler-utils) if available. Synchronous shell-out
     // — pdftotext is fast for text extraction. Falls back to null if
     // the binary isn't installed (the file is skipped with a note).
+    // audit 2026-12-09: execFileSync instead of a string-interpolated
+    // execSync — absPath comes from walking the operator's Dropbox mirror
+    // (external-origin filenames), and a filename containing quotes or
+    // shell metacharacters used to break out of the quoting or corrupt
+    // the command. Argument-array execution removes the shell entirely.
     try {
-      const text = execSync(`pdftotext "${absPath}" - 2>/dev/null`, {
+      const text = execFileSync("pdftotext", [absPath, "-"], {
         maxBuffer: 2 * 1024 * 1024,
         timeout: 10000,
         encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"], // was `2>/dev/null` in the shell form
       }).slice(0, MAX_TEXT_CHARS);
       return { text, kind: "pdf" };
     } catch {

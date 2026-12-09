@@ -100,21 +100,31 @@ async function main() {
   let tokenLeak = false;
   const tokenLeakPaths: string[] = [];
   
-  // Limit concurrent scans to prevent overwhelming the API
-  const semaphore = { count: 0, max: 10 };
+  // audit 2026-12-09: the old "semaphore" was fiction — Promise.all
+  // scheduled every candidate at once and the sleep-then-increment path
+  // never re-checked the count, so ~4000 concurrent requests hit
+  // raw.githubusercontent.com. Real bounded pool: N workers pull the next
+  // index from a shared counter (single-threaded JS keeps this race-free).
+  const WORKER_COUNT = 8;
+  let nextIndex = 0;
+  let fetchedCount = 0;
+  let failedCount = 0;
+
   const scanFile = async (f: { path: string; size?: number }) => {
-    if (semaphore.count >= semaphore.max) {
-      await new Promise(resolve => setTimeout(resolve, 100));
-    }
-    semaphore.count++;
     try {
       const cRes = await fetch(
         `https://raw.githubusercontent.com/${repo}/${defaultBranch}/${f.path}`,
         { headers: { Authorization: `Bearer ${target.token}`, "User-Agent": "audit" } }
       );
-      if (!cRes.ok) return;
+      // audit 2026-12-09: failures are counted, not silently swallowed — a
+      // 403/429 storm previously made the summary claim full coverage.
+      if (!cRes.ok) {
+        failedCount++;
+        return;
+      }
       const body = await cRes.text();
-      
+      fetchedCount++;
+
       // Check for secret patterns
       for (const { name, re } of SECRET_PATTERNS) {
         if (re.test(body)) {
@@ -122,21 +132,30 @@ async function main() {
           hitPaths.push(`${f.path} (${name})`);
         }
       }
-      
+
       // Check for token leak (only if not already found)
       if (!tokenLeak && target.token.length > 8 && body.includes(target.token)) {
         tokenLeak = true;
         tokenLeakPaths.push(f.path);
       }
     } catch {
-      /* skip file */
-    } finally {
-      semaphore.count--;
+      failedCount++;
     }
   };
 
-  await Promise.all(candidates.map(scanFile));
-  console.log("CONTENT_FILES_SCANNED:", candidates.length);
+  const worker = async () => {
+    while (nextIndex < candidates.length) {
+      const f = candidates[nextIndex++];
+      await scanFile(f);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(WORKER_COUNT, candidates.length) }, () => worker()));
+
+  // audit 2026-12-09: SCANNED now reports files actually fetched+scanned,
+  // with the failed count alongside — fetched vs failed are no longer
+  // conflated into the candidate count.
+  console.log("CONTENT_FILES_SCANNED:", fetchedCount, "of", candidates.length);
+  console.log("CONTENT_FETCH_FAILED:", failedCount);
   console.log("CONTENT_HITS:", contentHits === 0 ? "NONE" : JSON.stringify(hitPaths));
   console.log("PAT_VALUE_ON_MAIN:", tokenLeak ? JSON.stringify(tokenLeakPaths) : "NOT_FOUND (good)");
 

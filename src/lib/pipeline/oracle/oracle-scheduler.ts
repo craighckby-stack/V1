@@ -95,11 +95,20 @@ export async function oracleSchedulerTick(): Promise<{
   reason?: string;
 }> {
   const s = sched();
+  // audit 2026-12-09 (TOCTOU fix): claim the running slot IMMEDIATELY, not
+  // after the listDueProphecies() await. The old order let a timer tick and
+  // a manual oracleSchedulerTick() both pass this guard during the listing
+  // await and run evaluateDueProphecies() concurrently — double LLM
+  // evaluation of the same due prophecies, contradicting the idempotent-
+  // per-tick contract above. Every early-return below must release the
+  // slot; only the evaluation path relies on the shared finally.
   if (s.running) return { ran: false, reason: "previous tick still running" };
+  s.running = true;
 
   // Skip entirely while the shared LLM gate is closed — never steal
   // quota from the mutation loop, never hammer a 429ing provider.
   if (llmIsCoolingDown()) {
+    s.running = false; // release the claimed slot
     return { ran: false, reason: "LLM cooldown active — skipping tick" };
   }
 
@@ -119,6 +128,7 @@ export async function oracleSchedulerTick(): Promise<{
       "error",
       "scheduler",
     );
+    s.running = false; // release the claimed slot (see TOCTOU fix above)
     return { ran: false, reason: "failed to list due prophecies" };
   }
 
@@ -127,10 +137,9 @@ export async function oracleSchedulerTick(): Promise<{
   s.ticks += 1;
 
   if (due.length === 0) {
+    s.running = false; // nothing to evaluate — release the claimed slot
     return { ran: true, judged: 0, skipped: 0 };
   }
-
-  s.running = true;
 
   try {
     // Run evaluation

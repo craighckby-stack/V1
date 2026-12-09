@@ -1,5 +1,7 @@
 "use client";
 
+import { readJsonSafe } from "@/lib/http-json";
+
 /**
  * Merge-Back Panel — reviewed catch-up of a retained `loop-NN` mutation
  * branch into the operator-curated `main` branch.
@@ -127,26 +129,37 @@ export function MergeBackPanel({ open, onClose }: Props) {
         try {
             const r = await fetch("/api/self-enhance/merge-back", { cache: "no-store", signal });
 
+            // audit 2026-12-09: BOTH json() calls are guarded now — the error
+            // path itself used to throw "Unexpected token '<'" when the
+            // gateway answered the !r.ok branch with an HTML page.
             if (!r.ok) {
-                const errorBody = await r.json();
-                const errorMessage = errorBody.error || `HTTP error ${r.status}`;
+                const errorBody = await readJsonSafe<{ error?: string }>(r);
+                const errorMessage = errorBody?.error || `HTTP error ${r.status}`;
                 throw new Error(`API failed with status ${r.status}: ${errorMessage}`);
             }
 
-            const j = await r.json() as { ok: boolean; candidates: Candidate[]; error?: string };
+            const j = await readJsonSafe<{ ok?: boolean; candidates?: Candidate[]; error?: string }>(r);
+            if (!j) {
+                throw new Error(`Non-JSON response (HTTP ${r.status}) — the dev server may have been restarting; try again.`);
+            }
 
-            if (j.ok && Array.isArray(j.candidates) && j.candidates.length > 0) {
+            if (!j.ok) {
+                // Handle explicit application-level failure reported in JSON body
+                setError(j.error || "Could not load merge-back candidates due to application logic error.");
+            } else if (Array.isArray(j.candidates) && j.candidates.length > 0) {
                 setCandidates(j.candidates);
+                setError(null);
                 // Auto-select the highest-numbered (newest) branch.
                 const candidatesArray = j.candidates;
                 const selectedCandidate = candidatesArray.reduce((prev, current) => (current.number > prev.number ? current : prev), candidatesArray[0]);
                 setSelected(selectedCandidate.name);
-            } else if (!j.ok) {
-                // Handle explicit application-level failure reported in JSON body
-                setError(j.error || "Could not load merge-back candidates due to application logic error.");
             } else {
-                // Handle case where j.ok is true but candidates array is missing or empty
-                setError("API returned success but no candidates were provided or candidates array was invalid.");
+                // audit 2026-12-09: ok:true with zero candidates is the
+                // legitimate "no retained branches yet" state — it was
+                // reported as an ERROR banner above the (correct) 0-branch
+                // header. It's an empty state, not a failure.
+                setCandidates([]);
+                setError(null);
             }
         } catch (e) {
             if (e instanceof Error && e.name === 'AbortError') {
@@ -378,6 +391,19 @@ export function MergeBackPanel({ open, onClose }: Props) {
                     <tr
                       key={c.name}
                       onClick={() => setSelected(c.name)}
+                      onKeyDown={(e) => {
+                        // audit 2026-12-09: row selection is a real control
+                        // (it gates DRY-RUN/EXECUTE) — make it keyboard-
+                        // operable, not mouse-only.
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelected(c.name);
+                        }
+                      }}
+                      tabIndex={0}
+                      role="button"
+                      aria-pressed={selected === c.name}
+                      aria-label={`Select branch ${c.name} for merge-back`}
                       style={{
                         borderBottom: "1px solid #222",
                         cursor: "pointer",

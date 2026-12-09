@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUsableToken } from "@/lib/pipeline/api/github-helpers";
+import { REPO_REGEX } from "@/lib/api/validate";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -41,6 +42,15 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+    // audit 2026-12-09: repo format validation (validate.ts documents these
+    // routes as REPO_REGEX users — they never validated). Path segments are
+    // encoded per-file below.
+    if (!REPO_REGEX.test(body.repo)) {
+      return NextResponse.json(
+        { error: "repo must be owner/repo (alphanumeric, ., _, - only)" },
+        { status: 400 }
+      );
+    }
 
     const token = getUsableToken(body.token);
     if (!token) {
@@ -55,7 +65,8 @@ export async function POST(req: Request) {
 
     for (const file of body.files) {
       try {
-        const url = `https://api.github.com/repos/${body.repo}/contents/${file.path}`;
+        const encodedFilePath = file.path.split("/").map(encodeURIComponent).join("/");
+        const url = `https://api.github.com/repos/${encodeURIComponent(body.repo)}/contents/${encodedFilePath}`;
         const payload: Record<string, unknown> = {
           message: body.message,
           content: Buffer.from(file.content).toString("base64"),

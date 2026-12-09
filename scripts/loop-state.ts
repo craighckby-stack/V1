@@ -1,7 +1,7 @@
 // loop-state.ts — durable learning-state export/import
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { atomicWriteFileSync } from "../src/lib/pipeline/core/atomic-file";
@@ -81,7 +81,31 @@ function stateDir(arg?: string): string {
   return path.resolve(PROJECT_ROOT, arg ?? "loop-state");
 }
 
+// audit 2026-12-09: export marker gates the Actions save step — a partial
+// export (new db/*.json + old manifest) must never be published to the
+// state branch (checksum-mismatch extinction loop). The marker lives next
+// to the DB tier in .git/info/ and is only present while the state dir
+// holds a fully consistent export set: cmdExport clears it on entry and
+// rewrites it only after the manifest lands, so ANY failure (the
+// failed-tables early return, a throw, a crash) leaves it deleted.
+const EXPORT_MARKER_PATH = path.join(PROJECT_ROOT, ".git", "info", "loop-export-ok.json");
+
+function writeExportMarker(): void {
+  atomicWriteFileSync(EXPORT_MARKER_PATH, `${JSON.stringify({ ok: true, at: Date.now() })}\n`);
+}
+
+function clearExportMarker(): void {
+  try {
+    rmSync(EXPORT_MARKER_PATH, { force: true });
+  } catch {
+    /* best effort — a missing marker is already the safe state */
+  }
+}
+
 async function cmdExport(destArg?: string): Promise<number> {
+  // Marker down first (see the comment at EXPORT_MARKER_PATH): any failure
+  // from here on must leave the save-step gate closed.
+  clearExportMarker();
   const dest = stateDir(destArg);
   const dbDir = path.join(dest, "db");
   mkdirSync(dbDir, { recursive: true });
@@ -159,6 +183,10 @@ async function cmdExport(destArg?: string): Promise<number> {
     tables: manifestTables,
   };
   atomicWriteFileSync(path.join(dest, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+  // Fully successful export (manifest written; each table file's sha256 in
+  // the manifest is computed from the exact bytes just written) — reopen
+  // the save-step gate.
+  writeExportMarker();
   return 0;
 }
 
@@ -439,7 +467,12 @@ async function cmdRecordRun(): Promise<number> {
 
     let next = current;
     if (consecutiveFailures >= 3) next = Math.min(clamps.max, current + clamps.step);
-    else if (consecutiveSuccesses >= 1) next = Math.max(clamps.seed, current - clamps.step);
+    // audit 2026-12-09: floor at clamps.min, not clamps.seed — `min` was
+    // defined but never used, and with seed as the floor a temperature
+    // already at seed could never cool at all. Evident intent is an
+    // adaptation range [min, max] with seed only as the starting value:
+    // failures heat toward max, successes cool toward min.
+    else if (consecutiveSuccesses >= 1) next = Math.max(clamps.min, current - clamps.step);
 
     if (Math.abs(next - current) >= 1e-9) {
       await metaParam.upsert({

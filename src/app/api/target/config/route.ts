@@ -28,15 +28,12 @@ function validateRepoFormat(repo: string): boolean {
   return repo.includes("/");
 }
 
-export async function isTargetConfigured(): Promise<boolean> {
-  const config = await getTargetConfig();
-  return !!config;
-}
-
-export async function isRepoConfigured(repo: string): Promise<boolean> {
-    const config = await getTargetConfig();
-    return !!config && !!config[repo];
-}
+// audit 2026-12-09: isTargetConfigured/isRepoConfigured moved to
+// @/lib/pipeline/target/target-store — non-handler exports from a route.ts
+// fail Next's route-type validation on build, and the route's
+// isRepoConfigured indexed the config object BY the repo string (always
+// undefined → false for the very repo it was configured with). The store
+// copies implement the correct semantics.
 
 export async function GET() {
   const [config, lastRun] = await Promise.all([getTargetConfig(), getTargetLastRun()]);

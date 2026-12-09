@@ -1,14 +1,16 @@
 import { describe, test, expect, mock } from "bun:test";
 import * as targetStore from "@/lib/pipeline/target/target-store";
 import {
-  isTargetConfigured,
-  isRepoConfigured,
   GET,
   POST,
   DELETE,
   dynamic,
   runtime,
 } from "./route";
+// audit 2026-12-09: the helpers moved out of the route file (non-handler
+// route exports break Next's route-type validation) — correct home is the
+// store, which is what actually owns the config semantics.
+import { isTargetConfigured, isRepoConfigured } from "@/lib/pipeline/target/target-store";
 
 // Mock dependencies to isolate pure logic testing
 // In a real scenario, these mocks would be set up before tests run.

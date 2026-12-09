@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { REPO_REGEX } from "@/lib/api/validate";
 import { getUsableToken, githubHeaders } from "@/lib/pipeline/api/github-helpers";
 
 export const dynamic = "force-dynamic";
@@ -27,10 +28,18 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+    // audit 2026-12-09: repo format + path/branch encoding (URL was built
+    // by raw interpolation — `?ref=${branch}` and an unencoded path let
+    // crafted input reshape the request; REPO_REGEX was documented for this
+    // route but never applied).
+    if (!REPO_REGEX.test(body.repo)) {
+      return NextResponse.json({ error: "repo must be owner/repo (alphanumeric, ., _, - only)" }, { status: 400 });
+    }
     const branch = body.branch || "main";
     const token = getUsableToken(body.token);
 
-    const url = `https://api.github.com/repos/${body.repo}/contents/${body.path}?ref=${branch}`;
+    const encodedPath = body.path.split("/").map(encodeURIComponent).join("/");
+    const url = `https://api.github.com/repos/${encodeURIComponent(body.repo)}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}`;
     const res = await fetch(url, { headers: githubHeaders(token) });
     if (!res.ok) {
       return NextResponse.json(
@@ -39,7 +48,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const data = (await res.json()) as GitHubContentsResponse;
+    const data = (await res.json().catch(() => null)) as GitHubContentsResponse | null;
+    if (!data) {
+      return NextResponse.json({ error: `GitHub returned a non-JSON payload (HTTP ${res.status})` }, { status: 502 });
+    }
     const rawContent = data.content ?? "";
     const content =
       data.encoding === "base64"

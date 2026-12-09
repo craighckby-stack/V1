@@ -7,6 +7,7 @@
  * Usage:  bun run scripts/test-target-dry.ts <owner/repo>
  */
 import {
+  getTargetConfig,
   setTargetConfig,
   clearTargetConfig,
   resolveTargetToken,
@@ -42,8 +43,13 @@ async function main() {
 
   let configSetSuccessfully = false;
 
+  // audit 2026-12-09: snapshot the operator's pre-existing target config so
+  // the rollback paths below RESTORE it instead of destroying it — the old
+  // clearTargetConfig() calls erased a config this script never set.
+  const previousConfig = await getTargetConfig();
+
   // STEP 1 — verify reachability using the operator's stored PAT (sealed),
-  // which resolveTargetToken reuses server-side. Roll back if not reachable.
+  // which resolveTargetToken reuses server-side. Abort if not reachable.
   line("[1/3] verifying reachability with stored token...");
   
   try {
@@ -66,9 +72,11 @@ async function main() {
     }
 
     if (!finalBranch) {
-      line(`\n[!] REPO NOT REACHABLE — rolling back config. The repo may be`);
+      line(`\n[!] REPO NOT REACHABLE — aborting. The repo may be`);
       line(`    private and no usable token is stored, or GitHub rate-limited.`);
-      await clearTargetConfig();
+      // audit 2026-12-09: setTargetConfig has not run on this path, so the
+      // stored config is untouched — there is nothing to roll back. The old
+      // clearTargetConfig() here destroyed the operator's pre-existing config.
       process.exitCode = 1;
       return;
     }
@@ -130,9 +138,17 @@ async function main() {
     const errorMessage = error instanceof Error ? error.message : String(error);
     line(`    Error: ${errorMessage}`);
     
-    // Ensure config is cleared if it was successfully set before the error occurred in Step 3
+    // Roll back the dry-run borrow: restore the operator's pre-existing
+    // config if the test overwrote it (audit 2026-12-09 — the old
+    // clearTargetConfig() destroyed a config this script never owned),
+    // clearing only when there was none.
     if (configSetSuccessfully) {
-        await clearTargetConfig().catch(e => line(`Warning: Failed to clear target config after error: ${String(e)}`));
+        if (previousConfig) {
+            await setTargetConfig(previousConfig.repo, previousConfig.branch)
+                .catch(e => line(`Warning: Failed to restore previous target config after error: ${String(e)}`));
+        } else {
+            await clearTargetConfig().catch(e => line(`Warning: Failed to clear target config after error: ${String(e)}`));
+        }
     }
     process.exitCode = 2;
   }

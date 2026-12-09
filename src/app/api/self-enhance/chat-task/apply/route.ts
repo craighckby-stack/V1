@@ -14,8 +14,13 @@ export const runtime = "nodejs";
  */
 export async function POST(req: Request) {
   try {
-    const plan = (await req.json()) as ChatTaskPlan;
-    if (!plan || !plan.ok || plan.files.length === 0) {
+    // audit 2026-12-09: dereferencing plan.files BEFORE checking it exists
+    // turned a malformed body ({"ok":true} with no files) into a TypeError
+    // → 500 with raw internal text. Array.isArray guard → honest 400. (The
+    // callee applyTaskPlan already handles a missing files array gracefully;
+    // this pre-check is just the status-class fix.)
+    const plan = (await req.json().catch(() => null)) as ChatTaskPlan | null;
+    if (!plan || !plan.ok || !Array.isArray(plan.files) || plan.files.length === 0) {
       return NextResponse.json(
         { ok: false, error: "Invalid or empty plan" },
         { status: 400 }

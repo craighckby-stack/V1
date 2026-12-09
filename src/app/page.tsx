@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConsoleStream, type ConsoleLine } from "./display/console-stream";
 import { OraclePanel } from "@/components/pipeline/oracle-panel";
 import { TargetPanel } from "@/components/pipeline/target-panel";
@@ -16,6 +16,7 @@ import { NvidiaPanel } from "@/components/pipeline/nvidia-panel";
 import { AstDiffModal } from "@/components/pipeline/ast-diff-modal";
 import { useLoopSocket } from "@/hooks/use-loop-socket";
 import { usePipelineStore } from "@/lib/pipeline-store";
+import { readJsonSafe } from "@/lib/http-json";
 
 interface LogEntry {
   timestamp: string;
@@ -227,6 +228,12 @@ const cfgBtnStyle = {
  *  out from under them. 2000 simple text divs is still cheap for the
  *  DOM; the line-cap slice keeps the bound. */
 const CONSOLE_LINE_CAP = 2000;
+
+// readJsonSafe (from @/lib/http-json): defensive JSON parse for operator-
+// visible handlers — a dev-server restart / OOM mid-request makes the
+// gateway answer with an HTML error page, and a bare `res.json()` surfaced
+// the useless "Unexpected token '<'" SyntaxError in every panel/console
+// error slot. Null on non-JSON; callers render an honest message instead.
 
 /** Header chrome button — DOS-styled square key. Shared CSS lives in the
  *  <style> block inside the header (.lbtn family). Dialog openers get
@@ -527,6 +534,20 @@ export default function Home() {
   // unified stream, it's never re-added even if it reappears in a later poll
   // (the server sends a fixed-size log buffer on every poll).
   const seenLogKeys = useRef(new Set<string>());
+  // audit 2026-12-09: the dedup Set grew unbounded — one retained string per
+  // log line forever (a 10-day endurance run = millions of strings). Prune
+  // to the most recent 4×CONSOLE_LINE_CAP keys when the cap is exceeded.
+  // useCallback'd so the poll effects that use it can depend on it stably.
+  const rememberLogKey = useCallback((key: string) => {
+    const set = seenLogKeys.current;
+    set.add(key);
+    const PRUNE_THRESHOLD = CONSOLE_LINE_CAP * 4;
+    if (set.size > PRUNE_THRESHOLD) {
+      // Set preserves insertion order — rebuild from the last 4×CAP keys.
+      const keep = Array.from(set).slice(-PRUNE_THRESHOLD);
+      seenLogKeys.current = new Set(keep);
+    }
+  }, []);
   const lineIdCounter = useRef(0);
   const nextId = () => `cl-${++lineIdCounter.current}`;
 
@@ -570,7 +591,17 @@ export default function Home() {
       const isApi = path.includes("/api/");
 
       if (isApi && isMutating) {
-        const key = window.localStorage.getItem("loopApiKey");
+        // audit 2026-12-09: localStorage access throws in private-browsing
+        // modes / storage-denied contexts (api-unlock.tsx wraps every other
+        // access for exactly this reason) — the hottest call path must not
+        // turn a storage exception into "every mutation fails before the
+        // network request is even made". Treat a throw as "no key".
+        let key: string | null = null;
+        try {
+          key = window.localStorage.getItem("loopApiKey");
+        } catch {
+          key = null;
+        }
         if (key) {
           const headers = new Headers(init?.headers);
           // A Request object may carry its own headers — preserve them
@@ -653,7 +684,7 @@ export default function Home() {
             (l) => !seenLogKeys.current.has(`${l.timestamp}|${l.message}`)
           );
           if (newLogs.length > 0) {
-            for (const l of newLogs) seenLogKeys.current.add(`${l.timestamp}|${l.message}`);
+            for (const l of newLogs) rememberLogKey(`${l.timestamp}|${l.message}`);
             setConsoleLines((prev) =>
               [
                 ...prev,
@@ -697,7 +728,7 @@ export default function Home() {
       mounted = false;
       clearInterval(interval);
     };
-  }, []);
+  }, [rememberLogKey]);
 
   // LLM cooldown countdown: tick every second WHILE the gate is active so
   // the header chip counts down smoothly between the 2s status polls. The
@@ -710,7 +741,12 @@ export default function Home() {
   // the gate is inactive the interval is cleared (no idle re-renders).
   const gateActive = status?.llmGate?.active ?? false;
   const gateEndsAt = status?.llmGate?.endsAtMs ?? 0;
-  const [nowTick, setNowTick] = useState(Date.now());
+  // audit 2026-12-09: 0-initializer (the documented nvidia-panel pattern) —
+  // Date.now() as the useState initializer runs on both server and client at
+  // different instants and produces a hydration mismatch the moment the
+  // render shows a wall-clock-derived value pre-mount. The real time enters
+  // via the effect below, before the first interval tick.
+  const [nowTick, setNowTick] = useState(0);
   useEffect(() => {
     if (!gateActive) return;
     setNowTick(Date.now());
@@ -784,7 +820,7 @@ export default function Home() {
           (e) => !seenLogKeys.current.has(`oracle|${e.timestamp}|${e.message}`)
         );
         if (fresh.length === 0) return;
-        for (const e of fresh) seenLogKeys.current.add(`oracle|${e.timestamp}|${e.message}`);
+        for (const e of fresh) rememberLogKey(`oracle|${e.timestamp}|${e.message}`);
         setConsoleLines((prev) =>
           [
             ...prev,
@@ -809,7 +845,7 @@ export default function Home() {
       mounted = false;
       clearInterval(interval);
     };
-  }, []);
+  }, [rememberLogKey]);
 
   // Auto-scroll to bottom whenever the unified stream grows — whether from a
   // new command, command output, or a new server log. One stream, one scroll.
@@ -942,7 +978,11 @@ export default function Home() {
       if (sres.ok) setStatus(await sres.json());
       // Surface the server's own error verbatim when a start was refused
       // (e.g. the 423 mutation-freeze refusal) — the message explains WHY.
-      if (!res.ok || data.started === false || data.stopped === false) {
+      // audit 2026-12-09: POSITIVE success checks — `=== false` fell through
+      // to "Started/Stopped" for responses without the field (the 401 JSON
+      // from a keyless browser). Success = ok + the field we asked for.
+      const positiveOk = res.ok && (running ? data.stopped === true : data.started === true);
+      if (!positiveOk) {
         emitOutput([
           `[LOOP] Refused — ${data.error ?? data.message ?? `HTTP ${res.status}`}`,
         ]);
@@ -1228,7 +1268,11 @@ export default function Home() {
           createIfMissing: cfgAutoCreate,
         }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe<{ ok?: boolean; error?: string; created?: boolean; repo?: string; login?: string }>(res);
+      if (!data) {
+        setCfgError(`Configuration failed — server returned a non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`);
+        return;
+      }
       if (!data.ok) {
         setCfgLoading(false);
         setCfgError(data.error ?? "Configuration failed");
@@ -1253,7 +1297,10 @@ export default function Home() {
         // it shows "configured" (H6: always refresh after token-save
         // success, regardless of push outcome).
         const fresh = await fetch("/api/self-enhance/push-target");
-        if (fresh.ok) setCfgTarget(await fresh.json());
+        if (fresh.ok) {
+          const t = await readJsonSafe<PushTargetInfo>(fresh);
+          if (t) setCfgTarget(t);
+        }
         setCfgToken("");
         setCfgShowToken(false);
         setCfgStatusMsg(`Connected to github.com/${data.repo}. First proof push skipped — the loop will push on its next enhancement.`);
@@ -1262,8 +1309,18 @@ export default function Home() {
       // Immediately push the current state as the first proof
       try {
         const pushRes = await fetch("/api/self-enhance/push", { method: "POST" });
-        const pushData = await pushRes.json();
-        if (pushData.pushed) {
+        // audit 2026-12-09: a non-JSON push response (dev-server restart /
+        // OOM) is NOT necessarily a push failure — but it is definitely not
+        // a success. Say which; don't blame a "diverged" remote.
+        const pushData = await readJsonSafe<{ pushed?: boolean; error?: string; commitSha?: string; repo?: string }>(pushRes);
+        if (!pushData) {
+          const fresh = await fetch("/api/self-enhance/push-target");
+          if (fresh.ok) {
+            const t = await readJsonSafe<PushTargetInfo>(fresh);
+            if (t) setCfgTarget(t);
+          }
+          setCfgError(`Connected, but the initial push returned a non-JSON response (HTTP ${pushRes.status}) — the dev server may have been restarting. Try 'push' from the terminal.`);
+        } else if (pushData.pushed) {
           emitOutput([
             `[CONFIG] Connected to github.com/${data.repo} as ${data.login}`,
             `[CONFIG] First proof push: commit ${pushData.commitSha} → github.com/${pushData.repo}`,
@@ -1271,7 +1328,10 @@ export default function Home() {
           ]);
           // Refresh the panel's target view
           const fresh = await fetch("/api/self-enhance/push-target");
-          if (fresh.ok) setCfgTarget(await fresh.json());
+          if (fresh.ok) {
+            const t = await readJsonSafe<PushTargetInfo>(fresh);
+            if (t) setCfgTarget(t);
+          }
           setCfgToken("");
           setCfgShowToken(false);
           setCfgStatusMsg(`Pushed commit ${pushData.commitSha}. Connected ✓`);
@@ -1280,13 +1340,19 @@ export default function Home() {
           // configured (the server has it); the panel should show the
           // configured state, not the stale pre-connect view.
           const fresh = await fetch("/api/self-enhance/push-target");
-          if (fresh.ok) setCfgTarget(await fresh.json());
+          if (fresh.ok) {
+            const t = await readJsonSafe<PushTargetInfo>(fresh);
+            if (t) setCfgTarget(t);
+          }
           setCfgError(`Connected, but initial push failed: ${pushData.error ?? "unknown"}`);
         }
       } catch {
         // H6: same for network errors — the token is configured server-side.
         const fresh = await fetch("/api/self-enhance/push-target");
-        if (fresh.ok) setCfgTarget(await fresh.json());
+        if (fresh.ok) {
+          const t = await readJsonSafe<PushTargetInfo>(fresh);
+          if (t) setCfgTarget(t);
+        }
         setCfgError("Connected, but initial push failed (network error). Try 'push' from the terminal.");
       }
     } catch (e) {
@@ -1302,7 +1368,11 @@ export default function Home() {
     setCfgStatusMsg(null);
     try {
       const res = await fetch("/api/self-enhance/push-target", { method: "DELETE" });
-      const data = await res.json();
+      const data = await readJsonSafe<{ ok?: boolean; error?: string }>(res);
+      if (!data) {
+        setCfgError(`Disconnect failed — server returned a non-JSON response (HTTP ${res.status}). Try again.`);
+        return;
+      }
       if (data.ok) {
         setCfgTarget({ configured: false });
         setCfgRepo("");
@@ -1332,9 +1402,13 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ private: makePrivate }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe<{ ok?: boolean; error?: string; private?: boolean; repo?: string }>(res);
+      if (!data) {
+        setCfgError(`Visibility change failed — server returned a non-JSON response (HTTP ${res.status}). Try again.`);
+        return;
+      }
       if (data.ok) {
-        setCfgRepoPrivate(data.private);
+        setCfgRepoPrivate(typeof data.private === "boolean" ? data.private : null);
         const next = data.private ? "PRIVATE" : "PUBLIC";
         setCfgStatusMsg(`Repo is now ${next}. Commit links ${data.private ? "are 404 to non-collaborators again" : "will resolve for anyone you share them with"}.`);
         emitOutput([`[CONFIG] github.com/${data.repo} visibility → ${next}.`]);
@@ -1363,7 +1437,11 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ force: false }),
       });
-      const data = await res.json();
+      const data = await readJsonSafe<{ ok?: boolean; error?: string; report?: Record<string, unknown> }>(res);
+      if (!data) {
+        setCfgError(`Archaeology run failed — server returned a non-JSON response (HTTP ${res.status}). Try again.`);
+        return;
+      }
       if (!data.ok) {
         setCfgError(data.error ?? "Archaeology run failed");
         return;
@@ -1405,7 +1483,9 @@ export default function Home() {
     const trimmed = cmd.trim();
     if (!trimmed) return;
 
-    setHistory((prev) => [...prev, trimmed]);
+    // audit 2026-12-09: cap the command history (the console line buffer has
+    // CONSOLE_LINE_CAP discipline; history grew unbounded next to it).
+    setHistory((prev) => [...prev, trimmed].slice(-200));
     setHistoryIdx(-1);
 
     // Parse args from the RAW string — tokens and repo names are case-sensitive
@@ -1495,11 +1575,12 @@ export default function Home() {
               `Loop start failed — server returned a non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`,
             ];
           }
-          // Honest refusal path — the route returns started:false with a
-          // reason (e.g. the 423 MUTATION FREEZE refusal, or the worker
-          // being unreachable). Printing "LOOP STARTED" here would be a
-          // lie the operator could act on.
-          if (data.started === false) {
+          // Honest refusal path — POSITIVE success check (audit 2026-12-09,
+          // browser-verified): the old `data.started === false` fell through
+          // to "LOOP STARTED" for any response without a started field (e.g.
+          // the middleware's 401 JSON from a browser with no stored key).
+          // Only an explicit started:true is success.
+          if (data.started !== true) {
             return [
               "LOOP DID NOT START — the request was refused:",
               `  ${data.error ?? data.message ?? `HTTP ${res.status}`}`,
@@ -1554,8 +1635,26 @@ export default function Home() {
 
       case "stop": {
         try {
-          await fetch("/api/self-enhance/stop", { method: "POST" });
-          return ["Self-enhancement loop stopped"];
+          const res = await fetch("/api/self-enhance/stop", { method: "POST" });
+          // audit 2026-12-09: the old handler printed "loop stopped"
+          // unconditionally — no ok-check, no body read. During a dev-server
+          // restart the gateway answers with an HTML error page and the
+          // console declared success while the loop kept running — the
+          // exact "lie the operator could act on" the start command already
+          // guards against. Mirror start/reboot/trigger's parse-guard.
+          const data = (await res.json().catch(() => null)) as
+            | { stopped?: boolean; error?: string; message?: string }
+            | null;
+          if (!data) {
+            return [
+              `Stop failed — server returned a non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`,
+            ];
+          }
+          // Positive success check (same lie-class fix as start/reboot).
+          if (data.stopped !== true) {
+            return [`Stop REFUSED — ${data.error ?? data.message ?? `HTTP ${res.status}`}`];
+          }
+          return [data.message ? `Loop stopped — ${data.message}` : "Self-enhancement loop stopped"];
         } catch (e) {
           return [`Error: ${(e as Error).message}`];
         }
@@ -1578,7 +1677,13 @@ export default function Home() {
               `Reboot failed — server returned a non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`,
             ];
           }
-          if (data.rebooted === false) {
+          // audit 2026-12-09 (browser-verified): success must be POSITIVE.
+          // The old `data.rebooted === false` check fell through to the
+          // success line for ANY response without a rebooted field — e.g.
+          // the middleware's 401 JSON from a browser with no stored key —
+          // printing "Loop rebooted" for a request the gate never let
+          // through. Only an explicit rebooted:true is success.
+          if (data.rebooted !== true) {
             return [`Reboot REFUSED — ${data.error ?? `HTTP ${res.status}`}`];
           }
           return [
@@ -1665,7 +1770,8 @@ export default function Home() {
         if (sub && sub.toLowerCase() === "force") {
           try {
             const res = await fetch("/api/self-enhance/push", { method: "POST" });
-            const data = await res.json();
+            const data = await readJsonSafe<{ pushed?: boolean; error?: string; commitSha?: string; repo?: string }>(res);
+            if (!data) return [`Push failed — non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`];
             if (data.pushed) return [`Pushed to GitHub: commit ${data.commitSha} (${data.repo})`];
             return [`Push failed: ${data.error ?? "unknown error"}`];
           } catch (e) {
@@ -1677,7 +1783,8 @@ export default function Home() {
         if (sub && sub.toLowerCase() === "clear") {
           try {
             const res = await fetch("/api/self-enhance/push-target", { method: "DELETE" });
-            const data = await res.json();
+            const data = await readJsonSafe<{ ok?: boolean; error?: string }>(res);
+            if (!data) return [`Failed — non-JSON response (HTTP ${res.status}). Try again.`];
             return data.ok ? ["Push target cleared — the loop will commit locally only"] : [`Failed: ${data.error}`];
           } catch (e) {
             return [`Error: ${(e as Error).message}`];
@@ -1695,7 +1802,8 @@ export default function Home() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ repo, token, isPublic }),
             });
-            const data = await res.json();
+            const data = await readJsonSafe<{ ok?: boolean; error?: string; created?: boolean; repo?: string; login?: string }>(res);
+            if (!data) return [`Configuration failed — non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`];
             if (!data.ok) return [`Configuration failed: ${data.error}`];
             const lines = [
               data.created
@@ -1706,15 +1814,17 @@ export default function Home() {
             // Immediately push the current state as the first proof
             try {
               const pushRes = await fetch("/api/self-enhance/push", { method: "POST" });
-              const pushData = await pushRes.json();
-              if (pushData.pushed) {
+              const pushData = await readJsonSafe<{ pushed?: boolean; error?: string; commitSha?: string; repo?: string }>(pushRes);
+              if (!pushData) {
+                lines.push(`Initial push returned a non-JSON response (HTTP ${pushRes.status}) — the dev server may have been restarting; run 'push' to retry.`);
+              } else if (pushData.pushed) {
                 lines.push(`Pushed: commit ${pushData.commitSha} → github.com/${pushData.repo}`);
                 lines.push("Every successful self-enhancement will now be pushed automatically.");
               } else {
                 lines.push(`Initial push failed: ${pushData.error ?? "unknown"}`);
               }
             } catch {
-              lines.push("Initial push failed — the remote may have diverged (force-push is disabled)");
+              lines.push("Initial push failed (network error) — the remote may have diverged (force-push is disabled)");
             }
             return lines;
           } catch (e) {
@@ -1737,7 +1847,8 @@ export default function Home() {
             ];
           }
           const res = await fetch("/api/self-enhance/push", { method: "POST" });
-          const data = await res.json();
+          const data = await readJsonSafe<{ pushed?: boolean; error?: string; commitSha?: string; repo?: string }>(res);
+          if (!data) return [`Push failed — non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`];
           if (data.pushed) return [`Pushed to GitHub: commit ${data.commitSha} (${data.repo})`];
           return [`Push failed: ${data.error ?? "unknown error"}`];
         } catch (e) {
@@ -1876,7 +1987,8 @@ export default function Home() {
         emitOutput(["[RESCAN] Analyzing src/lib/pipeline with the TypeScript compiler API..."]);
         try {
           const res = await fetch("/api/self-enhance/rescan", { method: "POST" });
-          const data = await res.json();
+          const data = await readJsonSafe<{ ok?: boolean; error?: string; filesAnalyzed?: number; findings?: number; newTasks?: number; alreadyQueued?: number; skippedProtected?: number }>(res);
+          if (!data) return [`Rescan failed — non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`];
           if (!data.ok) return [`Rescan failed: ${data.error ?? "unknown error"}`];
           return [
             "Rescan complete — the system re-defined its own input:",
@@ -1895,12 +2007,8 @@ export default function Home() {
       case "veto": {
         try {
           const res = await fetch("/api/self-enhance/skip", { method: "POST" });
-          const data = (await res.json()) as {
-            skipped: boolean;
-            kind?: string;
-            filePath?: string;
-            line?: number;
-          };
+          const data = await readJsonSafe<{ skipped?: boolean; error?: string; kind?: string; filePath?: string; line?: number }>(res);
+          if (!data) return [`Skip failed — non-JSON response (HTTP ${res.status}). Try again.`];
           if (!data.skipped) return ["No pending task to skip — the queue is empty."];
           return [
             `Vetoed: ${data.kind} at ${data.filePath?.replace("src/lib/pipeline/", "")}:${data.line} (marked skipped).`,
@@ -1939,7 +2047,10 @@ export default function Home() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(pendingPlan),
             });
-            const data = (await res.json()) as ChatTaskApplyResult;
+            const data = await readJsonSafe<ChatTaskApplyResult>(res);
+            if (!data) {
+              return [`Apply failed — non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try 'task apply' again.`];
+            }
             if (!res.ok || data.ok === false) {
               return [`Apply failed: ${data.error ?? `HTTP ${res.status}`}`];
             }
@@ -1999,7 +2110,10 @@ export default function Home() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ goal }),
           });
-          const plan = (await res.json()) as ChatTaskPlan;
+          const plan = await readJsonSafe<ChatTaskPlan>(res);
+          if (!plan) {
+            return [`Plan proposal failed — non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`];
+          }
           if (!plan.ok) {
             return [`Plan proposal failed: ${plan.error ?? "LLM unavailable"}`];
           }
@@ -2026,15 +2140,21 @@ export default function Home() {
               fetch("/api/oracle/status"),
               fetch("/api/oracle/events?since=0"),
             ]);
-            const s = sres.ok ? await sres.json() : null;
+            const s = sres.ok ? await readJsonSafe<{
+              ok?: boolean;
+              counts?: { total?: number; pending?: number; fulfilled?: number; failed?: number; retired?: number };
+              judgedCount?: number;
+              calibration?: Array<{ threshold: number; fraction: number | null; fulfilled: number; total: number }>;
+              brierScore?: number | null;
+            }>(sres) : null;
             // Scheduler status comes through the events ring — find the
             // most recent scheduler-booted event for a one-line summary.
-            const ev = schres.ok ? await schres.json() : null;
+            const ev = schres.ok ? await readJsonSafe<{ events?: Array<{ message?: string }> }>(schres) : null;
             const booted = (ev?.events ?? []).some(
               (e: { message?: string }) => (e.message ?? "").startsWith("Oracle scheduler booted")
             );
             if (!s?.ok) return ["Oracle status unavailable — try again in a moment."];
-            const c = s.counts;
+            const c = s.counts ?? {};
             const lines = [
               "ORACLE — the system's prophecies about its own future",
               "",
@@ -2042,7 +2162,7 @@ export default function Home() {
               `  Auto-eval:     ${booted ? "running (due prophecies judged every 5 min)" : "not yet booted"}`,
             ];
             // Calibration lines — only meaningful once something is judged
-            if (s.judgedCount > 0) {
+            if ((s.judgedCount ?? 0) > 0) {
               lines.push(`  Calibration:`);
               for (const cal of s.calibration ?? []) {
                 lines.push(
@@ -2073,8 +2193,11 @@ export default function Home() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ count: 1 }),
             });
-            const data = await res.json();
-            if (data.ok && data.generated?.length > 0) {
+            const data = await readJsonSafe<{ ok?: boolean; generated?: Array<{ claim: string; confidence: number; domain?: string; evaluateBy: string; falsifiabilityCriterion: string }>; failures?: Array<{ reason?: string; error?: string }> }>(res);
+            if (!data) {
+              return [`Prophecy failed — non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`, ""];
+            }
+            if (data.ok && data.generated && data.generated.length > 0) {
               const p = data.generated[0];
               return [
                 "PROPHECY MADE:",
@@ -2103,7 +2226,8 @@ export default function Home() {
           if (sub === "judge" || sub === "evaluate") {
             emitOutput(["[ORACLE] Judging due prophecies against what actually happened..."]);
             const res = await fetch("/api/oracle/evaluate", { method: "POST" });
-            const data = await res.json();
+            const data = await readJsonSafe<{ ok?: boolean; error?: string; judgedCount?: number; skippedCount?: number; judged?: Array<{ verdict?: string; claim?: string }>; skipped?: Array<{ claim?: string; reason?: string }> }>(res);
+            if (!data) return [`Evaluation failed — non-JSON response (HTTP ${res.status}). Try again.`];
             if (!data.ok) return [`Evaluation failed: ${data.error ?? "unknown"}`];
             if (data.judgedCount === 0 && data.skippedCount === 0) {
               return ["No prophecies are due yet — nothing to judge.", ""];
@@ -2121,7 +2245,8 @@ export default function Home() {
 
           if (sub === "list" || sub === "ls") {
             const res = await fetch("/api/oracle/prophecies?limit=15");
-            const data = await res.json();
+            const data = await readJsonSafe<{ prophecies?: Array<{ claim: string; status: string; confidence: number; domain: string | null; evaluateBy: string }> }>(res);
+            if (!data) return [`Oracle list failed — non-JSON response (HTTP ${res.status}). Try again.`];
             const list = (data.prophecies ?? []) as Array<{
               claim: string;
               status: string;
@@ -2242,7 +2367,8 @@ export default function Home() {
       case "memory": {
         try {
           const res = await fetch("/api/memory/corpus");
-          const data = await res.json();
+          const data = await readJsonSafe<{ ok?: boolean; error?: string; status?: { loaded?: boolean; engines?: number; failed?: number; successful?: number; repos?: number; generatedAt?: string | null }; digest?: string; sampleHits?: Array<{ id: string; role: string; score: number; matched: string[] }> }>(res);
+          if (!data) return [`Corpus read failed — non-JSON response (HTTP ${res.status}). Try again.`];
           if (!data.ok) return [`Corpus read failed: ${data.error ?? "unknown"}`];
           const s = data.status as {
             loaded: boolean; engines: number; failed: number;
@@ -2531,21 +2657,27 @@ export default function Home() {
         try {
           if (sub === "scan") {
             const res = await fetch("/api/dropbox", { method: "POST" });
-            const data = (await res.json()) as {
-              scanned: number; newFiles: number; ingested: number;
-              lessonsDistilled: number; skipped: string[]; errors: string[];
-              error?: string;
-            };
             if (!res.ok) {
-              return [`dropbox scan failed: ${data.error ?? res.status}`];
+              return [`dropbox scan failed: HTTP ${res.status}`];
+            }
+            // audit 2026-12-09: parse AFTER the ok-check (an HTML gateway
+            // page must surface as an honest status, not a SyntaxError),
+            // and via readJsonSafe so a mid-request OOM can't throw raw.
+            const data = await readJsonSafe<{
+              scanned?: number; newFiles?: number; ingested?: number;
+              lessonsDistilled?: number; skipped?: string[]; errors?: string[];
+              error?: string;
+            }>(res);
+            if (!data) {
+              return [`dropbox scan failed — non-JSON response (HTTP ${res.status}). Try again.`];
             }
             const lines = [
               `DROPBOX SCAN — scanned ${data.scanned}, new ${data.newFiles}, ingested ${data.ingested}`,
               `Candidate lessons distilled: ${data.lessonsDistilled}`,
             ];
-            if (data.skipped.length > 0) {
-              lines.push(`Skipped (${data.skipped.length}):`);
-              for (const s of data.skipped.slice(0, 8)) lines.push(`  · ${s}`);
+            if ((data.skipped ?? []).length > 0) {
+              lines.push(`Skipped (${(data.skipped ?? []).length}):`);
+              for (const s of (data.skipped ?? []).slice(0, 8)) lines.push(`  · ${s}`);
             }
             lines.push("");
             lines.push("The candidate lessons are now in the Lesson table (source: dropbox).");
@@ -2554,14 +2686,17 @@ export default function Home() {
           }
           // Default: status.
           const res = await fetch("/api/dropbox");
-          const data = (await res.json()) as {
-            configured: boolean; totalFiles: number; ingestedFiles: number;
-            pendingFiles: number; candidateLessons: number;
-            bySystem: Array<{ system: string; lessons: number }>;
-            error?: string;
-          };
           if (!res.ok) {
-            return [`dropbox status failed: ${data.error ?? res.status}`];
+            return [`dropbox status failed: HTTP ${res.status}`];
+          }
+          const data = await readJsonSafe<{
+            configured?: boolean; totalFiles?: number; ingestedFiles?: number;
+            pendingFiles?: number; candidateLessons?: number;
+            bySystem?: Array<{ system: string; lessons: number }>;
+            error?: string;
+          }>(res);
+          if (!data) {
+            return [`dropbox status failed — non-JSON response (HTTP ${res.status}). Try again.`];
           }
           const lines = [
             "DROPBOX — the loop learns from external systems",
@@ -2570,10 +2705,10 @@ export default function Home() {
             `Total files: ${data.totalFiles} · Ingested: ${data.ingestedFiles} · Pending: ${data.pendingFiles}`,
             `Candidate lessons (active): ${data.candidateLessons}`,
           ];
-          if (data.bySystem.length > 0) {
+          if ((data.bySystem ?? []).length > 0) {
             lines.push("");
             lines.push("BY SYSTEM:");
-            for (const s of data.bySystem) {
+            for (const s of (data.bySystem ?? [])) {
               lines.push(`  · ${s.system}: ${s.lessons} lesson(s)`);
             }
           }
@@ -2606,25 +2741,28 @@ export default function Home() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(body),
             });
-            const data = (await res.json()) as {
-              scanned: number; reposScanned: number; filesIngested: number;
-              lessonsDistilled: number; skipped: string[]; errors: string[];
-              error?: string;
-            };
             if (!res.ok) {
-              return [`autofork scan failed: ${data.error ?? res.status}`];
+              return [`autofork scan failed: HTTP ${res.status}`];
+            }
+            const data = await readJsonSafe<{
+              scanned?: number; reposScanned?: number; filesIngested?: number;
+              lessonsDistilled?: number; skipped?: string[]; errors?: string[];
+              error?: string;
+            }>(res);
+            if (!data) {
+              return [`autofork scan failed — non-JSON response (HTTP ${res.status}). Try again.`];
             }
             const lines = [
               `AUTOFORK SCAN — ${data.reposScanned} repo(s) scanned, ${data.filesIngested} file(s) ingested`,
               `Candidate lessons distilled: ${data.lessonsDistilled}`,
             ];
-            if (data.skipped.length > 0) {
-              lines.push(`Skipped (${data.skipped.length}):`);
-              for (const s of data.skipped.slice(0, 8)) lines.push(`  · ${s}`);
+            if ((data.skipped ?? []).length > 0) {
+              lines.push(`Skipped (${(data.skipped ?? []).length}):`);
+              for (const s of (data.skipped ?? []).slice(0, 8)) lines.push(`  · ${s}`);
             }
-            if (data.errors.length > 0) {
-              lines.push(`Errors (${data.errors.length}):`);
-              for (const e of data.errors.slice(0, 8)) lines.push(`  · ${e}`);
+            if ((data.errors ?? []).length > 0) {
+              lines.push(`Errors (${(data.errors ?? []).length}):`);
+              for (const e of (data.errors ?? []).slice(0, 8)) lines.push(`  · ${e}`);
             }
             lines.push("");
             lines.push("The candidate lessons are now in the Lesson table (source: autofork).");
@@ -2634,15 +2772,18 @@ export default function Home() {
           }
           // Default: status.
           const res = await fetch("/api/autofork");
-          const data = (await res.json()) as {
-            configured: boolean; seedsCount: number; enabledSeeds: number;
-            seeds: Array<{ repo: string; enabled: boolean; reason: string }>;
-            ingestedFiles: number; candidateLessons: number;
-            bySystem: Array<{ system: string; lessons: number }>;
-            error?: string;
-          };
           if (!res.ok) {
-            return [`autofork status failed: ${data.error ?? res.status}`];
+            return [`autofork status failed: HTTP ${res.status}`];
+          }
+          const data = await readJsonSafe<{
+            configured?: boolean; seedsCount?: number; enabledSeeds?: number;
+            seeds?: Array<{ repo: string; enabled: boolean; reason: string }>;
+            ingestedFiles?: number; candidateLessons?: number;
+            bySystem?: Array<{ system: string; lessons: number }>;
+            error?: string;
+          }>(res);
+          if (!data) {
+            return [`autofork status failed — non-JSON response (HTTP ${res.status}). Try again.`];
           }
           const lines = [
             "AUTOFORK — the loop learns from curated reference repos",
@@ -2650,18 +2791,18 @@ export default function Home() {
             `Seeds: ${data.seedsCount} total, ${data.enabledSeeds} enabled (edit autofork-seeds.json)`,
             `Files ingested: ${data.ingestedFiles} · Candidate lessons (active): ${data.candidateLessons}`,
           ];
-          if (data.seeds.length > 0) {
+          if ((data.seeds ?? []).length > 0) {
             lines.push("");
             lines.push("SEED LIST:");
-            for (const s of data.seeds) {
+            for (const s of (data.seeds ?? [])) {
               const tag = s.enabled ? "✓" : "✗";
               lines.push(`  ${tag} ${s.repo} — ${s.reason}`);
             }
           }
-          if (data.bySystem.length > 0) {
+          if ((data.bySystem ?? []).length > 0) {
             lines.push("");
             lines.push("BY SYSTEM (ingested lessons):");
-            for (const s of data.bySystem) {
+            for (const s of (data.bySystem ?? [])) {
               lines.push(`  · ${s.system}: ${s.lessons} lesson(s)`);
             }
           }
@@ -2694,7 +2835,19 @@ export default function Home() {
     );
 
     // Execute and show output
-    const output = await executeCommand(cmd);
+    // audit 2026-12-09: safety net — every command case has its own
+    // try/catch, but an escape (a stray parse, a state bug) used to surface
+    // as an unhandled rejection with NOTHING on the console. Translate any
+    // escaped error into an honest console line instead.
+    let output: string[] | undefined;
+    try {
+      output = await executeCommand(cmd);
+    } catch (e) {
+      const msg = (e as Error).message ?? String(e);
+      output = msg.includes("JSON")
+        ? [`Command failed — the server returned a non-JSON response. The dev server may have been restarting; try again.`]
+        : [`Command error: ${msg}`];
+    }
     if (output && output.length > 0) {
       setConsoleLines((prev) =>
         [...prev, ...output.map((line) => ({ id: nextId(), type: "output" as const, text: line }))].slice(

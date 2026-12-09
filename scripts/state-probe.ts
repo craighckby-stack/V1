@@ -4,18 +4,24 @@
  * Usage: bun scripts/state-probe.ts
  */
 import { Database } from "bun:sqlite";
+import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const CURRENT = "/home/z/my-project/db/custom.db";
-const TIER_A = "/home/z/my-project/.git/info/loop-db-backup/custom.db";
-const TIER_B = "/home/z/my-project/.git/info/loop-db-backup/custom.prev.db";
+// audit 2026-12-09: derive the root from this script's location (same
+// pattern as loop-state.ts) — the hardcoded /home/z/my-project paths broke
+// on any checkout that lives somewhere else.
+const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const CURRENT = path.join(PROJECT_ROOT, "db", "custom.db");
+const TIER_A = path.join(PROJECT_ROOT, ".git", "info", "loop-db-backup", "custom.db");
+const TIER_B = path.join(PROJECT_ROOT, ".git", "info", "loop-db-backup", "custom.prev.db");
 
-function probe(path: string, label: string) {
+function probe(dbPath: string, label: string) {
   try {
-    const db = new Database(path, { readonly: true });
+    const db = new Database(dbPath, { readonly: true });
     const tables = db
       .query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
       .all() as { name: string }[];
-    console.log(`\n=== ${label} (${path}) ===`);
+    console.log(`\n=== ${label} (${dbPath}) ===`);
     for (const t of tables.map((x) => x.name)) {
       try {
         const n = (db.query(`SELECT COUNT(*) AS n FROM "${t}"`).get() as { n: number }).n;
@@ -41,8 +47,11 @@ function probe(path: string, label: string) {
         console.log(`  ${t}: ERR ${e instanceof Error ? e.message : e}`);
       }
     }
-    const integrity = db.query("PRAGMA integrity_check").get() as { ok?: string } | null;
-    console.log(`  integrity: ${integrity?.ok ?? "n/a"}`);
+    // audit 2026-12-09: bun:sqlite shapes the row as { integrity_check: "ok" };
+    // the old `integrity?.ok` read a field that never exists, so a corrupt DB
+    // printed "n/a" and looked healthy.
+    const integrity = db.query("PRAGMA integrity_check").get() as { integrity_check?: string } | null;
+    console.log(`  integrity: ${integrity?.integrity_check ?? "n/a"}`);
     db.close();
   } catch (e) {
     console.log(`\n=== ${label} === FAILED: ${e instanceof Error ? e.message : e}`);

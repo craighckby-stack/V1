@@ -18,6 +18,8 @@
  * GitHub are truncated and never echoed back with headers.
  */
 
+import { validTargetRepoFormat } from "./target-store";
+
 const GH_API = "https://api.github.com";
 const USER_AGENT = "LOOP-target-mode";
 const MAX_ERROR_MESSAGE_LENGTH = 200;
@@ -64,10 +66,15 @@ export async function getRepoDefaultBranch(
   token: string | null
 ): Promise<string | null> {
   try {
-    const res = await fetch(`${GH_API}/repos/${repo}`, { headers: ghHeaders(token) });
+    // audit 2026-12-09: repo arrives from an ad-hoc path (autofork seeds,
+    // operator-supplied `autofork scan <repo>`) — validate the shape and
+    // encode the segments instead of interpolating raw into the GitHub URL.
+    if (!validTargetRepoFormat(repo)) return null;
+    const [owner, name] = repo.split("/");
+    const res = await fetch(`${GH_API}/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`, { headers: ghHeaders(token) });
     if (!res.ok) return null;
-    const data = (await res.json()) as { default_branch?: string };
-    return data.default_branch ?? null;
+    const data = (await res.json().catch(() => null)) as { default_branch?: string } | null;
+    return data?.default_branch ?? null;
   } catch {
     return null;
   }
@@ -125,7 +132,8 @@ export async function listTargetTree(
   while (retryCount <= maxRetries) {
     try {
       const res = await fetch(
-        `${GH_API}/repos/${repo}/git/trees/${encodeURIComponent(ref)}?recursive=1`,
+        // audit 2026-12-09: encode owner/name segments (ref already was).
+        `${GH_API}/repos/${encodeURIComponent(repo.split("/")[0])}/${encodeURIComponent(repo.split("/")[1])}/git/trees/${encodeURIComponent(ref)}?recursive=1`,
         { headers: ghHeaders(token) }
       );
 

@@ -38,6 +38,7 @@
  */
 
 import { hasCoreSourceFiles } from "../core/exclusion-patterns";
+import { REPO_REGEX } from "@/lib/api/validate";
 
 export interface ArchaeologyCommit {
   sha: string;
@@ -93,7 +94,12 @@ async function fetchCommitPage(
   token: string | null,
   signal?: AbortSignal
 ): Promise<RawCommit[]> {
-  const url = `https://api.github.com/repos/${repo}/commits?sha=${encodeURIComponent(
+  // audit 2026-12-09: validate the repo shape (query-param sourced) and
+  // encode the owner/repo segments — this URL was built by raw interpolation.
+  if (!REPO_REGEX.test(repo)) {
+    throw new Error(`invalid repo format (expected owner/repo): ${repo}`);
+  }
+  const url = `https://api.github.com/repos/${encodeURIComponent(repo.split("/")[0])}/${encodeURIComponent(repo.split("/")[1])}/commits?sha=${encodeURIComponent(
     branch
   )}&per_page=${perPage}&page=${page}`;
   const headers: Record<string, string> = {

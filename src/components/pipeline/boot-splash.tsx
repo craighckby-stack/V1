@@ -863,7 +863,12 @@ export function BootSplash({ onEnter }: { onEnter: () => void }) {
   // the gap between the one-shot vitals fetch and ENTER; no idle
   // re-renders when neither countdown is active (same pattern as the
   // terminal's header chip).
-  const [nowMs, setNowMs] = useState(() => Date.now());
+  // audit 2026-12-09: 0-initializer (the documented nvidia-panel hydration
+  // pattern) — Date.now() in the useState initializer runs on both server
+  // and client at different instants; any countdown text rendered pre-mount
+  // would mismatch. Real time enters via the microtask below the moment a
+  // countdown activates, before the first visible frame diffs it.
+  const [nowMs, setNowMs] = useState(0);
   useEffect(() => {
     const needsTick =
       vitals.quotaState === "cooling" ||

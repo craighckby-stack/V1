@@ -141,10 +141,36 @@ function sanitizeVerdicts(items: unknown, modelName: string): LlmVerdict[] {
 }
 
 /**
+ * audit 2026-12-09: verdict shas arrive verbatim from LLM output — a
+ * hallucinated or 7-char short sha keyed the verdict map that
+ * classifyAndOrchestrate reads by FULL sha, so those commits silently fell
+ * back to the heuristic default and llmCommitsSent overstated coverage.
+ * Resolve a verdict sha against the batch's actual commit shas: exact match
+ * first, else a UNIQUE short-sha (7-39 hex) prefix match. Returns null when
+ * nothing matches so the caller can drop the verdict.
+ */
+function resolveVerdictSha(
+  verdictSha: string,
+  batch: Array<{ sha: string }>,
+): string | null {
+  const exact = batch.find((c) => c.sha === verdictSha);
+  if (exact) return exact.sha;
+  if (!/^[0-9a-f]{7,39}$/i.test(verdictSha)) return null;
+  const prefixMatches = batch.filter((c) =>
+    c.sha.toLowerCase().startsWith(verdictSha.toLowerCase()),
+  );
+  return prefixMatches.length === 1 ? prefixMatches[0].sha : null;
+}
+
+/**
  * Simple exponential-backoff retry (mirrors server.ts's withRetry). Retries
  * on transient errors (429/5xx/network); gives up fast on hard auth errors.
  */
-async function withRetry<T>(fn: () => Promise<T>, retries = 3): Promise<T> {
+async function withRetry<T>(
+  fn: () => Promise<T>,
+  retries = 3,
+  signal?: AbortSignal,
+): Promise<T> {
   let attempt = 0;
   let lastError: Error | undefined = undefined;
   while (attempt <= retries) {
@@ -165,7 +191,9 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 3): Promise<T> {
       if (!retryable || attempt === retries) break;
       
       const cooldownMs = computeAiBatchCooldownMs(attempt);
-      await sleepWithAbort(cooldownMs);
+      // audit 2026-12-09: pass the signal through so cooldown sleeps are
+      // abortable (they used to outlive a cancelled harvest).
+      await sleepWithAbort(cooldownMs, signal);
     }
     attempt += 1;
   }
@@ -204,17 +232,32 @@ async function getZai(): Promise<NonNullable<typeof zaiInstance>> {
 /** Race a promise against a timeout + abort signal. Resolves with the
  *  promise's value if it wins; rejects with a clear message on timeout
  *  or abort. This is how we enforce LLM_BATCH_TIMEOUT_MS + honor the
- *  runner's abort signal even though the SDK ignores `signal`. */
+ *  runner's abort signal even though the SDK ignores `signal`.
+ *
+ *  audit 2026-12-09: the signal used to sit in a no-op finally — an abort
+ *  never actually rejected the race, so a batch could outlive cancellation.
+ *  Now: already-aborted rejects immediately; otherwise a once 'abort'
+ *  listener rejects with "Operation cancelled." and is removed in the
+ *  finally so the listener doesn't leak across batches. */
 function raceWithTimeout<T>(
   p: Promise<T>,
   timeoutMs: number,
   signal?: AbortSignal,
 ): Promise<T> {
+  if (signal?.aborted) {
+    return Promise.reject(new Error("Operation cancelled."));
+  }
+
   let timer: NodeJS.Timeout | undefined;
+  let onAbort: (() => void) | undefined;
   const timeoutPromise = new Promise<T>((_, reject) => {
     timer = setTimeout(() => {
       reject(new Error(`LLM batch timed out after ${timeoutMs}ms.`));
     }, timeoutMs);
+    if (signal) {
+      onAbort = () => reject(new Error("Operation cancelled."));
+      signal.addEventListener("abort", onAbort, { once: true });
+    }
   });
 
   const race = Promise.race([p, timeoutPromise]);
@@ -223,9 +266,8 @@ function raceWithTimeout<T>(
     if (timer) {
       clearTimeout(timer);
     }
-    if (signal?.aborted) {
-      // If the signal was already aborted, the race might resolve/reject based on p,
-      // but we ensure cleanup regardless. The signal listener handles the primary rejection path.
+    if (signal && onAbort) {
+      signal.removeEventListener("abort", onAbort);
     }
   });
 }
@@ -237,18 +279,21 @@ async function callZaiBatch(
   const zai = await getZai();
   const userPrompt = JSON.stringify({ commits }, null, 2);
 
-  const completion = await withRetry(() =>
-    raceWithTimeout(
-      zai.chat.completions.create({
-        messages: [
-          { role: "system", content: buildSystemInstruction() },
-          { role: "user", content: `Classify these git commits:\n${userPrompt}` },
-        ],
-        thinking: { type: "disabled" },
-      }),
-      LLM_BATCH_TIMEOUT_MS,
-      signal,
-    ),
+  const completion = await withRetry(
+    () =>
+      raceWithTimeout(
+        zai.chat.completions.create({
+          messages: [
+            { role: "system", content: buildSystemInstruction() },
+            { role: "user", content: `Classify these git commits:\n${userPrompt}` },
+          ],
+          thinking: { type: "disabled" },
+        }),
+        LLM_BATCH_TIMEOUT_MS,
+        signal,
+      ),
+    3,
+    signal,
   );
 
   if (!completion?.choices?.[0]?.message?.content) {
@@ -427,7 +472,22 @@ export async function classifyAndOrchestrate(
         const { verdicts, modelUsed: used, parseError } = await callZaiBatch(payload, signal);
         modelUsed = used;
         llmBatchesRun += 1;
-        for (const v of verdicts) llmMap.set(v.sha, v);
+        // audit 2026-12-09: only verdicts that resolve to a commit actually
+        // in this batch enter the map (exact sha first, else unique short-sha
+        // prefix). Unmatched verdicts are dropped and never counted —
+        // llmCommitsSent comes from llmMap.size, so hallucinated/truncated
+        // shas can no longer pad the metric or vanish on lookup.
+        for (const v of verdicts) {
+          const resolvedSha = resolveVerdictSha(v.sha, slice);
+          if (resolvedSha) {
+            llmMap.set(resolvedSha, { ...v, sha: resolvedSha });
+          } else {
+            onLog(
+              `Dropping Z.AI verdict — sha "${v.sha}" matches no commit in batch ${batchNum}/${totalBatches}.`,
+              "warn",
+            );
+          }
+        }
         if (parseError) {
           llmParseFailures += 1;
           onLog(`Z.AI (${modelUsed}) batch ${batchNum}/${totalBatches} parse failure: ${parseError}`, "warn");

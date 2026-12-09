@@ -236,7 +236,15 @@ function snapshotLoop(): LoopSnapshot | null {
         autoPush: state.config?.autoPush ?? true,
         siphonSourceId: state.config?.siphonSourceId ?? "self",
         userPrompt: state.config?.userPrompt ?? "",
-        githubToken: state.config?.githubToken ?? "",
+        // audit 2026-12-09: NEVER capture the GitHub token into the swap
+        // snapshot. getState() redacts it to "[REDACTED]", and the new
+        // instance's constructor used to restore that placeholder verbatim
+        // — resolveToken accepted it (10 chars, passes the length check) and
+        // every post-swap cycle 401'd with `Bearer [REDACTED]`, outranking
+        // both GITHUB_TOKEN and the push-target store. After a swap the
+        // token re-resolves from the durable sources (push-target store /
+        // env) instead of a dead snapshot value.
+        githubToken: "",
       },
       stats: {
         totalRuns: state.stats?.totalRuns ?? 0,

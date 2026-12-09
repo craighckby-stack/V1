@@ -141,7 +141,9 @@ async function checkGitHubAuth(
       return { ok: true, login: user.login as string };
     } catch {
       // Failed to parse JSON response from GitHub API (response body might be empty or malformed).
-      clearTimeout(timeoutId); // Ensure timeout is cleared even on JSON parse failure
+      // audit 2026-12-09: removed a dead clearTimeout here — the timer is
+      // already cleared before this block can run (see the ok-path above);
+      // the leftover implied a live timeout that no longer exists.
       return { ok: false, error: "Failed to parse JSON response from GitHub API (response body might be empty or malformed)" };
     }
   } catch (e) {

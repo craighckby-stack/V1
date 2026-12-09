@@ -97,7 +97,12 @@ async function ghRequest<T>(
     } catch {
       // ignore non-json body
     }
-    throw new Error(msg);
+    // audit 2026-12-09: capture the real status on the error object so
+    // callers classify on it instead of substring-matching message text
+    // (includes('409') matched any error text containing "409").
+    const err = new Error(msg) as Error & { status?: number };
+    err.status = res.status;
+    throw err;
   }
 
   // Apply polite pacing cooldown after successful requests so pagination never bursts secondary limits
@@ -126,6 +131,14 @@ function parseNextLink(linkHeader: string | null): string | null {
     if (match) return match[1];
   }
   return null;
+}
+
+/** audit 2026-12-09: the HTTP status ghRequest captures on its errors —
+ * classify on this, not on message substrings (includes('409') matched any
+ * error text containing "409", e.g. shas or rate-limit copy). */
+function ghErrorStatus(err: unknown): number | undefined {
+  const status = (err as { status?: unknown })?.status;
+  return typeof status === 'number' ? status : undefined;
 }
 
 export async function verifyGitHubToken(token: string): Promise<{
@@ -518,8 +531,11 @@ export async function extractCommitsForRepo(
 
         commitUrl = parseNextLink(headers.get('Link'));
       } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        if (msg.includes('409') || msg.toLowerCase().includes('empty')) {
+        // audit 2026-12-09: an empty repo answers the commits endpoint with
+        // 409 Conflict — classify on the real HTTP status, not message text
+        // (the old includes('409')/includes('empty') test matched any error
+        // message containing those substrings).
+        if (ghErrorStatus(err) === 409) {
           break;
         }
         throw err;
@@ -598,7 +614,10 @@ export async function extractCommitsForRepo(
       }
     } catch (treeErr) {
       const msg = treeErr instanceof Error ? treeErr.message : String(treeErr);
-      if (!msg.includes('409') && !msg.toLowerCase().includes('empty')) {
+      // audit 2026-12-09: status-based classification (409 = empty-repo
+      // conflict) — substring matching misclassified any text containing
+      // "409"/"empty".
+      if (ghErrorStatus(treeErr) !== 409) {
         options.onLog?.(`Engine siphon skipped for ${repo.full_name}: ${msg}`, 'warn');
       }
     }

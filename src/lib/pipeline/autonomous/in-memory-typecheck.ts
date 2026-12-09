@@ -185,8 +185,16 @@ export function syntaxCheck(code: string, filePath?: string): { ok: boolean; err
     kind
   );
   // SourceFile has syntactic diagnostics attached during parsing
+  // audit 2026-12-09 (fail-open fix): parseDiagnostics is an internal TS
+  // property read through an unchecked cast. If a TS upgrade removes or
+  // renames it, `diagnostics` is undefined and this gate silently PASSED
+  // everything — a SELF_PATH_POLICY gate going fail-open. Missing probe
+  // capability is now a gate failure, not a pass.
   const diagnostics = (sourceFile as unknown as { parseDiagnostics?: ts.Diagnostic[] }).parseDiagnostics;
-  if (diagnostics && diagnostics.length > 0) {
+  if (!diagnostics) {
+    return { ok: false, error: "syntax probe unavailable (TS internals changed — parseDiagnostics missing)" };
+  }
+  if (diagnostics.length > 0) {
     const first = diagnostics[0];
     const msg = ts.flattenDiagnosticMessageText(first.messageText, "\n");
     return { ok: false, error: `Syntax error: ${msg}` };

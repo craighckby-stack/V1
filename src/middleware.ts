@@ -107,6 +107,25 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
+  // ── 1.5 WORKER BRIDGE EXEMPTION (audit 2026-12-09: moved ABOVE the rate
+  // limiter). The exemption previously ran AFTER the request had already
+  // been counted in the "local" sliding window — so a burst of oracle
+  // bridge POSTs (or a misconfigured worker retrying into the fail-closed
+  // 503 path) drained the shared 60-mutations/60s bucket and the OPERATOR
+  // started getting 429s on their own clicks, with no signal why. The
+  // exemption is auth-only, not accounting: check it first, and exempted
+  // requests never enter the window at all. Defense in depth is unchanged
+  // — the ingest route still re-validates the worker token itself.
+  if (req.nextUrl.pathname === "/api/oracle/events/ingest") {
+    const expectedWorkerToken = process.env.LOOP_WORKER_TOKEN;
+    if (
+      expectedWorkerToken &&
+      (await keyMatches(req.headers.get("x-loop-worker-token"), expectedWorkerToken))
+    ) {
+      return NextResponse.next();
+    }
+  }
+
   // ── 2. Rate limit FIRST: sliding window per client IP, authed or not ───
   // (The old order ran auth before accounting, so 401 brute-force guesses
   // were never counted and the API key could be guessed unthrottled.)
@@ -131,29 +150,6 @@ export async function middleware(req: NextRequest) {
   }
   recent.push(now);
   hitsByIp.set(ip, recent);
-
-  // ── 2.5 WORKER BRIDGE EXEMPTION (operator, 2026-11-27 fix-all pass) ──────
-  // The loop worker's oracle bridge (oracle-events.ts dual-write) POSTs to
-  // /api/oracle/events/ingest carrying ONLY the shared x-loop-worker-token —
-  // by that route's documented contract (ingest/route.ts re-validates the
-  // token before emitting). The 2026-11-23 API-key hardening below gates
-  // every POST with x-loop-key, which silently 401'd every bridge POST: the
-  // worker's oracle stream disappeared from the console while dev.log
-  // flooded with unauthorizeds. Exempt EXACTLY this route when the worker
-  // token matches (constant-time, same WebCrypto pattern as keyMatches);
-  // anything else — wrong token, missing token, LOOP_WORKER_TOKEN unset
-  // (fail-closed) — falls through to the standard x-loop-key gate below.
-  // Defense in depth: even a middleware-side mistake still meets the
-  // route's own constant-time token check before an event is emitted.
-  if (req.nextUrl.pathname === "/api/oracle/events/ingest") {
-    const expectedWorkerToken = process.env.LOOP_WORKER_TOKEN;
-    if (
-      expectedWorkerToken &&
-      (await keyMatches(req.headers.get("x-loop-worker-token"), expectedWorkerToken))
-    ) {
-      return NextResponse.next();
-    }
-  }
 
   // ── 3. Auth gate ──────────────────────────────────────────────────────────
   // Read per-request so an env reload (next dev watches .env files) is

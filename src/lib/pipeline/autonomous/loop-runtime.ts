@@ -410,7 +410,15 @@ class AutonomousLoopRuntime {
         const snap = consumeStashedSnapshot();
         if (snap) {
           if (snap.config) {
-            this.config = { ...this.config, ...snap.config } as LoopConfig;
+            // audit 2026-12-09: never restore a token from the snapshot —
+            // the swap snapshot is captured from getState(), whose
+            // githubToken is the "[REDACTED]" placeholder (or ""). Restoring
+            // it verbatim made the placeholder a live candidate in
+            // resolveToken and 401'd every post-swap cycle. The token
+            // re-resolves from the durable sources (push-target store /
+            // GITHUB_TOKEN) instead.
+            const { githubToken: _snapshotToken, ...snapshotConfig } = snap.config;
+            this.config = { ...this.config, ...snapshotConfig } as LoopConfig;
           }
           if (snap.stats) {
             this.stats = { ...this.stats, ...snap.stats };
@@ -613,7 +621,10 @@ class AutonomousLoopRuntime {
     const candidates = [clientToken, this.config.githubToken, process.env.GITHUB_TOKEN];
     for (const candidate of candidates) {
       const value = (candidate ?? "").trim();
-      if (!value || value.startsWith("MY_") || value === "undefined" || value.length < 8) {
+      // audit 2026-12-09: "[REDACTED]" joins the reject list — the redaction
+      // placeholder must never be usable as a token (10 chars would pass the
+      // length check and outrank the real durable sources).
+      if (!value || value.startsWith("MY_") || value === "undefined" || value === "[REDACTED]" || value.length < 8) {
         continue;
       }
       return value;

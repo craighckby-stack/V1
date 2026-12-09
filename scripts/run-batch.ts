@@ -156,7 +156,13 @@ function writeHeartbeat(
   // close, one layer up. Skip the re-export on the restore-failure path:
   // the branch keeps its last-good db/*.json plus an honest ok:false
   // last-run.json the heartbeat-check can finally see.
-  opts?: { skipReexport?: boolean },
+  // skipRecordRun: audit 2026-12-09 — non-runs (frozen/dry) must not feed
+  // the adaptation loop a synthetic success. The heartbeat write itself
+  // still lands (the heartbeat-check probe needs the liveness signal), but
+  // the record-run wire is skipped so ok:true can't increment
+  // consecutiveSuccesses and relax IDEA_TEMPERATURE on a run that never
+  // attempted a cycle.
+  opts?: { skipReexport?: boolean; skipRecordRun?: boolean },
 ): void {
   mkdirSync(STATE_ABS, { recursive: true });
   const beat: Heartbeat = {
@@ -187,13 +193,15 @@ function writeHeartbeat(
   // empty and the streak died with the container.
   try {
     const errText = (beat.error ?? "").replace(/\s+/g, " ").slice(0, 300);
-    const wire = spawnSync(
-      "bun",
-      ["scripts/loop-state.ts", "record-run", "--ok", String(beat.ok), "--cycles", `${beat.cyclesAttempted}/${beat.cyclesCompleted}`, "--error", errText],
-      { cwd: PROJECT_ROOT, encoding: "utf8", timeout: 30_000 }
-    );
-    if (wire.status !== 0) {
-      console.error(`[batch] meta-param wire non-zero exit ${wire.status} (non-fatal): ${wire.stdout}${wire.stderr}`);
+    if (!opts?.skipRecordRun) {
+      const wire = spawnSync(
+        "bun",
+        ["scripts/loop-state.ts", "record-run", "--ok", String(beat.ok), "--cycles", `${beat.cyclesAttempted}/${beat.cyclesCompleted}`, "--error", errText],
+        { cwd: PROJECT_ROOT, encoding: "utf8", timeout: 30_000 }
+      );
+      if (wire.status !== 0) {
+        console.error(`[batch] meta-param wire non-zero exit ${wire.status} (non-fatal): ${wire.stdout}${wire.stderr}`);
+      }
     }
     if (opts?.skipReexport) {
       console.error(
@@ -313,14 +321,14 @@ async function main(): Promise<number> {
   if (frozen) {
     const state = readMutationFreezeState();
     console.log(`[batch] FROZEN — refusing to run cycles. Freeze state: ${JSON.stringify(state)}`);
-    writeHeartbeat({ ok: true, frozen: true, preflight: pf, durationMs: Date.now() - t0, error: "frozen — operator must unfreeze before the batch can run cycles" });
+    writeHeartbeat({ ok: true, frozen: true, preflight: pf, durationMs: Date.now() - t0, error: "frozen — operator must unfreeze before the batch can run cycles" }, { skipRecordRun: true });
     console.log("[batch] heartbeat written. To start the 10-week run: unfreeze the system ([UNFREEZE] → confirm), then re-trigger the workflow.");
     return 0;
   }
 
   if (dryRun) {
     console.log("[batch] dry-run complete — pre-flight passed, no cycles run");
-    writeHeartbeat({ ok: true, frozen: false, preflight: pf, durationMs: Date.now() - t0, error: "dry-run" });
+    writeHeartbeat({ ok: true, frozen: false, preflight: pf, durationMs: Date.now() - t0, error: "dry-run" }, { skipRecordRun: true });
     return 0;
   }
 

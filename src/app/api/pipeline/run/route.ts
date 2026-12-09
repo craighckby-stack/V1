@@ -33,9 +33,10 @@ const MIN_GAUNTLET_FREE_BYTES = 750 * 1024 * 1024;
  *
  * Manual single-file pipeline execution. Accepts a PipelineConfig JSON body
  * and runs the full 6-stage helper pipeline, persisting the result to the
- * PipelineRun table (a durable audit trail queryable directly in the DB;
- * the unused /api/pipeline/history read route was removed in the endpoint
- * cleanup).
+ * PipelineRun table (a durable audit trail queryable directly in the DB and
+ * via /api/pipeline/history). (audit 2026-12-09: the doc comment used to
+ * claim /api/pipeline/history "was removed in the endpoint cleanup" — it
+ * exists and works; trusting the comment invited a double-delete.)
  */
 export async function POST(req: Request) {
   try {
@@ -78,6 +79,12 @@ export async function POST(req: Request) {
       await unifiedPipelineRunnerInstance.runPipeline(fullConfig);
 
     // Best-effort persistence; do not fail the request on DB errors.
+    // audit 2026-12-09: the outcome IS observable — persisted/pruned ride in
+    // the response so the API boundary tells the truth about whether the
+    // audit row landed (console.warn alone was invisible to clients — a
+    // quiet fake-success residue).
+    let persisted = true;
+    let persistError: string | null = null;
     try {
       await db.pipelineRun.create({
         data: {
@@ -102,7 +109,9 @@ export async function POST(req: Request) {
         },
       });
     } catch (dbErr) {
-      console.warn("[/api/pipeline/run] DB persist failed:", (dbErr as Error).message);
+      persisted = false;
+      persistError = (dbErr as Error).message.slice(0, 200);
+      console.warn("[/api/pipeline/run] DB persist failed:", persistError);
     }
 
     // audit 3 — unbounded DB growth (the SQLite file was 178MB with no
@@ -126,7 +135,7 @@ export async function POST(req: Request) {
       );
     }
 
-    return NextResponse.json(report);
+    return NextResponse.json({ ...report, persisted, ...(persistError ? { persistError } : {}) });
   } catch (err) {
     return NextResponse.json(
       { error: (err as Error).message },

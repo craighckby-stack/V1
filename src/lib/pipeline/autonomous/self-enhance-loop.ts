@@ -14,7 +14,7 @@
  */
 
 import { readFileSync, writeFileSync, readdirSync, existsSync, rmSync, statSync } from "fs";
-import { execSync } from "child_process";
+import { execSync, execFileSync } from "child_process";
 import { join, relative, resolve, basename, dirname } from "path";
 import { createHash } from "crypto";
 import { llmComplete, extractSummaryAndCode, llmCooldownMs } from "../llm/agent-llm";
@@ -3377,7 +3377,11 @@ ${schemaSystemTail}`;
               // failed rollback so the next push-target safe-mode check or
               // operator review can see the drift instead of trusting it.
               try {
-                execSync(`git checkout -- ${relPath}`);
+                // audit 2026-12-09: execFileSync (argument array) instead of
+                // an interpolated execSync — relPath is DB-sourced, and a
+                // path with spaces/shell metacharacters made the rollback
+                // itself fail, landing in the ROLLBACK FAILED branch below.
+                execFileSync("git", ["checkout", "--", relPath]);
               } catch (revertErr) {
                 const revertMsg = revertErr instanceof Error ? revertErr.message : String(revertErr);
                 this.log(`SelfTask[${kind}] ROLLBACK FAILED for ${relPath} — working tree still diverges from HEAD: ${revertMsg.slice(0, 200)}`, "error");

@@ -30,6 +30,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { readJsonSafe } from "@/lib/http-json";
 
 const PROMPT_COLOR = "#e0e0e0";
 const DIM_COLOR = "#777777";
@@ -211,14 +212,30 @@ export function NvidiaPanel({ open, onClose }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kind: "nvidia", nvidiaApiKey: trimmed, model }),
       });
-      const data = (await res.json()) as {
+      // audit 2026-12-09: the gemini-panel twin has an ok-check + body-
+      // snippet guard on the error path; the nvidia panel silently drifted
+      // without one — a non-JSON gateway page surfaced as a raw
+      // "Unexpected token '<'" in the panel's message slot. Same guard, same contract.
+      if (!res.ok) {
+        const snippet = (await res.text().catch(() => "")).slice(0, 160);
+        setMsg({
+          kind: "err",
+          text: `Save failed (HTTP ${res.status})${snippet ? `: ${snippet}` : ""}`,
+        });
+        return;
+      }
+      const data = (await readJsonSafe<{
         ok?: boolean;
         error?: string;
         warning?: string;
         model?: string;
         verified?: boolean;
         forceSaved?: boolean;
-      };
+      }>(res));
+      if (!data) {
+        setMsg({ kind: "err", text: `Save failed — non-JSON response (HTTP ${res.status}). Try again.` });
+        return;
+      }
       if (!data.ok) {
         setMsg({ kind: "err", text: data.error ?? "Save failed" });
         return;
@@ -276,7 +293,7 @@ export function NvidiaPanel({ open, onClose }: Props) {
           text: `Loop rebooted — ${rbData.message ?? "running with the new NVIDIA provider chain."}`,
         });
         // SMELL-12 fix: refresh the panel's status after a successful reboot
-        if (rbData.rebooted === true) void poll();
+        void poll();
       } else {
         setMsg({
           kind: "err",

@@ -82,6 +82,23 @@ export function isTargetBranchValid(branch: string): boolean {
   return validTargetBranchFormat(branch);
 }
 
+/** audit 2026-12-09: moved here from api/target/config/route.ts — exporting
+ *  non-handler functions from a route.ts breaks Next's route-type validation
+ *  on build, and the route copies had drifted (see isRepoConfigured below). */
+export async function isTargetConfigured(): Promise<boolean> {
+  const config = await getTargetConfig();
+  return !!config;
+}
+
+/** True only when the configured target IS this repo (the config object is
+ *  { repo, branch } — indexing it BY the repo string (the old route copy)
+ *  was always undefined, so the check returned false for the very repo it
+ *  was configured with). */
+export async function isRepoConfigured(repo: string): Promise<boolean> {
+  const config = await getTargetConfig();
+  return !!config && config.repo === repo;
+}
+
 /** Read the target config (null = not configured). */
 export async function getTargetConfig(): Promise<TargetRepoConfig | null> {
   try {

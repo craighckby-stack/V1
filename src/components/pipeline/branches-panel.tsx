@@ -101,9 +101,16 @@ export function BranchesPanel({ open, onClose }: Props) {
           throw new Error(`Failed to fetch branches: HTTP status ${res.status} for endpoint /api/branches`);
         }
         const json = (await res.json()) as BranchesData;
-        
-        if (!json.branches || !Array.isArray(json.branches) || json.branches.length === 0) {
-          throw new Error("No valid or empty branches data received from API");
+
+        // audit 2026-12-09: an EMPTY branches array is a legitimate first-run
+        // state — /api/branches documents `{ ok: true, branches: [], nextSlot: 1 }`
+        // for a configured repo with zero loop branches ("genuinely first
+        // run"). The old `length === 0` throw made the panel's built-in
+        // empty-state UI ("No loop-NN branches yet...") unreachable and
+        // showed an ERROR banner to a healthy fresh system. Only a
+        // non-array payload is a real protocol error now.
+        if (!json.branches || !Array.isArray(json.branches)) {
+          throw new Error("No valid branches data received from API");
         }
         
         if (!cancelled) {

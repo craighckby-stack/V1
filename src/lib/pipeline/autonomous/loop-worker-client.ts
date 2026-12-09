@@ -96,6 +96,11 @@ export async function workerFetch<T = unknown>(
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  // audit 2026-12-09: the old Promise.race timeout promise never cleared its
+  // setTimeout — every call held an event-loop timer for timeoutMs after
+  // completion (churn on the hot status-poll path). Keep a handle and clear
+  // it on every exit path.
+  let raceTimerId: ReturnType<typeof setTimeout> | undefined;
 
   try {
     const fetchPromise = fetch(`${WORKER_URL}${pathname}`, {
@@ -106,13 +111,14 @@ export async function workerFetch<T = unknown>(
     });
 
     // Use Promise.race correctly: race fetch against a timeout promise
-    const timeoutPromise = new Promise<Response>((_, reject) => 
-        setTimeout(() => reject(new DOMException('Timeout', 'AbortError')), timeoutMs)
-    );
+    const timeoutPromise = new Promise<Response>((_, reject) => {
+        raceTimerId = setTimeout(() => reject(new DOMException('Timeout', 'AbortError')), timeoutMs);
+    });
     
     const res = await Promise.race([fetchPromise, timeoutPromise]);
     
     clearTimeout(timeoutId);
+    if (raceTimerId !== undefined) clearTimeout(raceTimerId);
 
     let data: T | null = null;
 
@@ -140,6 +146,7 @@ export async function workerFetch<T = unknown>(
     return { ok: res.ok, status: res.status, data };
   } catch (error) {
     clearTimeout(timeoutId);
+    if (raceTimerId !== undefined) clearTimeout(raceTimerId);
     // Catch specific network/timeout errors, but still return null as per contract
     if (error instanceof DOMException && error.name === 'AbortError') {
         // Cripple-check F9: a chronically slow worker (always timing out)
@@ -242,26 +249,36 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   // Wait up to ~5s for boot (pipeline import graph: Prisma + TS compiler
   // + SDK — a cold boot takes a moment; the constructor then honors the
   // armed tier on its own).
-  const bootChecks = Array.from({ length: 10 }).map(async () => {
+  // audit 2026-12-09: the old "wait" fired all 10 probes in parallel —
+  // every probe started immediately with a 500ms timeout, so Promise.all
+  // settled in ~500ms TOTAL, not 5s. A cold worker that binds :3004 after
+  // 1-2s failed all 10 probes, ensureWorkerRunning() returned false, and
+  // the start/trigger/reboot routes told the operator "worker unreachable"
+  // for a worker that was actually coming up. Probe SEQUENTIALLY over the
+  // deadline so the full ~5s budget is actually available.
+  let workerUp = false;
+  for (let attempt = 0; attempt < 10; attempt++) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 500);
     try {
-        const probe = await fetch(`${WORKER_URL}/health`, {
-            signal: controller.signal,
-        });
-        clearTimeout(timeoutId);
-        return probe.ok;
+      const probe = await fetch(`${WORKER_URL}/health`, {
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+      if (probe.ok) {
+        workerUp = true;
+        break;
+      }
     } catch {
-        clearTimeout(timeoutId);
-        return false;
+      clearTimeout(timeoutId);
     }
-  });
-  
-  const results = await Promise.all(bootChecks);
-  
-  // Return final health status after waiting period
-  spawnGuard.healthCheckSuccessful = results.some(r => r === true);
-  return spawnGuard.healthCheckSuccessful;
+    // Inter-probe gap: a cold boot takes 1-5s — give it room before the
+    // next attempt (total worst-case wait ≈ 10 × (500ms timeout + gap)).
+    await new Promise((r) => setTimeout(r, 500));
+  }
+
+  spawnGuard.healthCheckSuccessful = workerUp;
+  return workerUp;
 }
 
 /** Fire-and-forget self-heal for read paths (status polls): never blocks

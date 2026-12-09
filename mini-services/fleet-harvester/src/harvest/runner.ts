@@ -444,6 +444,26 @@ export async function runHarvest(
     result.llmCommitsSent = orchestrateResult.llmCommitsSent;
     result.llmBudgetCapped = llmBudgetCapped;
 
+    // ── 5.5 EMPTY-CORPUS GUARD ────────────────────────────────
+    // audit 2026-12-09: when EVERY scanned repo fails, mergedCommits is
+    // empty but result.ok stayed true — the corpus write below would
+    // atomically replace the previous good commit-history.*.json with an
+    // EMPTY corpus and the consumer reads "0 commits" (the same
+    // overwrite-a-good-corpus catastrophe cli.ts's scratch-dir guard
+    // documents for manual runs). If there were errors and nothing was
+    // harvested, skip the corpus writes entirely, mark the run failed, and
+    // let the accumulated per-repo errors in result.errors surface it.
+    if (errors.length > 0 && mergedCommits.length === 0) {
+      log(
+        `0 commits harvested with ${errors.length} error(s) — skipping corpus write to preserve the previous corpus.`,
+        "error",
+      );
+      result.ok = false;
+      result.runEndedAt = Date.now();
+      result.durationMs = result.runEndedAt - runStartedAt;
+      return result;
+    }
+
     // ── 6. FORMAT + WRITE CORPUS ──────────────────────────────
     const generatedAt = nowIso();
     // FORMAT SPLIT: the local LOOP memory/ mirror MUST be JSON — the

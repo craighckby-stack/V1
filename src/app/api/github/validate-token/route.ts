@@ -10,18 +10,25 @@ interface GitHubUserResponse {
   name?: string | null;
 }
 
-async function validateTokenWithGithub(token: string): Promise<{ success: boolean; data?: { username: string; avatarUrl: string | null; name: string | null; scopes: string[] }; error?: string }> {
+async function validateTokenWithGithub(token: string): Promise<{ success: boolean; status?: number; data?: { username: string; avatarUrl: string | null; name: string | null; scopes: string[] }; error?: string }> {
   try {
     const res = await fetch("https://api.github.com/user", {
       headers: githubHeaders(token),
     });
 
     if (!res.ok) {
-      const errorBody = await res.text();
-      return { success: false, error: `GitHub rejected token (HTTP ${res.status}). Details: ${errorBody.substring(0, 100)}` };
+      const errorBody = await res.text().catch(() => "");
+      // audit 2026-12-09: return the STATUS, not just a string containing it
+      // — the caller used to branch on `error.includes('HTTP 4xx')`, which
+      // never matched (the string says "HTTP 401", not "HTTP 4xx"), so every
+      // GitHub-rejected token came back as a 500 instead of a 401.
+      return { success: false, status: res.status, error: `GitHub rejected token (HTTP ${res.status}). Details: ${errorBody.substring(0, 100)}` };
     }
 
-    const data = (await res.json()) as GitHubUserResponse;
+    const data = (await res.json().catch(() => null)) as GitHubUserResponse | null;
+    if (!data?.login) {
+      return { success: false, status: res.status, error: `GitHub returned an unparseable user payload (HTTP ${res.status})` };
+    }
     const scopesHeader = res.headers.get("x-oauth-scopes") ?? "";
     const scopes = scopesHeader
       .split(",")
@@ -63,8 +70,14 @@ export async function POST(req: Request) {
     const validationResult = await validateTokenWithGithub(token);
 
     if (!validationResult.success) {
-      // Use the specific error from the validation helper if available, otherwise default to 500 context
-      const status = validationResult.error?.includes('HTTP 4xx') ? 401 : 500;
+      // audit 2026-12-09: branch on the real status — GitHub-rejected tokens
+      // (401/403) are client-credential problems, not server faults.
+      const status =
+        validationResult.status === 401 || validationResult.status === 403
+          ? 401
+          : validationResult.status && validationResult.status >= 400 && validationResult.status < 500
+            ? 400
+            : 502;
       return NextResponse.json(
         { valid: false, error: validationResult.error || "Token validation failed." },
         { status }
