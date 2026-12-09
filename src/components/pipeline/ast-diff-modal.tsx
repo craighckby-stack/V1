@@ -131,6 +131,27 @@ export function AstDiffModal() {
 
   const { path, report } = inspectorFile;
 
+  const getRowStyle = (row: DiffRow) => {
+    switch (row.kind) {
+      case "del":
+        return {
+          color: ERROR_COLOR,
+          background: "rgba(255,68,68,0.06)",
+        };
+      case "add":
+        return {
+          color: GOOD_COLOR,
+          background: "rgba(126,231,135,0.06)",
+        };
+      case "same":
+      default:
+        return {
+          color: DIM_COLOR,
+          background: "transparent",
+        };
+    }
+  };
+
   return (
     <div
       role="dialog"
@@ -253,18 +274,7 @@ export function AstDiffModal() {
                   whiteSpace: "pre-wrap",
                   wordBreak: "break-all",
                   padding: "0 8px",
-                  color:
-                    row.kind === "del"
-                      ? ERROR_COLOR
-                      : row.kind === "add"
-                        ? GOOD_COLOR
-                        : DIM_COLOR,
-                  background:
-                    row.kind === "del"
-                      ? "rgba(255,68,68,0.06)"
-                      : row.kind === "add"
-                        ? "rgba(126,231,135,0.06)"
-                        : "transparent",
+                  ...getRowStyle(row),
                 }}
               >
                 {`${row.kind === "del" ? "−" : row.kind === "add" ? "+" : " "} ${row.text}`}
