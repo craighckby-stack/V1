@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/merge-back-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
@@ -12,8 +12,8 @@
   "parentHash": "b815b9e53ca3a3b54b24f33932a1e5c9631f380845b27348c94830cf3e311aad",
   "hash": "8e4bdfa5843684b23b937e66566aae8058e545e10d7fde1a3a3a8fb63ecdc3c9",
   "lastAttemptAt": "2026-12-05T08:13:52.194Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T07:42:22.714Z",
   "createdAt": "2026-11-26T06:45:07.506Z",
-  "updatedAt": "2026-12-05T08:13:52.194Z",
+  "updatedAt": "2026-12-09T07:42:22.714Z",
   "schema": 2
 }

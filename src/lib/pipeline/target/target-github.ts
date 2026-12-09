@@ -40,8 +40,6 @@ function ghError(status: number, body: unknown, fallback: string): string {
   let msg: string | undefined;
   if (typeof body === "object" && body !== null && "message" in body && typeof (body as { message: unknown }).message === "string") {
     msg = (body as { message: string }).message;
-  } else {
-    msg = undefined;
   }
 
   const safeMsg = msg !== undefined ? msg : fallback;
