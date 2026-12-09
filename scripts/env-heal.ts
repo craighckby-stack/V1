@@ -18,8 +18,9 @@ const MANAGED_KEYS = ["LOOP_API_KEY"];
 
 function readKeyed(filePath: string): Map<string, string> {
   const map = new Map<string, string>();
+  if (!existsSync(filePath)) return map;
+
   try {
-    if (!existsSync(filePath)) return map;
     for (const line of readFileSync(filePath, "utf8").split("\n")) {
       const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
       if (m && MANAGED_KEYS.includes(m[1]) && m[2]) map.set(m[1], m[2]);
