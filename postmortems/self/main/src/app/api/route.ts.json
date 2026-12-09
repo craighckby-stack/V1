@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/route.ts:41:10 'getApiMapKeys' is defined but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
   "evidence": "Original: 1639 bytes, Refactored: 1727 bytes. Errors: /home/z/my-project/src/app/api/route.ts:41:10 'getApiMapKeys' is defined but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
   "constraints": "The previous refactor of src/app/api/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 9,
-  "parentHash": "edf1fe9e347c3621f6bd083fcd8577727ef2ce005c55172f0d0e7953cef224ca",
-  "hash": "29179aef0949e48e973570665767386aad1eecad664140043835553aca57faf6",
-  "lastAttemptAt": "2026-12-06T10:08:46.595Z",
+  "attempts": 10,
+  "parentHash": "ffdceb5af5c122b7dc915668eccf3c63de887010d0a26b7527f69681374392ad",
+  "hash": "8491bd727ade8e703f17aacc1a636cf35c4ad0734d4ff15b1e87de33a0ca8e44",
+  "lastAttemptAt": "2026-12-09T05:25:41.343Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T13:15:00.089Z",
-  "updatedAt": "2026-12-06T10:08:46.595Z",
+  "updatedAt": "2026-12-09T05:25:41.343Z",
   "schema": 2
 }

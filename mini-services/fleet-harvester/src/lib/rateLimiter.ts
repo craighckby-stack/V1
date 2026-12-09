@@ -35,11 +35,6 @@ export function computeGitHubCooldown(input: GitHubRateInput | undefined): Coold
     input.retryAfterHeader
   );
 
-  if (!parsedHeaders) {
-    // If headers cannot be parsed, we cannot determine rate limit state accurately.
-    // Fall through to baseline pacing/cooldown unless status dictates otherwise.
-  }
-
   const { remaining: remainingNum, resetEpochSec: resetEpochSecNum, retryAfterSec: retryAfterSecNum } = parsedHeaders || {
     remaining: null,
     resetEpochSec: null,
@@ -50,12 +45,7 @@ export function computeGitHubCooldown(input: GitHubRateInput | undefined): Coold
   const isRateLimitExhausted =
     resetEpochSecNum !== null && resetEpochSecNum > 0;
 
-  let waitMsFromReset = NaN;
-  if (isRateLimitExhausted) {
-    // Calculate waitMsFromReset: ensure it's not negative. Removed arbitrary +500ms offset.
-    const calculatedWait = (resetEpochSecNum * 1000) - now;
-    waitMsFromReset = Math.max(0, calculatedWait);
-  }
+  const waitMsFromReset = calculateWaitFromReset(now, resetEpochSecNum);
   const canWaitFromReset = !Number.isNaN(waitMsFromReset) && waitMsFromReset <= MAX_AUTO_WAIT_MS;
 
   // Hard rate-limit or secondary abuse response
@@ -135,6 +125,14 @@ export function computeGitHubCooldown(input: GitHubRateInput | undefined): Coold
     waitMs: input.isAuthenticated ? 180 : 1100,
     shouldRetry: false,
   };
+}
+
+function calculateWaitFromReset(now: number, resetEpochSec: number | null): number {
+  if (resetEpochSec === null || resetEpochSec <= 0) {
+    return NaN;
+  }
+  const calculatedWait = (resetEpochSec * 1000) - now;
+  return Math.max(0, calculatedWait);
 }
 
 /**

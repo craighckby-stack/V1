@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "scripts/env-heal.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
+  "evidence": "Original: 4975 bytes, Refactored: 5034 bytes. Errors: Verifier produced no output",
+  "constraints": "The previous refactor of scripts/env-heal.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "7342202a3217d66495af6134bb179fe43897d64d1b157f39f623cfbe93496149",
+  "hash": "42646c0a1bc5668e7f903a834e77f39e0bbfdac4b575d81a16827f4afcb18810",
+  "lastAttemptAt": "2026-12-09T05:27:28.338Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-09T05:27:28.339Z",
+  "updatedAt": "2026-12-09T05:27:28.339Z",
+  "schema": 2
+}
