@@ -26,8 +26,8 @@ async function validateTokenWithGithub(token: string): Promise<{ success: boolea
     }
 
     const data = (await res.json().catch(() => null)) as GitHubUserResponse | null;
-    if (!data?.login) {
-      return { success: false, status: res.status, error: `GitHub returned an unparseable user payload (HTTP ${res.status})` };
+    if (!data || !data.login) {
+      return { success: false, status: res.status, error: `GitHub returned an unparseable or incomplete user payload (HTTP ${res.status})` };
     }
     const scopesHeader = res.headers.get("x-oauth-scopes") ?? "";
     const scopes = scopesHeader
@@ -62,7 +62,15 @@ export async function POST(req: Request) {
       );
     }
     const rawToken = (body as { token?: unknown }).token;
-    const token = getUsableToken(typeof rawToken === "string" ? rawToken : undefined);
+    
+    if (typeof rawToken !== 'string') {
+        return NextResponse.json(
+            { valid: false, error: "Token field must be a string." },
+            { status: 400 }
+        );
+    }
+
+    const token = getUsableToken(rawToken);
     if (!token) {
       return NextResponse.json(
         { valid: false, error: "Invalid or missing GitHub token" },
