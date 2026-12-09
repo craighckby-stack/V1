@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/status/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
@@ -12,8 +12,8 @@
   "parentHash": "3554e872b379bd9734bad30e89be5f5c81fe77309c628c33c4019259166691e4",
   "hash": "6ebbfebc070dab441db9fb41fd86e70ab277078bd79958ba424c751b5f0f033d",
   "lastAttemptAt": "2026-12-01T06:00:29.010Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T11:24:10.986Z",
   "createdAt": "2026-11-30T07:19:34.303Z",
-  "updatedAt": "2026-12-01T06:00:29.010Z",
+  "updatedAt": "2026-12-09T11:24:10.986Z",
   "schema": 2
 }

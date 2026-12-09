@@ -59,6 +59,85 @@ interface WorkerStatusShape {
   mutationFrozen?: boolean;
 }
 
+interface StatusResponse {
+  status: "online" | "offline-alive" | "stalled";
+  serverAlive: boolean;
+  workerAlive: boolean;
+  loopRunning?: boolean;
+  mutationFrozen?: boolean;
+  net?: {
+    since?: string | null;
+    consecutiveFailures?: number;
+    lastError?: string | null;
+    lastSuccessAt?: string | null;
+    nextProbeAt?: number | null;
+    probeIntervalMs?: number;
+    deferredPushFailures?: number;
+  };
+  detail: string;
+  lastEnhancementAt?: string | null;
+  checkedAt: string;
+}
+
+const formatStatusResponse = (
+  status: "online" | "offline-alive" | "stalled",
+  serverAlive: boolean,
+  workerAlive: boolean,
+  data: WorkerStatusShape | null,
+  detail: string,
+  lastEnhancementAt: string | null
+): StatusResponse => {
+  const checkedAt = new Date().toISOString();
+  const baseResponse: Partial<StatusResponse> = {
+    status,
+    serverAlive,
+    workerAlive,
+    detail,
+    lastEnhancementAt,
+    checkedAt,
+  };
+
+  if (status === "stalled") {
+    return {
+      ...baseResponse,
+      loopRunning: false,
+      mutationFrozen: false,
+      net: undefined,
+    } as StatusResponse;
+  }
+
+  const running = data?.running === true;
+  const mutationFrozen = data?.mutationFrozen === true;
+  const net = data?.net;
+
+  if (status === "offline-alive") {
+    return {
+      ...baseResponse,
+      loopRunning: running,
+      mutationFrozen: mutationFrozen,
+      net: {
+        since: net?.since ?? null,
+        consecutiveFailures: net?.consecutiveFailures ?? 0,
+        lastError: net?.lastError ?? null,
+        lastSuccessAt: net?.lastSuccessAt ?? null,
+        nextProbeAt: net?.nextProbeAt ?? null,
+        probeIntervalMs: net?.probeIntervalMs ?? null,
+        deferredPushFailures: net?.totalSuppressedPushFailures ?? 0,
+      },
+    } as StatusResponse;
+  }
+
+  // status === "online"
+  return {
+    ...baseResponse,
+    loopRunning: running,
+    mutationFrozen: mutationFrozen,
+    net: {
+      lastSuccessAt: net?.lastSuccessAt ?? null,
+    },
+  } as StatusResponse;
+};
+
 export async function GET() {
   try {
     // 3s timeout: this route's whole value is a FAST honest answer —
@@ -66,64 +145,49 @@ export async function GET() {
     // hang on every poll. `workerFetch` returns null on timeout →
     // "stalled" (the honest classification).
     const r = await workerFetch<WorkerStatusShape>("/status", { timeoutMs: 3000 });
+
     if (!r || !r.ok || !r.data) {
       return NextResponse.json(
-        {
-          status: "stalled",
-          serverAlive: true,
-          workerAlive: false,
-          detail:
-            "loop worker unreachable on :3004 — the dev-watchdog or instrumentation respawn owns recovery; if this persists, the extinction alert is REAL",
-          checkedAt: new Date().toISOString(),
-        },
+        formatStatusResponse(
+          "stalled",
+          true,
+          false,
+          null,
+          "loop worker unreachable on :3004 — the dev-watchdog or instrumentation respawn owns recovery; if this persists, the extinction alert is REAL",
+          r?.data?.stats?.lastEnhancementAt ?? null
+        ),
         { status: 200 } // 200 on purpose: the ROUTE works; the status field carries the truth
       );
     }
 
-    const net = r.data.net;
+    const data = r.data;
+    const net = data.net;
     const offline = net?.offline === true;
-    const running = r.data.running === true;
-    const lastEnhancementAt = r.data.stats?.lastEnhancementAt ?? null;
+    const lastEnhancementAt = data.stats?.lastEnhancementAt ?? null;
 
     if (offline) {
       return NextResponse.json(
-        {
-          status: "offline-alive",
-          serverAlive: true,
-          workerAlive: true,
-          loopRunning: running,
-          mutationFrozen: r.data.mutationFrozen === true,
-          net: {
-            since: net?.since ?? null,
-            consecutiveFailures: net?.consecutiveFailures ?? 0,
-            lastError: net?.lastError ?? null,
-            lastSuccessAt: net?.lastSuccessAt ?? null,
-            nextProbeAt: net?.nextProbeAt ?? null,
-            probeIntervalMs: net?.probeIntervalMs ?? null,
-            deferredPushFailures: net?.totalSuppressedPushFailures ?? 0,
-          },
-          detail:
-            "network unreachable — loop is in OFFLINE mode (cycles idle, commits held locally, pushes ride the next recovery). NOT an extinction event: the process is alive and will self-recover when the probe succeeds.",
-          lastEnhancementAt,
-          checkedAt: new Date().toISOString(),
-        },
+        formatStatusResponse(
+          "offline-alive",
+          true,
+          true,
+          data,
+          "network unreachable — loop is in OFFLINE mode (cycles idle, commits held locally, pushes ride the next recovery). NOT an extinction event: the process is alive and will self-recover when the probe succeeds.",
+          lastEnhancementAt
+        ),
         { status: 200 }
       );
     }
 
     return NextResponse.json(
-      {
-        status: "online",
-        serverAlive: true,
-        workerAlive: true,
-        loopRunning: running,
-        mutationFrozen: r.data.mutationFrozen === true,
-        net: {
-          lastSuccessAt: net?.lastSuccessAt ?? null,
-        },
-        lastEnhancementAt,
-        checkedAt: new Date().toISOString(),
-      },
+      formatStatusResponse(
+        "online",
+        true,
+        true,
+        data,
+        "all systems nominal and network reachable.",
+        lastEnhancementAt
+      ),
       { status: 200 }
     );
   } catch (err) {
@@ -131,13 +195,14 @@ export async function GET() {
     // the health payload. Log server-side, keep the honest "stalled" shape.
     console.error("[api/self-enhance/offline-status]", err);
     return NextResponse.json(
-      {
-        status: "stalled",
-        serverAlive: true,
-        workerAlive: false,
-        detail: "offline-status check failed — see server log",
-        checkedAt: new Date().toISOString(),
-      },
+      formatStatusResponse(
+        "stalled",
+        true,
+        false,
+        null,
+        "offline-status check failed — see server log",
+        null
+      ),
       { status: 200 }
     );
   }
