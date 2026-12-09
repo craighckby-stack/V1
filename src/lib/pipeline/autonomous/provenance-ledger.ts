@@ -299,15 +299,11 @@ export async function listProvenanceEvents(
   if (filters.taskId) where.taskId = filters.taskId.slice(0, 180);
   if (filters.activity) where.activity = filters.activity.slice(0, 100);
   if (filters.commitSha) where.commitSha = filters.commitSha.slice(0, 80);
-  if (filters.from || filters.to) {
-    const range = {
-      ...(filters.from ? { gte: filters.from } : {}),
-      ...(filters.to ? { lte: filters.to } : {}),
-    };
-    where.OR = [
-      { occurredAt: range },
-      { occurredAt: null, createdAt: range },
-    ];
+  if (filters.from) {
+    where.occurredAt = { gte: filters.from };
+  }
+  if (filters.to) {
+    where.occurredAt = { ...(where.occurredAt as { gte?: Date }), lte: filters.to };
   }
 
   try {
