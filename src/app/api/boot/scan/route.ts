@@ -282,7 +282,8 @@ export async function GET() {
   const passRate = results[1].status === 'fulfilled' ? results[1].value : null;
   // Scars must be a number (0 on failure) as per Honesty rule.
   const scarsResult = results[2].status === 'fulfilled' ? results[2].value : 0;
-  const hotSwap = results[3].status === 'fulfilled' ? results[3].value : null;
+  const HOT_SWAP_INDEX = 3;
+  const hotSwap = results[HOT_SWAP_INDEX].status === 'fulfilled' ? results[HOT_SWAP_INDEX].value : null;
   const autonomy = results[4].status === 'fulfilled' ? results[4].value : null;
   const zai = results[5].status === 'fulfilled' ? results[5].value : null;
 
