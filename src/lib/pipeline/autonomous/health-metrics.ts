@@ -372,21 +372,23 @@ export async function getHealthTrend(): Promise<HealthTrend | null> {
 export async function getHealthTrendDigest(): Promise<string | null> {
   const trend = await getHealthTrend();
   if (!trend || !trend.previous) return null; // need 2+ snapshots
-  // AUDIT FIX: sentinel rows (-1 = the measurement itself failed —
-  // timeout, crash) must never participate in a trend comparison: a -1
-  // next to a real count fabricates "improved" or "worsened" out of a
-  // broken probe. A failed measurement is a skipped comparison.
+
+  // Sentinel rows (-1 = the measurement itself failed — timeout, crash) must never participate in a trend comparison.
   const hasSentinel = (s: { tscErrors: number; lintErrors: number; testFail: number }) =>
     s.tscErrors < 0 || s.lintErrors < 0 || s.testFail < 0;
+
   if (hasSentinel(trend.current) || hasSentinel(trend.previous)) return null;
+
   const d = trend.delta;
-  const worsening =
-    d.testCount < 0 || d.testFail > 0 || d.tscErrors > 0 || d.lintErrors > 0;
-  if (!worsening) return null;
+  
   const parts: string[] = [];
+  
   if (d.testCount < 0) parts.push(`tests fell by ${Math.abs(d.testCount)}`);
   if (d.testFail > 0) parts.push(`test failures rose by ${d.testFail}`);
   if (d.tscErrors > 0) parts.push(`tsc errors rose by ${d.tscErrors}`);
   if (d.lintErrors > 0) parts.push(`lint errors rose by ${d.lintErrors}`);
+
+  if (parts.length === 0) return null; // No worsening detected
+
   return `Codebase health worsened since last snapshot (cycle ${trend.previous.cycleNumber} → ${trend.current.cycleNumber}): ${parts.join("; ")}. The loop's recent mutations made the codebase WORSE — distill a general lesson about what pattern of change to AVOID.`;
 }
