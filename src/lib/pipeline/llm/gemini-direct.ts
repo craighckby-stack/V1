@@ -857,7 +857,7 @@ export async function geminiComplete(opts: {
           ok: false,
           content: "",
           error: `Gemini location-blocked (cooldown — recovery probe failed: ${probe.error}; next probe in ${Math.round(RECOVERY_PROBE_INTERVAL_MS / 1000)}s)`,
-          latencyMs: Math.round(performance.now() - started),
+          latencyMs: Math.round(Date.now() - started || 0),
           model: cfg.model,
           errorKind: "location-block",
         };
