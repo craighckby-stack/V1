@@ -8,7 +8,7 @@ export const runtime = "nodejs";
  * Parse the violations JSON column back into a structured value when possible.
  * Returns the raw string as a fallback so the caller can still display it.
  */
-function safeParseViolations(raw: string): unknown {
+function safeParseViolations(raw: string | null | undefined): unknown {
   if (!raw) return [];
   try {
     return JSON.parse(raw);
@@ -39,9 +39,9 @@ export async function GET() {
     return NextResponse.json({ runs: mapped });
   } catch (err) {
     // audit 2026-12-10: full detail server-side (DB errors), fixed message to the client.
-    console.error("[api/pipeline/history]", err);
+    console.error("[api/pipeline/history] Database query failed:", err);
     return NextResponse.json(
-      { error: "internal error — see server log" },
+      { error: "Failed to retrieve pipeline history due to an internal service error. Please check server logs for details." },
       { status: 500 }
     );
   }

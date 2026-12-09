@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/duress/status/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/self-enhance/llm-config/route.test.ts(96,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(105,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(115,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.",
@@ -12,8 +12,8 @@
   "parentHash": "47281d29648e988661fce371067a1c2b91790eb4bf151f9f51f2dad40bc279c8",
   "hash": "bd6fcb936953034c1cafd0febcff4b576bc333d662990e331b706d2460d8cb8f",
   "lastAttemptAt": "2026-12-01T06:18:31.546Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T11:52:43.452Z",
   "createdAt": "2026-11-30T07:38:20.598Z",
-  "updatedAt": "2026-12-01T06:18:31.546Z",
+  "updatedAt": "2026-12-09T11:52:43.452Z",
   "schema": 2
 }
