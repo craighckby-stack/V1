@@ -167,11 +167,21 @@ async function runAsync(
   args: string[],
   timeoutMs: number
 ): Promise<{ stdout: string; stderr: string; exitCode: number | null }> {
-  const r = await runChildAsync(cmd, args, {
-    cwd: PROJECT_ROOT,
-    timeoutMs,
-  });
-  return { stdout: r.stdout, stderr: r.stderr, exitCode: r.status };
+  if (!cmd) {
+    throw new Error("runAsync requires a non-empty command string.");
+  }
+  if (!args) {
+    throw new Error("runAsync requires a non-null arguments array.");
+  }
+  try {
+    const r = await runChildAsync(cmd, args, {
+      cwd: PROJECT_ROOT,
+      timeoutMs,
+    });
+    return { stdout: r.stdout, stderr: r.stderr, exitCode: r.status };
+  } catch (error) {
+    throw new Error(`Failed to execute command "${cmd} ${args.join(' ')}" with timeout ${timeoutMs}ms. Original error: ${error instanceof Error ? error.message : String(error)}`);
+  }
 }
 
 /** Shared assembly — turns the three raw run results into a snapshot.
