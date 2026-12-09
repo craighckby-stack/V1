@@ -71,10 +71,13 @@ export async function POST(request: Request) {
     const raw = url.searchParams.get("taskLimit");
     if (raw !== null && raw !== "") {
       const n = Number.parseInt(raw, 10);
-      if (Number.isFinite(n)) taskLimit = n;
+      // Input validation: taskLimit must be a finite, positive integer.
+      if (Number.isFinite(n) && n > 0) {
+        taskLimit = n;
+      }
     }
   } catch {
-    // malformed URL — fall through with the default task limit
+    // malformed URL — fall through with the default task limit (undefined)
   }
   try {
     const run = await runModelIndependenceExperiment({ taskLimit });
@@ -83,7 +86,7 @@ export async function POST(request: Request) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/self-enhance/model-independence:POST]", err);
     return NextResponse.json(
-      { ok: false, error: "internal error — see server log" },
+      { ok: false, error: "Failed to execute model independence experiment. Check server logs for details." },
       { status: 500 }
     );
   }
