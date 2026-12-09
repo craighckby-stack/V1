@@ -166,7 +166,7 @@ export function MergeBackPanel({ open, onClose }: Props) {
                 // Expected cleanup error, do nothing
                 return;
             }
-            // Handle network errors or errors thrown from r.ok check, ensuring e is an Error instance
+            // Handle network errors or errors thrown from r.ok check
             const errorMessage = (e instanceof Error) ? e.message : "An unknown error occurred during merge-back fetch (non-Error object).";
             setError(`Failed to fetch merge-back candidates: ${errorMessage}`);
         } finally {
