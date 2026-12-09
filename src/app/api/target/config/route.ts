@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     }
     
     if (!body.repo || typeof body.repo !== "string") {
-      // Set repoContext before returning error to aid logging/debugging later
+      // repoContext remains 'unknown' or is set to 'missing_repo' for logging context
       repoContext = body.repo || 'missing_repo'; 
       return NextResponse.json({ ok: false, error: "repo is required (owner/name)" }, { status: 400 });
     }

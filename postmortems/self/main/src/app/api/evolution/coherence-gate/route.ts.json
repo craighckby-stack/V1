@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/evolution/coherence-gate/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/evolution/coherence-gate/route.ts:112:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "d0101eed3ea580a3d7b49e3d48a915722688ee0048f596246db72f9e40c63672",
   "hash": "2aba48bc62af479fc4037db58fa78dc8a5fcfd5a35ee72321f5c9daf0e4fb572",
   "lastAttemptAt": "2026-12-07T06:43:50.029Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T05:36:38.199Z",
   "createdAt": "2026-11-23T03:29:46.399Z",
-  "updatedAt": "2026-12-07T06:43:50.029Z",
+  "updatedAt": "2026-12-09T05:36:38.199Z",
   "schema": 2
 }
