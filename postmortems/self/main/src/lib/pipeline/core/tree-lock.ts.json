@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/core/tree-lock.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/core/tree-lock.test.ts — \nsrc/lib/pipeline/core/tree-lock.test.ts:\n(pass) tree-lock module behavior > initial state should show no lock held in-process [0.27ms]\n(pass) tree-lock module behavior > treeLockInfo returns correct ",
@@ -12,8 +12,8 @@
   "parentHash": "99c68c0161fd20998e2f00e30278c7ed6821f3c32f6919973be7d7c54f0b3bf7",
   "hash": "061e310abadd60bd20ed90e0377b87481942effc8f51cd03d9547d7fcd9ccdef",
   "lastAttemptAt": "2026-12-02T10:35:15.084Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T08:46:20.583Z",
   "createdAt": "2026-11-30T06:25:44.532Z",
-  "updatedAt": "2026-12-02T10:35:15.084Z",
+  "updatedAt": "2026-12-09T08:46:20.583Z",
   "schema": 2
 }
