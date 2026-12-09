@@ -98,6 +98,7 @@ export function BranchesPanel({ open, onClose }: Props) {
       try {
         const res = await fetch("/api/branches?details=1", { cache: "no-store" });
         if (!res.ok) {
+          // Improved error context: include status code in the thrown error
           throw new Error(`Failed to fetch branches: HTTP status ${res.status} for endpoint /api/branches`);
         }
         const json = (await res.json()) as BranchesData;
@@ -110,7 +111,7 @@ export function BranchesPanel({ open, onClose }: Props) {
         // showed an ERROR banner to a healthy fresh system. Only a
         // non-array payload is a real protocol error now.
         if (!json.branches || !Array.isArray(json.branches)) {
-          throw new Error("No valid branches data received from API");
+          throw new Error("No valid branches data received from API: 'branches' field is missing or not an array.");
         }
         
         if (!cancelled) {
@@ -120,6 +121,7 @@ export function BranchesPanel({ open, onClose }: Props) {
       } catch (err) {
         if (!cancelled) {
           const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during fetch";
+          // Ensure the error message is actionable and contextual
           setError(`Error fetching branches from /api/branches: ${errorMessage}`);
         }
       } finally {
