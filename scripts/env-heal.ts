@@ -39,27 +39,40 @@ try {
 
   // 1. Boot heal: .env is missing a managed key the tier holds → append it.
   const missing: string[] = [];
-  for (const [key, value] of tierKeys) {
-    if (!envKeys.has(key)) {
-      try {
-        // audit: append used to assume the file ends with a newline. The
-        // platform-regenerated .env can come back WITHOUT a trailing \n —
-        // appending then fuses the last line with this key
-        // (DATABASE_URL=…LOOP_API_KEY=xxx), corrupting both. Check the
-        // tail and prepend a newline when missing.
-        let prefix = "";
-        if (existsSync(ENV_FILE)) {
-          const raw = readFileSync(ENV_FILE, "utf8");
-          if (raw.length > 0 && !raw.endsWith("\n")) prefix = "\n";
+  if (existsSync(ENV_FILE)) {
+    const raw = readFileSync(ENV_FILE, "utf8");
+    const endsWithNewline = raw.length > 0 && raw.endsWith("\n");
+
+    for (const [key, value] of tierKeys) {
+      if (!envKeys.has(key)) {
+        try {
+          // audit: append used to assume the file ends with a newline. The
+          // platform-regenerated .env can come back WITHOUT a trailing \n —
+          // appending then fuses the last line with this key
+          // (DATABASE_URL=…LOOP_API_KEY=xxx), corrupting both. Check the
+          // tail and prepend a newline when missing.
+          const prefix = endsWithNewline ? "" : "\n";
+          appendFileSync(ENV_FILE, `${prefix}${key}=${value}\n`);
+          missing.push(key);
+        } catch (e) {
+          console.error(`[ENV-HEAL] Failed to append missing key ${key} to ${ENV_FILE}: ${(e as Error).message}`);
+          // append failed — stay fail-closed, don't block boot
         }
-        appendFileSync(ENV_FILE, `${prefix}${key}=${value}\n`);
+      }
+    }
+  } else {
+    // If ENV_FILE doesn't exist, we must still append missing keys if tierKeys exist
+    for (const [key, value] of tierKeys) {
+      try {
+        appendFileSync(ENV_FILE, `${key}=${value}\n`);
         missing.push(key);
       } catch (e) {
-        console.error(`[ENV-HEAL] Failed to append missing key ${key} to ${ENV_FILE}: ${(e as Error).message}`);
+        console.error(`[ENV-HEAL] Failed to create and append missing key ${key} to ${ENV_FILE}: ${(e as Error).message}`);
         // append failed — stay fail-closed, don't block boot
       }
     }
   }
+
   if (missing.length > 0) {
     console.log(`[ENV-HEAL] restored ${missing.join(", ")} from wipe-proof tier (.git/info/)`);
   }
