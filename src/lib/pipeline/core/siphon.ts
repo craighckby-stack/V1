@@ -21,7 +21,7 @@ export interface SiphonSource {
 // measurement, and existed only as filler. What remains are the three
 // reference helper repos this system was actually built from.
 
-export const SIPHON_SOURCES: readonly SiphonSource[] = [
+const SIPHON_SOURCES_ARRAY: readonly SiphonSource[] = [
   {
     id: "pattern-optimizer-helper",
     owner: "craighckby-stack",
@@ -70,6 +70,13 @@ export const SIPHON_SOURCES: readonly SiphonSource[] = [
   },
 ];
 
+export const SIPHON_SOURCES: readonly SiphonSource[] = SIPHON_SOURCES_ARRAY;
+
+// Pre-calculate map for O(1) lookups
+const SIPHON_SOURCE_MAP = new Map<string, SiphonSource>(
+  SIPHON_SOURCES_ARRAY.map(source => [source.id, source])
+);
+
 export interface ArchitecturalVote {
   source: SiphonSource;
   score: number;
@@ -110,7 +117,7 @@ export function performArchitecturalVote(fileName: string, codeSnippet: string):
   // for general refactoring, not a security/agent specialization. Using it
   // as the no-op anchor keeps the SIPHON_SOURCES reference list coherent.
   const defaultSource =
-    SIPHON_SOURCES.find((source) => source.category === "orchestration");
+    SIPHON_SOURCES_ARRAY.find((source) => source.category === "orchestration");
 
   if (!defaultSource) {
     throw new Error("Internal configuration error: SIPHON_SOURCES is empty or lacks an 'orchestration' category source. Cannot anchor the no-op vote.");
@@ -136,7 +143,7 @@ export function getSiphonSourceById(id: string): SiphonSource {
     throw new Error("Invalid input: id must be a non-empty string");
   }
   
-  const source = SIPHON_SOURCES.find((s) => s.id === id);
+  const source = SIPHON_SOURCE_MAP.get(id);
   if (!source) {
     throw new Error(`No SiphonSource found with ID: ${id}`);
   }
