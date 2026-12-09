@@ -452,10 +452,11 @@ function computeLineDiff(
   const evolvedCounts = countLines(evolved);
   const added: string[] = [];
   const removed: string[] = [];
-  const allLines = new Set<string>(
-    Array.from(origCounts.keys()).concat(Array.from(evolvedCounts.keys()))
-  );
-  for (const line of Array.from(allLines)) {
+
+  // Iterate over both maps to find all unique lines present in either
+  const allLines = new Set<string>([...origCounts.keys(), ...evolvedCounts.keys()]);
+
+  for (const line of allLines) {
     const o = origCounts.get(line) ?? 0;
     const e = evolvedCounts.get(line) ?? 0;
     if (e > o) {
