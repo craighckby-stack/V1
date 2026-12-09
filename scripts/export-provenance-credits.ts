@@ -20,7 +20,11 @@ function getEventDate(event: Event): Date {
     return date;
   }
   // Fallback if both are invalid/null, though createdAt should always be valid Date
-  return event.createdAt;
+  if (event.createdAt instanceof Date && !isNaN(event.createdAt.getTime())) {
+    return event.createdAt;
+  }
+  // If even createdAt is invalid, throw to prevent silent failure downstream
+  throw new Error(`Event ${event.summary} has no valid date (occurredAt: ${date}, createdAt: ${event.createdAt})`);
 }
 
 async function main() {
