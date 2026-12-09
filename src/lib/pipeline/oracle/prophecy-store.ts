@@ -23,13 +23,16 @@ export async function createProphecy(input: {
   domain?: string | null;
 }): Promise<ProphecyRow | null> {
   // Input validation - check required fields and confidence range
-  if (!input.claim || input.claim.trim() === '' || !input.rationale || input.rationale.trim() === '' || !input.falsifiabilityCriterion || input.falsifiabilityCriterion.trim() === '') {
+  if (!input.claim?.trim() || !input.rationale?.trim() || !input.falsifiabilityCriterion?.trim()) {
+    console.warn("createProphecy failed validation: Missing or empty required fields (claim, rationale, falsifiabilityCriterion).");
     return null;
   }
   if (typeof input.confidence !== 'number' || input.confidence < 0 || input.confidence > 1) {
+    console.warn(`createProphecy failed validation: Invalid confidence value (${input.confidence}). Must be in [0, 1].`);
     return null;
   }
   if (!(input.evaluateBy instanceof Date) || isNaN(input.evaluateBy.getTime())) {
+    console.warn("createProphecy failed validation: Invalid evaluateBy date provided.");
     return null;
   }
 
@@ -114,7 +117,8 @@ export async function listDueProphecies(asOf: Date = new Date()): Promise<Prophe
 export async function listRecentProphecies(limit: number = 50): Promise<ProphecyRow[]> {
   // Validate limit parameter
   if (typeof limit !== 'number' || !Number.isInteger(limit) || limit <= 0) {
-    return [];
+    console.warn(`listRecentProphecies received invalid limit: ${limit}. Defaulting to 50.`);
+    limit = 50;
   }
 
   if (!db) {
@@ -177,11 +181,13 @@ export async function judgeProphecy(
   
   // Validate verdict parameter
   if (!["fulfilled", "failed", "retired"].includes(verdict)) {
+    console.warn(`judgeProphecy failed validation: Invalid verdict provided: ${verdict}.`);
     return null;
   }
   
   // Validate evaluation parameter
   if (typeof evaluation !== 'string' || !evaluation.trim()) {
+    console.warn(`judgeProphecy failed validation: Evaluation string is empty.`);
     return null;
   }
 
