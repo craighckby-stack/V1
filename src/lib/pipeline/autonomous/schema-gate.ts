@@ -111,17 +111,16 @@ function parseModels(text: string): Map<string, { start: number; end: number; bo
 /** Field names declared in a model body (lines that aren't the braces,
  *  block comments, or @@ attributes). */
 function fieldNames(body: string): Set<string> {
-  if (!body || typeof body !== 'string') {
+  if (typeof body !== 'string' || !body) {
     return new Set<string>();
   }
   const out = new Set<string>();
   const lines = body.split("\n");
-  // Start from index 1 and stop before the last line (assuming header/footer structure)
+  // Process lines between the first (header) and the last (footer)
   for (let i = 1; i < lines.length - 1; i++) {
-    const line = lines[i];
-    const t = line.trim();
-    if (!t || t.startsWith("//") || t.startsWith("///") || t.startsWith("@@")) continue;
-    const m = t.match(/^([A-Za-z_][A-Za-z0-9_]*)\s+/);
+    const line = lines[i].trim();
+    if (!line || line.startsWith("//") || line.startsWith("///") || line.startsWith("@@")) continue;
+    const m = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s+/);
     if (m) out.add(m[1]);
   }
   return out;
