@@ -101,7 +101,7 @@ async function commitFile(
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json().catch(() => null)) as BatchCommitRequest | null;
+    const body = await req.json() as BatchCommitRequest;
 
     if (!body || !body.repo || !body.branch || !Array.isArray(body.files) || body.files.length === 0 || !body.message) {
       return NextResponse.json(
