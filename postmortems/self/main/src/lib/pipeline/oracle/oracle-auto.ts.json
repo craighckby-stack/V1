@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/oracle/oracle-auto.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/oracle/oracle-auto.ts(93,20): error TS1308: 'await' expressions are only allowed within async functions and at the top levels of modules.; src/lib/pipeline/oracle/oracle-auto.ts(114,5): error TS1308: 'await' expressions are only allowed within async functions and at the top levels of modules.",
@@ -12,8 +12,8 @@
   "parentHash": "d5b852ab396b8958216774ec0efe81bd85b0e9c4e2f036b9557a378ad5b5b30f",
   "hash": "10e7e2486dfbbfb9aa1ce30b9d3915882244421a1328643cbfee287351c443a3",
   "lastAttemptAt": "2026-12-02T04:32:23.225Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T11:36:37.847Z",
   "createdAt": "2026-11-23T03:29:46.221Z",
-  "updatedAt": "2026-12-02T04:32:23.225Z",
+  "updatedAt": "2026-12-09T11:36:37.847Z",
   "schema": 2
 }
