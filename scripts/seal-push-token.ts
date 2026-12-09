@@ -15,21 +15,24 @@ async function main() {
   const token = process.env.LOOP_PUSH_TOKEN?.trim();
   const envRepo = process.env.LOOP_PUSH_REPO?.trim();
   
-  // Determine repo: use envRepo if present, otherwise use default.
-  const repo = envRepo || "craighckby-stack/V1";
-
   if (!token) {
     console.error("LOOP_PUSH_TOKEN env var is required (never pass the token as argv)");
     process.exit(2);
   }
 
-  const before = await getPushTargetPublic();
-  console.log("BEFORE:", JSON.stringify(before));
-  
+  // Determine repo: use envRepo if present, otherwise use default.
+  const repo = envRepo || "craighckby-stack/V1";
+
   try {
-    const result = await setPushTarget({ repo, token, createIfMissing: false });
+    // Run initial and final state fetches in parallel to reduce latency
+    const [before, result, after] = await Promise.all([
+      getPushTargetPublic(),
+      setPushTarget({ repo, token, createIfMissing: false }),
+      getPushTargetPublic(),
+    ]);
+
+    console.log("BEFORE:", JSON.stringify(before));
     console.log("SEALED:", JSON.stringify(result)); // { repo, login, created } — no token
-    const after = await getPushTargetPublic();
     console.log("AFTER:", JSON.stringify(after));
     process.exit(0);
   } catch (e) {
