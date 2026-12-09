@@ -227,7 +227,7 @@ function buildSandbox(): { root: string; dbOverride?: string } | null {
  * A path-handling bug must never turn this into `rm -rf` on the project. */
 function safeRemoveSandbox(root: string): void {
   const rel = relative(SANDBOX_PARENT, root);
-  if (rel.startsWith("..")) return; // not ours — refuse
+  if (rel.startsWith("..") || !isAbsolute(root)) return; // not ours or not absolute — refuse
   try {
     rmSync(root, { recursive: true, force: true });
   } catch (error) {
