@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/route-cooldown.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/self-enhance/llm-config/route.test.ts(96,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(105,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(115,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.",
@@ -12,8 +12,8 @@
   "parentHash": "aac1295cea6b9c8f22177dd2a4274db00369aa5ffb1655371de03d6cf549d1d3",
   "hash": "6a874bfb2ed23611420d59c02cf1b33e5e0202654b932f0255828a6c42d3195a",
   "lastAttemptAt": "2026-12-01T05:55:45.411Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T11:19:18.668Z",
   "createdAt": "2026-11-30T07:14:27.707Z",
-  "updatedAt": "2026-12-01T05:55:45.411Z",
+  "updatedAt": "2026-12-09T11:19:18.668Z",
   "schema": 2
 }

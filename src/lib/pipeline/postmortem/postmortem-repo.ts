@@ -80,7 +80,7 @@ function joinPostmortemPath(
   segments: string[],
   suffix: string
 ): string {
-  const dirs = segments.slice(0, -1);
+  const dirs = segments.length > 0 ? segments.slice(0, -1) : [];
   const name = segments.length > 0 ? `${segments[segments.length - 1]}${suffix}` : `postmortem${suffix}`;
   return join(POSTMORTEM_DIR, sanitizeRepo(repo), sanitizeBranch(branch), ...dirs, name);
 }
