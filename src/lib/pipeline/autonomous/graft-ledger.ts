@@ -58,44 +58,44 @@ export interface GraftCandidate {
 export async function recordGrafts(candidates: GraftCandidate[]): Promise<number> {
   if (!Array.isArray(candidates) || candidates.length === 0) return 0;
 
-  const writePromises = candidates
-    .map(async (c) => {
-      // Defensive field hygiene: a study prompt could return a malformed
-      // lesson (empty, oversized, or non-string). Clamp + skip empties so
-      // the ledger stays clean for the proposal prompts that read it.
-      const lesson = typeof c.lesson === "string" ? c.lesson.trim() : "";
-      if (!lesson) return false;
+  const writePromises = candidates.map(async (c) => {
+    // Defensive field hygiene: a study prompt could return a malformed
+    // lesson (empty, oversized, or non-string). Clamp + skip empties so
+    // the ledger stays clean for the proposal prompts that read it.
+    const lesson = typeof c.lesson === "string" ? c.lesson.trim() : "";
+    if (!lesson) return false;
 
-      try {
-        await db.externalGraft.create({
-          data: {
-            studyId: String(c.studyId ?? "").slice(0, 64),
-            systemId: String(c.systemId ?? "unknown").slice(0, 64),
-            repoUrl: String(c.repoUrl ?? "").slice(0, 300),
-            licence: String(c.licence ?? "unknown").slice(0, 64),
-            lesson: lesson.slice(0, 1200),
-            evidence: JSON.stringify(Array.isArray(c.evidence) ? c.evidence.slice(0, 6) : []),
-            targetHints: JSON.stringify(Array.isArray(c.targetHints) ? c.targetHints.slice(0, 6) : []),
-            status: "candidate",
-          },
-        });
-        return true;
-      } catch (err) {
-        console.error(`[graft-ledger] failed to store lesson for system ${c.systemId} (skipped):`, err instanceof Error ? err.message : String(err));
-        return false;
-      }
-    });
+    try {
+      await db.externalGraft.create({
+        data: {
+          studyId: String(c.studyId ?? "").slice(0, 64),
+          systemId: String(c.systemId ?? "unknown").slice(0, 64),
+          repoUrl: String(c.repoUrl ?? "").slice(0, 300),
+          licence: String(c.licence ?? "unknown").slice(0, 64),
+          lesson: lesson.slice(0, 1200),
+          evidence: JSON.stringify(Array.isArray(c.evidence) ? c.evidence.slice(0, 6) : []),
+          targetHints: JSON.stringify(Array.isArray(c.targetHints) ? c.targetHints.slice(0, 6) : []),
+          status: "candidate",
+        },
+      });
+      return true;
+    } catch (err) {
+      console.error(`[graft-ledger] failed to store lesson for system ${c.systemId} (skipped):`, err instanceof Error ? err.message : String(err));
+      return false;
+    }
+  });
 
-  const results = await Promise.allSettled(writePromises);
-  const storedCount = results.filter((r): r is PromiseFulfilledResult<boolean> => r.status === 'fulfilled' && r.value === true).length;
+  const results = await Promise.all(writePromises);
+  const storedCount = results.filter((r): r is boolean => r === true).length;
   return storedCount;
 }
 
 /** Candidate lessons for a proposal prompt, least-recently-injected
  *  first. Empty array on any failure (fail-soft). */
 export async function getGraftHints(limit = 3): Promise<GraftCandidate[]> {
-  // Validate limit parameter
-  const validatedLimit = Math.max(1, Math.min(10, limit));
+  // Validate limit parameter: must be at least 1 for meaningful rotation,
+  // but remove arbitrary upper bound of 10 as it wasn't specified.
+  const validatedLimit = Math.max(1, limit);
   
   try {
     const rows = await db.externalGraft.findMany({
