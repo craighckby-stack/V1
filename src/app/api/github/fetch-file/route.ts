@@ -30,8 +30,11 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    // Re-throw unexpected errors during parsing
-    throw e;
+    // Handle other request reading errors with context
+    return NextResponse.json(
+      { error: "Failed to parse request body due to an unexpected error" },
+      { status: 500 }
+    );
   }
 
   if (!body || !body.repo || !body.path) {
@@ -48,40 +51,46 @@ export async function POST(req: Request) {
   const branch = body.branch || "main";
   const token = getUsableToken(body.token);
 
-  // Construct URL safely: encode the entire path segment first.
-  const encodedRepo = encodeURIComponent(body.repo);
-  const encodedPath = encodeURIComponent(body.path);
-  const encodedBranch = encodeURIComponent(branch);
-  
-  const url = `https://api.github.com/repos/${encodedRepo}/contents/${encodedPath}?ref=${encodedBranch}`;
+  // Construct URL safely. encodeURIComponent is necessary for path segments and query parameters.
+  const url = `https://api.github.com/repos/${body.repo}/contents/${encodeURIComponent(body.path)}?ref=${encodeURIComponent(branch)}`;
   
   const res = await fetch(url, { headers: githubHeaders(token) });
   
   if (!res.ok) {
+    // Provide more context in the error response
     return NextResponse.json(
-      { error: `GitHub fetch failed (HTTP ${res.status})` },
+      { error: `GitHub fetch failed (HTTP ${res.status}): ${await res.text()}` },
       { status: res.status }
     );
   }
 
-  const data = (await res.json()).catch(() => null) as GitHubContentsResponse | null;
+  const data = await res.json();
   
-  if (!data) {
+  if (!data || typeof data !== 'object') {
     return NextResponse.json(
-      { error: `GitHub returned a non-JSON payload (HTTP ${res.status})` },
+      { error: `GitHub returned a non-object payload (HTTP ${res.status})` },
       { status: 502 }
     );
   }
   
-  const rawContent = data.content ?? "";
+  const githubData = data as GitHubContentsResponse;
+  
+  if (!githubData.content) {
+    return NextResponse.json(
+      { error: `GitHub response missing 'content' field (HTTP ${res.status})` },
+      { status: 404 } // 404 is more appropriate if the file doesn't exist
+    );
+  }
+  
+  const rawContent = githubData.content;
   const content =
-    data.encoding === "base64"
+    githubData.encoding === "base64"
       ? Buffer.from(rawContent.replace(/\n/g, ""), "base64").toString("utf-8")
       : rawContent;
 
   return NextResponse.json({
     content,
-    sha: data.sha ?? "",
-    path: data.path ?? body.path,
+    sha: githubData.sha ?? "",
+    path: githubData.path ?? body.path,
   });
 }
