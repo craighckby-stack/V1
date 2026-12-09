@@ -33,8 +33,19 @@ async function main() {
   for (const event of events) {
     if (await recordProvenanceEvent(event)) saved++;
   }
+
   const d = (db as unknown as { provenanceEvent?: { count?: () => Promise<number> } }).provenanceEvent;
-  const count = d?.count ? await d.count() : null;
+  let count: number | null = null;
+
+  if (d?.count) {
+    try {
+      count = await d.count();
+    } catch (e) {
+      // Log error but continue, ensuring we don't crash the seed process
+      console.error("[provenance-seed] Error counting existing provenance events:", e);
+    }
+  }
+  
   process.stdout.write(JSON.stringify({ inserted: saved, totalEvents: count, note: "Duplicate bootstrap events are left unchanged." }) + "\n");
 }
 
