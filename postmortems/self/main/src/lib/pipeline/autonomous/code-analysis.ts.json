@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/code-analysis.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/autonomous/code-analysis.test.ts — \nsrc/lib/pipeline/autonomous/code-analysis.test.ts:\n26 | \n27 | describe(\"detectTruncation\", () => {\n28 |   test(\"returns truncated true for empty or whitespace-only code\", () => {\n29 |     const resul",
@@ -12,8 +12,8 @@
   "parentHash": "1af2daab664526c157d3f572804a3000205b1c4608b6300d5206aa9491237713",
   "hash": "df7dfd21982d1e62d996d42cc5d2796d7bcbf130cb4c5499bd87ce1729e0adbe",
   "lastAttemptAt": "2026-12-02T10:20:24.001Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T08:42:29.841Z",
   "createdAt": "2026-12-01T04:36:35.700Z",
-  "updatedAt": "2026-12-02T10:20:24.001Z",
+  "updatedAt": "2026-12-09T08:42:29.841Z",
   "schema": 2
 }

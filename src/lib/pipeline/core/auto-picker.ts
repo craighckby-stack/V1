@@ -381,6 +381,10 @@ export function pickBestFileToRefactor(
 }
 
 function findBestCandidate(candidates: FileScan[]): FileScan {
+  if (candidates.length === 0) {
+    // Throwing an error is better than returning an arbitrary FileScan if none exist.
+    throw new Error("findBestCandidate received an empty array of candidates.");
+  }
   return candidates.reduce((bestCandidate, current) => {
     const currentScore = scoreFindings(current.findings);
     const bestScore = bestCandidate ? scoreFindings(bestCandidate.findings) : -1;
