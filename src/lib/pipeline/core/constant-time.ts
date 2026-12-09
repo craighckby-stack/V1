@@ -28,7 +28,12 @@ export function constantTimeEqual(
   expected: string
 ): boolean {
   if (!provided) return false;
-  const a = createHash("sha256").update(provided).digest();
-  const b = createHash("sha256").update(expected).digest();
-  return timingSafeEqual(a, b);
+  
+  // Hash the expected value once.
+  const expectedDigest = createHash("sha256").update(expected).digest();
+  
+  // Hash the provided value and compare digests in constant time.
+  const providedDigest = createHash("sha256").update(provided).digest();
+  
+  return timingSafeEqual(providedDigest, expectedDigest);
 }
