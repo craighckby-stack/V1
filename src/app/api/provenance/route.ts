@@ -202,6 +202,7 @@ function createPipelineRunTimelineEntry(run: {
 
 export async function GET(req: Request) {
   const HTTP_BAD_REQUEST_STATUS = 400;
+  const POSTMORTEM_LIMIT = 50;
   try {
     const url = new URL(req.url);
     const fileParam = url.searchParams.get("file");
@@ -259,7 +260,7 @@ export async function GET(req: Request) {
             resolvedAt: true,
           },
           orderBy: { createdAt: "desc" },
-          take: 50,
+          take: POSTMORTEM_LIMIT,
         }),
         `Failed to fetch postmortems for ${filePath}`
       ),
