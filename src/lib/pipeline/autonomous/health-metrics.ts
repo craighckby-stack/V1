@@ -125,7 +125,8 @@ function countTscErrors(output: string): number {
 /** Count eslint errors from `eslint .` output.
  *  Each error: "<file>\n  <line>:<col>  <rule>  <severity>\n  <msg>"
  *  Returns the count of "error" severity lines. */
-function countLintErrors(output: string): number {
+function countLintErrors(output: string | null | undefined): number {
+  if (!output) return 0;
   // eslint summary: "✖ N problems (M errors, K warnings)"
   const summaryMatch = output.match(/(\d+)\s+error/i);
   if (summaryMatch) return parseInt(summaryMatch[1], 10);
