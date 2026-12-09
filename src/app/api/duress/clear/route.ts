@@ -17,23 +17,28 @@ export const runtime = "nodejs";
  *   { by?: string }  — who cleared it (defaults to "operator").
  */
 export async function POST(req: Request) {
+  let by = "operator";
+  let body: { by?: string } | null = null;
+
   try {
-    let by = "operator";
-    try {
-      const body = await req.json();
-      if (body && typeof body.by === "string" && body.by.trim()) {
-        by = body.by.trim().slice(0, 60);
-      }
-    } catch {
-      /* no body — use default */
+    body = await req.json();
+    if (body && typeof body.by === "string" && body.by.trim()) {
+      by = body.by.trim().slice(0, 60);
     }
+  } catch (e) {
+    // If JSON parsing fails, we proceed with default 'operator' and log the input error,
+    // but do not treat it as a fatal server error unless clearSafeMode fails.
+    console.warn("[api/duress/clear] Failed to parse request body:", e instanceof Error ? e.message : String(e));
+  }
+
+  try {
     const result = await clearSafeMode(by);
     return NextResponse.json({ ok: true, cleared: result.cleared });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/duress/clear]", err);
+    console.error("[api/duress/clear] Failed to clear safe mode:", err);
     return NextResponse.json(
-      { ok: false, error: "internal error — see server log" },
+      { ok: false, error: "Failed to clear safe mode. Check server logs for details on the underlying duress protocol error." },
       { status: 500 }
     );
   }
