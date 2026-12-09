@@ -64,7 +64,8 @@ async function loadScarCooldown(repo: string): Promise<ScarCooldownMap> {
       if (n < PICK_SCAR_EXCLUDE_ATTEMPTS) map.delete(p);
     }
     return map;
-  } catch {
+  } catch (e) {
+    console.error(`[api/pipeline/auto/pick] Database error while loading scar cooldown for ${repo}:`, e);
     return new Map();
   }
 }

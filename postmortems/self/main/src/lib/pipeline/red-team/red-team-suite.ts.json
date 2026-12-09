@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/red-team/red-team-suite.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): FAKE_GITHUB_PAT",
@@ -12,8 +12,8 @@
   "parentHash": "1f74169820d8fc40b1ca57893489df4e0aa0372e0dcbefdef1fca5bb94315e3e",
   "hash": "29d57452fcb4e6a8480048742b6fff5bfa7effafed98a749b8aedded4174479d",
   "lastAttemptAt": "2026-12-02T02:23:41.928Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T11:40:02.853Z",
   "createdAt": "2026-11-30T07:07:33.638Z",
-  "updatedAt": "2026-12-02T02:23:41.928Z",
+  "updatedAt": "2026-12-09T11:40:02.853Z",
   "schema": 2
 }
