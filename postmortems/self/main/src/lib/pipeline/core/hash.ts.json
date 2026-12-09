@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 19 to 9 lines (53% deletion). Refactoring must preserve the full file.",
   "evidence": "Original: 843 bytes, Refactored: 349 bytes. Errors: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 19 to 9 lines (53% deletion). Refactoring must preserve the full file.",
   "constraints": "The previous refactor of src/lib/pipeline/core/hash.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 3,
-  "parentHash": "e9bbb625e49679e4b2790631b1cf7bcd88cd9abc2b47f9e415957c3c889f7bb2",
-  "hash": "fabe76ad32fc67e137db29d8106935e6ea11f49dfa51f4ce2294abb226e8709e",
-  "lastAttemptAt": "2026-12-02T04:23:32.932Z",
+  "attempts": 4,
+  "parentHash": "4d12291225c15ba4e28dd16a5857f66e5e454f0d6674025ac0fc51c23bc20a75",
+  "hash": "5d82a9e4e4dac5df8a27f150e3a00003ada1259106469feaa10b08e7a66a282e",
+  "lastAttemptAt": "2026-12-09T11:53:47.254Z",
   "resolvedAt": null,
   "createdAt": "2026-11-30T07:34:29.253Z",
-  "updatedAt": "2026-12-02T04:23:32.932Z",
+  "updatedAt": "2026-12-09T11:53:47.254Z",
   "schema": 2
 }

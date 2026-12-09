@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/evaluate/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/self-enhance/llm-config/route.test.ts(96,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(105,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.; src/app/api/self-enhance/llm-config/route.test.ts(115,29): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.",
@@ -12,8 +12,8 @@
   "parentHash": "63aeaff16ac2b070cf34d23883bdfd1f44320ca6c09ae631d5390fae81d37b10",
   "hash": "a64a8bbced56628eac0ba29a8ee7ff959388e0cf63d365209c4374dc95636654",
   "lastAttemptAt": "2026-12-01T06:19:48.618Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T11:54:34.247Z",
   "createdAt": "2026-11-30T07:39:35.466Z",
-  "updatedAt": "2026-12-01T06:19:48.618Z",
+  "updatedAt": "2026-12-09T11:54:34.247Z",
   "schema": 2
 }
