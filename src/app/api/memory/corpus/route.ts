@@ -91,10 +91,11 @@ export async function GET(request: Request) {
     console.error("Corpus API Error:", error.message, error.stack);
     return NextResponse.json(
       { ok: false, error: "Internal server error while accessing corpus data. Check server logs for details." },
-      { status: INTERNAL_SERVER_ERROR_STATUS }
+      { status: SERVER_ERROR_STATUS }
     );
   }
 }
 
 const BAD_REQUEST_STATUS = 400;
 const INTERNAL_SERVER_ERROR_STATUS = 500;
+const SERVER_ERROR_STATUS = 500;

@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 3 original symbol(s): V1_COMMITS, RAGFLOW_COMMITS, _NEXTJS_COMMITS",
   "evidence": "Original: 8511 bytes, Refactored: 8357 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 3 original symbol(s): V1_COMMITS, RAGFLOW_COMMITS, _NEXTJS_COMMITS",
   "constraints": "The previous refactor of mini-services/fleet-harvester/src/lib/demoData.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 32,
-  "parentHash": "e261154479142b24ca5450280e4a3ea10755ab32303f176e70fc6ef2fe60becf",
-  "hash": "f3c1eec7da630f4c9916a51363ce972d4f2239420fdfe8ff1c1db03993b75f58",
-  "lastAttemptAt": "2026-12-09T05:51:04.367Z",
+  "attempts": 33,
+  "parentHash": "7e26d832b2af7654ce401307c14892fc88306ee8bb26a78653acaaa1656cd953",
+  "hash": "22cad28cd2a9a69dea35beaa384a0d6c262931aeb90fbbb2e8625cf67ed2f342",
+  "lastAttemptAt": "2026-12-09T08:11:31.788Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.544Z",
-  "updatedAt": "2026-12-09T05:51:04.367Z",
+  "updatedAt": "2026-12-09T08:11:31.789Z",
   "schema": 2
 }
