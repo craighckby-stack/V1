@@ -59,7 +59,7 @@ Your decision procedure:
    - "fulfilled" — the criterion is clearly met by the evidence.
    - "failed" — the criterion is clearly NOT met, OR the deadline passed without the predicted event.
    - "retired" — the criterion is too vague to judge, OR the evidence is genuinely ambiguous and you cannot decide with confidence. RETIRED IS NOT A FAILURE — it's an honest "I can't tell." Use it when appropriate; don't avoid it.
-5. Confidence in your verdict: 0.0-1.0. This is YOUR confidence in the judgment, not the prophecy's confidence. A 1.0 means the evidence is unambiguous; a 0.5 means it's a coin flip.
+5. Confidence in your verdict: A number between 0.0 and 1.0, representing YOUR confidence in the judgment (1.0 = unambiguous evidence; 0.5 = coin flip).
 
 DO NOT:
 - Reinterpret the claim to make it fit (or not fit) the evidence.
