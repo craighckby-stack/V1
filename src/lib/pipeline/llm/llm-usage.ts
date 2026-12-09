@@ -78,6 +78,7 @@ export function recordLlmUsage(input: LlmUsageRecordInput): void {
     let outputTokens = 0;
     let cachedTokens = 0;
     let estimated = false;
+
     if (input.usage) {
       inputTokens = input.usage.inputTokens ?? 0;
       outputTokens = input.usage.outputTokens ?? 0;
@@ -93,6 +94,7 @@ export function recordLlmUsage(input: LlmUsageRecordInput): void {
     // (quota gate, network error). Record the event at zero tokens —
     // the row's value is the outcome + correlation, not the spend.
     const costUsd = computeCostUsd(inputTokens, cachedTokens, outputTokens);
+
     void db.llmUsage
       .create({
         data: {
