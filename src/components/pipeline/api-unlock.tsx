@@ -42,45 +42,52 @@ const UNAUTHORIZED_EVENT = "loop-api-unauthorized";
  * Returns true when a key was obtained and persisted, false otherwise
  * (server unconfigured, network failure, or storage denied). */
 async function fetchAndStoreSessionKey(): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
   let key: string | null = null;
+
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3000);
-    try {
-      const res = await fetch("/api/self-enhance/session-key", {
-        cache: "no-store",
-        signal: controller.signal,
-      });
-      if (!res.ok) return false;
-      
-      let data: { key?: string; configured?: boolean } | null = null;
-      try {
-        data = await res.json();
-      } catch (e) {
-        console.error("Failed to parse session key response JSON:", e);
-        return false;
-      }
-      
-      if (!data || data.configured !== true || typeof data.key !== "string" || !data.key) {
-        return false;
-      }
-      key = data.key;
-    } finally {
-      clearTimeout(timer);
+    const res = await fetch("/api/self-enhance/session-key", {
+      cache: "no-store",
+      signal: controller.signal,
+    });
+
+    if (!res.ok) {
+      return false;
     }
+
+    let data: { key?: string; configured?: boolean } | null;
+    try {
+      data = await res.json();
+    } catch (e) {
+      console.error("Failed to parse session key response JSON: Response body was not valid JSON.", e);
+      return false;
+    }
+
+    if (!data || data.configured !== true || typeof data.key !== "string" || !data.key) {
+      return false;
+    }
+    key = data.key;
+
   } catch (e) {
     // network error / abort — treat as "no key available"
     if (e instanceof Error && e.name !== "AbortError") {
       console.error("Error fetching session key:", e);
     }
     return false;
+  } finally {
+    clearTimeout(timer);
   }
+
   if (!key) return false;
+
   try {
     // Skip the write when the stored key already matches (avoids churning
     // storage on every mount).
     const existing = window.localStorage.getItem(STORAGE_KEY);
-    if (existing !== key) window.localStorage.setItem(STORAGE_KEY, key);
+    if (existing !== key) {
+      window.localStorage.setItem(STORAGE_KEY, key);
+    }
     return true;
   } catch (e) {
     // private-browsing / storage-denied — the patched fetch also can't
