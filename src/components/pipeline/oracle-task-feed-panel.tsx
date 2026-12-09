@@ -114,7 +114,6 @@ export function OracleTaskFeedPanel() {
     
     return () => {
       clearInterval(intervalId);
-      isRefreshingRef.current = false; // Reset ref immediately on unmount/cleanup
     };
   }, [fetchTasks]);
 
@@ -207,7 +206,7 @@ export function OracleTaskFeedPanel() {
                   </li>
                 );
               })}
-            </ul>
+            </ul >
           </ScrollArea>
         )}
       </CardContent>
