@@ -244,12 +244,9 @@ function raceWithTimeout<T>(
   timeoutMs: number,
   signal?: AbortSignal,
 ): Promise<T> {
-  if (signal?.aborted) {
-    return Promise.reject(new Error("Operation cancelled."));
-  }
-
   let timer: NodeJS.Timeout | undefined;
   let onAbort: (() => void) | undefined;
+
   const timeoutPromise = new Promise<T>((_, reject) => {
     timer = setTimeout(() => {
       reject(new Error(`LLM batch timed out after ${timeoutMs}ms.`));
