@@ -315,13 +315,21 @@ export async function buildEnhanceContext(
  *  the loop's autonomy: hints, not orders. */
 function formatGraftHintsBlock(hints: GraftCandidate[]): string {
   const lines = hints.map((h, i) => {
-    const cites = h.evidence
+    const evidenceLines = h.evidence
       .slice(0, 2)
-      .map((e) => `${e.path} — ${e.why}`)
-      .join("; ");
-    const hintTargets = h.targetHints.length > 0 ? ` (may apply to: ${h.targetHints.join(", ")})` : "";
-    return `${i + 1}. [${h.systemId}] ${h.lesson}${hintTargets}${cites ? `\n   evidence: ${cites}` : ""}`;
+      .map((e) => `${e.path} — ${e.why}`);
+    
+    const citesBlock = evidenceLines.length > 0 
+      ? `\n   evidence: ${evidenceLines.join("; ")}` 
+      : "";
+
+    const hintTargets = h.targetHints.length > 0 
+      ? ` (may apply to: ${h.targetHints.join(", ")})` 
+      : "";
+      
+    return `${i + 1}. [${h.systemId}] ${h.lesson}${hintTargets}${citesBlock}`;
   });
+  
   return (
     `\n--- EXTERNAL ARCHITECTURAL LESSONS (siphoned read-only from other autonomous systems; ` +
     `source licences recorded in the ledger) ---\n` +
