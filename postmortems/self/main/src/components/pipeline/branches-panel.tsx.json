@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/branches-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
@@ -12,8 +12,8 @@
   "parentHash": "b48250ba839b881ec779b52833c7bb8e275121628d92ad898cb710a1a83bc0ed",
   "hash": "371ca817a8fb53dca6a8d1d33dd19f886a34f93a2793a21eaa897d2af2c14478",
   "lastAttemptAt": "2026-12-05T08:15:38.934Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T07:50:18.665Z",
   "createdAt": "2026-11-26T06:45:07.493Z",
-  "updatedAt": "2026-12-05T08:15:38.934Z",
+  "updatedAt": "2026-12-09T07:50:18.665Z",
   "schema": 2
 }

@@ -140,33 +140,12 @@ export function appendPresetToSources(existing: string | null | undefined, addit
     throw new TypeError('Additions must be an array of strings.');
   }
   
-  if (existing === null || existing === undefined) {
-    const existingString = '';
-    const current = parseSources(existingString);
-    const existingKeys = new Set(current.map((c) => c.raw.toLowerCase()));
-    const merged: string[] = [...current.map((c) => c.raw)];
-    
-    // Parse all additions once
-    const parsedAdditions = parseSources(additions.join(', '));
-
-    for (const item of parsedAdditions) {
-      const key = item.raw.toLowerCase();
-      if (!existingKeys.has(key)) {
-        existingKeys.add(key);
-        merged.push(item.raw);
-      }
-    }
-    return merged.join(', ');
-  }
-  
-  const existingString = existing;
-  
-  if (additions.length === 0) return existingString;
+  const existingString = existing === null || existing === undefined ? '' : existing;
   
   const current = parseSources(existingString);
   const existingKeys = new Set(current.map((c) => c.raw.toLowerCase()));
   const merged: string[] = [...current.map((c) => c.raw)];
-
+  
   // Parse all additions once
   const parsedAdditions = parseSources(additions.join(', '));
 
