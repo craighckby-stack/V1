@@ -119,6 +119,32 @@ export async function getGraftHints(limit = 3): Promise<GraftCandidate[]> {
   }
 }
 
+/** Focused query for candidate lessons belonging to a specific system.
+ *  Fail-soft: returns empty array on failure. */
+export async function getGraftCandidatesBySystem(systemId: string): Promise<GraftCandidate[]> {
+  if (!systemId || typeof systemId !== 'string' || systemId.length === 0) {
+    return [];
+  }
+  try {
+    const rows = await db.externalGraft.findMany({
+      where: { status: "candidate", systemId: systemId },
+      orderBy: [{ createdAt: "asc" }],
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      studyId: r.studyId,
+      systemId: r.systemId,
+      repoUrl: r.repoUrl,
+      licence: r.licence,
+      lesson: r.lesson,
+      evidence: safeParseArray(r.evidence),
+      targetHints: safeParseArray(r.targetHints).map(String),
+    }));
+  } catch {
+    return [];
+  }
+}
+
 /** Stamp injectedAt on lessons that just rode a proposal prompt.
  *  Fire-and-forget: injection stamping must never fail a cycle. */
 export async function markInjected(ids: string[]): Promise<void> {
