@@ -18,23 +18,28 @@ export const runtime = "nodejs";
  *                         Defaults to "manual operator trigger".
  */
 export async function POST(req: Request) {
+  let reason = "manual operator trigger";
+  let body: { reason?: string } | null = null;
+
   try {
-    let reason = "manual operator trigger";
-    try {
-      const body = await req.json();
-      if (body && typeof body.reason === "string" && body.reason.trim()) {
-        reason = body.reason.trim().slice(0, 300);
-      }
-    } catch {
-      /* no body or invalid JSON — use default reason */
+    body = await req.json();
+    if (body && typeof body.reason === "string" && body.reason.trim()) {
+      reason = body.reason.trim().slice(0, 300);
     }
+  } catch (e) {
+    // If JSON parsing fails, we rely on the default reason, no action needed here.
+    // Log the parsing error internally if necessary, but do not expose it.
+    console.error("[api/duress/purge] Failed to parse request body:", e);
+  }
+
+  try {
     const result = await duressPurgePat({ reason, setBy: "operator" });
     return NextResponse.json({ ok: true, result });
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/duress/purge]", err);
+    // Audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/duress/purge] Duress purge failed:", err);
     return NextResponse.json(
-      { ok: false, error: "internal error — see server log" },
+      { ok: false, error: "Duress purge failed due to an internal system error. Check server logs for details." },
       { status: 500 }
     );
   }
