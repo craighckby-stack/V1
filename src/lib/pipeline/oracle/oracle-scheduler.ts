@@ -134,9 +134,8 @@ export async function oracleSchedulerTick(): Promise<{
     }
   } catch (err) {
     const error = err instanceof Error ? err : new Error(`Unknown error during prophecy listing: ${String(err)}`);
-    const stackTrace = err instanceof Error ? err.stack : 'No stack trace available';
     emitOracleEvent(
-      `Oracle scheduler tick failed while listing due prophecies. Error: ${error.message}\n${stackTrace}`,
+      `Oracle scheduler tick failed while listing due prophecies. Error: ${error.message}`,
       "error",
       "scheduler",
     );
@@ -174,9 +173,8 @@ export async function oracleSchedulerTick(): Promise<{
     return { ran: true, judged: judged.length, skipped: skipped.length };
   } catch (err) {
     const error = err instanceof Error ? err : new Error(`Unknown error during prophecy evaluation: ${String(err)}`);
-    const stackTrace = err instanceof Error ? err.stack : 'No stack trace available';
     emitOracleEvent(
-      `Oracle scheduler tick failed during evaluation. Error: ${error.message}\n${stackTrace}`,
+      `Oracle scheduler tick failed during evaluation. Error: ${error.message}`,
       "error",
       "scheduler",
     );
@@ -184,6 +182,23 @@ export async function oracleSchedulerTick(): Promise<{
   } finally {
     s.running = false;
   }
+}
+
+/** Helper to clear existing scheduler timers atomically. */
+function clearExistingTimers(): void {
+    const oldTimer1 = g.__oracleSchedulerTimer;
+    const oldTimer2 = sched().timer;
+    
+    g.__oracleSchedulerTimer = null;
+    sched().timer = null;
+    
+    if (oldTimer1) {
+        clearInterval(oldTimer1);
+    }
+    
+    if (oldTimer2) {
+        clearInterval(oldTimer2);
+    }
 }
 
 /** Boot the scheduler (idempotent). Called on module import. */
@@ -213,23 +228,8 @@ function bootOracleScheduler(): void {
     return;
   }
 
-  // Clean up ANY previous process-wide timer — first the dedicated slot
-  // (survives pin clears), then the state's own handle if it somehow
-  // still exists. Do this atomically to prevent race conditions.
-  const oldTimer1 = g.__oracleSchedulerTimer;
-  const oldTimer2 = s.timer;
-  
-  // Clear old timers atomically
-  g.__oracleSchedulerTimer = null;
-  s.timer = null;
-  
-  if (oldTimer1) {
-    clearInterval(oldTimer1);
-  }
-  
-  if (oldTimer2) {
-    clearInterval(oldTimer2);
-  }
+  // Clean up ANY previous process-wide timer
+  clearExistingTimers();
   
   s.booted = true;
 
@@ -240,7 +240,7 @@ function bootOracleScheduler(): void {
       // A background bookkeeper must never crash the process.
       const error = err instanceof Error ? err : new Error(`Unhandled error in scheduler tick: ${String(err)}`);
       emitOracleEvent(
-        `Oracle scheduler tick error: ${error.message}\n${error.stack}`,
+        `Oracle scheduler tick error: ${error.message}`,
         "error",
         "scheduler",
       );
