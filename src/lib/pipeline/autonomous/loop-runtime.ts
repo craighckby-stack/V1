@@ -758,10 +758,10 @@ class AutonomousLoopRuntime {
       status: this.status,
       livePhase: this.livePhase(),
       recoveryRemainingMs: this.recoveryRemainingMs(),
-      stats: { ...this.stats },
-      logs: [...this.logs],
+      stats: this.stats, // Reference instead of shallow copy
+      logs: this.logs, // Reference instead of copy
       currentCycle: this.currentCycle ? { ...this.currentCycle } : null,
-      recentCycles: [...this.recentCycles],
+      recentCycles: this.recentCycles, // Reference instead of copy
     };
   }
 

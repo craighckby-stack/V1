@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/schema-gate.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 4 net new guard-lexicon line(s) (original 12 → evolved 16), no behavioral signal, 19 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "e967fcaa487a060c5e73eb46a2c9f4370286bdab2d09f3d02ff31e6db62eada1",
   "hash": "40cc0d0dcd4b4f431d93933813b83a72d2a10edfb2fca9dd1e18dde8120d5656",
   "lastAttemptAt": "2026-12-02T10:52:58.471Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T08:49:00.522Z",
   "createdAt": "2026-11-28T03:52:13.069Z",
-  "updatedAt": "2026-12-02T10:52:58.471Z",
+  "updatedAt": "2026-12-09T08:49:00.523Z",
   "schema": 2
 }
