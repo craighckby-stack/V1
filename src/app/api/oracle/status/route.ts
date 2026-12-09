@@ -30,8 +30,10 @@ export const runtime = "nodejs";
  */
 export async function GET() {
   try {
-    const counts = await getProphecyCounts();
-    const judged = await getJudgedPropheciesForCalibration();
+    const [counts, judged] = await Promise.all([
+      getProphecyCounts(),
+      getJudgedPropheciesForCalibration(),
+    ]);
 
     // Calibration per confidence threshold. For each threshold T, compute:
     //   of prophecies with confidence >= T, what fraction were fulfilled?
