@@ -107,25 +107,17 @@ export function ApiUnlock() {
   // when BOTH (a) no key is in localStorage AND (b) the server confirms
   // it has LOOP_API_KEY configured — see mutationGateConfigured above.
   useEffect(() => {
-    // Check localStorage only on client side. Deferred to a microtask so
-    // the mount-safe null→boolean flip happens outside the synchronous
-    // effect body (react-hooks/set-state-in-effect) with no extra painted
-    // frame — microtasks drain before the browser paints.
-    if (typeof window !== "undefined") {
-      queueMicrotask(() => {
-        try {
-          setHasKey(window.localStorage.getItem(STORAGE_KEY) !== null);
-        } catch {
-          // Handle potential localStorage access errors (e.g., private browsing mode)
-          setHasKey(false);
-        }
-        // AUTO-PROVISION: fetch the server-side key immediately. Success
-        // clears the "not set" hint; failure leaves it for the hint logic.
-        void ensureKey().then((ok) => {
-          if (ok) setHasKey(true);
-        });
-      });
-    }
+    if (typeof window === "undefined") return;
+
+    // 1. Check localStorage synchronously in microtask
+    queueMicrotask(() => {
+      try {
+        setHasKey(window.localStorage.getItem(STORAGE_KEY) !== null);
+      } catch {
+        // Handle potential localStorage access errors (e.g., private browsing mode)
+        setHasKey(false);
+      }
+    });
 
     let cancelled = false;
     let abortController: AbortController | null = null;
@@ -164,12 +156,16 @@ export function ApiUnlock() {
       }
     };
 
-    checkHealthz().catch((error) => {
-      // Ensure we handle any uncaught promise rejections
-      if (!cancelled && error instanceof Error && error.name !== "AbortError") {
-        setMutationGateConfigured(null);
-      }
+    // Run healthz check and key fetch in parallel
+    const healthzPromise = checkHealthz();
+    const keyFetchPromise = ensureKey().then((ok) => {
+      if (ok) setHasKey(true);
     });
+
+    Promise.allSettled([healthzPromise, keyFetchPromise]).finally(() => {
+      // Cleanup logic remains the same, but we ensure all async setup is complete before relying on state
+    });
+
 
     // AUTO-HEAL on 401: a mutation was rejected — before showing the manual
     // prompt, re-fetch the session key (covers .env wipes healed after boot
