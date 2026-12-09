@@ -65,8 +65,17 @@ export async function GET(req: Request) {
     // can still provide is the last min(seq - since, buffer.length)
     // events.
     const freshCount = Math.min(seq - since, events.length);
-    const fresh = freshCount > 0 ? events.slice(events.length - freshCount) : [];
-    return NextResponse.json({ ok: true, events: fresh, seq });
+    
+    if (freshCount > 0) {
+        // Slice from the correct starting index to get the last 'freshCount' elements
+        const startIndex = events.length - freshCount;
+        const fresh = events.slice(startIndex);
+        return NextResponse.json({ ok: true, events: fresh, seq });
+    }
+    
+    // No new events since the last poll
+    return NextResponse.json({ ok: true, events: [], seq });
+
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/oracle/events]", err);
