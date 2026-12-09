@@ -63,9 +63,13 @@ export function parseGeminiUsage(
   };
 }
 
-// 2026-12-09 audit: parseZaiUsage removed — exported but never imported
-// anywhere in src/ (the Z.AI leg is metered through the SDK path, not this
-// parser). Dead export.
+/**
+ * Validates if an LlmUsageSnapshot contains non-negative token counts.
+ * Returns true if valid, false otherwise.
+ */
+export function isValidUsageSnapshot(snapshot: LlmUsageSnapshot): boolean {
+  return snapshot.inputTokens >= 0 && snapshot.outputTokens >= 0 && (snapshot.cachedTokens === undefined || snapshot.cachedTokens >= 0);
+}
 
 /** chars/4 fallback. The meter flags rows built from this as `estimated` —
  *  an estimate must never masquerade as provider-measured usage. */
