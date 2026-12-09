@@ -66,6 +66,23 @@ export async function POST(req: Request) {
     let committedCount = 0;
 
     for (const file of body.files) {
+      if (!file.path) {
+        results.push({
+          path: "unknown",
+          success: false,
+          error: "File entry is missing a path",
+        });
+        continue;
+      }
+      if (typeof file.content !== 'string') {
+        results.push({
+          path: file.path,
+          success: false,
+          error: "File content must be a string",
+        });
+        continue;
+      }
+      
       try {
         const encodedFilePath = file.path.split("/").map(encodeURIComponent).join("/");
         const url = `https://api.github.com/repos/${encodeURIComponent(body.repo)}/contents/${encodedFilePath}`;
