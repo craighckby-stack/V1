@@ -63,6 +63,7 @@ import {
   formatOperatingConstraintsBlock,
   formatLessonsBlock,
   markInjected,
+  lessonsEnabled,
   type LessonRow,
 } from "./lesson-store";
 import {
@@ -180,16 +181,27 @@ export async function buildEnhanceContext(
   let operatingBlock = "";
   let lessonsBlock = "";
   try {
-    const promoted: LessonRow[] = await getPromotedProcedures();
-    const ls = await getLessonsForPrompt();
-    const all = [...promoted, ...ls];
-    if (all.length > 0) {
-      lessonIds = all.map((x) => x.id);
-      operatingBlock = formatOperatingConstraintsBlock(promoted);
-      lessonsBlock = formatLessonsBlock(ls);
-      // Only mark lessons as injected if we actually have lesson IDs
-      if (lessonIds.length > 0) {
-        await markInjected(lessonIds);
+    // SUSPENDED (audit round 2, operator directive 2026-12-10): the
+    // outcome attribution is all-or-nothing per mutation, so lesson
+    // scores track the baseline pass rate (0.287 measured) rather than
+    // per-lesson effect — see lessonsEnabled() in lesson-store.ts for
+    // the full evidence. Injection costs ~4 KiB prompt bytes per call
+    // with zero demonstrated above-baseline effect; suspended until the
+    // attribution rule is per-lesson. markInjected is skipped with it,
+    // so the injected counter also freezes honestly instead of
+    // counting injections the system no longer makes.
+    if (await lessonsEnabled()) {
+      const promoted: LessonRow[] = await getPromotedProcedures();
+      const ls = await getLessonsForPrompt();
+      const all = [...promoted, ...ls];
+      if (all.length > 0) {
+        lessonIds = all.map((x) => x.id);
+        operatingBlock = formatOperatingConstraintsBlock(promoted);
+        lessonsBlock = formatLessonsBlock(ls);
+        // Only mark lessons as injected if we actually have lesson IDs
+        if (lessonIds.length > 0) {
+          await markInjected(lessonIds);
+        }
       }
     }
   } catch (error) {

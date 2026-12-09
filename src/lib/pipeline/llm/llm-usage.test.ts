@@ -4,21 +4,9 @@ import { recordLlmUsage, getLlmUsageSummary, type LlmUsageRecordInput, type LlmU
 // Mock dependencies required for testing pure logic paths
 // Since we cannot mock the actual DB calls in a simple bun:test without setup,
 // we focus on testing the pure logic paths of recordLlmUsage and the structure/transformation of getLlmUsageSummary.
-
-// Mock implementation for estimateTokens used in recordLlmUsage
-const estimateTokens = (text: string): number => text.length * 4;
-
-// Mock the internal computeCostUsd logic for verification
-const USD_PER_M_INPUT = 0.6;
-const USD_PER_M_OUTPUT = 2.2;
-const USD_PER_M_CACHED = 0.11;
-
-function computeCostUsd(inputTokens: number, cachedTokens: number, outputTokens: number): number {
-  const billableInput = Math.max(0, inputTokens - cachedTokens);
-  return (
-    (billableInput * USD_PER_M_INPUT + cachedTokens * USD_PER_M_CACHED + outputTokens * USD_PER_M_OUTPUT) / 1e6
-  );
-}
+// (Cost-arithmetic helpers were removed — they were defined but never
+// referenced by an assertion, which eslint flags as dead code. The
+// expected-cost arithmetic lives inline in each test's comments.)
 
 describe("recordLlmUsage", () => {
   test("silently drops records missing a provider", () => {

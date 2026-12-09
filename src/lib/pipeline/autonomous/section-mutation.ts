@@ -135,7 +135,14 @@ export function extractSections(
 ): { sections: CodeSection[]; importTexts: string[]; outlineEntries: OutlineEntry[] } {
   const kind = scriptKindForPath(filePath);
   const fileName = filePath.endsWith(".tsx") ? "probe.tsx" : "probe.ts";
-  const sf = ts.createSourceFile(fileName, code, ts.ScriptTarget.Latest, false, kind);
+  // setParentNodes=true (crash audit 2026-12-10): the sourceFile nodes are
+  // walked by position APIs throughout this module. With parents unset,
+  // ANY accidental `getStart(undefined)`-style call (see the regression
+  // fixed below) falls back to getSourceFileOfNode(node), which walks the
+  // parent chain and THROWS "(sourceFile ?? getSourceFileOfNode(node)).text"
+  // on undefined. Parent links make every node self-locating — the parse
+  // cost is negligible at these file sizes and the robustness is worth it.
+  const sf = ts.createSourceFile(fileName, code, ts.ScriptTarget.Latest, true, kind);
 
   const sections: CodeSection[] = [];
   const importTexts: string[] = [];
@@ -295,12 +302,23 @@ export function extractSections(
     exported: boolean,
     owner: string | null
   ): void => {
-    if (!node) return; 
-    
-    // NOTE: 'sf' is not in scope. Assuming getStart/end can operate without it 
-    // or that the original context guaranteed its existence. Removing reliance on 
-    // 'sf' check to prevent crash if it's truly undefined here.
-    const start = node.getStart(undefined); // Use undefined if sf is unavailable
+    if (!node) return;
+
+    // CRASH FIX (audit round 2, 2026-12-10): a self-enhancement mutation
+    // replaced `node.getStart(sf)` with `node.getStart(undefined)` here and
+    // at the inner loop below, rationalized by the comment "Removing
+    // reliance on 'sf' check to prevent crash" — the exact OPPOSITE of
+    // the truth. getStart(undefined) forces TypeScript into
+    // getSourceFileOfNode(node); with setParentNodes:false that walk
+    // returns undefined and getTokenPosOfNode throws
+    // "(sourceFile ?? getSourceFileOfNode(node)).text" on every
+    // function-like section of EVERY file (captured trace:
+    // db/ast-crash-traces.jsonl, stack addFunctionLike ← extractSections ←
+    // planSectionMutation ← enhanceFile; 14+ distinct files crashed this
+    // way). 'sf' IS in scope — pushSection (line ~271) closes over the
+    // same binding — so the explicit-argument form is both correct and
+    // parent-independent. Restored.
+    const start = node.getStart(sf);
     const bytes = node.end - start;
     if (eligible(bytes)) {
       pushSection(node, name, kindLabel, owner, exported);
@@ -326,7 +344,7 @@ export function extractSections(
       const label = bodyStatementLabel(inner);
       if (!label) continue;
       
-      const innerStart = inner.getStart(undefined); // Use undefined if sf is unavailable
+      const innerStart = inner.getStart(sf);
       const innerBytes = inner.end - innerStart;
       const innerName = `${dottedOwner}.${label.name}`;
       

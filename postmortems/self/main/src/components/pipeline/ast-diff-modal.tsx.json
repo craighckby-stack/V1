@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/components/pipeline/ast-diff-modal.tsx",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
+  "evidence": "Original: 10077 bytes, Refactored: 10606 bytes. Errors: Verifier produced no output",
+  "constraints": "The previous refactor of src/components/pipeline/ast-diff-modal.tsx did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "76bc80b433688a7b39f74fe99b80dceb9dcc718689567151a0c9c6f3d18ab552",
+  "hash": "59506395ab09f46f25d0ab6a399958773fc0f44beea926a34b24b3dc59f6ccf6",
+  "lastAttemptAt": "2026-12-09T07:29:48.651Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-09T07:29:48.652Z",
+  "updatedAt": "2026-12-09T07:29:48.652Z",
+  "schema": 2
+}
