@@ -120,7 +120,7 @@ function parseTs(ts: string | undefined | null): number {
   // Full ISO-8601 with a date component
   if (/\d{4}-\d{2}-\d{2}T/.test(s) || /Z$|[+-]\d{2}:?\d{2}$/.test(s)) {
     const t = new Date(s).getTime();
-    return isNaN(t) ? NaN : t;
+    return Number.isNaN(t) ? NaN : t;
   }
 
   // 12-hour AM/PM, time only — server is UTC, infer today (UTC).
@@ -141,7 +141,7 @@ function parseTs(ts: string | undefined | null): number {
     }
     // Use Date.UTC to ensure the inferred date is based on UTC components
     const t = Date.UTC(year, month, day, hour, min, sec);
-    return isNaN(t) ? NaN : t;
+    return Number.isNaN(t) ? NaN : t;
   }
 
   // 24-hour time only — defensive fallback, infer today (UTC).
@@ -155,7 +155,7 @@ function parseTs(ts: string | undefined | null): number {
 
     // Use Date.UTC to ensure the inferred date is based on UTC components
     const t = Date.UTC(year, month, day, h, min, sec);
-    return isNaN(t) ? NaN : t;
+    return Number.isNaN(t) ? NaN : t;
   }
 
   return NaN;
