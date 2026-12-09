@@ -26,8 +26,9 @@ function readKeyed(filePath: string): Map<string, string> {
       const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
       if (m && MANAGED_KEYS_SET.has(m[1]) && m[2]) map.set(m[1], m[2]);
     }
-  } catch {
-    /* unreadable file → treat as empty */
+  } catch (e) {
+    console.error(`[ENV-HEAL] Error reading file ${filePath}: ${(e as Error).message}`);
+    // treat as empty on read failure
   }
   return map;
 }
@@ -53,8 +54,9 @@ try {
         }
         appendFileSync(ENV_FILE, `${prefix}${key}=${value}\n`);
         missing.push(key);
-      } catch {
-        /* append failed — stay fail-closed, don't block boot */
+      } catch (e) {
+        console.error(`[ENV-HEAL] Failed to append missing key ${key} to ${ENV_FILE}: ${(e as Error).message}`);
+        // append failed — stay fail-closed, don't block boot
       }
     }
   }
@@ -87,8 +89,9 @@ try {
       writeFileSync(TIER_FILE, `${fresh}\n`);
       try {
         chmodSync(TIER_FILE, 0o600);
-      } catch {
-        /* best effort */
+      } catch (e) {
+        console.error(`[ENV-HEAL] Failed to set permissions on ${TIER_FILE}: ${(e as Error).message}`);
+        // best effort
       }
       console.log("[ENV-HEAL] refreshed wipe-proof tier from .env");
     }
