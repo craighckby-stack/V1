@@ -165,6 +165,24 @@ export async function getProphecy(id: string): Promise<ProphecyRow | null> {
   }
 }
 
+/** Get all prophecies matching a specific status. */
+export async function getProphecyByStatus(status: "pending" | "fulfilled" | "failed" | "retired"): Promise<ProphecyRow[]> {
+  if (!db) {
+    console.error("Database connection (db) is not initialized in getProphecyByStatus.");
+    return [];
+  }
+  try {
+    return await db.prophecy.findMany({
+      where: { status },
+      orderBy: { createdAt: "asc" },
+    });
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error(`Failed to get prophecies by status ${status} in getProphecyByStatus: DB query failed. Error: ${errorMessage}`);
+    return [];
+  }
+}
+
 /** Mark a prophecy as judged. Called by the evaluator with the verdict
  *  (fulfilled | failed | retired) and the reasoning. Sets evaluatedAt
  *  to now. Returns the updated row, or null on DB error. */
