@@ -86,6 +86,15 @@ function lineDiff(a: string, b: string): DiffResult {
   return { diff: rows, isTooLarge: false };
 }
 
+function getDiffSummary(result: DiffResult): { delCount: number; addCount: number; } {
+    if (!result.isTooLarge && result.diff) {
+        const del = result.diff.filter((r) => r.kind === "del").length;
+        const add = result.diff.filter((r) => r.kind === "add").length;
+        return { delCount: del, addCount: add };
+    }
+    return { delCount: 0, addCount: 0 };
+}
+
 export function AstDiffModal() {
   const inspectorFile = usePipelineStore((s) => s.inspectorFile);
   const setInspectorFile = usePipelineStore((s) => s.setInspectorFile);
@@ -107,13 +116,7 @@ export function AstDiffModal() {
     const result = lineDiff(inspectorFile.original, inspectorFile.evolved);
     const isIdentical = inspectorFile.original === inspectorFile.evolved;
     
-    let del = 0;
-    let add = 0;
-    
-    if (!result.isTooLarge && result.diff) {
-        del = result.diff.filter((r) => r.kind === "del").length;
-        add = result.diff.filter((r) => r.kind === "add").length;
-    }
+    const { delCount: del, addCount: add } = getDiffSummary(result);
 
     return { 
         diff: result.diff, 
@@ -271,7 +274,7 @@ export function AstDiffModal() {
         ) : (
             // Fallback for unexpected null diff when not identical and not too large
             <div style={{ color: ERROR_COLOR }}>
-                Error calculating diff: inputs were invalid or unexpected state reached.
+                Error calculating diff: inputs were invalid or unexpected state reached (diff is null, not identical, and not too large).
             </div>
         )}
 

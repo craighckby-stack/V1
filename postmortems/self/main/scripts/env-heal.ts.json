@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/env-heal.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/scripts/env-heal.ts:31:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars); /home/z/my-project/scripts/env-heal.ts:59:16 'e' is defined but never used. (@typescript-eslint/no-unused-vars); /home/z/my-project/scripts/env-heal.ts:94:16 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "54fe68a9fcb77da9d216d2c4915c85db007fe9d4d29d13120011a0f39b280198",
   "hash": "f3bb83a9c9f63757a905e011bbf62ec16f8d0f1ef159c46030a4a4382010ea99",
   "lastAttemptAt": "2026-12-09T07:30:18.981Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T07:37:29.045Z",
   "createdAt": "2026-12-09T05:27:28.339Z",
-  "updatedAt": "2026-12-09T07:30:18.981Z",
+  "updatedAt": "2026-12-09T07:37:29.045Z",
   "schema": 2
 }
