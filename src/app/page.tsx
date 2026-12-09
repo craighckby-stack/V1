@@ -927,9 +927,18 @@ export default function Home() {
     try {
       const endpoint = running ? "/api/self-enhance/stop" : "/api/self-enhance/start";
       const res = await fetch(endpoint, { method: "POST" });
-      const data = await res.json();
+      // Parse-guard: an HTML gateway error page (dev server restarting)
+      // used to surface as "[LOOP] Error: Unexpected token '<'" — say what
+      // actually happened instead.
+      const data = (await res.json().catch(() => null)) as { started?: boolean; stopped?: boolean; error?: string; message?: string } | null;
       // Refresh status immediately so the button label + ENHANCING/IDLE flip
       const sres = await fetch("/api/self-enhance/status");
+      if (!data) {
+        emitOutput([
+          `[LOOP] Failed — server returned a non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`,
+        ]);
+        return;
+      }
       if (sres.ok) setStatus(await sres.json());
       // Surface the server's own error verbatim when a start was refused
       // (e.g. the 423 mutation-freeze refusal) — the message explains WHY.
@@ -1410,6 +1419,8 @@ export default function Home() {
           "Available commands:",
           "  start       — Start continuous self-enhancement loop",
           "  stop        — Stop the loop",
+          "  reboot      — Restart the loop NOW with the current provider config",
+          "                (does NOT change the armed state — [START] arms, [STOP] disarms)",
           "  trigger     — Run one enhancement cycle",
           "  status      — Show current status",
           "  push        — Push current live state to GitHub",
@@ -1474,7 +1485,16 @@ export default function Home() {
       case "start": {
         try {
           const res = await fetch("/api/self-enhance/start", { method: "POST" });
-          const data = await res.json();
+          // Parse-guard: when the dev server is down/restarting, the
+          // gateway answers with an HTML error page — res.json() used to
+          // throw a raw "Unexpected token '<'" at the operator. Say what
+          // actually happened instead.
+          const data = (await res.json().catch(() => null)) as { started?: boolean; error?: string; message?: string; alreadyRunning?: boolean } | null;
+          if (!data) {
+            return [
+              `Loop start failed — server returned a non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`,
+            ];
+          }
           // Honest refusal path — the route returns started:false with a
           // reason (e.g. the 423 MUTATION FREEZE refusal, or the worker
           // being unreachable). Printing "LOOP STARTED" here would be a
@@ -1541,11 +1561,44 @@ export default function Home() {
         }
       }
 
+      case "reboot": {
+        // Restart the loop in THIS session with the current provider
+        // config (the console twin of the NVIDIA panel's [REBOOT LOOP
+        // NOW]). Does NOT change the armed state: a loop the operator
+        // [STOP]ped stays disarmed for future boots — [START] arms.
+        try {
+          const res = await fetch("/api/self-enhance/reboot", { method: "POST" });
+          // Parse-guard: an HTML gateway error page (dev server
+          // restarting) must not surface as "Unexpected token '<'".
+          const data = (await res.json().catch(() => null)) as
+            | { rebooted?: boolean; message?: string; error?: string }
+            | null;
+          if (!data) {
+            return [
+              `Reboot failed — server returned a non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`,
+            ];
+          }
+          if (data.rebooted === false) {
+            return [`Reboot REFUSED — ${data.error ?? `HTTP ${res.status}`}`];
+          }
+          return [
+            `Loop rebooted — ${data.message ?? "fresh loop running with the current provider config."}`,
+          ];
+        } catch (e) {
+          return [`Error: ${(e as Error).message}`];
+        }
+      }
+
       case "trigger":
       case "run": {
         try {
           const res = await fetch("/api/self-enhance/trigger", { method: "POST" });
-          const data = await res.json();
+          // Parse-guard (same as start): an HTML gateway error page during
+          // a dev-server restart must not surface as "Unexpected token '<'".
+          const data = (await res.json().catch(() => null)) as { filesScanned?: number; filesEnhanced?: number; error?: string } | null;
+          if (!data) {
+            return [`Cycle failed — server returned a non-JSON response (HTTP ${res.status}). The dev server may have been restarting; try again.`];
+          }
           // Honest refusal path — a 423 (mutation freeze) or any other
           // server-side refusal carries filesScanned:0 + an error. Say
           // WHY instead of "Cycle complete: scanned 0, enhanced 0".
