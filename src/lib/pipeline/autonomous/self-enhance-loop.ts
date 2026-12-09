@@ -13,7 +13,7 @@
  * When you see a commit on GitHub, that's exactly what the server is running.
  */
 
-import { readFileSync, writeFileSync, readdirSync, existsSync, rmSync, statSync } from "fs";
+import { readFileSync, writeFileSync, readdirSync, existsSync, rmSync, statSync, appendFileSync } from "fs";
 import { execSync, execFileSync } from "child_process";
 import { join, relative, resolve, basename, dirname } from "path";
 import { createHash } from "crypto";
@@ -2512,8 +2512,46 @@ ${systemTail}`;
 
       return result;
     } catch (err) {
-      result.reason = `Error: ${(err as Error).message}`;
-      this.log(`Error enhancing ${relPath}: ${(err as Error).message}`, "error");
+      // Operator directive 2026-12-10 (audit round 2): the message-only
+      // catch discarded the stack needed to locate the caller of a
+      // RECURRING crash — "undefined is not an object (evaluating
+      // '(sourceFile ?? getSourceFileOfNode(node)).text')" — thrown deep
+      // inside TypeScript's getTokenPosOfNode (typescript.js:16621), i.e.
+      // by SOME pipeline call that reaches it with a node the compiler
+      // cannot trace to a SourceFile. The message alone cannot distinguish
+      // that hypothesis from other TypeScript API misuse. Capture now:
+      //   1. log the first stack frames into the feed (worker.log persists
+      //      every console line), and
+      //   2. append the FULL trace to db/ast-crash-traces.jsonl for the
+      //      audit. The sink is best-effort: a trace-capture failure must
+      //      never alter the error path itself.
+      const e = err as Error;
+      result.reason = `Error: ${e.message}`;
+      this.log(`Error enhancing ${relPath}: ${e.message}`, "error");
+      const stack = e.stack ?? "(no stack available)";
+      const frames = stack
+        .split("\n")
+        .slice(1, 8) // skip the "Error: message" line, keep up to 7 frames
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (frames.length > 0) {
+        this.log(`  crash trace: ${frames.join(" | ")}`, "error");
+      }
+      try {
+        appendFileSync(
+          join(process.cwd(), "db", "ast-crash-traces.jsonl"),
+          JSON.stringify({
+            ts: new Date().toISOString(),
+            file: relPath,
+            branch: this.currentCycleBranch,
+            message: e.message,
+            stack,
+          }) + "\n",
+          "utf8",
+        );
+      } catch {
+        // best-effort sink — never mask the original failure
+      }
       return result;
     } finally {
       // Whether the enhancement succeeded, failed at a gate, or threw: clear

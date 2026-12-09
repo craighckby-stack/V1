@@ -86,6 +86,9 @@ const MAX_TEXT_CHARS = 8000;
 /** Max content length for a seeded lesson. */
 const MAX_LESSON_CONTENT_LENGTH = 500;
 
+/** Minimum text length required for a file to be considered for lesson distillation. */
+const MIN_LESSON_TEXT_LENGTH = 50;
+
 /** Text extensions we can read as UTF-8. */
 const TEXT_EXTENSIONS = new Set([
   ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs",
@@ -374,7 +377,7 @@ export async function ingestDropbox(): Promise<IngestResult> {
       result.skipped.push(`${rel} (unsupported type or extraction failed)`);
       continue;
     }
-    if (extracted.text.trim().length < 50) {
+    if (extracted.text.trim().length < MIN_LESSON_TEXT_LENGTH) {
       result.skipped.push(`${rel} (too little text)`);
       continue;
     }
