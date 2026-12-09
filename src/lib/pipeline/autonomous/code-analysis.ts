@@ -110,6 +110,10 @@ function regexAllowedAfter(prev: ts.SyntaxKind): boolean {
  * detectTruncation's job, and that uses the full parser.)
  */
 export function maskTokens(source: string, mode: MaskMode): string {
+  if (!mode) {
+    // Input validation: mode must be provided to prevent runtime errors accessing properties.
+    return source;
+  }
   const scanner = ts.createScanner(ts.ScriptTarget.Latest, /*skipTrivia*/ false, ts.LanguageVariant.Standard, source);
   const chars = source.split("");
   const mask = (start: number, end: number) => {
