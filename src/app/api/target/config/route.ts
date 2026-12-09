@@ -106,7 +106,7 @@ export async function POST(req: Request) {
     // Now that reachability is confirmed, save the configuration
     const config = await setTargetConfig(body.repo, body.branch ?? defaultBranch);
 
-    return NextResponse.json({ ok: true, config, defaultBranch });
+    return NextResponse.json({ ok: true, config });
 
   } catch (err) {
     // audit 2026-12-10: full detail server-side, sanitized message to the
