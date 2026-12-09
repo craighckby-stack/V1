@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   let skipLlm = false;
   try {
     const body = await req.json();
-    if (body && typeof body.skipLlm === "boolean") {
+    if (typeof body.skipLlm === "boolean") {
       skipLlm = body.skipLlm;
     }
   } catch (e) {
