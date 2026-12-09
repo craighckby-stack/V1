@@ -115,7 +115,8 @@ async function checkGitHubAuth(
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 3500);
+  const GITHUB_AUTH_TIMEOUT_MS = 3500;
+  const timeoutId = setTimeout(() => controller.abort(), GITHUB_AUTH_TIMEOUT_MS);
 
   try {
     const res = await fetch("https://api.github.com/user", {
