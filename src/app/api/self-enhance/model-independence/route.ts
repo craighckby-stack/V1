@@ -52,7 +52,7 @@ export async function GET() {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/self-enhance/model-independence:GET]", err);
     return NextResponse.json(
-      { ok: false, error: "internal error — see server log" },
+      { ok: false, error: "Failed to retrieve experiment status due to internal service error." },
       { status: 500 }
     );
   }
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/self-enhance/model-independence:POST]", err);
     return NextResponse.json(
-      { ok: false, error: "Failed to execute model independence experiment. Check server logs for details." },
+      { ok: false, error: "Failed to execute model independence experiment. Ensure taskLimit is a positive integer or omit it. Check server logs for details." },
       { status: 500 }
     );
   }
