@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): isValidDate",
   "evidence": "Original: 9836 bytes, Refactored: 9725 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): isValidDate",
   "constraints": "The previous refactor of src/lib/pipeline/autonomous/operator-touch.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 28,
-  "parentHash": "d599158411987fe3bfe11fae56acd688d24395266c9c875b1bac79312e74cd6a",
-  "hash": "3e88c6830c5be879568cb41147390a81f4917b1b95dea5a40d1cfabc5f73e696",
-  "lastAttemptAt": "2026-12-09T07:16:34.825Z",
+  "attempts": 29,
+  "parentHash": "e4be14c3dc17b690ebbcb04ef038b5914025670406df774a2b2f2c4ad13caf6a",
+  "hash": "e463fb65178e83f48cb7d61484902b23d5c07d8a3a825b2f42fc642dcc2d1755",
+  "lastAttemptAt": "2026-12-09T07:59:45.710Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.229Z",
-  "updatedAt": "2026-12-09T07:16:34.825Z",
+  "updatedAt": "2026-12-09T07:59:45.710Z",
   "schema": 2
 }

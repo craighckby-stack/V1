@@ -226,13 +226,13 @@ export function SelfModelPanel({ open, onClose }: Props) {
       if (!res.ok) {
         const errorBody = await res.text();
         // Provide full status and context from the response body if available
-        setError(`Failed to rebootstrap self-model. HTTP ${res.status}. Context: ${errorBody.substring(0, 200)}`);
+        const context = errorBody ? errorBody.substring(0, 200) : "No response body provided.";
+        setError(`Failed to rebootstrap self-model. HTTP ${res.status}. Context: ${context}`);
         return;
       }
       const data = (await res.json()) as SelfModelStatus;
       setStatus(data);
     } catch (e) {
-      // Check if 'e' is an Error instance for safer message extraction
       const errorMessage = e instanceof Error ? e.message : "An unknown error occurred during rebootstrap.";
       setError(`Network or parsing error during self-model rebootstrap: ${errorMessage}`);
     } finally {
