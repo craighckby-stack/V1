@@ -277,8 +277,9 @@ export async function noteOutcome(
         streak,
       },
     });
-  } catch {
-    /* fail-soft */
+  } catch (error) {
+    console.error(`Failed to note outcome for file ${filePath} with outcome ${outcome}:`, error);
+    // fail-soft, but log the error context instead of swallowing silently
   }
 }
 
