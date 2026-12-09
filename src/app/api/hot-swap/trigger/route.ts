@@ -19,6 +19,13 @@ export const maxDuration = 60;
  *   { reason?: string, dryRun?: boolean }
  */
 export async function POST(req: Request) {
+  if (!req || typeof req.json !== 'function') {
+    return NextResponse.json(
+      { ok: false, error: "Invalid request object provided." },
+      { status: 400 }
+    );
+  }
+
   try {
     let reason = "manual operator trigger";
     let dryRun = false;
@@ -28,14 +35,16 @@ export async function POST(req: Request) {
         reason = body.reason.trim().slice(0, 200);
       }
       if (body && typeof body.dryRun === "boolean") dryRun = body.dryRun;
-    } catch {
-      /* no body — use defaults */
+    } catch (e) {
+      // Log specific JSON parsing error but proceed with defaults if parsing fails
+      console.error("[api/hot-swap/trigger] Failed to parse request body:", e);
+      // Use defaults if body is missing or invalid JSON
     }
     const result = await hotSwapPipeline({ reason, dryRun });
     return NextResponse.json({ ok: result.ok, result });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/hot-swap/trigger]", err);
+    console.error("[api/hot-swap/trigger] Pipeline execution failed:", err);
     return NextResponse.json(
       { ok: false, error: "internal error — see server log" },
       { status: 500 }
