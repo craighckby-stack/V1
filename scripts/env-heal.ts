@@ -1,30 +1,3 @@
-/**
- * ENV TIER HEAL — runs before `next dev` on EVERY boot path.
- *
- * ROOT CAUSE (2026-12-09 operator lockout): the sandbox platform
- * regenerates .env on every machine resume with only DATABASE_URL —
- * LOOP_API_KEY (the mutation-gate key) vanishes. The wipe-proof tier
- * restore lived in .zscripts/dev.sh, but the paths that actually
- * relaunch the server after a machine resume (the outer keepalive
- * cron and .zscripts/dev-self-restart.sh) run plain `bun run dev`,
- * bypassing dev.sh entirely. Result: the server booted with no
- * LOOP_API_KEY, middleware went fail-closed (503), and the operator
- * was locked out of every mutation — key saves, loop start/stop,
- * reboot, freeze — until manually restored.
- *
- * Fix: make the HEAL part of the dev script itself, so no matter
- * which path boots the server, .env is healed from the tier first:
- *   - .env missing a key the tier has → append (boot heal)
- *   - .env has the key → refresh the tier (operator rotations propagate)
- * The tier lives in .git/info/ (loop-env-tier.env) — the only location
- * proven to survive machine restarts on this platform (same home as
- * the DB tier; documented in .zscripts/dev.sh and push-target.ts).
- *
- * Never throws — a heal failure must not become a boot outage. The
- * server still boots on whatever .env exists (middleware just stays
- * fail-closed, which is the correct posture for a missing key).
- */
-
 import { appendFileSync, chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -72,13 +45,9 @@ try {
         // (DATABASE_URL=…LOOP_API_KEY=xxx), corrupting both. Check the
         // tail and prepend a newline when missing.
         let prefix = "";
-        try {
-          if (existsSync(ENV_FILE)) {
-            const raw = readFileSync(ENV_FILE, "utf8");
-            if (raw.length > 0 && !raw.endsWith("\n")) prefix = "\n";
-          }
-        } catch {
-          /* tail unreadable — the append below surfaces its own failure */
+        if (existsSync(ENV_FILE)) {
+          const raw = readFileSync(ENV_FILE, "utf8");
+          if (raw.length > 0 && !raw.endsWith("\n")) prefix = "\n";
         }
         appendFileSync(ENV_FILE, `${prefix}${key}=${value}\n`);
         missing.push(key);
