@@ -24,8 +24,14 @@ function getEventDate(event: Event): Date {
 }
 
 async function main() {
+  if (!PROJECT_ROOT) {
+    throw new Error("PROJECT_ROOT is not defined. Ensure paths are correctly configured in src/lib/pipeline/core/paths.");
+  }
+
   const delegate = db as ProvenanceDelegate;
-  if (!delegate.provenanceEvent) throw new Error("ProvenanceEvent delegate unavailable; run prisma generate first.");
+  if (!delegate.provenanceEvent) {
+    throw new Error("ProvenanceEvent delegate unavailable; run prisma generate first.");
+  }
   
   const events = await delegate.provenanceEvent.findMany({
     orderBy: { createdAt: "asc" },

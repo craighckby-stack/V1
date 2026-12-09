@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/seed-provenance.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 4 → evolved 6), no behavioral signal, 10 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "d05f91847cd1e8168c4bf861a9eaa8a119f8ee7870783ef1dbcfd48632c0b497",
   "hash": "dad94ccaa3317cd7d9bf8873c90da40cde2c45a7f70e7cc572cd7ed3590030a5",
   "lastAttemptAt": "2026-12-09T09:05:11.992Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T10:49:20.772Z",
   "createdAt": "2026-12-09T09:05:11.993Z",
-  "updatedAt": "2026-12-09T09:05:11.993Z",
+  "updatedAt": "2026-12-09T10:49:20.772Z",
   "schema": 2
 }
