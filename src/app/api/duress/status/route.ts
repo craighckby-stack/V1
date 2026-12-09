@@ -30,9 +30,9 @@ export async function GET() {
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/duress/status]", err);
+    console.error("[api/duress/status] Failed to retrieve duress status:", err);
     return NextResponse.json(
-      { ok: false, error: "internal error — see server log" },
+      { ok: false, error: "Could not retrieve duress status due to a server error. Check server logs for details." },
       { status: 500 }
     );
   }
