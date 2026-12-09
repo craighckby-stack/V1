@@ -10,18 +10,28 @@ type Event = {
   verificationStatus: string; summary: string; occurredAt: Date | null; createdAt: Date;
 };
 
+interface ProvenanceDelegate {
+  provenanceEvent?: { findMany: (args: unknown) => Promise<Event[]> };
+}
+
+function getEventDate(event: Event): Date {
+  const date = event.occurredAt ?? event.createdAt;
+  if (date instanceof Date && !isNaN(date.getTime())) {
+    return date;
+  }
+  // Fallback if both are invalid/null, though createdAt should always be valid Date
+  return event.createdAt;
+}
+
 async function main() {
-  const delegate = (db as unknown as {
-    provenanceEvent?: { findMany: (args: unknown) => Promise<Event[]> };
-  }).provenanceEvent;
-  if (!delegate) throw new Error("ProvenanceEvent delegate unavailable; run prisma generate first.");
-  const events = await delegate.findMany({
+  const delegate = db as ProvenanceDelegate;
+  if (!delegate.provenanceEvent) throw new Error("ProvenanceEvent delegate unavailable; run prisma generate first.");
+  
+  const events = await delegate.provenanceEvent.findMany({
     orderBy: { createdAt: "asc" },
     take: 10000,
   });
-  // Silent truncation would make the report claim completeness it does not
-  // have: orderBy createdAt ASC + take keeps the OLDEST slice, so recent
-  // events would be missing without any signal. Loud cap instead.
+  
   if (events.length === 10000) {
     console.warn(
       "[provenance-export] cap reached: report covers only the 10,000 OLDEST events" +
@@ -29,7 +39,10 @@ async function main() {
       " Raise the cap or filter by date range in scripts/export-provenance-credits.ts.",
     );
   }
-  events.sort((a, b) => new Date(a.occurredAt ?? a.createdAt).getTime() - new Date(b.occurredAt ?? b.createdAt).getTime());
+  
+  // Sort by the actual event time (occurredAt or createdAt)
+  events.sort((a, b) => getEventDate(a).getTime() - getEventDate(b).getTime());
+  
   const groups = new Map<string, Event[]>();
   for (const event of events) {
     const key = event.actorType + " — " + event.actorDisplay;
@@ -47,23 +60,27 @@ async function main() {
     `Recorded events: ${events.length}`,
     "",
   ];
+  
   for (const [actor, records] of groups) {
     lines.push(`## ${actor}`, "");
     for (const event of records) {
-      const eventDate = event.occurredAt ?? event.createdAt;
-      const date = eventDate instanceof Date ? eventDate.toISOString() : String(eventDate);
+      const eventDate = getEventDate(event);
+      const date = eventDate.toISOString();
       const source = event.sourceTitle || event.provider || event.model;
+      
       const refs = [
         source ? `Source/provider: ${source}` : "",
         event.sourceUrl ? `URL: ${event.sourceUrl}` : "",
         event.sourceLicence ? `Licence: ${event.sourceLicence}` : "",
         event.commitSha ? `Commit: ${event.commitSha}` : "",
       ].filter(Boolean).join(" · ");
+      
       lines.push(`- **${date} — ${event.role}/${event.activity}** [${event.verificationStatus}]: ${event.summary}`);
       if (refs) lines.push(`  - ${refs}`);
     }
     lines.push("");
   }
+  
   lines.push(
     "## Attribution limits",
     "",
@@ -73,6 +90,7 @@ async function main() {
     "- Dependency and upstream licence obligations remain governed by their original licences and notices.",
     "",
   );
+  
   const output = join(PROJECT_ROOT, "docs", "GENERATED-CREDITS.md");
   atomicWriteFileSync(output, lines.join("\n"));
   process.stdout.write(`Wrote ${output} from ${events.length} ledger events.\n`);
