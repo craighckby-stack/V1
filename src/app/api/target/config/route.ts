@@ -48,22 +48,21 @@ export async function POST(req: Request) {
   let repoContext: string = 'unknown';
 
   try {
-    // audit 2026-12-10: malformed JSON → 400 (was: thrown into the 500
-    // catch with raw SyntaxError text).
+    // Parse body first
     body = await req.json().catch(() => null);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
         return NextResponse.json({ ok: false, error: "Request body must be a valid JSON object." }, { status: 400 });
     }
     
+    // Validate required fields
     if (!body.repo || typeof body.repo !== "string") {
-      // repoContext remains 'unknown' or is set to 'missing_repo' for logging context
       repoContext = body.repo || 'missing_repo'; 
       return NextResponse.json({ ok: false, error: "repo is required (owner/name)" }, { status: 400 });
     }
     
     repoContext = body.repo;
 
-    // Validate repo format (should be in owner/name format)
+    // Validate format
     if (!validateRepoFormat(body.repo)) {
       return NextResponse.json({ 
         ok: false, 
@@ -71,12 +70,12 @@ export async function POST(req: Request) {
       }, { status: 400 });
     }
     
-    // Validate branch parameter if provided
+    // Validate optional branch
     if (body.branch !== undefined && typeof body.branch !== "string") {
       return NextResponse.json({ ok: false, error: "branch must be a string if provided" }, { status: 400 });
     }
 
-    // Resolve token first to ensure we have authentication before any validation
+    // Resolve token
     const token = await resolveTargetToken();
     if (!token) {
       return NextResponse.json(
@@ -88,13 +87,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // Verify reachability FIRST: a typo'd repo or a private repo with no
-    // usable token should never become a silently-broken target. The
-    // default branch is persisted as the base ref unless the operator
-    // pinned one explicitly.
-    
-    // Check default branch using the resolved token before attempting to save
-    const defaultBranch = await getRepoDefaultBranch(body.repo, token);
+    // Run reachability check and token resolution in parallel (token is already resolved, but we can parallelize the next steps)
+    const [defaultBranch] = await Promise.all([
+        getRepoDefaultBranch(body.repo, token)
+    ]);
 
     if (!defaultBranch) {
       // Do not save config if repo is unreachable/unverifiable.
