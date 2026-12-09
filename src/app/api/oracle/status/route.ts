@@ -35,6 +35,9 @@ export async function GET() {
       getJudgedPropheciesForCalibration(),
     ]);
 
+    // Filter prophecies that are resolvable for Brier score and judgedCount
+    const resolvable = judged.filter((p) => p.status === "fulfilled" || p.status === "failed");
+
     // Calibration per confidence threshold. For each threshold T, compute:
     //   of prophecies with confidence >= T, what fraction were fulfilled?
     // A well-calibrated system hits ~T. Significant over-/under-confidence
@@ -60,7 +63,6 @@ export async function GET() {
     // (Retired prophecies are excluded — they were never resolvable.)
     // Lower is better; 0.0 = perfect, 0.25 = random guessing on a
     // 50/50 base rate, 1.0 = always wrong with confidence 1.0.
-    const resolvable = judged.filter((p) => p.status === "fulfilled" || p.status === "failed");
     let brier: number | null = null;
     if (resolvable.length > 0) {
       const sum = resolvable.reduce((acc, p) => {
