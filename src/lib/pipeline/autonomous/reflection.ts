@@ -46,6 +46,18 @@ export interface ReflectResult {
 }
 
 /**
+ * Extracts text from LLM response, stripping markdown fences and trimming.
+ * @param text Raw content from LLM response.
+ * @returns Trimmed text, or null if parsing fails unexpectedly.
+ */
+function extractReflectionText(text: string): string | null {
+  // Strip a markdown fence if present
+  const fence = text.match(/```(?:\w*)\s*([\s\S]*?)```/);
+  const content = fence ? fence[1] : text;
+  return content.trim() || null;
+}
+
+/**
  * Maybe produce and store a reflection. Call from runCycle right after
  * a FAILED gate verdict, with the postmortem that failure just wrote.
  * Returns { reflected, reason } — never throws.
@@ -78,16 +90,17 @@ This was attempt #${attempts} for this file. In 2 sentences: what about your rea
       return { reflected: false, reason: `llm unavailable: ${res.error?.slice(0, 80)}` };
     }
 
-    // BUG FIX: Check for content existence before calling .trim()
     if (!res.content) {
       return { reflected: false, reason: "LLM returned successful response but no content" };
     }
-    
-    let text = res.content.trim();
-    // Strip a markdown fence if present, then take the first 2 sentences
-    // worth of content (cap 400 chars — the store also caps).
-    const fence = text.match(/```(?:\w*)\s*([\s\S]*?)```/);
-    if (fence) text = fence[1].trim();
+
+    const text = extractReflectionText(res.content);
+
+    if (!text) {
+      return { reflected: false, reason: "reflection content was empty or could not be parsed" };
+    }
+
+    // Check length requirement before storing
     if (text.length < 20) {
       return { reflected: false, reason: "reflection too short to be useful" };
     }
