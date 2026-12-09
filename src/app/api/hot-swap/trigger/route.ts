@@ -19,27 +19,22 @@ export const maxDuration = 60;
  *   { reason?: string, dryRun?: boolean }
  */
 export async function POST(req: Request) {
-  if (!req || typeof req.json !== 'function') {
-    return NextResponse.json(
-      { ok: false, error: "Invalid request object provided." },
-      { status: 400 }
-    );
+  let reason = "manual operator trigger";
+  let dryRun = false;
+
+  try {
+    const body = await req.json();
+    if (body && typeof body.reason === "string" && body.reason.trim()) {
+      reason = body.reason.trim().slice(0, 200);
+    }
+    if (body && typeof body.dryRun === "boolean") dryRun = body.dryRun;
+  } catch (e) {
+    // Log specific JSON parsing error but proceed with defaults if parsing fails
+    console.error("[api/hot-swap/trigger] Failed to parse request body:", e);
+    // Use defaults if body is missing or invalid JSON
   }
 
   try {
-    let reason = "manual operator trigger";
-    let dryRun = false;
-    try {
-      const body = await req.json();
-      if (body && typeof body.reason === "string" && body.reason.trim()) {
-        reason = body.reason.trim().slice(0, 200);
-      }
-      if (body && typeof body.dryRun === "boolean") dryRun = body.dryRun;
-    } catch (e) {
-      // Log specific JSON parsing error but proceed with defaults if parsing fails
-      console.error("[api/hot-swap/trigger] Failed to parse request body:", e);
-      // Use defaults if body is missing or invalid JSON
-    }
     const result = await hotSwapPipeline({ reason, dryRun });
     return NextResponse.json({ ok: result.ok, result });
   } catch (err) {
