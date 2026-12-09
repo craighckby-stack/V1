@@ -257,6 +257,11 @@ export function currentOracleSeq(): number {
   return state().seq;
 }
 
+/** Get the current number of events in the buffer. */
+export function getOracleEventCount(): number {
+    return state().buffer.length;
+}
+
 /** Clear (used by tests / manual reset via the terminal). */
 export function clearOracleEvents(): void {
   const s = state();
