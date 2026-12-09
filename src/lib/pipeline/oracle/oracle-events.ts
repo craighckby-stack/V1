@@ -221,26 +221,28 @@ export function readOracleEvents(afterSeq?: number): {
     return { events: [], seq: currentSeq };
   }
 
-  let startIndex = 0;
-  if (afterSeq !== undefined) {
-    // The oldest event in buffer has sequence: currentSeq - bufferLength + 1
-    // We want the first event whose sequence is > afterSeq.
-    // The required index is calculated based on how many events older than afterSeq exist.
-    const oldestSeq = currentSeq - bufferLength + 1;
-    
-    // If afterSeq is less than the oldest sequence, we start at 0.
-    // Otherwise, we start at the index corresponding to afterSeq + 1.
-    // Index = (Sequence - OldestSequence)
-    // Index for (afterSeq + 1) = (afterSeq + 1) - oldestSeq
-    startIndex = Math.max(0, afterSeq - oldestSeq + 1);
-    
-    // Clamp startIndex to buffer bounds
-    startIndex = Math.min(startIndex, bufferLength);
+  if (afterSeq === undefined) {
+    // Read all events if no sequence is provided
+    s.lastReadAt = Date.now();
+    return { events: s.buffer, seq: currentSeq };
   }
+
+  // Calculate start index when afterSeq is provided
+  // The oldest sequence in the buffer is currentSeq - bufferLength + 1
+  const oldestSeq = currentSeq - bufferLength + 1;
+  
+  // We want the first event whose sequence is > afterSeq.
+  // Index = (Target Sequence - Oldest Sequence)
+  // Target Sequence is afterSeq + 1.
+  let startIndex = afterSeq - oldestSeq + 1;
+  
+  // Clamp startIndex to buffer bounds [0, bufferLength]
+  startIndex = Math.max(0, startIndex);
+  startIndex = Math.min(startIndex, bufferLength);
   
   const events = s.buffer.slice(startIndex);
 
-  // Update lastReadAt when events are returned (even if empty, though here we only return if afterSeq < currentSeq)
+  // Update lastReadAt when events are returned
   s.lastReadAt = Date.now();
   
   return {
@@ -262,4 +264,5 @@ export function clearOracleEvents(): void {
   // seq keeps counting — never resets — so old dedup keys stay dead.
   // Resetting bridgeTokenWarnedOnce here is necessary for proper test isolation.
   bridgeTokenWarnedOnce = false;
+  bridgeDropWarnedOnce = false;
 }

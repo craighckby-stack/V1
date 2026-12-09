@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/lapse-detector.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): LessonDelegate",
@@ -12,8 +12,8 @@
   "parentHash": "a0c9e33553e21f41d5abb4c1d5bd5db9d3a03c37ce06d2db8705b604fb33943a",
   "hash": "2969896149cbcede2db591816de21cd9daf101095e70b601e4e2bdbdf26db00a",
   "lastAttemptAt": "2026-12-02T01:20:50.183Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T11:26:19.122Z",
   "createdAt": "2026-11-30T06:34:33.798Z",
-  "updatedAt": "2026-12-02T01:20:50.183Z",
+  "updatedAt": "2026-12-09T11:26:19.122Z",
   "schema": 2
 }
