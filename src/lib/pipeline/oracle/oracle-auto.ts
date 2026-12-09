@@ -175,14 +175,6 @@ export async function recordSelfProphecy(input: {
   mode: "refactor" | "visual-polish";
   cycleNumber: number;
 }): Promise<void> {
-  if (!input.filePath || typeof input.filePath !== 'string' || input.filePath.length === 0) {
-    emitOracleEvent(
-      "recordSelfProphecy error: filePath must be a non-empty string",
-      "error",
-      "scheduler",
-    );
-    return;
-  }
   if (input.mode !== "refactor" && input.mode !== "visual-polish") {
     emitOracleEvent(
       "recordSelfProphecy error: mode must be 'refactor' or 'visual-polish'",
@@ -202,6 +194,14 @@ export async function recordSelfProphecy(input: {
   if (input.cycleNumber < 0) {
     emitOracleEvent(
       "recordSelfProphecy error: cycleNumber must be non-negative",
+      "error",
+      "scheduler",
+    );
+    return;
+  }
+  if (!input.filePath || typeof input.filePath !== 'string' || input.filePath.length === 0) {
+    emitOracleEvent(
+      "recordSelfProphecy error: filePath must be a non-empty string",
       "error",
       "scheduler",
     );
@@ -242,8 +242,12 @@ export async function recordSelfProphecy(input: {
       }),
       domain: "self-prediction",
     });
-  } catch {
-    // fail-soft — the oracle loses one sample
+  } catch (e) {
+    emitOracleEvent(
+      `Failed to record self-prophecy for ${input.filePath} at cycle ${input.cycleNumber}. Error: ${e instanceof Error ? e.message : String(e)}`,
+      "error",
+      "scheduler",
+    );
   }
 }
 
