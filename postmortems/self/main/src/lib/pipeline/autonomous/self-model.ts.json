@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/self-model.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security reviewer endorses the input validation, but the architecture reviewer correctly identifies this as low-value churn given the strong TypeScript typing and the lack of advancement toward active system goals (latency, back-pressure, etc.). Since the change adds complexity without proportional value density, it should be removed. The complexity in the range-finding logic should be addressed instead of adding redundant runtime checks.",
@@ -12,8 +12,8 @@
   "parentHash": "2a183966c0d483fce95b18db16fe8d8657dd3a2e96802eff6ed7b1ae9bd1569c",
   "hash": "73d1b240d2195817f53a830da420519b4de0077f9cf2112d669e9a70ef933089",
   "lastAttemptAt": "2026-12-09T08:31:20.775Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T11:18:25.785Z",
   "createdAt": "2026-11-28T03:59:38.322Z",
-  "updatedAt": "2026-12-09T08:31:20.775Z",
+  "updatedAt": "2026-12-09T11:18:25.785Z",
   "schema": 2
 }

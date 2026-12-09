@@ -50,6 +50,10 @@ export function assertRouteCooldown(
   route: string,
   minIntervalMs: number
 ): { ok: boolean; retryAfterMs: number } {
+  if (minIntervalMs <= 0) {
+    throw new Error(`Invalid minIntervalMs provided for route ${route}: must be a positive number.`);
+  }
+
   const now = Date.now();
   const entry = routeCooldowns.get(route);
   if (entry && entry.intervalMs === minIntervalMs) {
@@ -63,4 +67,3 @@ export function assertRouteCooldown(
   routeCooldowns.set(route, { intervalMs: minIntervalMs, lastFired: now });
   return { ok: true, retryAfterMs: 0 };
 }
-
