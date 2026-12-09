@@ -190,13 +190,10 @@ export function isBroadSourcePath(relPath: string): boolean {
  *  auto-fork ingester (which learns from any source language). Pure. */
 export function rankCandidateFilesBroad(files: TargetTreeFile[]): RankedCandidate[] {
   const ranked: RankedCandidate[] = [];
-  for (const f of files) {
-    if (!isBroadSourcePath(f.path)) continue;
-    if (f.size < MIN_PICK_FILE_BYTES || f.size > MAX_PICK_FILE_BYTES) continue;
+  const CODE_EXTS = new Set([".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".rs", ".java", ".kt", ".swift", ".rb", ".php", ".sh", ".sql"]);
+  const DOC_EXTS = new Set([".md", ".txt", ".rst", ".yaml", ".yml", ".json", ".toml", ".ini", ".cfg", ".html", ".svg"]);
 
-    const segments = f.path.split("/");
-    const depth = segments.length;
-    const base = segments[segments.length - 1];
+  const calculateScore = (f: TargetTreeFile, segments: string[], base: string, depth: number): number => {
     let score = 0;
 
     // Source dirs beat config/script/example scaffolding.
@@ -228,8 +225,6 @@ export function rankCandidateFilesBroad(files: TargetTreeFile[]): RankedCandidat
     }
     // Hidden directories (.agents/, .github/, .vscode/, etc.) are meta/
     // config, not source. Deprioritize so actual source files rank higher.
-    // Fixes repos like deepseek-ai/deepseek-harness where .agents/notes/
-    // has 400+ markdown files that would otherwise dominate.
     if (segments.some((s) => s.startsWith("."))) {
       score -= 3;
     }
@@ -237,13 +232,23 @@ export function rankCandidateFilesBroad(files: TargetTreeFile[]): RankedCandidat
     // in apps/ should rank higher than a .md file at the root. The broad
     // picker accepts both, but when competing, source code beats docs.
     const ext = "." + (base.split(".").pop() ?? "").toLowerCase();
-    const CODE_EXTS = new Set([".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".rs", ".java", ".kt", ".swift", ".rb", ".php", ".sh", ".sql"]);
-    const DOC_EXTS = new Set([".md", ".txt", ".rst", ".yaml", ".yml", ".json", ".toml", ".ini", ".cfg", ".html", ".svg"]);
     if (CODE_EXTS.has(ext)) {
       score += 2;
     } else if (DOC_EXTS.has(ext)) {
       score -= 1;
     }
+    return score;
+  };
+
+  for (const f of files) {
+    if (!isBroadSourcePath(f.path)) continue;
+    if (f.size < MIN_PICK_FILE_BYTES || f.size > MAX_PICK_FILE_BYTES) continue;
+
+    const segments = f.path.split("/");
+    const depth = segments.length;
+    const base = segments[segments.length - 1];
+    
+    const score = calculateScore(f, segments, base, depth);
 
     ranked.push({ path: f.path, size: f.size, score });
   }
