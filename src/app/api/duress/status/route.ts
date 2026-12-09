@@ -15,7 +15,11 @@ export const runtime = "nodejs";
  */
 export async function GET() {
   try {
-    const state = await getSafeModeState();
+    const [state, failures] = await Promise.all([
+      getSafeModeState(),
+      getConsecutiveAuthFailures(),
+    ]);
+
     return NextResponse.json({
       ok: true,
       safeMode: {
@@ -24,13 +28,14 @@ export async function GET() {
         reason: state.reason,
         setAt: state.setAt,
       },
-      consecutiveAuthFailures: getConsecutiveAuthFailures(),
+      consecutiveAuthFailures: failures,
       authFailureThreshold: 5,
       runtimeFlag: isSafeMode(),
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/duress/status] Failed to retrieve duress status:", err);
+    // Ensure err is logged with context, even if it's not a standard Error object.
+    console.error("[api/duress/status] Failed to retrieve duress status:", err instanceof Error ? err.message : String(err));
     return NextResponse.json(
       { ok: false, error: "Could not retrieve duress status due to a server error. Check server logs for details." },
       { status: 500 }
