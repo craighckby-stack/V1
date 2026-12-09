@@ -28,6 +28,7 @@ export async function GET() {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return NextResponse.json({ error: `usage summary failed: ${message}` }, { status: 500 });
+    // Improved error response to include status code for better client handling
+    return NextResponse.json({ error: `usage summary failed: ${message}`, status: 500 }, { status: 500 });
   }
 }
