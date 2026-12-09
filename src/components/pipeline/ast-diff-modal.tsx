@@ -34,11 +34,9 @@ const MAX_DIFF_LINES = 2000;
 
 type DiffRow = { kind: "same" | "del" | "add"; text: string };
 
-/** Line-level LCS diff. Returns null when a side exceeds the guard. */
+/** Line-level LCS diff. Returns null when a side exceeds the guard or inputs are invalid. */
 function lineDiff(a: string, b: string): DiffRow[] | null {
   if (typeof a !== 'string' || typeof b !== 'string') {
-    // Input validation: ensure inputs are strings before processing
-    console.error("lineDiff received non-string input.");
     return null;
   }
 
@@ -101,20 +99,20 @@ export function AstDiffModal() {
     return () => window.removeEventListener("keydown", onKey);
   }, [inspectorFile, setInspectorFile]);
 
-  const diff = useMemo(
-    () =>
-      inspectorFile
-        ? lineDiff(inspectorFile.original, inspectorFile.evolved)
-        : null,
-    [inspectorFile]
-  );
+  const { diff, delCount, addCount, identical } = useMemo(() => {
+    if (!inspectorFile) {
+      return { diff: null, delCount: 0, addCount: 0, identical: false };
+    }
+    const calculatedDiff = lineDiff(inspectorFile.original, inspectorFile.evolved);
+    const isIdentical = inspectorFile.original === inspectorFile.evolved;
+    const del = calculatedDiff?.filter((r) => r.kind === "del").length ?? 0;
+    const add = calculatedDiff?.filter((r) => r.kind === "add").length ?? 0;
+    return { diff: calculatedDiff, delCount: del, addCount: add, identical: isIdentical };
+  }, [inspectorFile]);
 
   if (!inspectorFile) return null;
 
   const { path, report } = inspectorFile;
-  const delCount = diff ? diff.filter((r) => r.kind === "del").length : 0;
-  const addCount = diff ? diff.filter((r) => r.kind === "add").length : 0;
-  const identical = inspectorFile.original === inspectorFile.evolved;
 
   return (
     <div
