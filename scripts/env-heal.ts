@@ -15,6 +15,7 @@ const TIER_FILE = path.join(PROJECT_DIR, ".git", "info", "loop-env-tier.env");
 /** Keys this heal manages. Only these flow between .env and the tier —
  *  anything else in either file is left untouched. */
 const MANAGED_KEYS = ["LOOP_API_KEY"];
+const MANAGED_KEYS_SET = new Set(MANAGED_KEYS);
 
 function readKeyed(filePath: string): Map<string, string> {
   const map = new Map<string, string>();
@@ -23,7 +24,7 @@ function readKeyed(filePath: string): Map<string, string> {
   try {
     for (const line of readFileSync(filePath, "utf8").split("\n")) {
       const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
-      if (m && MANAGED_KEYS.includes(m[1]) && m[2]) map.set(m[1], m[2]);
+      if (m && MANAGED_KEYS_SET.has(m[1]) && m[2]) map.set(m[1], m[2]);
     }
   } catch {
     /* unreadable file → treat as empty */
@@ -77,7 +78,7 @@ try {
         const trimmed = line.trim();
         if (trimmed === "") return false;
         const m = /^([A-Z0-9_]+)=/.exec(trimmed);
-        return !(m && MANAGED_KEYS.includes(m[1]));
+        return !(m && MANAGED_KEYS_SET.has(m[1]));
       });
     const managedLines = MANAGED_KEYS.filter((k) => envKeys.has(k))
       .map((k) => `${k}=${envKeys.get(k)}`);
