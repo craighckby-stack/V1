@@ -225,7 +225,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.json(
       {
         error:
-          "unauthorized — mutating API requires the x-loop-key header (enter the API key in the UI when prompted)",
+          "unauthorized — mutating API requires the x-loop-key header (the terminal auto-fetches it from /api/self-enhance/session-key)",
       },
       { status: 401 }
     );

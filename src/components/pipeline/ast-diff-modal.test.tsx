@@ -1,5 +1,4 @@
 import { describe, test, expect } from "bun:test";
-import { AstDiffModal } from "./ast-diff-modal";
 
 // Mock dependencies required by AstDiffModal
 // In a real test environment, we would mock usePipelineStore and useEffect.

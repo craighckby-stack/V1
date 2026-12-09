@@ -9,16 +9,25 @@
  *     carries the "x-loop-key" header from localStorage["loopApiKey"],
  *     and any 401 from an /api/* path dispatches the
  *     "loop-api-unauthorized" CustomEvent on window.
- *   - This panel listens for that event and offers a BIOS-styled key
- *     prompt, fixed bottom-right above the terminal.
+ *   - This panel listens for that event.
+ *
+ * AUTO-PROVISION (operator directive 2026-12-10: "The key is stored
+ * server-side in .env" → never prompt):
+ *   - On mount it fetches GET /api/self-enhance/session-key and stores the
+ *     server's key into localStorage, so the patched fetch self-unlocks
+ *     every mutation without any operator action.
+ *   - On a 401 event it FIRST retries the session-key fetch (covers .env
+ *     wipes that were healed after boot, and server-side key rotation).
+ *     Only when the server reports no configured key does the manual
+ *     BIOS-styled prompt appear, as a last-resort fallback.
  *
  * Behavior:
  *   - On mount it checks localStorage for a stored key; when absent it
- *     renders a subtle dim hint (no key = every mutation will 401).
- *   - On 401 it shows the API LOCKED panel: a password input + UNLOCK
- *     button. Submitting stores the key and reloads the page so the
- *     patched fetch attaches it from then on.
- *   - Escape dismisses the panel until the next 401.
+ *     renders a subtle dim hint (no key = every mutation will 401) — but
+ *     only when the server CONFIRMS its mutation gate is configured, and
+ *     only after the auto-provision fetch had its chance (it clears the
+ *     hint on success).
+ *   - Escape dismisses the manual panel until the next 401.
  *
  * Aesthetic: amber/emerald phosphor on black, monospace — matches the
  * BIOS terminal. No blue/indigo.
@@ -29,10 +38,48 @@ import { useCallback, useEffect, useState } from "react";
 const STORAGE_KEY = "loopApiKey";
 const UNAUTHORIZED_EVENT = "loop-api-unauthorized";
 
-/**
- * Helper to retrieve the storage key consistently.
- */
-const getStorageKey = (): string => STORAGE_KEY;
+/** Fetch the server's key from the session-key endpoint and store it.
+ * Returns true when a key was obtained and persisted, false otherwise
+ * (server unconfigured, network failure, or storage denied). */
+async function fetchAndStoreSessionKey(): Promise<boolean> {
+  let key: string | null = null;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    try {
+      const res = await fetch("/api/self-enhance/session-key", {
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (!res.ok) return false;
+      const data = (await res.json().catch(() => null)) as {
+        key?: unknown;
+        configured?: unknown;
+      } | null;
+      if (!data || data.configured !== true || typeof data.key !== "string" || !data.key) {
+        return false;
+      }
+      key = data.key;
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch {
+    // network error / abort — treat as "no key available"
+    return false;
+  }
+  if (!key) return false;
+  try {
+    // Skip the write when the stored key already matches (avoids churning
+    // storage on every mount).
+    const existing = window.localStorage.getItem(STORAGE_KEY);
+    if (existing !== key) window.localStorage.setItem(STORAGE_KEY, key);
+    return true;
+  } catch {
+    // private-browsing / storage-denied — the patched fetch also can't
+    // read localStorage in that mode, so nothing more we can do here.
+    return false;
+  }
+}
 
 export function ApiUnlock() {
   const [locked, setLocked] = useState(false);
@@ -47,10 +94,13 @@ export function ApiUnlock() {
   // the 401 this panel listens for, so the hint is how the operator
   // learns WHY. We only claim "locked" when the server confirms it has
   // the key configured. On fetch failure we leave this null (fail-safe:
-  // don't claim "locked" when we can't verify) — the unlock panel on
-  // 401 is independent and still fires.
+  // don't claim "locked" when we can't verify) — the manual unlock panel
+  // on 401 is independent and still fires.
   const [mutationGateConfigured, setMutationGateConfigured] = useState<boolean | null>(null);
   const [value, setValue] = useState("");
+
+  // Stable handle used by both the mount effect and the 401 listener.
+  const ensureKey = useCallback(() => fetchAndStoreSessionKey(), []);
 
   // Listen for 401s from the patched fetch; also detect whether a key is
   // already stored (drives the subtle "not set" hint). The hint only shows
@@ -64,26 +114,31 @@ export function ApiUnlock() {
     if (typeof window !== "undefined") {
       queueMicrotask(() => {
         try {
-          setHasKey(window.localStorage.getItem(getStorageKey()) !== null);
+          setHasKey(window.localStorage.getItem(STORAGE_KEY) !== null);
         } catch {
           // Handle potential localStorage access errors (e.g., private browsing mode)
           setHasKey(false);
         }
+        // AUTO-PROVISION: fetch the server-side key immediately. Success
+        // clears the "not set" hint; failure leaves it for the hint logic.
+        void ensureKey().then((ok) => {
+          if (ok) setHasKey(true);
+        });
       });
     }
-    
+
     let cancelled = false;
     let abortController: AbortController | null = null;
-    
+
     const checkHealthz = async () => {
       abortController = new AbortController();
       // Arm the abort timer: the controller was built but never armed, so a
       // hung /api/healthz fetch kept the effect alive forever. 3s cap.
       const abortTimer = setTimeout(() => abortController?.abort(), 3000);
       try {
-        const response = await fetch("/api/healthz", { 
+        const response = await fetch("/api/healthz", {
           cache: "no-store",
-          signal: abortController.signal 
+          signal: abortController.signal
         });
         if (!response.ok) {
           setMutationGateConfigured(null);
@@ -91,10 +146,10 @@ export function ApiUnlock() {
         }
         const data = await response.json();
         if (cancelled) return;
-        
+
         // Safely access nested properties, ensuring cfg is checked before type assertion
         const cfg = (data as { mutationGate?: { configured?: unknown } } | null)?.mutationGate?.configured;
-        
+
         if (typeof cfg === "boolean") {
           setMutationGateConfigured(cfg);
         } else {
@@ -116,9 +171,18 @@ export function ApiUnlock() {
       }
     });
 
-    const onUnauthorized = () => setLocked(true);
+    // AUTO-HEAL on 401: a mutation was rejected — before showing the manual
+    // prompt, re-fetch the session key (covers .env wipes healed after boot
+    // and server-side rotation). Only a server WITHOUT a configured key
+    // (or a network failure) falls through to the manual panel.
+    const onUnauthorized = () => {
+      void ensureKey().then((ok) => {
+        if (!ok) setLocked(true);
+        else setHasKey(true);
+      });
+    };
     window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
-    
+
     return () => {
       cancelled = true;
       if (abortController) {
@@ -126,7 +190,7 @@ export function ApiUnlock() {
       }
       window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
     };
-  }, []);
+  }, [ensureKey]);
 
   // Escape dismisses the panel until the next 401.
   useEffect(() => {
@@ -149,7 +213,7 @@ export function ApiUnlock() {
     }
     if (typeof window !== "undefined") {
       try {
-        window.localStorage.setItem(getStorageKey(), key);
+        window.localStorage.setItem(STORAGE_KEY, key);
       } catch (error) {
         // Handle potential localStorage errors (e.g., quota exceeded)
         console.error("Failed to store API key:", error);
@@ -172,8 +236,8 @@ export function ApiUnlock() {
           API LOCKED
         </div>
         <p className="mb-3 text-emerald-300/90">
-          A mutating request was rejected (401). Enter the API key to unlock
-          this terminal.
+          A mutating request was rejected and the automatic key fetch
+          failed. Enter the API key manually to unlock this terminal.
         </p>
         <form
           onSubmit={(e) => {
@@ -212,7 +276,9 @@ export function ApiUnlock() {
           </p>
         </form>
         <p className="mt-3 border-t border-amber-500/30 pt-2 text-[10px] text-amber-500/90">
-          Key is in the server&apos;s .env (LOOP_API_KEY) — ask the operator.
+          Normally the terminal auto-fetches the key from the server&apos;s
+          .env (LOOP_API_KEY). This panel means the server reports no key
+          configured.
         </p>
         <p className="mt-1 text-[10px] text-neutral-500">
           ESC dismisses until the next rejected request
@@ -227,8 +293,8 @@ export function ApiUnlock() {
   // every mutation — the hint would be redundant and the 503s already
   // say why; when we can't verify, `mutationGateConfigured` is null and
   // the hint stays hidden — we never claim "locked" without proof).
-  // The unlock panel on 401 is independent and still fires if the
-  // server ever rejects a mutation.
+  // The auto-provision fetch on mount normally clears this hint by
+  // storing the fetched key before it ever paints.
   if (hasKey === false && mutationGateConfigured === true) {
     return (
       <div className="pointer-events-none fixed bottom-1.5 right-2 z-50 font-mono text-[10px] tracking-widest text-amber-600/50">

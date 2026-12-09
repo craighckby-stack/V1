@@ -1585,8 +1585,9 @@ export default function Home() {
           "  target status — audit trail | target off — disconnect",
           "  logs        — Show recent logs",
           "  files       — List files being enhanced",
-          "  answer      — List + answer the loop's pending yes/no questions",
-          "                (answer yes | answer no | answer <id> yes|no)",
+          "  answer      — AUTO-YES: answer ALL the loop's pending yes/no",
+          "                questions with yes  (also: answer list | answer",
+          "                yes|no | answer <id> yes|no)",
           "  tasks [status] — Self-generated task queue (system-defined input)",
           "  rescan      — Re-analyze own source, queue new tasks",
           "  skip        — Veto the next pending task (user override)",
@@ -2363,31 +2364,66 @@ export default function Home() {
       case "answer": {
         // The loop's "voice" reply path. The loop poses yes/no questions via
         // /api/operator-questions (DB-backed); the operator answers here.
-        //   answer            — list pending questions
-        //   answer yes|no     — answer the MOST RECENT pending question
+        //   answer            — AUTO-YES: answer EVERY pending question with
+        //                       "yes" (operator directive 2026-12-10: "change
+        //                       this to auto yes" — the loop must not sit
+        //                       stalled waiting on the operator)
+        //   answer list       — list pending questions without answering
+        //   answer yes|no     — batch-answer ALL pending with that choice
         //   answer <id> yes|no — answer a specific question by short id
-        //   answer list       — same as bare `answer`
+        // Bare-`answer`-means-yes is an explicit operator directive; the
+        // <id> form still requires an explicit yes|no so a typo can never
+        // silently record the permissive direction (audit 2026-12-02 veto
+        // semantics preserved where an id is involved).
         // The answer is operator-only input — the loop can pose but never
         // self-answer (recordAnswer lives in the protected control surface).
         try {
           const arg1 = (parts[1] ?? "").toLowerCase();
-          if (!arg1 || arg1 === "list") {
+
+          const fetchPending = async () => {
             const res = await fetch("/api/operator-questions");
-            if (!res.ok) return [`Error: operator-questions endpoint returned ${res.status}`];
+            if (!res.ok) {
+              throw new Error(`operator-questions endpoint returned ${res.status}`);
+            }
             const data = await readJsonSafe<{
               pending: Array<{ id: string; cycleNumber: number; text: string; rationale: string | null; createdAt: string }>;
             }>(res);
             if (!data) {
-              return [`Error: operator-questions endpoint returned a non-JSON response (HTTP ${res.status}) — server restarting?`];
+              throw new Error(`operator-questions returned a non-JSON response (HTTP ${res.status}) — server restarting?`);
             }
-            if (data.pending.length === 0) {
+            return data.pending;
+          };
+
+          const postAnswer = async (answer: "yes" | "no", id?: string) => {
+            const body: Record<string, string> = { answer };
+            if (id) body.id = id;
+            const res = await fetch("/api/operator-questions", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            });
+            if (!res.ok) {
+              const err = await res.json().catch(() => ({}));
+              throw new Error((err as { error?: string }).error ?? `HTTP ${res.status}`);
+            }
+            const result = await readJsonSafe<{ text: string; status: string }>(res);
+            if (!result) {
+              throw new Error(`confirmation returned a non-JSON response (HTTP ${res.status}) — server restarting?`);
+            }
+            return result;
+          };
+
+          // ── list (inspection only) ────────────────────────────────────
+          if (arg1 === "list") {
+            const pending = await fetchPending();
+            if (pending.length === 0) {
               return ["No pending questions from the loop."];
             }
             const lines = [
-              `PENDING QUESTIONS FROM THE LOOP (${data.pending.length}):`,
+              `PENDING QUESTIONS FROM THE LOOP (${pending.length}):`,
               "",
             ];
-            for (const q of data.pending) {
+            for (const q of pending) {
               lines.push(`  [${q.id.slice(-6)}] (cycle ${q.cycleNumber}) ${q.text}`);
               if (q.rationale) lines.push(`         why: ${q.rationale}`);
               lines.push(`         → answer ${q.id.slice(-6)} yes  OR  answer ${q.id.slice(-6)} no`);
@@ -2395,58 +2431,67 @@ export default function Home() {
             }
             return lines;
           }
-          let questionId: string | undefined;
-          let answer: "yes" | "no" | undefined;
-          if (arg1 === "yes" || arg1 === "no") {
-            answer = arg1;
-          } else {
-            // arg1 is a short id; parts[2] MUST be an explicit yes|no.
-            // (Audit 2026-12-02: this used to default ANYTHING that wasn't
-            // the literal string "no" — junk, typos, or a MISSING token —
-            // to YES, silently recording the permissive direction. The
-            // operator's veto now requires explicit spelling.)
+
+          // ── specific id — explicit yes|no required ────────────────────
+          if (arg1 && arg1 !== "yes" && arg1 !== "no") {
             const shortId = arg1;
             const answerToken = (parts[2] ?? "").toLowerCase();
             if (answerToken !== "yes" && answerToken !== "no") {
               return [
                 `Usage: answer ${shortId} yes  OR  answer ${shortId} no — an explicit yes|no is required (got '${parts[2] ?? ""}').`,
-                `Type 'answer' to list pending questions.`,
+                `Type 'answer' to auto-YES all pending, or 'answer list' to inspect.`,
               ];
             }
-            answer = answerToken as "yes" | "no";
-            const res = await fetch("/api/operator-questions");
-            if (!res.ok) return [`Error: could not fetch pending questions (${res.status})`];
-            const data = await readJsonSafe<{ pending: Array<{ id: string }> }>(res);
-            if (!data) {
-              return [`Error: could not fetch pending questions — non-JSON response (HTTP ${res.status}) — server restarting?`];
-            }
-            const match = data.pending.find((q) => q.id.endsWith(shortId));
+            const pending = await fetchPending();
+            const match = pending.find((q) => q.id.endsWith(shortId));
             if (!match) {
-              return [`No pending question matching id '${shortId}'. Type 'answer' to list pending.`];
+              return [`No pending question matching id '${shortId}'. Type 'answer list' to see pending.`];
             }
-            questionId = match.id;
+            const result = await postAnswer(answerToken as "yes" | "no", match.id);
+            return [
+              `Answer recorded: ${result.status.replace("answered_", "").toUpperCase()}`,
+              `  Question: ${result.text}`,
+              "The loop will read this on its next relevant cycle.",
+            ];
           }
-          if (!answer) return ["Usage: answer yes|no  OR  answer <id> yes|no  OR  answer (to list)"];
-          const body: Record<string, string> = { answer };
-          if (questionId) body.id = questionId;
-          const res = await fetch("/api/operator-questions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-          });
-          if (!res.ok) {
-            const err = await res.json().catch(() => ({}));
-            return [`Error recording answer: ${(err as { error?: string }).error ?? res.status}`];
+
+          // ── bare `answer` = AUTO-YES ALL · `answer yes|no` = batch ────
+          const choice: "yes" | "no" = arg1 === "no" ? "no" : "yes";
+          const pending = await fetchPending();
+          if (pending.length === 0) {
+            return [
+              choice === "yes"
+                ? "No pending questions from the loop — nothing to auto-yes."
+                : "No pending questions from the loop.",
+            ];
           }
-          const result = await readJsonSafe<{ text: string; status: string }>(res);
-          if (!result) {
-            return [`The answer was sent, but the confirmation returned a non-JSON response (HTTP ${res.status}) — server restarting?`];
-          }
-          return [
-            `Answer recorded: ${result.status.replace("answered_", "").toUpperCase()}`,
-            `  Question: ${result.text}`,
-            "The loop will read this on its next relevant cycle.",
+          const lines = [
+            choice === "yes"
+              ? `AUTO-YES: answering ${pending.length} pending question${pending.length === 1 ? "" : "s"} with YES…`
+              : `Answering ${pending.length} pending question${pending.length === 1 ? "" : "s"} with NO…`,
+            "",
           ];
+          let ok = 0;
+          let failed = 0;
+          for (const q of pending) {
+            try {
+              const result = await postAnswer(choice, q.id);
+              ok++;
+              lines.push(
+                `  [${q.id.slice(-6)}] ${choice.toUpperCase()} — ${result.status.replace("answered_", "").toUpperCase()} · ${q.text}`,
+              );
+            } catch (err) {
+              failed++;
+              lines.push(
+                `  [${q.id.slice(-6)}] FAILED — ${err instanceof Error ? err.message : String(err)}`,
+              );
+            }
+          }
+          lines.push("");
+          lines.push(
+            `Done: ${ok} answered${failed > 0 ? `, ${failed} failed` : ""}. The loop reads answers on its next relevant cycle.`,
+          );
+          return lines;
         } catch (err) {
           return [`Error: ${err instanceof Error ? err.message : String(err)}`];
         }

@@ -60,7 +60,11 @@ eslintConfig.push({
   // mini-services/city-game is a separate git repo (City-game) with its own
   // tsconfig/tooling; dist/ + public/citygame are minified bundles that
   // blow past eslint's memory when parsed (SIGKILL, 2026-11-29).
-  ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "examples/**", "skills", "proxy/firebase/functions/lib/**", "proxy/firebase/functions/node_modules/**", "mini-services/city-game/**", "public/citygame/**"],
+  // .loop-sandbox/ is the self-enhance loop's volatile verify-scratch area:
+  // the worker copies the source tree there during verify steps and deletes
+  // it mid-scan — eslint walking it produced ENOENT races (verify-FpIhg7,
+  // 2026-12-10) and would lint throwaway copies even when stable.
+  ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "examples/**", "skills", "proxy/firebase/functions/lib/**", "proxy/firebase/functions/node_modules/**", "mini-services/city-game/**", "public/citygame/**", ".loop-sandbox/**"],
 });
 
 export default eslintConfig;
