@@ -55,9 +55,6 @@ export async function maybeReflectAfterFailure(params: ReflectParams): Promise<R
   if (attempts < 2) {
     return { reflected: false, reason: "first failure — constraint first, diagnosis later" };
   }
-  // Removed check for llmCooldownMs as it was unused/redundant given the goal to avoid quota burn,
-  // and the logic relies on llmComplete succeeding or failing gracefully.
-  // If cooldown logic is critical, it should be managed externally or via llmComplete's return structure.
 
   try {
     const system = `You are the reflection stage of a self-improving code system. Your previous attempt at improving a file was rejected by one of the system's verification gates. You are being asked to diagnose YOUR OWN REASONING — not the file, not the gate.

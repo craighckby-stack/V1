@@ -13,7 +13,7 @@ import { describe, test, expect, mock, beforeEach } from "bun:test";
  *   - missing/non-string code  → 400 "code (string) is required …"
  *   - valid code, clean        → 200 with the sanitizer's full output
  *   - valid code, violations   → 200 surfacing violations/errorClass
- *   - sanitizer throws         → 500 "Sanitization failed: <message>"
+ *   - sanitizer throws         → 500 "internal error — see server log" (detail logged server-side, never leaked to the client)
  */
 
 // The shape the route reads off the sanitizer result. Typed inline so the
@@ -130,14 +130,16 @@ describe("POST /api/emg/sanitize", () => {
     expect(body.highEntropyTokensFound).toBe(true);
   });
 
-  test("returns 500 with the error message when the sanitizer throws", async () => {
+  test("returns 500 with a sanitized error when the sanitizer throws", async () => {
     sanitizeAndGovernMock.mockImplementation(() => {
       throw new Error("sanitizer exploded");
     });
     const res = await POST(jsonReq({ code: "anything" }));
     expect(res.status).toBe(500);
     const body = await res.json();
-    expect(body.error).toContain("Sanitization failed");
-    expect(body.error).toContain("sanitizer exploded");
+    // 2026-12-09 audit: raw exception text is no longer leaked to the client —
+    // the detail goes to the server log, the body carries a fixed message.
+    expect(body.error).toContain("internal error");
+    expect(body.error).not.toContain("sanitizer exploded");
   });
 });

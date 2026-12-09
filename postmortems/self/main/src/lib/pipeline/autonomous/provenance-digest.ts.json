@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/autonomous/provenance-digest.ts(75,31): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.",
   "evidence": "Original: 10550 bytes, Refactored: 8144 bytes. Errors: src/lib/pipeline/autonomous/provenance-digest.ts(75,31): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.",
   "constraints": "The previous refactor of src/lib/pipeline/autonomous/provenance-digest.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 29,
-  "parentHash": "861a070c3458253c522725bfb63a1d6b9e983f4515b75cc771796831a3c82374",
-  "hash": "03f0542767a19025832e82b388decaca60b779237a1df5c1eec4ea9552ed8e6d",
-  "lastAttemptAt": "2026-12-09T05:37:46.623Z",
+  "attempts": 30,
+  "parentHash": "26db3c93f1482a8927e8d2c4d2c83e76efc0aeea9f029c89a7774f9f718dc95a",
+  "hash": "ba0a4815a479ef1b12cc4ecaa088fc11fe880eb5f03ae441d636a271de45925c",
+  "lastAttemptAt": "2026-12-09T06:18:07.822Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.231Z",
-  "updatedAt": "2026-12-09T05:37:46.623Z",
+  "updatedAt": "2026-12-09T06:18:07.822Z",
   "schema": 2
 }
