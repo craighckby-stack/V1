@@ -415,7 +415,7 @@ function deriveVerdict(policy: MutationPolicy): string {
   if (policy.own.active && policy.own.cells && policy.own.cells.length > 0) {
     return `active — own history speaks (${policy.own.totalDefinitive} definitive outcomes across ${policy.own.cells.length} family cells)`;
   }
-  if (policy.wild.cells && policy.wild.cells.length > 0) {
+  if (policy.wild.cells && policy.wild.cells.length > 0 && policy.own.totalDefinitive < MIN_OWN_ATTEMPTS) {
     return `deferred-to-wild — own history too thin (${policy.own.totalDefinitive} < ${MIN_OWN_ATTEMPTS}), wild prior available (${policy.wild.successfulCommits}+${policy.wild.failedCommits} commits)`;
   }
   return "silent — no own history and no wild archive (both tiers empty)";
