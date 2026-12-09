@@ -191,7 +191,7 @@ function extractSymbolsFromTs(sourceFile: ts.SourceFile): AstSymbol[] {
 
 function extractSymbolsRegex(code: string, filePath?: string): AstSymbol[] {
   const symbols: AstSymbol[] = [];
-  const ext = (filePath ?? "").toLowerCase().split(".").pop() as string;
+  const ext = filePath ? (filePath.toLowerCase().split(".").pop() as string) : undefined;
 
   const topLevelPatterns: Array<[RegExp, AstSymbol["type"]]> = [
     [/(?:export\s+)?(?:async\s+)?function\s+([A-Za-z0-9_$]+)/, "function"],
