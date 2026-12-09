@@ -126,6 +126,8 @@ export function markOperatorTouch(by: string, now: Date = new Date()): void {
     return;
   }
 
+  const TEST_ORIGIN_MESSAGE = `markOperatorTouch: refused test-origin write (by=${by.slice(0, 40)}) — tests must never write the production dead-man's-switch tier.`;
+
   // TEST-ORIGIN GUARD (operator, 2026-11-24): same pollution class as
   // the armed-state tier — the health monitor's 15-min `bun test` run
   // executes operator-touch.test.ts IN THIS REPO, and its old
@@ -139,9 +141,7 @@ export function markOperatorTouch(by: string, now: Date = new Date()): void {
   // shape is the only reliable marker for that mode. See
   // armed-state.ts isTestOrigin() for the full forensic note.
   if (isTestOrigin()) {
-    console.error(
-      `markOperatorTouch: refused test-origin write (by=${by.slice(0, 40)}) — tests must never write the production dead-man's-switch tier.`
-    );
+    console.error(TEST_ORIGIN_MESSAGE);
     return;
   }
 
