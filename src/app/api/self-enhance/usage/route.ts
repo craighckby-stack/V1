@@ -27,8 +27,8 @@ export async function GET() {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    // Improved error response to include status code for better client handling
-    return NextResponse.json({ error: `usage summary failed: ${message}`, status: 500 }, { status: 500 });
+    const message = error instanceof Error ? error.message : "An unknown error occurred during usage summary retrieval.";
+    // Return a specific error structure with context for better client handling
+    return NextResponse.json({ error: `Failed to retrieve LLM usage summary. Check database connectivity or usage service health. Details: ${message}` }, { status: 500 });
   }
 }
