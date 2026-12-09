@@ -259,21 +259,23 @@ export async function getProphecyCounts(): Promise<{
     
     // Process the groupBy results safely
     if (Array.isArray(result)) {
+      let calculatedTotal = 0;
       result.forEach(item => {
         if (item.status && typeof item._count?.status === 'number') {
           const status = item.status;
           if (["pending", "fulfilled", "failed", "retired"].includes(status)) {
             const key = status as keyof typeof counts;
             counts[key] = item._count.status;
+            calculatedTotal += item._count.status;
           }
         }
       });
+      // Set total based on summation of known statuses from the query result
+      counts.total = calculatedTotal;
     } else {
       console.error("Unexpected result type in getProphecyCounts groupBy operation, returning zero counts.");
+      // If result is not an array, total remains 0
     }
-    
-    // Calculate total by summing individual counts
-    counts.total = counts.pending + counts.fulfilled + counts.failed + counts.retired;
     
     return counts;
   } catch (error) {
