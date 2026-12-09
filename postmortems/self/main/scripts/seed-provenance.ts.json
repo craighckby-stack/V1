@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/seed-provenance.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/scripts/seed-provenance.ts:45:30 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
@@ -12,8 +12,8 @@
   "parentHash": "8e12ede780c1f565d90281e2b57468dae87050aaf48adb4812a8d2dbc7795478",
   "hash": "e610993b3e6d9f46f1add079f8f409e5e2d2bdb06eebda0838dfd0fca3c2a019",
   "lastAttemptAt": "2026-12-09T16:31:20.448Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T23:16:15.375Z",
   "createdAt": "2026-12-09T10:43:22.025Z",
-  "updatedAt": "2026-12-09T16:31:20.448Z",
+  "updatedAt": "2026-12-09T23:16:15.375Z",
   "schema": 2
 }
