@@ -107,10 +107,10 @@ export interface ArchitecturalVote {
  * can replace this no-op; until then, nothing is pretending to measure.
  */
 export function performArchitecturalVote(fileName: string, codeSnippet: string): ArchitecturalVote {
-  if (!fileName || typeof fileName !== "string" || fileName.trim() === "") {
+  if (typeof fileName !== "string" || fileName.trim() === "") {
     throw new Error("Invalid input: fileName must be a non-empty string");
   }
-  if (!codeSnippet || typeof codeSnippet !== "string" || codeSnippet.trim() === "") {
+  if (typeof codeSnippet !== "string" || codeSnippet.trim() === "") {
     throw new Error("Invalid input: codeSnippet must be a non-empty string");
   }
   // The "orchestration" source is the neutral default — it's the category
@@ -139,7 +139,7 @@ export function performArchitecturalVote(fileName: string, codeSnippet: string):
  * @throws Error if no source with the given ID is found
  */
 export function getSiphonSourceById(id: string): SiphonSource {
-  if (!id || typeof id !== "string" || id.trim() === "") {
+  if (typeof id !== "string" || id.trim() === "") {
     throw new Error("Invalid input: id must be a non-empty string");
   }
   
