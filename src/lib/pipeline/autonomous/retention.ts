@@ -324,11 +324,6 @@ export async function pruneResolvedPostmortems(
       take: 5000,
     });
 
-    if (!expired) {
-      // Handle case where DB returns null/undefined instead of an empty array
-      return { pruned: 0, archived: 0, kept: 0 };
-    }
-
     if (expired.length === 0) return { pruned: 0, archived: 0, kept: 0 };
 
     let pruned = 0;
@@ -396,7 +391,7 @@ export async function pruneResolvedPostmortems(
     }
     return { pruned, archived, kept };
   } catch (err) {
-    console.warn("[retention] pruneResolvedPostmortems failed (non-fatal):", (err as Error).message);
+    console.error(`[retention] pruneResolvedPostmortems failed with context: ${err instanceof Error ? err.message : String(err)}`);
     return null;
   }
 }
