@@ -33,16 +33,17 @@ const WARN_COLOR = "#ffaa33";
 const MAX_DIFF_LINES = 2000;
 
 type DiffRow = { kind: "same" | "del" | "add"; text: string };
+type DiffResult = { diff: DiffRow[] | null; isTooLarge: boolean };
 
-/** Line-level LCS diff. Returns null when a side exceeds the guard or inputs are invalid. */
-function lineDiff(a: string, b: string): DiffRow[] | null {
+/** Line-level LCS diff. Returns a result object indicating success or size overflow. */
+function lineDiff(a: string, b: string): DiffResult {
   if (typeof a !== 'string' || typeof b !== 'string') {
-    return null;
+    return { diff: null, isTooLarge: true }; // Treat invalid input as unprocessable/too large for this function's scope
   }
 
   const al = a.length === 0 ? [] : a.split("\n");
   const bl = b.length === 0 ? [] : b.split("\n");
-  if (al.length > MAX_DIFF_LINES || bl.length > MAX_DIFF_LINES) return null;
+  if (al.length > MAX_DIFF_LINES || bl.length > MAX_DIFF_LINES) return { diff: null, isTooLarge: true };
 
   // Trim common prefix/suffix first — shrinks the LCS table dramatically
   // for the typical gauntlet case (a localized edit inside a big file).
@@ -82,7 +83,7 @@ function lineDiff(a: string, b: string): DiffRow[] | null {
   while (i < n) { rows.push({ kind: "del", text: midA[i] }); i++; }
   while (j < m) { rows.push({ kind: "add", text: midB[j] }); j++; }
   for (let k = endA; k < al.length; k++) rows.push({ kind: "same", text: al[k] });
-  return rows;
+  return { diff: rows, isTooLarge: false };
 }
 
 export function AstDiffModal() {
@@ -99,15 +100,28 @@ export function AstDiffModal() {
     return () => window.removeEventListener("keydown", onKey);
   }, [inspectorFile, setInspectorFile]);
 
-  const { diff, delCount, addCount, identical } = useMemo(() => {
+  const { diff, delCount, addCount, identical, isTooLarge } = useMemo(() => {
     if (!inspectorFile) {
-      return { diff: null, delCount: 0, addCount: 0, identical: false };
+      return { diff: null, delCount: 0, addCount: 0, identical: false, isTooLarge: false };
     }
-    const calculatedDiff = lineDiff(inspectorFile.original, inspectorFile.evolved);
+    const result = lineDiff(inspectorFile.original, inspectorFile.evolved);
     const isIdentical = inspectorFile.original === inspectorFile.evolved;
-    const del = calculatedDiff?.filter((r) => r.kind === "del").length ?? 0;
-    const add = calculatedDiff?.filter((r) => r.kind === "add").length ?? 0;
-    return { diff: calculatedDiff, delCount: del, addCount: add, identical: isIdentical };
+    
+    let del = 0;
+    let add = 0;
+    
+    if (!result.isTooLarge && result.diff) {
+        del = result.diff.filter((r) => r.kind === "del").length;
+        add = result.diff.filter((r) => r.kind === "add").length;
+    }
+
+    return { 
+        diff: result.diff, 
+        delCount: del, 
+        addCount: add, 
+        identical: isIdentical, 
+        isTooLarge: result.isTooLarge 
+    };
   }, [inspectorFile]);
 
   if (!inspectorFile) return null;
@@ -215,11 +229,11 @@ export function AstDiffModal() {
           <div style={{ color: WARN_COLOR }}>
             zero-diff — the proposed code is identical to the original (the gauntlet counts this as saturation, not progress).
           </div>
-        ) : diff === null ? (
+        ) : isTooLarge ? (
           <div style={{ color: WARN_COLOR }}>
             file too large for inline diff (&gt;{MAX_DIFF_LINES} lines per side) — use the [ Download ] button or the report&apos;s original/evolved payloads.
           </div>
-        ) : (
+        ) : diff ? (
           <div
             className="loop-scroll"
             style={{
@@ -254,6 +268,11 @@ export function AstDiffModal() {
               </div>
             ))}
           </div>
+        ) : (
+            // Fallback for unexpected null diff when not identical and not too large
+            <div style={{ color: ERROR_COLOR }}>
+                Error calculating diff: inputs were invalid or unexpected state reached.
+            </div>
         )}
 
         <div style={{ color: DIM_COLOR, fontSize: "11px" }}>
