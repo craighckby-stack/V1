@@ -1,13 +1,6 @@
-/**
- * Export a human-readable credits report from provenance events.
- * The generated report is separate from the hand-maintained CREDITS.md.
- */
 import { join } from "node:path";
 import { db } from "../src/lib/db";
 import { PROJECT_ROOT } from "../src/lib/pipeline/core/paths";
-// audit 2026-12-09: atomic write (tmp + rename) — same helper run-batch.ts
-// and loop-state.ts use. A bare writeFileSync could leave a torn
-// GENERATED-CREDITS.md visible if the process dies mid-write.
 import { atomicWriteFileSync } from "../src/lib/pipeline/core/atomic-file";
 
 type Event = {
