@@ -201,13 +201,14 @@ function createPipelineRunTimelineEntry(run: {
 }
 
 export async function GET(req: Request) {
+  const HTTP_BAD_REQUEST_STATUS = 400;
   try {
     const url = new URL(req.url);
     const fileParam = url.searchParams.get("file");
     if (!fileParam || !fileParam.trim()) {
       return NextResponse.json(
         { error: "file query param is required (e.g. ?file=src/lib/retro-boot-audio.ts)" },
-        { status: 400 }
+        { status: HTTP_BAD_REQUEST_STATUS }
       );
     }
 
