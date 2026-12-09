@@ -599,13 +599,14 @@ export async function replaySingleTask(
 
   // Leg 3 — Z.AI SDK (direct, gate-isolated)
   {
-    emit(`[${task.filePath.split("/").pop()}:${task.line}] leg 3/3: zai…`);
+    const fileName = task.filePath.split("/").pop();
+    emit(`[${fileName}:${task.line}] leg 3/3: zai…`);
     try {
       const r = await withDeadline(callZaiDirect(system, user), "zai");
       if (r.served) {
         const gate = runGateLadder(extractCodeBlock(r.content), code, absPath, task.filePath, baseline);
         legs.push({ provider: "zai", model: r.model, served: true, verdict: gate.verdict, causalVerdict: gate.causalVerdict, fingerprint: gate.fingerprint, ambientErrors: gate.ambientErrors, latencyMs: r.latencyMs });
-        emit(`[${task.filePath.split("/").pop()}:${task.line}] zai → ${gate.verdict}${gate.causalVerdict !== gate.verdict ? ` (causal: ${gate.causalVerdict})` : ""} (${r.latencyMs}ms)`);
+        emit(`[${fileName}:${task.line}] zai → ${gate.verdict}${gate.causalVerdict !== gate.verdict ? ` (causal: ${gate.causalVerdict})` : ""} (${r.latencyMs}ms)`);
         // Direct leg bypasses llmComplete — meter here.
         recordLlmUsage({
           provider: "zai",
@@ -622,11 +623,12 @@ export async function replaySingleTask(
         });
       } else {
         legs.push({ provider: "zai", model: r.model, served: false, providerError: r.providerError, latencyMs: r.latencyMs });
-        emit(`[${task.filePath.split("/").pop()}:${task.line}] zai unavailable: ${r.providerError?.slice(0, 120)} (${r.latencyMs}ms)`);
+        emit(`[${fileName}:${task.line}] zai unavailable: ${r.providerError?.slice(0, 120)} (${r.latencyMs}ms)`);
       }
     } catch (err) {
-      legs.push({ provider: "zai", model: "", served: false, providerError: `deadline/error: ${(err as Error).message.slice(0, 200)}`, latencyMs: 0 });
-      emit(`[${task.filePath.split("/").pop()}:${task.line}] zai DEADLINE/ERROR: ${(err as Error).message.slice(0, 120)}`);
+      const errorMessage = (err as Error).message.substring(0, 200);
+      legs.push({ provider: "zai", model: "", served: false, providerError: `deadline/error: ${errorMessage}`, latencyMs: 0 });
+      emit(`[${fileName}:${task.line}] zai DEADLINE/ERROR: ${errorMessage.slice(0, 120)}`);
     }
   }
 
