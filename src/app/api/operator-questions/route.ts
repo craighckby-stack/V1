@@ -10,6 +10,7 @@ export const runtime = "nodejs";
 
 const BAD_REQUEST_STATUS = 400;
 const INTERNAL_SERVER_ERROR_STATUS = 500;
+const INTERNAL_SERVER_ERROR_RESPONSE_STATUS = 500;
 
 /**
  * /api/operator-questions — the loop's "voice" surface (step 4 of "what
@@ -157,7 +158,7 @@ export async function POST(req: Request) {
     console.error("[api/operator-questions:POST]", err);
     return NextResponse.json(
       { error: "internal error — see server log" },
-      { status: INTERNAL_SERVER_ERROR_STATUS },
+      { status: INTERNAL_SERVER_ERROR_RESPONSE_STATUS },
     );
   }
 }
