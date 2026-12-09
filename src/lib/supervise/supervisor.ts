@@ -306,6 +306,13 @@ function respawnSidecar(name: string, logPath: string): boolean {
         detached: true,
         stdio: ["ignore", out, out],
       });
+      // audit 2026-12-09: same defect as loop-worker-client — a detached
+      // child can emit an async "error" event (ENOENT/EMFILE) after spawn()
+      // returns; without a listener that's an uncaught exception that kills
+      // the Next server process. Log it; the next probe cycle re-spawns.
+      child.on("error", (err) => {
+        log(`sidecar ${name}: async spawn error: ${err.message}`);
+      });
       child.unref();
       return true;
     } finally {

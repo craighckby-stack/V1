@@ -129,7 +129,12 @@ if (!__nvidiaSharedSlot.__nvidiaDirectShared) {
 const nvidiaShared = __nvidiaSharedSlot.__nvidiaDirectShared;
 const DEAD_COOLDOWN_MS = 10 * 60 * 1000; // 10 min
 const RECOVERY_PROBE_INTERVAL_MS = 60 * 1000; // 60s
-const MODEL_NOT_FOUND_STATUS = 410;
+// audit 2026-12-09: NVIDIA NIM answers 404 for a retired/unknown model id
+// as well as 410 — the old classifier only matched 410 (+ body text), so a
+// dead 404 model was misclassified as generic "http", never armed the
+// dead-model cooldown, and re-burned a request on every call until the
+// cascade fell through to Gemini.
+const MODEL_NOT_FOUND_STATUSES = new Set([404, 410]);
 const MODEL_NOT_FOUND_ERROR_TEXT_PATTERN = /end of life|no longer available/i;
 
 interface NvidiaConfig {
@@ -221,7 +226,7 @@ function isTransientBody(errText: string): boolean {
 /** Classify an error into a kind. Mirrors gemini-direct.ts. */
 function classifyError(status: number | null, errText: string): NvidiaCallResult["errorKind"] {
   if (status === null) return "network";
-  if (status === MODEL_NOT_FOUND_STATUS || MODEL_NOT_FOUND_ERROR_TEXT_PATTERN.test(errText)) return "model-not-found";
+  if (MODEL_NOT_FOUND_STATUSES.has(status) || MODEL_NOT_FOUND_ERROR_TEXT_PATTERN.test(errText)) return "model-not-found";
   if (status === 401 || status === 403) return "auth";
   if (status === 429) return "quota";
   if (isTransientStatus(status) || isTransientBody(errText)) return "transient";
@@ -288,11 +293,11 @@ async function callNvidiaOnce(
         nvidiaShared.modelDeadUntil = Date.now() + DEAD_COOLDOWN_MS;
       }
 
-      // Friendly error: surface 410 distinctly so the operator knows
-      // to swap the model id (not the key, not the network).
+      // Friendly error: surface dead-model statuses distinctly so the
+      // operator knows to swap the model id (not the key, not the network).
       const friendlyError =
         kind === "model-not-found"
-          ? `NVIDIA ${model} ${res.status} (model ${res.status === MODEL_NOT_FOUND_STATUS ? "end-of-life" : "not found"} — open the NVIDIA panel and pick a current model id from the catalog; cool-down 10min)`
+          ? `NVIDIA ${model} ${res.status} (model ${res.status === 410 ? "end-of-life" : "not found"} — open the NVIDIA panel and pick a current model id from the catalog; cool-down 10min)`
           : `NVIDIA ${model} ${res.status}: ${errText.slice(0, 160)}`;
 
       return {
@@ -309,7 +314,11 @@ async function callNvidiaOnce(
       };
     }
 
-    const json = (await res.json()) as {
+    // Parse-guard (2026-12-09 audit): a 200 with an HTML gateway error
+    // page (proxy/CDN interference) would throw here, fall into the outer
+    // catch, and be misclassified "network" → burned retries + cascade
+    // churn instead of failing fast as an http-kind error.
+    const json = (await res.json().catch(() => null)) as {
       choices?: Array<{ message?: { content?: string }; finish_reason?: string }>;
       usage?: {
         prompt_tokens?: number;
@@ -317,7 +326,21 @@ async function callNvidiaOnce(
         prompt_tokens_details?: { cached_tokens?: number };
       };
       error?: { message?: string };
-    };
+    } | null;
+    if (!json) {
+      return {
+        result: {
+          ok: false,
+          content: "",
+          error: `NVIDIA ${model} returned a non-JSON 200 body (gateway interference?)`,
+          latencyMs: Math.round(performance.now() - started),
+          model,
+          errorKind: "http",
+        },
+        transient: false,
+        overload: false,
+      };
+    }
 
     // NIM can return 200 with an error envelope (rare, but real).
     if (json.error?.message && !json.choices?.length) {

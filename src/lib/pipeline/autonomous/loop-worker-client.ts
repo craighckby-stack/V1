@@ -46,8 +46,6 @@ export interface WorkerResult<T = unknown> {
   data: T | null;
 }
 
-export type WorkerStatus = 'healthy' | 'spawning' | 'unconfigured' | 'failed';
-
 /**
  * Returns true if the worker URL is configured.
  */
@@ -187,8 +185,13 @@ export async function ensureWorkerRunning(): Promise<boolean> {
     /* down — proceed to spawn logic */
   }
 
-  // Respawn guard: at most one spawn attempt per 10s per server process.
-  if (Date.now() - spawnGuard.lastSpawnAt < 10_000 || spawnGuard.isSpawning) return spawnGuard.healthCheckSuccessful;
+  // Respawn guard: at most one spawn attempt per 20s per process. 2026-12-09
+  // audit: the window used to be 10s AND isSpawning was released before the
+  // sequential boot-probe loop finished, so a caller arriving >10s into a
+  // slow cold boot passed the guard and double-spawned the worker. The
+  // window now covers spawn + the ~10s probe budget with margin, and
+  // isSpawning stays held until the probe loop resolves.
+  if (Date.now() - spawnGuard.lastSpawnAt < 20_000 || spawnGuard.isSpawning) return spawnGuard.healthCheckSuccessful;
   
   spawnGuard.lastSpawnAt = Date.now();
   spawnGuard.isSpawning = true;
@@ -219,10 +222,17 @@ export async function ensureWorkerRunning(): Promise<boolean> {
       [workerIndexPath],
       {
         cwd: process.cwd(), // project root — worker resolves .env + tsconfig paths
-        stdio: ["ignore", outFd ? outFd : 0, outFd ? outFd : 0],
+        stdio: ["ignore", outFd ?? "ignore", outFd ?? "ignore"], // 2026-12-09 audit: the old fd-0 fallback bound worker output to the parent's stdin (silently lost); log-open failure now degrades to "ignore"
         detached: true,
       }
     );
+    // audit 2026-12-09: a detached child can still emit an async "error"
+    // event (ENOENT/EMFILE) AFTER spawn() returns — an 'error' event with
+    // no listener is an uncaught exception, i.e. the self-heal path could
+    // crash the whole Next server process on a rare spawn failure.
+    child.on("error", (err) => {
+      console.error("Loop worker spawn error (async, child not started):", err);
+    });
     child.unref();
   } catch (error) {
     console.error("Failed to spawn loop worker:", error);
@@ -242,8 +252,9 @@ export async function ensureWorkerRunning(): Promise<boolean> {
         /* already closed or invalid — nothing to do */
       }
     }
-    // FIX: Ensure isSpawning is reset regardless of subsequent health check outcome
-    spawnGuard.isSpawning = false;
+    // NOTE: isSpawning intentionally stays TRUE here — the guard must
+    // cover the spawn AND the boot-probe loop below (double-spawn race,
+    // 2026-12-09 audit). It is released right before returning.
   }
 
   // Wait up to ~5s for boot (pipeline import graph: Prisma + TS compiler
@@ -278,6 +289,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   }
 
   spawnGuard.healthCheckSuccessful = workerUp;
+  spawnGuard.isSpawning = false;
   return workerUp;
 }
 
@@ -287,50 +299,6 @@ export function healWorkerInBackground(): void {
   void ensureWorkerRunning().catch(() => {});
 }
 
-/**
- * Returns true if the worker is currently known to be healthy or is actively
- * in the process of being spawned/checked. Returns false if configuration
- * is missing or if the last known check failed and no spawn is active.
- */
-export function isWorkerRunning(): boolean {
-    return spawnGuard.healthCheckSuccessful || spawnGuard.isSpawning;
-}
-
-/**
- * Returns the granular status of the worker based on the spawn guard state.
- */
-export function getWorkerStatus(): WorkerStatus {
-    if (isWorkerUnconfigured()) {
-        return 'unconfigured';
-    }
-    if (spawnGuard.isSpawning) {
-        return 'spawning';
-    }
-    if (spawnGuard.healthCheckSuccessful) {
-        return 'healthy';
-    }
-    // If not spawning and not healthy, it means the last check failed.
-    return 'failed';
-}
-
-/**
- * Returns true if the worker is currently known to be healthy.
- */
-export function isWorkerHealthy(): boolean {
-    return spawnGuard.healthCheckSuccessful;
-}
-
-/**
- * Returns the internal state of the worker spawn guard for diagnostic purposes.
- */
-export function getSpawnGuardState(): {
-    lastSpawnAt: number;
-    isSpawning: boolean;
-    healthCheckSuccessful: boolean;
-} {
-    return {
-        lastSpawnAt: spawnGuard.lastSpawnAt,
-        isSpawning: spawnGuard.isSpawning,
-        healthCheckSuccessful: spawnGuard.healthCheckSuccessful,
-    };
-}
+// 2026-12-09 audit: isWorkerRunning / getWorkerStatus / isWorkerHealthy /
+// getSpawnGuardState / WorkerStatus removed — zero importers anywhere in
+// src/ (offline-status defines its own WorkerStatusShape). Dead exports.

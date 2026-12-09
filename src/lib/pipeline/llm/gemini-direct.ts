@@ -612,7 +612,10 @@ async function callGeminiOnce(
       };
     }
 
-    const json = (await res.json()) as {
+    // Parse-guard (2026-12-09 audit): a 200 with an HTML gateway error
+    // page would throw here and be misclassified "network" by the outer
+    // catch — burned retries + cascade churn instead of failing fast.
+    const json = (await res.json().catch(() => null)) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
       usageMetadata?: {
         promptTokenCount?: number;
@@ -621,7 +624,22 @@ async function callGeminiOnce(
       };
       promptFeedback?: { blockReason?: string };
       error?: { message?: string };
-    };
+    } | null;
+    if (!json) {
+      return {
+        result: {
+          ok: false,
+          content: "",
+          error: `Gemini ${model} returned a non-JSON 200 body (gateway interference?)`,
+          latencyMs: Math.round(performance.now() - started),
+          model,
+          errorKind: "http",
+        },
+        transient: false,
+        overload: false,
+        retryAfterMs: null,
+      };
+    }
 
     // Google can return 200 with a blockReason and no candidates
     if (json.promptFeedback?.blockReason && !json.candidates?.length) {
