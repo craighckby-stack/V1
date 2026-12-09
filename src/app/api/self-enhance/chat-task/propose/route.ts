@@ -14,17 +14,17 @@ export const runtime = "nodejs";
  */
 export async function POST(req: Request) {
   try {
-    // audit 2026-12-10: malformed JSON body → the route's normal 400
-    // envelope ({ ok:false, error }) instead of a raw SyntaxError 500.
-    const body = (await req.json().catch(() => null)) as { goal?: string } | null;
-    if (!body || !body.goal || !body.goal.trim()) {
+    const body = await req.json();
+    const goal = (body as { goal?: string })?.goal?.trim();
+
+    if (!goal) {
       return NextResponse.json(
         { ok: false, error: "A goal is required" },
         { status: 400 }
       );
     }
 
-    const plan = await proposeTaskPlan(body.goal.trim());
+    const plan = await proposeTaskPlan(goal);
     return NextResponse.json(plan);
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client
