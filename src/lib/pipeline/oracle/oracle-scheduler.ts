@@ -91,6 +91,12 @@ export function isSchedulerActive(): boolean {
     return s.booted && s.lastTickAt > 0;
 }
 
+/** Checks if the scheduler is running and has been successfully booted. */
+export function isSchedulerRunningAndBooted(): boolean {
+    const s = sched();
+    return s.booted && s.running;
+}
+
 /** One scheduler tick. Exported for manual testing via the terminal
  *  (oracle tick). Idempotent per tick — if a previous tick is still
  *  running (shouldn't happen; evaluation is bounded), this one exits. */
