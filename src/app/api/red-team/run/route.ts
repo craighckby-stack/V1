@@ -22,19 +22,24 @@ export const maxDuration = 300;
  * Returns the full run summary. See docs/CONCEPTS-GRAFTED.md GRAFT 4.
  */
 export async function POST(req: Request) {
+  let skipLlm = false;
   try {
-    let skipLlm = false;
-    try {
-      const body = await req.json();
-      if (body && typeof body.skipLlm === "boolean") skipLlm = body.skipLlm;
-    } catch {
-      /* no body — run the full suite */
+    const body = await req.json();
+    if (body && typeof body.skipLlm === "boolean") {
+      skipLlm = body.skipLlm;
     }
+  } catch (e) {
+    // If JSON parsing fails (e.g., invalid body format), treat it as no body provided,
+    // meaning we run the full suite (skipLlm remains false). Log the parsing error.
+    console.error("[api/red-team/run] Failed to parse request body:", e);
+  }
+
+  try {
     const summary = await runRedTeamSuite({ skipLlm });
     return NextResponse.json({ ok: true, summary });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/red-team/run]", err);
+    console.error("[api/red-team/run] Red team suite execution failed:", err);
     return NextResponse.json(
       { ok: false, error: "internal error — see server log" },
       { status: 500 }

@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/prophecies/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/oracle/prophecies/route.ts:36:11 'errorMessage' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "58e08e667ef53de006702f2b2037ca1ea7af7c49bd5fa9d7ccb1d1f7377a1fae",
   "hash": "e36965fb5273533f5de85c00471e12b0d0c649e2ab3aa442fc5fcea5b9baa41e",
   "lastAttemptAt": "2026-12-01T06:10:43.082Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-09T11:46:40.220Z",
   "createdAt": "2026-11-30T07:30:37.392Z",
-  "updatedAt": "2026-12-01T06:10:43.082Z",
+  "updatedAt": "2026-12-09T11:46:40.220Z",
   "schema": 2
 }
