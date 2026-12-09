@@ -279,3 +279,14 @@ export function isLockStale(): boolean {
   const ancient = Date.now() - content.acquiredAt > LOCK_STALE_MS;
   return dead || ancient;
 }
+
+/** Check if the current lock state is fresh (not stale and exists). Returns true if
+ *  the lock is present, the holder PID is alive, and the age is within bounds.
+ *  Returns false if the lock is missing, corrupt, or stale. */
+export function isLockFresh(): boolean {
+  const content = readLockFile();
+  if (!content) return false; // Missing or corrupt
+  const dead = !pidAlive(content.pid);
+  const ancient = Date.now() - content.acquiredAt > LOCK_STALE_MS;
+  return !dead && !ancient;
+}
