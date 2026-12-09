@@ -20,7 +20,7 @@ export const runtime = "nodejs";
 export async function GET() {
   try {
     const report = await buildBenchmarkReport();
-    if (report == null) { // Handles both null and undefined
+    if (!report) { // Handles both null and undefined more idiomatically
       // Explicitly 503 if the report generation logic returns null/undefined, indicating data unavailability.
       return NextResponse.json(
         { error: "benchmark unavailable: corpus read failed or report generation returned no data" },

@@ -27,7 +27,8 @@
  *   pending   = #777777 (dim — not yet evaluated)
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { readJsonSafe } from "@/lib/http-json";
 import { OracleTaskFeedPanel } from "./oracle-task-feed-panel";
 
 const PROMPT_COLOR = "#e0e0e0";
@@ -146,67 +147,103 @@ export function OraclePanel({ open, onClose }: Props) {
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [chain, setChain] = useState<ChainStatus | null>(null);
   const [archLoading, setArchLoading] = useState(false);
+  // Poll-failure slot (distinct from the action `error` slot so a poll
+  // outcome can never wipe an operator-action message, and vice versa).
+  const [pollError, setPollError] = useState<string | null>(null);
+  // Devtools backoff: every failed tick used to console.error (up to 6
+  // lines/tick), flooding the console exactly during an outage. Only the
+  // FIRST failure in a streak logs; the streak resets on a full success.
+  const pollFailStreakRef = useRef(0);
+
+  // Mounted guard for the async action handlers below — a late response
+  // after unmount must not touch state.
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   // Poll status + prophecies every 5s while the panel is open
   useEffect(() => {
     if (!open) return;
     let mounted = true;
+    // In-flight guard: a stalled server must not stack overlapping 5s polls.
+    let pollInFlight = false;
 
     async function poll() {
-      const [sRes, pRes, cRes] = await Promise.allSettled([
-          fetch("/api/oracle/status"),
-          fetch("/api/oracle/prophecies?limit=30"),
-          fetch("/api/postmortems/chain"),
-      ]);
-      
-      if (!mounted) return;
+      if (pollInFlight) return;
+      pollInFlight = true;
+      try {
+        const [sRes, pRes, cRes] = await Promise.allSettled([
+            fetch("/api/oracle/status"),
+            fetch("/api/oracle/prophecies?limit=30"),
+            fetch("/api/postmortems/chain"),
+        ]);
 
-      // Handle Status
-      if (sRes.status === 'fulfilled') {
-        if (sRes.value.ok) {
-          try {
-            const s = (await sRes.value.json()) as OracleStatus;
-            setStatus(s);
-          } catch (e) {
-            console.error("Failed to parse oracle status JSON from /api/oracle/status:", e);
+        if (!mounted) return;
+
+        // First failure in a streak surfaces in the panel + logs once;
+        // later consecutive failures stay silent (see pollFailStreakRef).
+        let tickFailed = false;
+        const noteFail = (msg: string) => {
+          tickFailed = true;
+          if (pollFailStreakRef.current === 0) {
+            setPollError(msg);
+            console.error(msg);
+          }
+        };
+
+        // Handle Status
+        if (sRes.status === 'fulfilled') {
+          if (sRes.value.ok) {
+            const s = await readJsonSafe<OracleStatus>(sRes.value);
+            if (s) setStatus(s);
+            else noteFail(`Oracle status: non-JSON response (HTTP ${sRes.value.status}) — server restarting?`);
+          } else {
+            noteFail(`Failed to fetch oracle status from /api/oracle/status. Status: ${sRes.value.status}`);
           }
         } else {
-          console.error(`Failed to fetch oracle status from /api/oracle/status. Status: ${sRes.value.status}`);
+          noteFail("Failed to fetch oracle status (network error)");
         }
-      } else {
-        console.error("Failed to fetch oracle status (network error):", sRes.reason);
-      }
 
-      // Handle Prophecies
-      if (pRes.status === 'fulfilled') {
-        if (pRes.value.ok) {
-          try {
-            const p = (await pRes.value.json()) as { prophecies: Prophecy[] };
-            setProphecies(p.prophecies ?? []);
-          } catch (e) {
-            console.error("Failed to parse prophecies JSON from /api/oracle/prophecies?limit=30:", e);
+        // Handle Prophecies
+        if (pRes.status === 'fulfilled') {
+          if (pRes.value.ok) {
+            const p = await readJsonSafe<{ prophecies: Prophecy[] }>(pRes.value);
+            if (p) setProphecies(p.prophecies ?? []);
+            else noteFail(`Prophecies: non-JSON response (HTTP ${pRes.value.status}) — server restarting?`);
+          } else {
+            noteFail("Failed to fetch prophecies from /api/oracle/prophecies?limit=30. Status:" + pRes.value.status);
           }
         } else {
-          console.error("Failed to fetch prophecies from /api/oracle/prophecies?limit=30. Status:", pRes.value.status);
+          noteFail("Failed to fetch prophecies (network error)");
         }
-      } else {
-        console.error("Failed to fetch prophecies (network error):", pRes.reason);
-      }
 
-      // Handle Chain Status
-      if (cRes.status === 'fulfilled') {
-        if (cRes.value.ok) {
-          try {
-            const c = (await cRes.value.json()) as ChainStatus;
-            setChain(c);
-          } catch (e) {
-            console.error("Failed to parse chain status JSON from /api/postmortems/chain:", e);
+        // Handle Chain Status
+        if (cRes.status === 'fulfilled') {
+          if (cRes.value.ok) {
+            const c = await readJsonSafe<ChainStatus>(cRes.value);
+            if (c) setChain(c);
+            else noteFail(`Chain status: non-JSON response (HTTP ${cRes.value.status}) — server restarting?`);
+          } else {
+            noteFail(`Failed to fetch chain status from /api/postmortems/chain. Status: ${cRes.value.status}`);
           }
         } else {
-          console.error("Failed to fetch chain status from /api/postmortems/chain. Status:", cRes.value.status);
+          noteFail("Failed to fetch chain status (network error)");
         }
-      } else {
-        console.error("Failed to fetch chain status (network error):", cRes.reason);
+
+        if (tickFailed) {
+          pollFailStreakRef.current += 1;
+        } else if (pollFailStreakRef.current > 0) {
+          // First fully-successful tick after a failure streak: reset + clear
+          // the panel's poll-error line.
+          pollFailStreakRef.current = 0;
+          setPollError(null);
+        }
+      } finally {
+        pollInFlight = false;
       }
     }
 
@@ -238,7 +275,13 @@ export function OraclePanel({ open, onClose }: Props) {
         return;
       }
 
-      const data = await res.json();
+      // Parse-guard: a non-JSON 200 (server restarting) must not surface
+      // as a raw parser exception in the error slot.
+      const data = await readJsonSafe<{ ok?: boolean; generated?: Array<{ claim: string }>; failures?: Array<{ reason?: string; error?: string }> }>(res);
+      if (!data) {
+        setError(`Generation failed — non-JSON response (HTTP ${res.status}) — server restarting?`);
+        return;
+      }
       if (data.ok) {
         setActionMsg(
           data.generated?.length
@@ -255,17 +298,18 @@ export function OraclePanel({ open, onClose }: Props) {
         fetch("/api/oracle/status"),
         fetch("/api/oracle/prophecies?limit=30"),
       ]);
-      
+      if (!mountedRef.current) return;
+
       if (sRes.ok) {
-        const statusData = await sRes.json();
-        setStatus(statusData as OracleStatus);
+        const statusData = await readJsonSafe<OracleStatus>(sRes);
+        if (statusData) setStatus(statusData);
       } else {
         setError(prev => prev ? `${prev} | Failed to fetch status: ${sRes.status}` : `Failed to fetch status: ${sRes.status}`);
       }
 
       if (pRes.ok) {
-        const p = (await pRes.json()) as { prophecies: Prophecy[] };
-        setProphecies(p.prophecies ?? []);
+        const p = await readJsonSafe<{ prophecies: Prophecy[] }>(pRes);
+        if (p) setProphecies(p.prophecies ?? []);
       } else {
         setError(prev => prev ? `${prev} | Failed to fetch prophecies: ${pRes.status}` : `Failed to fetch prophecies: ${pRes.status}`);
       }
@@ -290,10 +334,10 @@ export function OraclePanel({ open, onClose }: Props) {
         return;
       }
       
-      const data = await res.json();
+      const data = await readJsonSafe<{ judgedCount?: number; skippedCount?: number }>(res);
       
       if (!data || typeof data.judgedCount === 'undefined' || typeof data.skippedCount === 'undefined') {
-        setError("Evaluation response was incomplete or malformed: missing judgedCount or skippedCount.");
+        setError(`Evaluation failed — ${data ? "response was incomplete or malformed: missing judgedCount or skippedCount." : `non-JSON response (HTTP ${res.status}) — server restarting?`}`);
         return;
       }
 
@@ -306,19 +350,20 @@ export function OraclePanel({ open, onClose }: Props) {
         fetch("/api/oracle/status"),
         fetch("/api/oracle/prophecies?limit=30"),
       ]);
+      if (!mountedRef.current) return;
 
       // Handle status fetch
       if (sRes.ok) {
-        const statusData = await sRes.json();
-        setStatus(statusData as OracleStatus);
+        const statusData = await readJsonSafe<OracleStatus>(sRes);
+        if (statusData) setStatus(statusData);
       } else {
         setError(`Failed to fetch oracle status: ${sRes.status} ${sRes.statusText}`);
       }
 
       // Handle prophecies fetch
       if (pRes.ok) {
-        const pData = await pRes.json();
-        setProphecies(pData.prophecies ?? []);
+        const pData = await readJsonSafe<{ prophecies: Prophecy[] }>(pRes);
+        if (pData) setProphecies(pData.prophecies ?? []);
       } else {
         setError(`Failed to fetch prophecies: ${pRes.status} ${pRes.statusText}`);
       }
@@ -344,7 +389,11 @@ export function OraclePanel({ open, onClose }: Props) {
       const ptRes = await fetch("/api/self-enhance/push-target");
       let pt: { repo: string; branch: string } | null = null;
       if (ptRes.ok) {
-        pt = await ptRes.json();
+        pt = await readJsonSafe<{ repo: string; branch: string }>(ptRes);
+        if (!pt) {
+          setError(`Push target fetch returned a non-JSON response (HTTP ${ptRes.status}) — server restarting?`);
+          return;
+        }
       } else {
         setError(`Failed to fetch push target configuration. Status: ${ptRes.status}`);
         return;
@@ -364,7 +413,11 @@ export function OraclePanel({ open, onClose }: Props) {
       
       let data: { pairs?: { correct: boolean }[], seeded?: number, error?: string } | null = null;
       if (res.ok) {
-        data = await res.json();
+        data = await readJsonSafe<{ pairs?: { correct: boolean }[], seeded?: number, error?: string }>(res);
+        if (!data) {
+          setError(`Archaeology returned a non-JSON response (HTTP ${res.status}) — server restarting?`);
+          return;
+        }
       } else {
         // Attempt to read error from body if available, otherwise use status
         const errorBody = await res.json().catch(() => ({ error: `HTTP Error ${res.status}` }));
@@ -378,9 +431,10 @@ export function OraclePanel({ open, onClose }: Props) {
         );
         // Refresh prophecies + chain to show the new ones in parallel
         const pRes2 = await fetch("/api/oracle/prophecies?limit=30");
+        if (!mountedRef.current) return;
         if (pRes2.ok) {
-          const p = (await pRes2.json()) as { prophecies: Prophecy[] };
-          setProphecies(p.prophecies ?? []);
+          const p = await readJsonSafe<{ prophecies: Prophecy[] }>(pRes2);
+          if (p) setProphecies(p.prophecies ?? []);
         } else {
           setError(`Failed to refresh prophecies after archaeology: ${pRes2.statusText}`);
         }
@@ -614,6 +668,11 @@ export function OraclePanel({ open, onClose }: Props) {
         {error && (
           <div style={{ color: ERROR_COLOR, marginBottom: "8px", whiteSpace: "pre-wrap" }}>
             {error}
+          </div>
+        )}
+        {pollError && (
+          <div style={{ color: WARN_COLOR, marginBottom: "8px", whiteSpace: "pre-wrap" }} role="status">
+            poll: {pollError}
           </div>
         )}
 

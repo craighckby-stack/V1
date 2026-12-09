@@ -10,7 +10,6 @@ interface SanitizeRequest {
 
 const INTERNAL_SERVER_ERROR_STATUS = 500;
 const BAD_REQUEST_STATUS = 400;
-const MAX_SNIPPET_LENGTH = 50;
 
 /**
  * Parses and validates the request body for the sanitization endpoint.
@@ -36,24 +35,14 @@ async function parseSanitizeRequest(req: Request): Promise<NextResponse | Saniti
         { status: BAD_REQUEST_STATUS }
       );
     }
-    // Handle all other request reading/parsing errors with specific context
+    // audit 2026-12-10: full detail server-side, fixed message to the client
+    // (the raw err.message used to ride along).
+    console.error("[api/emg/sanitize] body read failed", e);
     return NextResponse.json(
-      { error: `Failed to read or parse request body: ${e instanceof Error ? e.message : "Unknown error during body read"}` },
+      { error: "internal error — see server log" },
       { status: INTERNAL_SERVER_ERROR_STATUS }
     );
   }
-}
-
-/**
- * Extracts and formats context from a sanitization error for a clearer 500 response.
- * @param err The error object from sanitizeAndGovern.
- * @param code The input code that caused the error.
- * @returns A formatted error message string.
- */
-function getSanitizationErrorContext(err: unknown, code: string): string {
-  const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during sanitization.";
-  const inputSnippet = code.length > 0 ? code.substring(0, Math.min(MAX_SNIPPET_LENGTH, code.length)) : "[Empty Input]";
-  return `Sanitization failed for input code starting with: ${inputSnippet}... Error: ${errorMessage}`;
 }
 
 export async function POST(req: Request) : Promise<NextResponse<unknown>> {
@@ -78,11 +67,12 @@ export async function POST(req: Request) : Promise<NextResponse<unknown>> {
       highEntropyTokensFound: result.highEntropyTokensFound,
     });
   } catch (err) {
-    // Catch errors originating from sanitizeAndGovern, ensuring safe casting and context
-    const errorMessage = getSanitizationErrorContext(err, body.code);
-
+    // audit 2026-12-10: full detail server-side (sanitizer internals),
+    // fixed message to the client (the old context string included the
+    // raw err.message).
+    console.error("[api/emg/sanitize]", err);
     return NextResponse.json(
-      { error: errorMessage },
+      { error: "internal error — see server log" },
       { status: INTERNAL_SERVER_ERROR_STATUS }
     );
   }

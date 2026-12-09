@@ -21,7 +21,9 @@ export const runtime = "nodejs";
  */
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    // audit 2026-12-10: malformed JSON body → the route's normal 400
+    // envelope ({ ok:false, error }) instead of a raw SyntaxError 500.
+    const body = (await req.json().catch(() => null)) as { content?: unknown; filePath?: unknown; blockOnMedium?: unknown } | null;
     if (!body || typeof body.content !== "string") {
       return NextResponse.json(
         { ok: false, error: "body.content (string) is required" },
@@ -42,7 +44,11 @@ export async function POST(req: Request) {
       redactedPreview: f.redactedPreview,
       filePath: f.filePath,
       line: f.line,
-      lineContentRedacted: f.lineContent.replace(f.matchedText, f.redactedPreview),
+      // audit 2026-12-10 (partial-redaction fix): String.replace only
+      // swaps the FIRST occurrence — a secret appearing twice on one
+      // line leaked the second copy. split/join redacts every occurrence
+      // (used instead of replaceAll for a runtime-agnostic guarantee).
+      lineContentRedacted: f.lineContent.split(f.matchedText).join(f.redactedPreview),
     }));
     const summary = summarizeFindings(findings, blockOnMedium);
     return NextResponse.json({
@@ -58,8 +64,10 @@ export async function POST(req: Request) {
       patternCount: SENSITIVE_PATTERNS.length,
     });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/secret-scan/scan]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 }
     );
   }

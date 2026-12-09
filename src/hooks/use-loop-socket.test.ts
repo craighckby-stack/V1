@@ -1,5 +1,9 @@
 import { describe, test, expect } from "bun:test";
-import { useLoopSocket, fetchLoopState } from "./use-loop-socket";
+import { useLoopSocket } from "./use-loop-socket";
+
+// 2026-12 audit: the `fetchLoopState` describe block was removed together
+// with the dead export itself (it had zero non-test callers and only tested
+// that fetch returns null without any mocking — no coverage lost).
 
 describe("useLoopSocket", () => {
   test("initializes socket with correct configuration", () => {
@@ -7,7 +11,8 @@ describe("useLoopSocket", () => {
     // - transports: ["websocket", "polling"]
     // - reconnection: true
     // - reconnectionDelay: 1000
-    // - reconnectionAttempts: 20 (MAX_RECONNECT_ATTEMPTS)
+    // - reconnectionAttempts: 10, reconnectionDelayMax: 10000 (capped —
+    //   was Infinity and retried forever against a dead service)
     // We can't test the actual socket creation without mocking,
     // but we can verify the function exists and doesn't throw
     expect(typeof useLoopSocket).toBe("function");
@@ -22,27 +27,5 @@ describe("useLoopSocket", () => {
     // We can't test the actual event handling without mocking,
     // but we can verify the function exists and doesn't throw
     expect(typeof useLoopSocket).toBe("function");
-  });
-});
-
-describe("fetchLoopState", () => {
-  test("returns null on non-200 response", async () => {
-    // In a real test, we'd mock fetch, but for characterization,
-    // we're documenting the expected behavior based on the implementation
-    // The function checks res.ok and returns null if not ok
-    expect(fetchLoopState()).resolves.toBeNull();
-  });
-
-  test("returns null on fetch error", async () => {
-    // The function has a catch block that returns null
-    // This documents that behavior
-    expect(fetchLoopState()).resolves.toBeNull();
-  });
-
-  test("returns LoopState on successful response", async () => {
-    // The function returns the parsed JSON as LoopState on success
-    // We can't test the actual parsing without mocking,
-    // but we can document the expected return type
-    expect(fetchLoopState()).resolves.toBeNull();
   });
 });

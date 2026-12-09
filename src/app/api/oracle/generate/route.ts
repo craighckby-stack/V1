@@ -60,8 +60,10 @@ export async function POST(req: Request) {
       failures,
     });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side (LLM provider errors), fixed message to the client.
+    console.error("[api/oracle/generate]", err);
     return NextResponse.json(
-      { ok: false, generated: [], failures: [], error: (err as Error).message },
+      { ok: false, generated: [], failures: [], error: "internal error — see server log" },
       { status: 500 },
     );
   }

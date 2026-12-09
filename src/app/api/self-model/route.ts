@@ -45,8 +45,9 @@ export async function GET() {
     const summary = await getSelfModelSummary();
     return NextResponse.json(summary);
   } catch (err) {
-    const errorMessage = (err instanceof Error ? err.message : "An unknown error occurred while fetching self-model summary.");
-    return createErrorResponse(`Failed to retrieve self-model summary: ${errorMessage}`);
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-model:GET]", err);
+    return createErrorResponse("internal error — see server log");
   }
 }
 
@@ -89,8 +90,9 @@ export async function POST(req: Request) {
     } catch (bootstrapError) {
       // Log bootstrap failure with context and return an error response
       const errorToLog = bootstrapError instanceof Error ? bootstrapError : new Error(String(bootstrapError));
-      console.error("Failed to bootstrap self-model during POST operation:", errorToLog);
-      return createErrorResponse(`Failed to bootstrap self-model: ${errorToLog.message}`, 500);
+      // audit 2026-12-10: full detail server-side, fixed message to the client.
+      console.error("[api/self-model:POST bootstrap]", errorToLog);
+      return createErrorResponse("internal error — see server log", 500);
     }
   }
 
@@ -100,7 +102,8 @@ export async function POST(req: Request) {
     const summary = await getSelfModelSummary();
     return NextResponse.json(summary);
   } catch (err) {
-    const errorMessage = (err instanceof Error ? err.message : "An unknown error occurred while fetching self-model summary after POST operation.");
-    return createErrorResponse(`Failed to retrieve self-model summary after POST operation: ${errorMessage}`);
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-model:POST]", err);
+    return createErrorResponse("internal error — see server log");
   }
 }

@@ -77,6 +77,9 @@ export function ApiUnlock() {
     
     const checkHealthz = async () => {
       abortController = new AbortController();
+      // Arm the abort timer: the controller was built but never armed, so a
+      // hung /api/healthz fetch kept the effect alive forever. 3s cap.
+      const abortTimer = setTimeout(() => abortController?.abort(), 3000);
       try {
         const response = await fetch("/api/healthz", { 
           cache: "no-store",
@@ -101,6 +104,8 @@ export function ApiUnlock() {
         if (!cancelled && error instanceof Error && error.name !== "AbortError") {
           setMutationGateConfigured(null);
         }
+      } finally {
+        clearTimeout(abortTimer);
       }
     };
 
@@ -202,6 +207,9 @@ export function ApiUnlock() {
               UNLOCK
             </button>
           </div>
+          <p className="mt-1 text-[10px] text-neutral-500">
+            Key is stored on this device (localStorage) for convenience.
+          </p>
         </form>
         <p className="mt-3 border-t border-amber-500/30 pt-2 text-[10px] text-amber-500/90">
           Key is in the server&apos;s .env (LOOP_API_KEY) — ask the operator.

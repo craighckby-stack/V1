@@ -19,13 +19,16 @@ import {
   resolveTargetToken,
 } from "@/lib/pipeline/target/target-store";
 import { getRepoDefaultBranch } from "@/lib/pipeline/target/target-github";
+import { REPO_REGEX } from "@/lib/api/validate";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 function validateRepoFormat(repo: string): boolean {
-  // Validate repo format (should be in owner/name format)
-  return repo.includes("/");
+  // audit 2026-12-10 (defense in depth): `repo.includes("/")` accepted
+  // "a/b/c", "/x", "x/" and friends. Use the shared strict owner/name
+  // REPO_REGEX — target-store re-validates on save anyway.
+  return REPO_REGEX.test(repo);
 }
 
 // audit 2026-12-09: isTargetConfigured/isRepoConfigured moved to
@@ -45,8 +48,9 @@ export async function POST(req: Request) {
   let repoContext: string = 'unknown';
 
   try {
-    body = await req.json();
-    
+    // audit 2026-12-10: malformed JSON → 400 (was: thrown into the 500
+    // catch with raw SyntaxError text).
+    body = await req.json().catch(() => null);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
         return NextResponse.json({ ok: false, error: "Request body must be a valid JSON object." }, { status: 400 });
     }
@@ -109,11 +113,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, config, defaultBranch });
 
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, sanitized message to the
+    // client (the raw err.message — DB/store internals — used to ride
+    // along). Input validation (missing repo) is handled above (400).
+    console.error("[api/target/config]", err);
     if (err instanceof Error) {
-      // Differentiate between input validation errors (400) and internal system errors (500)
-      // Input validation (missing repo) is handled above (400).
-      // Errors from req.json() or store operations are typically internal system errors (500).
-      return NextResponse.json({ ok: false, error: `Configuration update failed for repo ${repoContext}: ${err.message}` }, { status: 500 });
+      return NextResponse.json({ ok: false, error: `Configuration update failed for repo ${repoContext} — see server log` }, { status: 500 });
     }
     // Handle non-Error objects gracefully
     return NextResponse.json({ ok: false, error: "An unknown system error occurred during configuration update." }, { status: 500 });

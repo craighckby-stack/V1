@@ -353,8 +353,10 @@ export async function GET(req: Request) {
       timeline: capped,
     });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/provenance]", err);
     return NextResponse.json(
-      { error: `provenance lookup failed: ${(err as Error).message}` },
+      { error: "internal error — see server log" },
       { status: 500 }
     );
   }

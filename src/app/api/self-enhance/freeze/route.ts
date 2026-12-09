@@ -118,8 +118,10 @@ export async function POST(req: Request) {
         "MUTATION FREEZE engaged — the system is locked in its current state. Code, commits, and pushes are refused everywhere; the dashboard, ingest, oracle feed, and health monitoring keep operating. Unfreeze is one click ([UNFREEZE] → confirm).",
     });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/freeze]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 }
     );
   }

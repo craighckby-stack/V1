@@ -26,8 +26,10 @@ export async function GET() {
     const result = await verifyPostmortemChain();
     return NextResponse.json(result);
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/postmortems/chain:GET]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 }
     );
   }
@@ -43,8 +45,10 @@ export async function POST() {
     const result = await backfillPostmortemChain();
     return NextResponse.json(result);
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/postmortems/chain:POST]", err);
     return NextResponse.json(
-      { backfilled: 0, total: 0, error: (err as Error).message },
+      { backfilled: 0, total: 0, error: "internal error — see server log" },
       { status: 500 }
     );
   }

@@ -13,9 +13,10 @@ export async function GET() {
     const state: LoopState = autonomousLoopRuntime.getState();
     return NextResponse.json(state);
   } catch (err) {
-    const errorMessage = err instanceof Error ? err.message : "An unknown error occurred while fetching loop state.";
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/autonomous/status]", err);
     return NextResponse.json(
-      { error: `Failed to retrieve autonomous loop status: ${errorMessage}` },
+      { error: "internal error — see server log" },
       { status: 500 }
     );
   }

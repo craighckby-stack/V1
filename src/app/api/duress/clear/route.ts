@@ -30,8 +30,10 @@ export async function POST(req: Request) {
     const result = await clearSafeMode(by);
     return NextResponse.json({ ok: true, cleared: result.cleared });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/duress/clear]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 }
     );
   }

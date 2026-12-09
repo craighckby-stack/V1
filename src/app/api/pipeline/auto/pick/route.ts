@@ -86,12 +86,21 @@ function getRepoIdentifier(body: { repo?: string; branch?: string; token?: strin
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as {
+    // audit 2026-12-10: malformed JSON body → the route's normal 400
+    // envelope ({ ok:false, error }) instead of a raw SyntaxError 500.
+    const body = (await req.json().catch(() => null)) as {
       repo?: string;
       branch?: string;
       token?: string;
       maxFetch?: number;
-    };
+    } | null;
+
+    if (!body) {
+      return NextResponse.json(
+        { ok: false, error: "request body must be a JSON object" },
+        { status: 400 }
+      );
+    }
 
     const repo = getRepoIdentifier(body);
     if (!repo) {
@@ -143,9 +152,17 @@ export async function POST(req: Request) {
       );
     }
 
+    // audit 2026-12-10 (maxFetch type guard): a non-numeric maxFetch
+    // (e.g. the string "9") made Math.min → NaN → slice(0, NaN) → [] →
+    // a misleading "could not fetch any files" 502. Only a finite number
+    // is honored; anything else falls back to the default.
+    const maxFetch =
+      typeof body.maxFetch === "number" && Number.isFinite(body.maxFetch)
+        ? body.maxFetch
+        : DEFAULT_PICK_FETCH_COUNT;
     const fetchCount = Math.max(
       1,
-      Math.min(MAX_PICK_FETCH_COUNT, body.maxFetch ?? DEFAULT_PICK_FETCH_COUNT)
+      Math.min(MAX_PICK_FETCH_COUNT, maxFetch)
     );
     const shortlist = ranked.slice(0, fetchCount);
 
@@ -212,8 +229,10 @@ export async function POST(req: Request) {
       },
     });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/pipeline/auto/pick]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 }
     );
   }

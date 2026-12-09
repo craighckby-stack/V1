@@ -68,8 +68,10 @@ export async function GET(req: Request) {
     const fresh = freshCount > 0 ? events.slice(events.length - freshCount) : [];
     return NextResponse.json({ ok: true, events: fresh, seq });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/oracle/events]", err);
     return NextResponse.json(
-      { ok: false, events: [], seq: currentOracleSeq(), error: (err as Error).message },
+      { ok: false, events: [], seq: currentOracleSeq(), error: "internal error — see server log" },
       { status: 500 },
     );
   }

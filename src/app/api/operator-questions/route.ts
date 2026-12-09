@@ -50,10 +50,10 @@ export async function GET() {
     const pending = pendingSettled.status === "fulfilled" ? pendingSettled.value : [];
     return NextResponse.json({ pending });
   } catch (err) {
-    // Provide actionable error context instead of just the raw message
-    const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during question retrieval.";
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/operator-questions:GET]", err);
     return NextResponse.json(
-      { error: `Failed to retrieve pending questions: ${errorMessage}`, pending: [] },
+      { error: "internal error — see server log", pending: [] },
       { status: 500 },
     );
   }
@@ -152,10 +152,10 @@ export async function POST(req: Request) {
     }
     return NextResponse.json(result);
   } catch (err) {
-    // Provide actionable error context
-    const errorMessage = err instanceof Error ? err.message : "An unknown error occurred while processing the POST request.";
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/operator-questions:POST]", err);
     return NextResponse.json(
-      { error: `Error processing POST request: ${errorMessage}` },
+      { error: "internal error — see server log" },
       { status: 500 },
     );
   }

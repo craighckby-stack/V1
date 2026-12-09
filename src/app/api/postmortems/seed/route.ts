@@ -36,8 +36,10 @@ function extractSeededFilePaths(markdown: string): string[] {
  */
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as SeedRequest;
-    if (!body.markdown || typeof body.markdown !== "string") {
+    // audit 2026-12-10: malformed JSON body → the route's normal 400
+    // envelope ({ error }) instead of a raw SyntaxError 500.
+    const body = (await req.json().catch(() => null)) as SeedRequest | null;
+    if (!body || !body.markdown || typeof body.markdown !== "string") {
       return NextResponse.json(
         { error: "markdown (string) is required" },
         { status: 400 }
@@ -80,8 +82,10 @@ export async function POST(req: Request) {
       branch: body.branch,
     });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/postmortems/seed]", err);
     return NextResponse.json(
-      { error: (err as Error).message },
+      { error: "internal error — see server log" },
       { status: 500 }
     );
   }

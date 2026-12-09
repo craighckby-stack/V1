@@ -57,24 +57,27 @@ interface FinishReport {
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as {
+    // audit 2026-12-10: malformed JSON body → the route's normal 400
+    // envelope ({ error }) instead of a raw SyntaxError 500.
+    const body = (await req.json().catch(() => null)) as {
       repo?: string;
       branch?: string;
       token?: string;
       autoPush?: boolean;
       report?: FinishReport;
-    };
+    } | null;
 
-    const repo = normalizeTargetRepo(typeof body.repo === "string" ? body.repo : "");
+    const repo = normalizeTargetRepo(typeof body?.repo === "string" ? body.repo : "");
     if (!validTargetRepoFormat(repo)) {
-      return NextResponse.json({ error: `Invalid repo "${body.repo ?? ""}"` }, { status: 400 });
+      return NextResponse.json({ error: `Invalid repo "${body?.repo ?? ""}"` }, { status: 400 });
     }
-    if (typeof body.branch !== "string" || !validTargetBranchFormat(body.branch.trim())) {
-      return NextResponse.json({ error: `Invalid branch "${body.branch ?? ""}"` }, { status: 400 });
+    const rawBranch = typeof body?.branch === "string" ? body.branch : "";
+    if (!validTargetBranchFormat(rawBranch.trim())) {
+      return NextResponse.json({ error: `Invalid branch "${body?.branch ?? ""}"` }, { status: 400 });
     }
-    const branch = body.branch.trim();
+    const branch = rawBranch.trim();
 
-    const report = body.report;
+    const report = body?.report;
     // Definitive null guard first — TypeScript narrows `report` to
     // non-undefined for the entire function after this. The per-field
     // checks below use optional chaining (which TS can't use as a
@@ -114,9 +117,9 @@ export async function POST(req: Request) {
       );
     }
 
-    const token = getUsableToken(typeof body.token === "string" ? body.token : undefined)
+    const token = getUsableToken(typeof body?.token === "string" ? body.token : undefined)
       ?? (await resolveTargetToken());
-    const autoPush = body.autoPush !== false;
+    const autoPush = body?.autoPush !== false;
     const evolutionBranch = `${branch}-evolution`;
     const feedback: string[] = [];
 
@@ -284,6 +287,8 @@ export async function POST(req: Request) {
       postmortem,
     });
   } catch (err) {
-    return NextResponse.json({ error: (err as Error).message }, { status: 500 });
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/pipeline/auto/finish]", err);
+    return NextResponse.json({ error: "internal error — see server log" }, { status: 500 });
   }
 }

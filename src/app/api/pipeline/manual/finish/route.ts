@@ -66,40 +66,51 @@ interface FinishReport {
 
 /**
  * Validates and normalizes repo and branch from the request body.
+ * audit 2026-12-10: this used to THROW for invalid repo/branch, which the
+ * outer catch answered as a 500 with the raw text — a client-validation
+ * problem dressed as an internal error. It now returns a result object so
+ * the route can answer a named 400, and only true downstream failures
+ * reach the sanitized 500.
  * @param body The parsed request body.
- * @returns An object containing validated repo and branch, or throws an error.
+ * @returns A discriminated result: validated repo+branch or an error message.
  */
-function getRepoAndBranch(body: {
+function validateRepoAndBranch(body: {
   repo?: string;
   branch?: string;
-}): { repo: string; branch: string } {
+}): { ok: true; repo: string; branch: string } | { ok: false; message: string } {
   const rawRepo = typeof body.repo === "string" ? body.repo : "";
   const repo = normalizeTargetRepo(rawRepo);
   if (!validTargetRepoFormat(repo)) {
-    throw new Error(`Invalid repo "${body.repo ?? ""}"`);
+    return { ok: false, message: `Invalid repo "${body.repo ?? ""}"` };
   }
 
   const rawBranch = typeof body.branch === "string" ? body.branch : "";
   if (!validTargetBranchFormat(rawBranch.trim())) {
-    throw new Error(`Invalid branch "${body.branch ?? ""}"`);
+    return { ok: false, message: `Invalid branch "${body.branch ?? ""}"` };
   }
-  return { repo, branch: rawBranch.trim() };
+  return { ok: true, repo, branch: rawBranch.trim() };
 }
 
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as {
+    // audit 2026-12-10: malformed JSON body → the route's normal 400
+    // envelope ({ error }) instead of a raw SyntaxError 500.
+    const body = (await req.json().catch(() => null)) as {
       repo?: string;
       branch?: string;
       report?: FinishReport;
       pushed?: boolean;
       commitSha?: string;
       pushError?: string;
-    };
+    } | null;
 
-    const { repo, branch } = getRepoAndBranch(body);
+    const validated = validateRepoAndBranch(body ?? {});
+    if (!validated.ok) {
+      return NextResponse.json({ error: validated.message }, { status: 400 });
+    }
+    const { repo, branch } = validated;
 
-    const report = body.report;
+    const report = body?.report;
     if (!report) {
       return NextResponse.json(
         { error: "report is required" },
@@ -255,6 +266,8 @@ export async function POST(req: Request) {
       postmortem,
     });
   } catch (err) {
-    return NextResponse.json({ error: (err as Error).message }, { status: 500 });
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/pipeline/manual/finish]", err);
+    return NextResponse.json({ error: "internal error — see server log" }, { status: 500 });
   }
 }

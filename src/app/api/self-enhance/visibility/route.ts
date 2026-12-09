@@ -60,7 +60,9 @@ export async function GET() {
     }
     return NextResponse.json({ configured: true, repo: t.repo, private: data.private });
   } catch (err) {
-    return NextResponse.json({ configured: false, error: (err as Error).message }, { status: 500 });
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/visibility:GET]", err);
+    return NextResponse.json({ configured: false, error: "internal error — see server log" }, { status: 500 });
   }
 }
 
@@ -70,8 +72,10 @@ export async function GET() {
  *  scope grants this — no admin:org needed for user-owned repos. */
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as { private?: boolean };
-    if (typeof body.private !== "boolean") {
+    // audit 2026-12-10: malformed JSON body → the route's normal 400
+    // envelope ({ ok:false, error }) instead of a raw SyntaxError 500.
+    const body = (await req.json().catch(() => null)) as { private?: boolean } | null;
+    if (!body || typeof body.private !== "boolean") {
       return NextResponse.json({ ok: false, error: "body.private (boolean) required" }, { status: 400 });
     }
     const t = await getStoredTarget();
@@ -99,6 +103,8 @@ export async function POST(req: Request) {
       private: typeof data.private === "boolean" ? data.private : body.private,
     });
   } catch (err) {
-    return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 500 });
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/visibility:POST]", err);
+    return NextResponse.json({ ok: false, error: "internal error — see server log" }, { status: 500 });
   }
 }

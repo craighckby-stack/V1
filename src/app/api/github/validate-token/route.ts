@@ -61,7 +61,8 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    const token = getUsableToken((body as { token?: unknown }).token);
+    const rawToken = (body as { token?: unknown }).token;
+    const token = getUsableToken(typeof rawToken === "string" ? rawToken : undefined);
     if (!token) {
       return NextResponse.json(
         { valid: false, error: "Invalid or missing GitHub token" },

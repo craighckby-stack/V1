@@ -38,8 +38,10 @@ export async function GET() {
 
     return NextResponse.json({ runs: mapped });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side (DB errors), fixed message to the client.
+    console.error("[api/pipeline/history]", err);
     return NextResponse.json(
-      { error: (err as Error).message },
+      { error: "internal error — see server log" },
       { status: 500 }
     );
   }

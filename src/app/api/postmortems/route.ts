@@ -19,8 +19,10 @@ export async function GET(req: Request) {
       postmortems,
     });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/postmortems:GET]", err);
     return NextResponse.json(
-      { error: (err as Error).message },
+      { error: "internal error — see server log" },
       { status: 500 }
     );
   }
@@ -51,8 +53,10 @@ export async function DELETE(req: Request) {
     }
     return NextResponse.json({ success: true, id });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/postmortems:DELETE]", err);
     return NextResponse.json(
-      { error: (err as Error).message },
+      { error: "internal error — see server log" },
       { status: 500 }
     );
   }

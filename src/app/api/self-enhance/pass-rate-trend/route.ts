@@ -42,9 +42,10 @@ export async function GET() {
     }
     return NextResponse.json({ ok: true, ...trend });
   } catch (err) {
-    const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during trend retrieval.";
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/pass-rate-trend]", err);
     return NextResponse.json(
-      { ok: false, error: errorMessage },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 }
     );
   }

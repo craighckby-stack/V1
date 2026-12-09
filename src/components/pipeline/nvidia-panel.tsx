@@ -107,6 +107,13 @@ export function NvidiaPanel({ open, onClose }: Props) {
   const [loading, setLoading] = useState(false);
   const [rebooting, setRebooting] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "warn" | "err"; text: string } | null>(null);
+  // Poll-failure slot (distinct from the action `msg` slot so a poll outcome
+  // can never overwrite an operator-action message, and vice versa).
+  const [pollError, setPollError] = useState<string | null>(null);
+  // Devtools backoff: every failed tick used to console.error, flooding the
+  // console exactly during an outage. Only the FIRST failure in a streak
+  // logs; the streak resets on the next success.
+  const pollFailStreakRef = useRef(0);
   // BUG-4 fix: capture the auto-close timeout so a stale one can't close
   // a re-opened panel. Cleared on unmount + at the top of save() + on reopen.
   const autoCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -118,7 +125,6 @@ export function NvidiaPanel({ open, onClose }: Props) {
   // panel opens, before the first interval tick, so the countdown is
   // correct from the first visible frame.
   const [nowTick, setNowTick] = useState(0);
-  const keyRef = useRef<HTMLInputElement>(null);
 
   // Sync-once gate: the 5s poll must NOT keep resetting the free-text model
   // input while the operator is typing/pasting a new id — previously every
@@ -137,9 +143,14 @@ export function NvidiaPanel({ open, onClose }: Props) {
         // Throw with specific context for better debugging/logging downstream
         throw new Error(`Failed to fetch LLM config from /api/self-enhance/llm-config: HTTP status ${res.status}`);
       }
-      const data = await res.json();
-      
-      const llmConfig = data as LlmConfigView;
+      // Parse-guard: a non-JSON 200 (gateway page during a dev-server
+      // restart) surfaces as an honest message, not a parser exception.
+      const data = await readJsonSafe<LlmConfigView>(res);
+      if (!data) {
+        throw new Error(`LLM config returned a non-JSON response (HTTP ${res.status}) — server restarting?`);
+      }
+
+      const llmConfig = data;
 
       // Update state based on fetched configuration
       setCfg(llmConfig);
@@ -151,10 +162,25 @@ export function NvidiaPanel({ open, onClose }: Props) {
         syncedModelRef.current = true;
         setModel(model);
       }
+      // Success — reset the failure streak + clear the panel's poll-error line.
+      if (pollFailStreakRef.current > 0) {
+        pollFailStreakRef.current = 0;
+        setPollError(null);
+      }
     } catch (error) {
-      // Log error with full context. Do not crash or overwrite existing state on transient API failure.
-      const errorMessage = error instanceof Error ? error.message : "Unknown error during LLM config polling";
-      console.error("Error polling /api/self-enhance/llm-config:", errorMessage);
+      // Poll failure is non-fatal — keep the last snapshot on screen.
+      // Log to devtools only on the FIRST failure in a streak (backoff);
+      // the message always lands in the panel's pollError slot.
+      pollFailStreakRef.current += 1;
+      const text = error instanceof Error ? error.message : "Unknown error during LLM config polling";
+      setPollError(
+        pollFailStreakRef.current > 1
+          ? `${text} (×${pollFailStreakRef.current} consecutive failed polls)`
+          : text
+      );
+      if (pollFailStreakRef.current === 1) {
+        console.error("Error polling /api/self-enhance/llm-config:", text);
+      }
     }
   }, []);
 
@@ -171,7 +197,19 @@ export function NvidiaPanel({ open, onClose }: Props) {
     // The useState initializer is 0 to avoid the hydration mismatch
     // described above; this is where the real time enters the state.
     setNowTick(Date.now());
-    const pollIv = setInterval(() => poll(), 5000);
+    // In-flight guard: a stalled server must not stack overlapping 5s polls
+    // — skip the tick while the previous fetch is still hanging.
+    let pollInFlight = false;
+    const tickPoll = async () => {
+      if (pollInFlight) return;
+      pollInFlight = true;
+      try {
+        await poll();
+      } finally {
+        pollInFlight = false;
+      }
+    };
+    const pollIv = setInterval(tickPoll, 5000);
     const tickIv = setInterval(() => setNowTick(Date.now()), 1000);
     return () => {
       clearInterval(pollIv);
@@ -430,6 +468,11 @@ const clear = async () => {
               last error: {nvCfg.lastError}
             </div>
           )}
+          {pollError && (
+            <div style={{ color: ERROR_COLOR, marginTop: "4px", whiteSpace: "pre-wrap", wordBreak: "break-word" }} role="status">
+              poll: {pollError}
+            </div>
+          )}
           {activeBreakers.length > 0 && (
             <div style={{ color: WARN_COLOR, marginTop: "4px" }}>
               circuit breakers tripped:{" "}
@@ -450,7 +493,6 @@ const clear = async () => {
           <div style={{ color: DIM_COLOR, marginBottom: "4px" }}>NVIDIA API Key</div>
           <div style={{ display: "flex", gap: "4px" }}>
             <input
-              ref={keyRef}
               type={showKey ? "text" : "password"}
               value={key}
               onChange={(e) => setKey(e.target.value)}

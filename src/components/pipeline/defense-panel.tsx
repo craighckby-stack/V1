@@ -22,7 +22,7 @@ import { readJsonSafe } from "@/lib/http-json";
  * bypass is reflected live.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const PROMPT_COLOR = "#e0e0e0";
 const DIM_COLOR = "#777777";
@@ -160,11 +160,32 @@ export function DefensePanel({ open, onClose }: Props) {
   const [scanInput, setScanInput] = useState("");
   const [scanResult, setScanResult] = useState<ScanResult | null>(null);
   const [scanning, setScanning] = useState(false);
+  // Poll-failure slot (distinct from the action `msg` slot so a poll outcome
+  // can never overwrite an operator-action message, and vice versa).
+  const [pollError, setPollError] = useState<string | null>(null);
+  // Devtools backoff: every failed tick used to console.error, flooding the
+  // console exactly during an outage. Only the FIRST failure in a streak
+  // logs; the streak resets on a full success.
+  const pollFailStreakRef = useRef(0);
+
+  // Mounted guard for the async action handlers below — a late response
+  // after unmount must not touch state.
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
     let mounted = true;
+    // In-flight guard: a stalled server must not stack overlapping 5s polls.
+    let pollInFlight = false;
     async function poll() : Promise<void> {
+      if (pollInFlight) return;
+      pollInFlight = true;
       try {
         const [dRes, rRes] = await Promise.allSettled([
           fetch("/api/duress/status"),
@@ -172,26 +193,56 @@ export function DefensePanel({ open, onClose }: Props) {
         ]);
         if (!mounted) return;
 
+        // First failure in a streak surfaces in the panel + logs once;
+        // later consecutive failures stay silent (see pollFailStreakRef).
+        let tickFailed = false;
+        const noteFail = (msg: string) => {
+          tickFailed = true;
+          if (pollFailStreakRef.current === 0) {
+            setPollError(msg);
+            console.error(msg);
+          }
+        };
+
         if (dRes.status === 'fulfilled' && dRes.value.ok) {
-            const duressBody = await dRes.value.json();
-            setDuress(duressBody as DuressStatus);
+            const duressBody = await readJsonSafe<DuressStatus>(dRes.value);
+            if (duressBody) setDuress(duressBody);
+            else noteFail(`Duress status: non-JSON response (HTTP ${dRes.value.status}) — server restarting?`);
         } else if (dRes.status === 'rejected') {
-            console.error("Duress status fetch rejected:", dRes.reason);
-        } else {
-            console.error(`Duress status fetch failed. Status: ${dRes.value?.status}, URL: /api/duress/status`);
+            noteFail("Duress status fetch rejected (network error)");
+        } else if (dRes.status === 'fulfilled') {
+            noteFail(`Duress status fetch failed. Status: ${dRes.value.status}, URL: /api/duress/status`);
         }
 
         if (rRes.status === 'fulfilled' && rRes.value.ok) {
-            const rtBody = await rRes.value.json();
-            setRtStatus(rtBody as RedTeamStatus);
+            const rtBody = await readJsonSafe<RedTeamStatus>(rRes.value);
+            if (rtBody) setRtStatus(rtBody);
+            else noteFail(`Red-team status: non-JSON response (HTTP ${rRes.value.status}) — server restarting?`);
         } else if (rRes.status === 'rejected') {
-            console.error("Red team status fetch rejected:", rRes.reason);
-        } else {
-            console.error(`Red team status fetch failed. Status: ${rRes.value?.status}, URL: /api/red-team/status`);
+            noteFail("Red team status fetch rejected (network error)");
+        } else if (rRes.status === 'fulfilled') {
+            noteFail(`Red team status fetch failed. Status: ${rRes.value.status}, URL: /api/red-team/status`);
+        }
+
+        if (tickFailed) {
+          pollFailStreakRef.current += 1;
+        } else if (pollFailStreakRef.current > 0) {
+          // First fully-successful tick after a failure streak: reset + clear
+          // the panel's poll-error line.
+          pollFailStreakRef.current = 0;
+          setPollError(null);
         }
       } catch (e) {
-        // Catch critical errors (e.g., environment issues preventing fetch execution)
-        console.error("Critical error during defense panel polling cycle (network/fetch failure):", e);
+        // Critical errors (e.g., environment issues preventing fetch
+        // execution) — same first-failure-in-a-streak backoff.
+        if (pollFailStreakRef.current === 0) {
+          const msg = `Defense panel poll failed (network/fetch failure): ${e instanceof Error ? e.message : String(e)}`;
+          setPollError(msg);
+          console.error(msg);
+        }
+        pollFailStreakRef.current += 1;
+      } finally {
+        pollInFlight = false;
       }
     }
     void poll();
@@ -223,8 +274,12 @@ export function DefensePanel({ open, onClose }: Props) {
         throw new Error(`API request failed with status ${res.status}`);
       }
 
-      const data = await res.json();
-      if (data.ok) {
+      const data = await readJsonSafe<{ ok?: boolean; error?: string; result?: { outcome: string; keysPurged: { tier2: boolean; tier3: boolean; db: boolean }; readBack: { allGone: boolean }; safeModeRaised: boolean } }>(res);
+      if (!data) {
+        setMsg(`PURGE FAILED: non-JSON response (HTTP ${res.status}) — server restarting?`);
+        return;
+      }
+      if (data.ok && data.result) {
         const r = data.result;
         setMsg(
           `PURGE ${r.outcome}: keys=${r.keysPurged.tier2 ? "✓" : "✗"}/${r.keysPurged.tier3 ? "✓" : "✗"}/${r.keysPurged.db ? "✓" : "✗"} ` +
@@ -257,9 +312,9 @@ export function DefensePanel({ open, onClose }: Props) {
         return;
       }
 
-      const data = await res.json();
+      const data = await readJsonSafe<{ ok?: boolean; error?: string }>(res);
       if (!data || typeof data.ok !== 'boolean') {
-        setMsg(`CLEAR FAILED: Invalid API response structure. Expected { ok: boolean }, received: ${JSON.stringify(data)}`);
+        setMsg(`CLEAR FAILED: ${data ? "Invalid API response structure. Expected { ok: boolean }." : `non-JSON response (HTTP ${res.status}) — server restarting?`}`);
         return;
       }
       setMsg(data.ok ? "SAFE-MODE CLEARED — autonomous loop may resume." : `CLEAR FAILED: ${data.error || "Unknown API error"}`);
@@ -287,6 +342,7 @@ export function DefensePanel({ open, onClose }: Props) {
       });
 
       const res = await runPromise;
+      if (!mountedRef.current) return;
 
       if (!res.ok) {
         const errorText = await res.text();
@@ -312,6 +368,7 @@ export function DefensePanel({ open, onClose }: Props) {
         // Refresh the status snapshot NOW (post-run, not pre-run).
         try {
           const rRes = await fetch("/api/red-team/status");
+          if (!mountedRef.current) return;
           if (rRes.ok) {
             const st = await readJsonSafe<RedTeamStatus>(rRes);
             if (st) setRtStatus(st);
@@ -353,7 +410,11 @@ export function DefensePanel({ open, onClose }: Props) {
         return;
       }
       
-      const data = (await res.json()) as ScanResult;
+      const data = await readJsonSafe<ScanResult>(res);
+      if (!data) {
+        setMsg(`SCAN FAILED: non-JSON response (HTTP ${res.status}) — server restarting?`);
+        return;
+      }
       if (data.ok) {
         setScanResult(data);
       } else {
@@ -427,6 +488,20 @@ export function DefensePanel({ open, onClose }: Props) {
             }}
           >
             {msg}
+          </div>
+        )}
+        {pollError && (
+          <div
+            style={{
+              border: `1px solid ${WARN_COLOR}`,
+              padding: "6px 10px",
+              marginBottom: "10px",
+              color: WARN_COLOR,
+              fontSize: "0.92em",
+            }}
+            role="status"
+          >
+            poll: {pollError}
           </div>
         )}
 

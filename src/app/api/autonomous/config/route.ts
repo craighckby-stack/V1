@@ -158,8 +158,11 @@ export async function POST(req: Request) {
     const updated = autonomousLoopRuntime.updateConfig(result.patch);
     return NextResponse.json(updated);
   } catch (err) {
+    // audit 2026-12-10: full detail server-side (runtime config internals),
+    // fixed message to the client.
+    console.error("[api/autonomous/config]", err);
     return NextResponse.json(
-      { error: (err as Error).message },
+      { error: "internal error — see server log" },
       { status: 500 }
     );
   }

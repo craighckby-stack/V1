@@ -374,7 +374,10 @@ async function handleGeminiPost(body: {
     if (forceSave) {
       verifyError = `Network error verifying key: ${(e as Error).message}. Key saved anyway (forceSave) — if the geo-bypass proxy is later deployed, the loop will use this key through it.`;
     } else {
-      return NextResponse.json({ ok: false, error: `Network error verifying key: ${(e as Error).message}` }, { status: 500 });
+      // audit 2026-12-10: full detail server-side, fixed message to the client
+      // (the raw network error text used to ride to the client).
+      console.error("[api/self-enhance/llm-config] verify network error", e);
+      return NextResponse.json({ ok: false, error: "internal error — see server log (key verification could not reach the provider)" }, { status: 500 });
     }
   }
 
@@ -450,10 +453,11 @@ export async function DELETE(req: Request) {
   try {
     await db.llmConfig.update({ where: { id: SINGLETON_ID }, data: clearFields });
   } catch (err) {
-    const msg = (err as Error).message ?? "unknown db error";
-    console.error(`llm-config DELETE (${kind}) failed:`, msg);
+    // audit 2026-12-10: full detail server-side, fixed message to the client
+    // (the raw DB error text used to ride to the client).
+    console.error(`[api/self-enhance/llm-config] DELETE (${kind}) failed:`, err);
     return NextResponse.json(
-      { ok: false, kind, error: `Failed to clear ${kind} config: ${msg.slice(0, 200)}` },
+      { ok: false, kind, error: "internal error — see server log" },
       { status: 500 }
     );
   }

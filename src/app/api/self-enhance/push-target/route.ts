@@ -17,7 +17,9 @@ export async function GET() {
     const target = await getPushTargetPublic();
     return NextResponse.json(target);
   } catch (err) {
-    return NextResponse.json({ configured: false, error: (err as Error).message }, { status: 500 });
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/push-target:GET]", err);
+    return NextResponse.json({ configured: false, error: "internal error — see server log" }, { status: 500 });
   }
 }
 
@@ -31,14 +33,16 @@ export async function GET() {
  */
 export async function POST(req: Request) {
   try {
-    const body = (await req.json()) as {
+    // audit 2026-12-10: malformed JSON body → the route's normal 400
+    // envelope ({ ok:false, error }) instead of a raw SyntaxError 500.
+    const body = (await req.json().catch(() => null)) as {
       repo?: string;
       token?: string;
       isPublic?: boolean;
       createIfMissing?: boolean;
-    };
+    } | null;
 
-    if (!body.repo || !body.token) {
+    if (!body || !body.repo || !body.token) {
       return NextResponse.json(
         { error: "Both repo and token are required" },
         { status: 400 }
@@ -64,7 +68,32 @@ export async function POST(req: Request) {
         : `Connected to ${result.repo} as ${result.login}`,
     });
   } catch (err) {
-    return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 400 });
+    // audit 2026-12-10 (status-split): the single catch used to answer 400
+    // for EVERY failure — DB/vault/GitHub outages looked identical to a
+    // typo'd repo. Split:
+    //   client-validation (the local format/credential checks in
+    //     setPushTarget, plus a GitHub 401 on the submitted credential)
+    //     → 400 with their curated operator guidance;
+    //   downstream (GitHub verify/create/check, vault/DB persist, git
+    //     remote) → 502 with a sanitized message; full detail goes to the
+    //     server log only.
+    console.error("[api/self-enhance/push-target:POST]", err);
+    const msg = err instanceof Error ? err.message : String(err);
+    if (
+      msg.startsWith("Invalid repo format") ||
+      msg.startsWith("Invalid token") ||
+      msg.startsWith("Token rejected by GitHub (401)")
+    ) {
+      return NextResponse.json({ ok: false, error: msg }, { status: 400 });
+    }
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "push target setup failed — GitHub verification or persistence did not succeed (see server log)",
+      },
+      { status: 502 }
+    );
   }
 }
 
@@ -77,6 +106,8 @@ export async function DELETE() {
     const result = await clearPushTarget();
     return NextResponse.json({ ok: true, cleared: result.cleared });
   } catch (err) {
-    return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 500 });
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/push-target:DELETE]", err);
+    return NextResponse.json({ ok: false, error: "internal error — see server log" }, { status: 500 });
   }
 }

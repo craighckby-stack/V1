@@ -72,8 +72,10 @@ export async function POST(req: Request) {
     // tracked by saturation", …) — surfacing them lets the UI explain.
     return NextResponse.json(r.data, { status: r.status });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/unlock]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 }
     );
   }

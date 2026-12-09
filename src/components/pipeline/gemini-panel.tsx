@@ -25,6 +25,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { readJsonSafe } from "@/lib/http-json";
 
 const PROMPT_COLOR = "#e0e0e0";
 const DIM_COLOR = "#777777";
@@ -99,6 +100,13 @@ export function GeminiPanel({ open, onClose }: Props) {
   const [loading, setLoading] = useState(false);
   const [rebooting, setRebooting] = useState(false);
   const [msg, setMsg] = useState<{ kind: "ok" | "warn" | "err"; text: string } | null>(null);
+  // Poll-failure slot (distinct from the action `msg` slot so a poll outcome
+  // can never overwrite an operator-action message, and vice versa).
+  const [pollError, setPollError] = useState<string | null>(null);
+  // Devtools backoff: every failed tick used to console.error, flooding the
+  // console exactly during an outage. Only the FIRST failure in a streak
+  // logs; the streak resets on the next success.
+  const pollFailStreakRef = useRef(0);
   // BUG-4 fix: capture the auto-close timeout so a stale one can't close
   // a re-opened panel. Cleared on unmount + on reopen.
   const autoCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -110,8 +118,6 @@ export function GeminiPanel({ open, onClose }: Props) {
   // panel opens, before the first interval tick, so the countdown is
   // correct from the first visible frame.
   const [nowTick, setNowTick] = useState(0);
-  const keyRef = useRef<HTMLInputElement>(null);
-
   // Sync-once gate: the 5s poll must NOT keep resetting `model` while the
   // operator is choosing — previously every poll snapped the select back
   // to the server's stored value mid-edit (the typed/picked value was
@@ -129,10 +135,11 @@ export function GeminiPanel({ open, onClose }: Props) {
       if (!res.ok && res.status !== 404) {
         throw new Error(`Failed to fetch LLM config: HTTP status ${res.status} for endpoint /api/self-enhance/llm-config`);
       }
-      const data = await res.json();
-      
-      if (typeof data !== 'object' || data === null) {
-        throw new Error("Received non-object data from LLM config endpoint.");
+      // Parse-guard: a non-JSON 200 (gateway page during a dev-server
+      // restart) surfaces as an honest message, not a parser exception.
+      const data = await readJsonSafe<LlmConfigView>(res);
+      if (!data) {
+        throw new Error(`LLM config returned a non-JSON response (HTTP ${res.status}) — server restarting?`);
       }
 
       const typedData = data as LlmConfigView;
@@ -149,9 +156,25 @@ export function GeminiPanel({ open, onClose }: Props) {
           setModel(storedModel);
         }
       }
+      // Success — reset the failure streak + clear the panel's poll-error line.
+      if (pollFailStreakRef.current > 0) {
+        pollFailStreakRef.current = 0;
+        setPollError(null);
+      }
     } catch (error) {
-      // Poll failure is non-fatal — keep the last snapshot on screen, but log the error for debugging.
-      console.error("Error during LLM config polling from /api/self-enhance/llm-config:", error instanceof Error ? error.message : String(error));
+      // Poll failure is non-fatal — keep the last snapshot on screen.
+      // Log to devtools only on the FIRST failure in a streak (backoff);
+      // the message always lands in the panel's pollError slot.
+      pollFailStreakRef.current += 1;
+      const text = error instanceof Error ? error.message : String(error);
+      setPollError(
+        pollFailStreakRef.current > 1
+          ? `${text} (×${pollFailStreakRef.current} consecutive failed polls)`
+          : text
+      );
+      if (pollFailStreakRef.current === 1) {
+        console.error("Gemini LLM-config poll failed:", text);
+      }
     }
   }, []);
 
@@ -167,12 +190,17 @@ export function GeminiPanel({ open, onClose }: Props) {
     const setupIntervals = () => {
         let pollIv: NodeJS.Timeout | null = null;
         let tickIv: NodeJS.Timeout | null = null;
-        
+        // In-flight guard: a stalled server must not stack overlapping 2.5s
+        // polls — skip the tick while the previous fetch is still hanging.
+        let pollInFlight = false;
+
         const safePoll = async () => {
+            if (pollInFlight) return;
+            pollInFlight = true;
             try {
                 await poll();
-            } catch (error) {
-                console.error('GeminiPanel poll failed:', error instanceof Error ? error.message : String(error));
+            } finally {
+                pollInFlight = false;
             }
         };
         
@@ -437,6 +465,11 @@ export function GeminiPanel({ open, onClose }: Props) {
               last error: {geminiLastError}
             </div>
           )}
+          {pollError && (
+            <div style={{ color: ERROR_COLOR, marginTop: "4px", whiteSpace: "pre-wrap", wordBreak: "break-word" }} role="status">
+              poll: {pollError}
+            </div>
+          )}
           {geoBlockedForMs > 0 && (
             <div style={{ color: WARN_COLOR, marginTop: "4px" }}>
               geo-blocked — calls short-circuited for another{" "}
@@ -471,7 +504,6 @@ export function GeminiPanel({ open, onClose }: Props) {
           <div style={{ color: DIM_COLOR, marginBottom: "4px" }}>Gemini API Key</div>
           <div style={{ display: "flex", gap: "4px" }}>
             <input
-              ref={keyRef}
               type={showKey ? "text" : "password"}
               value={key}
               onChange={(e) => setKey(e.target.value)}

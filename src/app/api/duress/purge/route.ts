@@ -31,8 +31,10 @@ export async function POST(req: Request) {
     const result = await duressPurgePat({ reason, setBy: "operator" });
     return NextResponse.json({ ok: true, result });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/duress/purge]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 }
     );
   }

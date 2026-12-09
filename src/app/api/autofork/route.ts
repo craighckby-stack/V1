@@ -28,8 +28,10 @@ export async function GET() {
     const status = await getAutoForkStatus();
     return NextResponse.json(status);
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/autofork:GET]", err);
     return NextResponse.json(
-      { error: `autofork status failed: ${(err as Error).message}` },
+      { error: "internal error — see server log" },
       { status: INTERNAL_SERVER_ERROR_STATUS },
     );
   }
@@ -75,8 +77,10 @@ export async function POST(req: Request) {
       );
     }
     // Handle other potential errors during request reading or processing
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/autofork:POST]", err);
     return NextResponse.json(
-      { error: `Request processing failed: ${(err as Error).message}` },
+      { error: "internal error — see server log" },
       { status: INTERNAL_SERVER_ERROR_STATUS },
     );
   }

@@ -127,12 +127,15 @@ export async function GET() {
       { status: 200 }
     );
   } catch (err) {
+    // audit 2026-12-10: the raw err.message used to ride to the client in
+    // the health payload. Log server-side, keep the honest "stalled" shape.
+    console.error("[api/self-enhance/offline-status]", err);
     return NextResponse.json(
       {
         status: "stalled",
         serverAlive: true,
         workerAlive: false,
-        detail: `offline-status route error: ${(err as Error).message}`,
+        detail: "offline-status check failed — see server log",
         checkedAt: new Date().toISOString(),
       },
       { status: 200 }

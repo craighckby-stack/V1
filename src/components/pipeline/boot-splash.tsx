@@ -733,8 +733,15 @@ export function BootSplash({ onEnter }: { onEnter: () => void }) {
     // still lands at 650ms; late-arriving values fill their lines in
     // retroactively (POST lines re-render from live state).
     const vitalsP = fetchVitals()
-      .then((v) => setVitals(v))
-      .catch(() => setVitals(UNKNOWN_VITALS));
+      .then((v) => {
+        // `disposed` guard — same contract as every other async
+        // continuation in this effect: a late vitals response after
+        // unmount must not setState.
+        if (!disposed) setVitals(v);
+      })
+      .catch(() => {
+        if (!disposed) setVitals(UNKNOWN_VITALS);
+      });
 
     if (isWarm) {
       // Warm boot: quick phosphor flash + the SESSION RESUMED line,

@@ -42,8 +42,10 @@ export async function POST() {
       skippedCount: skipped.length,
     });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/oracle/evaluate]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message, judged: [], skipped: [] },
+      { ok: false, error: "internal error — see server log", judged: [], skipped: [] },
       { status: 500 },
     );
   }

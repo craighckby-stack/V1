@@ -9,7 +9,9 @@ import type {
 } from "@/components/ui/toast"
 
 const TOAST_LIMIT = 1
-const TOAST_REMOVE_DELAY = 1000000
+// 2026-12 audit: 1000000ms (~16.7 min) kept every toast on screen for ages
+// — toasts lingered far past their usefulness. 5s matches standard toast UX.
+const TOAST_REMOVE_DELAY = 5000
 
 type ToasterToast = ToastProps & {
   id: string

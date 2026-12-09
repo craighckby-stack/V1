@@ -23,23 +23,25 @@ export function useLoopSocket() {
       transports: ["websocket", "polling"],
       reconnection: true,
       reconnectionDelay: 1000,
-      reconnectionAttempts: Infinity,
+      // Cap the reconnect storm: Infinity used to retry forever (every 1s)
+      // against a dead WS mini-service, compounding load during an outage.
+      // 10 attempts, backed off up to 10s, then it gives up — the HTTP
+      // polls keep the dashboard alive meanwhile.
+      reconnectionAttempts: 10,
+      reconnectionDelayMax: 10000,
     });
     socketRef.current = socket;
 
     socket.on("connect", () => {
       setWsConnected(true);
-      console.log("[LoopSocket] connected:", socket.id);
     });
 
-    socket.on("disconnect", (reason) => {
+    socket.on("disconnect", () => {
       setWsConnected(false);
-      console.log("[LoopSocket] disconnected:", reason);
     });
 
-    socket.on("connect_error", (err) => {
+    socket.on("connect_error", () => {
       setWsConnected(false);
-      console.warn("[LoopSocket] connect_error:", err.message);
     });
 
     socket.on("state", (state: LoopState) => {
@@ -51,15 +53,4 @@ export function useLoopSocket() {
       socketRef.current = null;
     };
   }, [setLoopState, setWsConnected]);
-}
-
-/** Poll /api/autonomous/status as a fallback when the WS service is unavailable. */
-export async function fetchLoopState(): Promise<LoopState | null> {
-  try {
-    const res = await fetch("/api/autonomous/status");
-    if (!res.ok) return null;
-    return (await res.json()) as LoopState;
-  } catch {
-    return null;
-  }
 }

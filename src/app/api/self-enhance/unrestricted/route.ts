@@ -118,8 +118,10 @@ export async function POST(req: Request) {
         "Unrestricted files restored — the full protection set (protected files, prefixes, scaffolding) is active again in every process, mid-cycle included.",
     });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/unrestricted]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 }
     );
   }

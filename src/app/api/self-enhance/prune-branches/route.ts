@@ -56,8 +56,10 @@ export async function GET(req: Request) {
     const result = await pruneOldLoopBranches({ keep, margin, dryRun: true });
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/prune-branches:GET]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message, ran: false },
+      { ok: false, error: "internal error — see server log", ran: false },
       { status: 500 }
     );
   }
@@ -96,8 +98,10 @@ export async function POST(req: Request) {
     const result = await pruneOldLoopBranches({ keep, margin, dryRun });
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/prune-branches:POST]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message, ran: false },
+      { ok: false, error: "internal error — see server log", ran: false },
       { status: 500 }
     );
   }

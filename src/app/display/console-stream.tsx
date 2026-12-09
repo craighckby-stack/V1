@@ -48,7 +48,6 @@ export interface ConsoleLine {
 interface ConsoleStreamProps {
   lines: ConsoleLine[];
   logRef: RefObject<HTMLDivElement | null>;
-  isLogStream?: boolean;
   /** Optional onScroll forwarded to the scroll container. page.tsx uses
    *  this to drive "stick to bottom" tail-follow: when the user scrolls
    *  up to read history, the auto-scroll effect stops yanking them back
@@ -240,21 +239,6 @@ export function orderLogRuns(lines: ConsoleLine[]): ConsoleLine[] {
   return result;
 }
 
-/**
- * Returns the count of lines after ordering.
- */
-export function getLineCount(lines: ConsoleLine[]): number {
-    return orderLogRuns(lines).length;
-}
-
-/**
- * Returns the count of lines specifically typed as "log" after ordering.
- */
-export function getLogLineCount(lines: ConsoleLine[]): number {
-    return orderLogRuns(lines).filter(l => l.type === "log").length;
-}
-
-
 export function ConsoleStream({ lines, logRef, onScroll }: ConsoleStreamProps) {
   // Order runs of log lines by event time (oldest→newest) so the two
   // differently-ordered, differently-formatted sources read as a single
@@ -289,12 +273,10 @@ export function ConsoleStream({ lines, logRef, onScroll }: ConsoleStreamProps) {
       style={SCROLL_CONTAINER_STYLE}
     >
       {ordered.map((line) => {
-        // orderLogRuns filters out invalid entries, so we primarily check rendering requirements.
-        // Validate line type is one of the expected values
-        if (!["system", "command", "output", "log"].includes(line.type)) {
-          console.error("ConsoleStream: Invalid line type encountered:", line.type);
-          return null;
-        }
+        // orderLogRuns filters out entries without id/type/text, and the
+        // ConsoleLine type union restricts `type` to the four known values
+        // — nothing else can reach this map, so no per-line validation
+        // (and no per-line console.error) is needed here.
 
         // Pick the static style object — React diffs by reference, so
         // returning the same module-scope object lets the commit skip

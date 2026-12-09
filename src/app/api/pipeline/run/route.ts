@@ -40,9 +40,11 @@ const MIN_GAUNTLET_FREE_BYTES = 750 * 1024 * 1024;
  */
 export async function POST(req: Request) {
   try {
-    const config = (await req.json()) as PipelineConfig;
+    // audit 2026-12-10: malformed JSON body → the route's normal 400
+    // envelope ({ error }) instead of a raw SyntaxError 500.
+    const config = (await req.json().catch(() => null)) as PipelineConfig | null;
 
-    if (!config.targetRepo || !config.filePath || typeof config.code !== "string") {
+    if (!config || !config.targetRepo || !config.filePath || typeof config.code !== "string") {
       return NextResponse.json(
         { error: "targetRepo, filePath, and code are required" },
         { status: 400 }
@@ -137,8 +139,11 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ ...report, persisted, ...(persistError ? { persistError } : {}) });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side (pipeline internals, git
+    // stderr), fixed message to the client.
+    console.error("[api/pipeline/run]", err);
     return NextResponse.json(
-      { error: (err as Error).message },
+      { error: "internal error — see server log" },
       { status: 500 }
     );
   }

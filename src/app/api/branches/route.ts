@@ -212,8 +212,10 @@ export async function GET(req: Request) {
       otherBranches,
     });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side (git output), fixed message to the client.
+    console.error("[api/branches]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message, total: 0, branches: [] },
+      { ok: false, error: "internal error — see server log", total: 0, branches: [] },
       { status: 500 }
     );
   }

@@ -18,12 +18,14 @@ export async function GET() {
     const status = await getSupervisorStatus();
     return NextResponse.json(status);
   } catch (err) {
-    const errorMessage = err instanceof Error ? err.message : String(err);
+    // audit 2026-12-10: full detail server-side, sanitized detail field
+    // (the raw err.message used to ride to the client in `detail`).
+    console.error("[api/supervise/status]", err);
     return NextResponse.json(
       {
         ok: false,
         error: "Failed to retrieve supervisor status",
-        detail: errorMessage,
+        detail: "internal error — see server log",
       },
       { status: 503 }
     );

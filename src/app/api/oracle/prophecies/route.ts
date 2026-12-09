@@ -28,8 +28,10 @@ export async function GET(req: Request) {
     const prophecies = await listRecentProphecies(limit);
     return NextResponse.json({ ok: true, prophecies });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/oracle/prophecies]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 },
     );
   }

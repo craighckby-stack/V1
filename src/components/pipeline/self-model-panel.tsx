@@ -153,7 +153,15 @@ export function SelfModelPanel({ open, onClose }: Props) {
     if (!open) return;
     let active = true;
 
+    // In-flight guards: a stalled server must not stack overlapping 8s
+    // polls — skip a tick while the previous fetch of the same feed is
+    // still hanging.
+    let pollInFlight = false;
+    let goalsPollInFlight = false;
+
     async function poll() {
+      if (pollInFlight) return;
+      pollInFlight = true;
       try {
         const res = await fetch("/api/self-model");
         if (!res.ok) {
@@ -174,10 +182,14 @@ export function SelfModelPanel({ open, onClose }: Props) {
         }
       } catch (e) {
         if (active) setError((e as Error).message);
+      } finally {
+        pollInFlight = false;
       }
     }
 
     async function pollGoals() {
+      if (goalsPollInFlight) return;
+      goalsPollInFlight = true;
       try {
         const res = await fetch("/api/self-enhance/goals");
         if (!res.ok) return; // goals are an overlay, not a gate — silent
@@ -185,6 +197,8 @@ export function SelfModelPanel({ open, onClose }: Props) {
         if (active) setGoals(data);
       } catch {
         // goal fetch failure never blocks the panel
+      } finally {
+        goalsPollInFlight = false;
       }
     }
 

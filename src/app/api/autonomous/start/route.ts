@@ -13,8 +13,10 @@ export async function POST() {
     const state: LoopState = autonomousLoopRuntime.start();
     return NextResponse.json(state);
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/autonomous/start]", err);
     return NextResponse.json(
-      { error: (err as Error).message },
+      { error: "internal error — see server log" },
       { status: 500 }
     );
   }

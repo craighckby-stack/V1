@@ -352,8 +352,9 @@ export function MergeBackPanel({ open, onClose }: Props) {
           The loop creates a new <span style={{ color: OK_COLOR }}>loop-NN</span> branch per
           mutation but has no path back to <span style={{ color: PROMPT_COLOR }}>main</span> (main is
           operator-curated). This panel brings src/ mutations forward, typecheck-gated. Main&apos;s
-          metadata (README, memory/, postmortems/) is kept. Push is off by default — use [PUSH]
-          afterward so the merge stays reversible until then.
+          metadata (README, memory/, postmortems/) is kept. Push is off by default — run{" "}
+          <code style={{ color: LINK_COLOR }}>push</code> in the console afterward so the merge stays
+          reversible until then.
         </div>
 
         {error && (
@@ -641,8 +642,9 @@ export function MergeBackPanel({ open, onClose }: Props) {
                 )}
                 {result.committed && (
                   <div style={{ color: DIM_COLOR, marginTop: "6px" }}>
-                    Next: push via the [PUSH] button so origin/main catches up. Until then, the
-                    commit is local and reversible (<code style={{ color: LINK_COLOR }}>git reset --soft HEAD~1</code>).
+                    Next: run <code style={{ color: LINK_COLOR }}>push</code> in the console so
+                    origin/main catches up. Until then, the commit is local and reversible (
+                    <code style={{ color: LINK_COLOR }}>git reset --soft HEAD~1</code>).
                   </div>
                 )}
               </div>

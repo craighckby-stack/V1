@@ -30,7 +30,9 @@ export async function GET() {
   try {
     return NextResponse.json({ report: readArchaeologyReport() });
   } catch (err) {
-    return NextResponse.json({ report: null, error: (err as Error).message }, { status: 500 });
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/archaeology:GET]", err);
+    return NextResponse.json({ report: null, error: "internal error — see server log" }, { status: 500 });
   }
 }
 
@@ -46,6 +48,8 @@ export async function POST(req: Request) {
     const report = await runArchaeology(force);
     return NextResponse.json({ ok: true, report });
   } catch (err) {
-    return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 500 });
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/archaeology:POST]", err);
+    return NextResponse.json({ ok: false, error: "internal error — see server log" }, { status: 500 });
   }
 }

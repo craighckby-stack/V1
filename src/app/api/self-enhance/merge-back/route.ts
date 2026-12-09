@@ -48,8 +48,10 @@ export async function GET(req: Request) {
     const candidates = await listMergeBackCandidates();
     return NextResponse.json({ ok: true, candidates, count: candidates.length });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/merge-back:GET]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 },
     );
   }
@@ -82,8 +84,11 @@ export async function POST(req: Request) {
     const result = await executeMergeBack(branch, { strategy, push });
     return NextResponse.json(result);
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client
+    // (merge-back drives git — the raw text carried command stderr).
+    console.error("[api/self-enhance/merge-back:POST]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 },
     );
   }

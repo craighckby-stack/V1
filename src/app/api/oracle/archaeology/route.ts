@@ -7,11 +7,15 @@
  * prophecy dataset — no human labeling, no LLM judgment, just the
  * revert/fix messages the authors already wrote.
  *
- * Optional query params:
- *   token      — PAT for the request. Required for any repo other than the
- *               configured push target: the stored PAT is only ever used
- *               for the target's own repo (audit 3), never as a proxy for
- *               caller-chosen repositories.
+ * Optional token (audit 2026-12-10): the GitHub PAT may be supplied via
+ * the `x-github-token` HEADER (preferred — keeps the secret out of URLs,
+ * proxy logs, and browser history) or the legacy `?token=` query param
+ * (documented fallback, kept for back-compat with operator scripts).
+ * The header WINS when both are present.
+ * Required for any repo other than the configured push target: the stored
+ * PAT is only ever used for the target's own repo (audit 3), never as a
+ * proxy for caller-chosen repositories.
+ *
  *   maxCommits — cap on commits fetched (default 30, max 100)
  *
  * Response: { repo, branch, pairs: [...], counts: { total, correct, wrong, pairs }, deadlineMs }
@@ -35,10 +39,14 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /**
- * Token resolution (audit 3): an explicit `token` param always wins. The
- * stored push-target PAT is used ONLY when the requested repo IS the
- * configured target's own repo — previously ANY caller-supplied repo was
- * fetched with the OWNER's stored PAT, making this route a silent read-
+ * Token resolution (audit 3; header preference added 2026-12-10): an
+ * explicit token wins — the `x-github-token` HEADER is preferred (it
+ * keeps the PAT out of URLs, proxy logs, and browser history) and the
+ * legacy `?token=` query param remains the documented fallback for
+ * operator scripts. The header wins when both are present. The stored
+ * push-target PAT is used ONLY when the requested repo IS the configured
+ * target's own repo — previously ANY caller-supplied repo was fetched
+ * with the OWNER's stored PAT, making this route a silent read-
  * proxy for every private repo that PAT can see. A different repo without
  * an explicit token is rejected with a 400. With no configured target at
  * all, requests proceed unauthenticated (public repos only) — there is no
@@ -87,9 +95,14 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "repo query param required (owner/name)" }, { status: 400 });
   }
 
-  // Token resolution: explicit param → the configured push-target PAT, but
-  // ONLY for the configured target's own repo (audit 3).
-  const { token, error: tokenError } = await resolveToken(repo, tokenParam);
+  // Token resolution: x-github-token HEADER (preferred) or legacy ?token=
+  // query param (documented fallback — header wins when both present)
+  // → the configured push-target PAT, but ONLY for the configured
+  // target's own repo (audit 3).
+  const { token, error: tokenError } = await resolveToken(
+    repo,
+    req.headers.get("x-github-token") ?? tokenParam
+  );
   if (tokenError) {
     return NextResponse.json({ ok: false, error: tokenError }, { status: 400 });
   }
@@ -139,7 +152,10 @@ export async function GET(req: NextRequest) {
     }));
     return NextResponse.json({ repo, branch, pairs, counts, sample, maxCommits });
   } catch (err) {
-    return NextResponse.json({ error: (err as Error).message }, { status: 500 });
+    // audit 2026-12-10: full detail server-side (git stderr, PAT-scoped
+    // API errors), fixed message to the client.
+    console.error("[api/oracle/archaeology:GET]", err);
+    return NextResponse.json({ error: "internal error — see server log" }, { status: 500 });
   }
 }
 
@@ -155,9 +171,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "repo query param required (owner/name)" }, { status: 400 });
   }
 
-  // Token resolution: explicit param → the configured push-target PAT, but
-  // ONLY for the configured target's own repo (audit 3).
-  const { token, error: tokenError } = await resolveToken(repo, tokenParam);
+  // Token resolution: x-github-token HEADER (preferred) or legacy ?token=
+  // query param (documented fallback — header wins when both present)
+  // → the configured push-target PAT, but ONLY for the configured
+  // target's own repo (audit 3).
+  const { token, error: tokenError } = await resolveToken(
+    repo,
+    req.headers.get("x-github-token") ?? tokenParam
+  );
   if (tokenError) {
     return NextResponse.json({ ok: false, error: tokenError }, { status: 400 });
   }
@@ -205,6 +226,8 @@ export async function POST(req: NextRequest) {
     );
     return NextResponse.json({ repo, branch, pairs, seeded, counts: { pairs: pairs.length } });
   } catch (err) {
-    return NextResponse.json({ error: (err as Error).message }, { status: 500 });
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/oracle/archaeology:POST]", err);
+    return NextResponse.json({ error: "internal error — see server log" }, { status: 500 });
   }
 }

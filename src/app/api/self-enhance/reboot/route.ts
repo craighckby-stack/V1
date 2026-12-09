@@ -69,8 +69,10 @@ export async function POST() {
     }
     return NextResponse.json(r.data);
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/reboot]", err);
     return NextResponse.json(
-      { rebooted: false, error: (err as Error).message },
+      { rebooted: false, error: "internal error — see server log" },
       { status: 500 }
     );
   }

@@ -30,8 +30,11 @@ export async function POST(req: Request) {
     const result = await applyTaskPlan(plan);
     return NextResponse.json(result);
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client
+    // (applyTaskPlan drives the LLM + fs + git — raw text carried internals).
+    console.error("[api/self-enhance/chat-task/apply]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 }
     );
   }

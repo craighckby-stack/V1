@@ -48,6 +48,8 @@ export async function POST() {
       error: outcome.error,
     });
   } catch (err) {
-    return NextResponse.json({ pushed: false, error: (err as Error).message }, { status: 500 });
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/push]", err);
+    return NextResponse.json({ pushed: false, error: "internal error — see server log" }, { status: 500 });
   }
 }

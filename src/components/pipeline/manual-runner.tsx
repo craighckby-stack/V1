@@ -522,18 +522,21 @@ export function ManualPipelineRunner({
               Push to {form.branch}-evolution
             </Button>
           )}
-          {usePipelineStore.getState().pipelineReport && (
+          {pipelineReport && (
             <Button
               variant="outline"
               size="sm"
               onClick={() => {
-                const r = usePipelineStore.getState().pipelineReport;
-                if (r) {
+                // Use the SUBSCRIBED value, not usePipelineStore.getState() —
+                // a getState() read during render is a stale-render trap (the
+                // snapshot can lag the store until the next render). The
+                // subscription above (s.pipelineReport) re-renders on change.
+                if (pipelineReport) {
                   setInspectorFile({
-                    path: r.config.filePath,
-                    original: r.originalCode,
-                    evolved: r.evolvedCode,
-                    report: r,
+                    path: pipelineReport.config.filePath,
+                    original: pipelineReport.originalCode,
+                    evolved: pipelineReport.evolvedCode,
+                    report: pipelineReport,
                   });
                 }
               }}

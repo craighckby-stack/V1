@@ -33,8 +33,10 @@ export async function POST(req: Request) {
     const summary = await runRedTeamSuite({ skipLlm });
     return NextResponse.json({ ok: true, summary });
   } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/red-team/run]", err);
     return NextResponse.json(
-      { ok: false, error: (err as Error).message },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 }
     );
   }

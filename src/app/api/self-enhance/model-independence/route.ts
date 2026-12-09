@@ -49,8 +49,12 @@ export async function GET() {
       run,
     });
   } catch (err) {
-    const errorMessage = err instanceof Error ? err.message : "An unknown error occurred while reading the last experiment run.";
-    return NextResponse.json({ ok: false, error: errorMessage }, { status: 500 });
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/model-independence:GET]", err);
+    return NextResponse.json(
+      { ok: false, error: "internal error — see server log" },
+      { status: 500 }
+    );
   }
 }
 
@@ -76,7 +80,11 @@ export async function POST(request: Request) {
     const run = await runModelIndependenceExperiment({ taskLimit });
     return NextResponse.json({ ok: true, run });
   } catch (err) {
-    const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during the model-independence experiment.";
-    return NextResponse.json({ ok: false, error: errorMessage }, { status: 500 });
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/model-independence:POST]", err);
+    return NextResponse.json(
+      { ok: false, error: "internal error — see server log" },
+      { status: 500 }
+    );
   }
 }
