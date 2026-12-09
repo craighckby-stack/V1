@@ -66,6 +66,32 @@ function isUsageRecordValid(input: LlmUsageRecordInput): boolean {
   return !!input.provider;
 }
 
+/** Helper to determine tokens and estimation status from input. */
+function determineTokens(input: LlmUsageRecordInput): { inputTokens: number; outputTokens: number; cachedTokens: number; estimated: boolean } {
+  if (input.usage) {
+    return {
+      inputTokens: input.usage.inputTokens ?? 0,
+      outputTokens: input.usage.outputTokens ?? 0,
+      cachedTokens: input.usage.cachedTokens ?? 0,
+      estimated: false,
+    };
+  } else if (input.ok) {
+    // Provider omitted usage — estimate honestly and flag it. A silent
+    // 0 would understate spend exactly the way the pre-meter era did.
+    const inputCharsStr = String(input.inputChars ?? "");
+    const outputCharsStr = String(input.outputChars ?? "");
+    return {
+      inputTokens: estimateTokens(inputCharsStr),
+      outputTokens: estimateTokens(outputCharsStr),
+      cachedTokens: 0,
+      estimated: true,
+    };
+  }
+  // ok:false without usage: the call died before tokens were counted
+  // (quota gate, network error). Record the event at zero tokens.
+  return { inputTokens: 0, outputTokens: 0, cachedTokens: 0, estimated: false };
+}
+
 /** Persist one metering row. Never throws, never awaits — fire-and-forget. */
 export function recordLlmUsage(input: LlmUsageRecordInput): void {
   if (!isUsageRecordValid(input)) {
@@ -74,25 +100,7 @@ export function recordLlmUsage(input: LlmUsageRecordInput): void {
   }
 
   try {
-    let inputTokens = 0;
-    let outputTokens = 0;
-    let cachedTokens = 0;
-    let estimated = false;
-
-    if (input.usage) {
-      inputTokens = input.usage.inputTokens ?? 0;
-      outputTokens = input.usage.outputTokens ?? 0;
-      cachedTokens = input.usage.cachedTokens ?? 0;
-    } else if (input.ok) {
-      // Provider omitted usage — estimate honestly and flag it. A silent
-      // 0 would understate spend exactly the way the pre-meter era did.
-      estimated = true;
-      inputTokens = estimateTokens(String(input.inputChars ?? ""));
-      outputTokens = estimateTokens(String(input.outputChars ?? ""));
-    }
-    // ok:false without usage: the call died before tokens were counted
-    // (quota gate, network error). Record the event at zero tokens —
-    // the row's value is the outcome + correlation, not the spend.
+    const { inputTokens, outputTokens, cachedTokens, estimated } = determineTokens(input);
     const costUsd = computeCostUsd(inputTokens, cachedTokens, outputTokens);
 
     void db.llmUsage
