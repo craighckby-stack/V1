@@ -55,6 +55,15 @@ export async function GET(req: Request) {
   try {
     const { events, seq } = readOracleEvents();
 
+    if (!Array.isArray(events) || typeof seq !== 'number' || seq < 0) {
+        // Guard against corrupted state from readOracleEvents
+        console.error("[api/oracle/events] readOracleEvents returned invalid structure:", { events, seq });
+        return NextResponse.json(
+            { ok: false, events: [], seq: currentOracleSeq(), error: "Internal state inconsistency detected" },
+            { status: 500 },
+        );
+    }
+
     if (since === undefined) {
       // First poll — full snapshot.
       return NextResponse.json({ ok: true, events, seq });
@@ -77,9 +86,9 @@ export async function GET(req: Request) {
 
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/oracle/events]", err);
+    console.error("[api/oracle/events] Error reading oracle events:", err);
     return NextResponse.json(
-      { ok: false, events: [], seq: currentOracleSeq(), error: "internal error — see server log" },
+      { ok: false, events: [], seq: currentOracleSeq(), error: "Internal server error while accessing oracle state" },
       { status: 500 },
     );
   }
