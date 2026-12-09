@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const BAD_REQUEST_STATUS = 400;
+const INTERNAL_SERVER_ERROR_STATUS = 500;
 
 /**
  * /api/operator-questions — the loop's "voice" surface (step 4 of "what
@@ -54,7 +55,7 @@ export async function GET() {
     console.error("[api/operator-questions:GET]", err);
     return NextResponse.json(
       { error: "internal error — see server log", pending: [] },
-      { status: 500 },
+      { status: INTERNAL_SERVER_ERROR_STATUS },
     );
   }
 }
@@ -156,7 +157,7 @@ export async function POST(req: Request) {
     console.error("[api/operator-questions:POST]", err);
     return NextResponse.json(
       { error: "internal error — see server log" },
-      { status: 500 },
+      { status: INTERNAL_SERVER_ERROR_STATUS },
     );
   }
 }
