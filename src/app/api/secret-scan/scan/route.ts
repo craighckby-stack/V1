@@ -5,6 +5,12 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
+ * Retrieves the total count of sensitive patterns defined.
+ * @returns {number} The number of patterns.
+ */
+const getPatternCount = (): number => SENSITIVE_PATTERNS.length;
+
+/**
  * POST /api/secret-scan/scan
  *
  * Scan arbitrary content for secrets. Used by the UI's "scan a paste"
@@ -61,7 +67,7 @@ export async function POST(req: Request) {
         filePath: summary.worst.filePath,
         line: summary.worst.line,
       } : null, reason: summary.reason },
-      patternCount: SENSITIVE_PATTERNS.length,
+      patternCount: getPatternCount(),
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
