@@ -66,3 +66,5 @@ export async function POST() : Promise<NextResponse<unknown>> {
     return createErrorResponse(err, TRIGGERING_INGESTION_SCAN_CONTEXT, INTERNAL_SERVER_ERROR_STATUS);
   }
 }
+
+export { getDropboxStatusSafe };
