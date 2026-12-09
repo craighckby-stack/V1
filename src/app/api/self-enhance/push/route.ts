@@ -11,11 +11,6 @@ export const runtime = "nodejs";
  * Commits (if dirty) and pushes the current live state to the configured
  * GitHub target. Returns needsConfig when no target is set.
  *
- * Force-push REMOVED (audit 3): this route used to accept { force?: boolean }
- * and forward it to pushCurrentState — a force-push to main rewrites the
- * remote's history. The body is no longer read at all; pushes are always
- * non-forcing, regardless of what the client sends.
- *
  * TREE LOCK (2026-11-17): the manual push runs `git add -A` — it stages
  * EVERYTHING dirty. Without the tree lock, a worker enhancement landing
  * mid-`git add` would be partially staged and swept into the "Manual push"
