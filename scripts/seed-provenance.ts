@@ -6,6 +6,12 @@ import { db } from "../src/lib/db";
 import { recordProvenanceEvent } from "../src/lib/pipeline/autonomous/provenance-ledger";
 
 async function main() {
+  if (!db) {
+    console.error("[provenance-seed] Database connection (db) is not available. Cannot seed provenance.");
+    process.stdout.write(JSON.stringify({ inserted: 0, totalEvents: null, note: "Database connection unavailable; no events recorded." }) + "\n");
+    return;
+  }
+
   const events = [
     {
       actorType: "human" as const,
@@ -34,12 +40,6 @@ async function main() {
     if (await recordProvenanceEvent(event)) saved++;
   }
 
-  if (!db) {
-    console.error("[provenance-seed] Database connection (db) is not available. Skipping count verification.");
-    process.stdout.write(JSON.stringify({ inserted: saved, totalEvents: null, note: "Duplicate bootstrap events are left unchanged. DB unavailable." }) + "\n");
-    return;
-  }
-
   const d = (db as unknown as { provenanceEvent?: { count?: () => Promise<number> } }).provenanceEvent;
   let count: number | null = null;
 
@@ -61,5 +61,7 @@ main()
     process.exitCode = 1;
   })
   .finally(async () => {
-    await db.$disconnect().catch(() => undefined);
+    if (db) {
+      await db.$disconnect().catch(() => undefined);
+    }
   });
