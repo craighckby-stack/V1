@@ -42,21 +42,22 @@ async function provenanceLedgerStatus(): Promise<"ready" | "unavailable"> {
 }
 
 export async function GET() {
-  return NextResponse.json(
-    {
-      ok: true,
-      ts: new Date().toISOString(),
-      service: "loop",
-      mutationGate: { configured: !!process.env.LOOP_API_KEY },
-      provenanceLedger: await provenanceLedgerStatus(),
+  const ledgerStatusPromise = provenanceLedgerStatus();
+  
+  const payload = {
+    ok: true,
+    ts: new Date().toISOString(),
+    service: "loop",
+    mutationGate: { configured: !!process.env.LOOP_API_KEY },
+    provenanceLedger: await ledgerStatusPromise,
+  };
+
+  return NextResponse.json(payload, {
+    status: 200,
+    headers: {
+      "Cache-Control": "no-store, must-revalidate",
     },
-    {
-      status: 200,
-      headers: {
-        "Cache-Control": "no-store, must-revalidate",
-      },
-    }
-  );
+  });
 }
 
 export async function HEAD() {
