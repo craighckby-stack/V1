@@ -10,6 +10,20 @@ interface GitHubUserResponse {
   name?: string | null;
 }
 
+/**
+ * Parses the x-oauth-scopes header into a clean array of scopes.
+ * Handles null, undefined, empty strings, and malformed CSVs gracefully.
+ */
+function formatScopes(scopesHeader: string | undefined | null): string[] {
+  if (!scopesHeader) {
+    return [];
+  }
+  return scopesHeader
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 async function validateTokenWithGithub(token: string): Promise<{ success: boolean; status?: number; data?: { username: string; avatarUrl: string | null; name: string | null; scopes: string[] }; error?: string }> {
   try {
     const res = await fetch("https://api.github.com/user", {
@@ -29,11 +43,8 @@ async function validateTokenWithGithub(token: string): Promise<{ success: boolea
     if (!data || !data.login) {
       return { success: false, status: res.status, error: `GitHub returned an unparseable or incomplete user payload (HTTP ${res.status})` };
     }
-    const scopesHeader = res.headers.get("x-oauth-scopes") ?? "";
-    const scopes = scopesHeader
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
+    const scopesHeader = res.headers.get("x-oauth-scopes");
+    const scopes = formatScopes(scopesHeader);
 
     return {
       success: true,
