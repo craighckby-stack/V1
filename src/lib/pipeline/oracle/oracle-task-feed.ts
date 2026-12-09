@@ -154,6 +154,7 @@ export type TaskFeedResult =
         | "missing-filePath"
         | "kind-unregistered"
         | "protected-path";
+      prophecyId?: string; // Contextual addition for better debugging/actionability
     }
   | { status: "db-error"; error: string };
 
