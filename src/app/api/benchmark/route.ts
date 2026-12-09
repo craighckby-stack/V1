@@ -30,8 +30,8 @@ export async function GET() {
     return NextResponse.json(report);
   } catch (error) {
     // Handle unexpected errors during report generation with context.
-    // Ensure error is logged with context, and return a more specific, yet safe, error to the client.
-    console.error("Error generating benchmark report:", error instanceof Error ? error.message : String(error));
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error generating benchmark report:", errorMessage);
     return NextResponse.json(
       { error: "internal server error while generating benchmark report. Check server logs for details." },
       { status: 500 },
