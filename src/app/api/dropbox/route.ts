@@ -48,6 +48,7 @@ export async function GET() : Promise<NextResponse<unknown>> {
     const status = await getDropboxStatusSafe();
     return NextResponse.json(status);
   } catch (err) {
+    // Status remains 500 as the error is likely infrastructure/API related, not client input.
     return createErrorResponse(err, RETRIEVING_DROPBOX_STATUS_CONTEXT, INTERNAL_SERVER_ERROR_STATUS);
   }
 }
@@ -63,6 +64,7 @@ export async function POST() : Promise<NextResponse<unknown>> {
     const result = await ingestDropbox();
     return NextResponse.json(result);
   } catch (err) {
+    // Status remains 500 as the error is likely infrastructure/API related, not client input.
     return createErrorResponse(err, TRIGGERING_INGESTION_SCAN_CONTEXT, INTERNAL_SERVER_ERROR_STATUS);
   }
 }
