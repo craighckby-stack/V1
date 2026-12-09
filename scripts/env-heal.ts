@@ -39,6 +39,7 @@ try {
 
   // 1. Boot heal: .env is missing a managed key the tier holds → append it.
   const missing: string[] = [];
+  
   if (existsSync(ENV_FILE)) {
     const raw = readFileSync(ENV_FILE, "utf8");
     const endsWithNewline = raw.length > 0 && raw.endsWith("\n");
