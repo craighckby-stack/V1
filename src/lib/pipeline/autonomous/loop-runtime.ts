@@ -63,6 +63,26 @@ import { llmIsCoolingDown, llmCooldownMs } from "../llm/agent-llm";
  *  operation at the default 3-minute interval. */
 const RED_TEAM_PERIOD = 20;
 
+/** Wall-clock cap for every GitHub API fetch made inside executeCycle /
+ *  putFileWithToctouRetry. 2026-12-09 audit: these fetches previously had
+ *  no AbortSignal — one hung socket parked executeCycle forever, leaving
+ *  status stuck "running" with every later cycle refused as "another
+ *  cycle already running" (a silent permanent wedge with no visible
+ *  error). 15s covers API latency + cold-start TLS comfortably; the
+ *  TOCTOU retry loop and cycle error path handle the abort as a normal
+ *  failure. */
+const GH_FETCH_TIMEOUT_MS = 15_000;
+
+/** Fetch against the GitHub API with a hard wall-clock timeout. Every
+ *  call site in this file must go through this — raw fetch() here is a
+ *  hang risk (see GH_FETCH_TIMEOUT_MS note). */
+function ghFetch(url: string | URL, init?: RequestInit): Promise<Response> {
+  return fetch(url, {
+    ...init,
+    signal: AbortSignal.timeout(GH_FETCH_TIMEOUT_MS),
+  });
+}
+
 export type LoopMode = "scheduled" | "watch" | "continuous" | "manual";
 export type LoopStatus = "idle" | "running" | "paused" | "error";
 
@@ -1331,17 +1351,22 @@ class AutonomousLoopRuntime {
     try {
       // 1. Fetch repo tree (recursive)
       const treeUrl = `https://api.github.com/repos/${this.config.targetRepo}/git/trees/${this.config.branch}?recursive=1`;
-      let treeRes = await fetch(treeUrl, { headers });
+      let treeRes = await ghFetch(treeUrl, { headers });
       if (!treeRes.ok && this.config.branch === "main") {
         const altUrl = `https://api.github.com/repos/${this.config.targetRepo}/git/trees/master?recursive=1`;
-        treeRes = await fetch(altUrl, { headers });
+        treeRes = await ghFetch(altUrl, { headers });
       }
       if (!treeRes.ok) {
         throw new Error(`GitHub tree fetch failed (${treeRes.status})`);
       }
-      const treeData = (await treeRes.json()) as {
+      // Parse-guard: a 200 with an HTML gateway error page would otherwise
+      // throw "Unexpected token '<'" and be misclassified as a cycle error.
+      const treeData = (await treeRes.json().catch(() => null)) as {
         tree: Array<{ path: string; type: string; sha: string; size?: number }>;
-      };
+      } | null;
+      if (!treeData) {
+        throw new Error(`GitHub tree fetch returned non-JSON body (HTTP ${treeRes.status})`);
+      }
       const tree = treeData.tree ?? [];
 
       // Compute tree fingerprint — sha256, ONE shared definition
@@ -1450,16 +1475,16 @@ class AutonomousLoopRuntime {
       if (token && this.config.autoPush && this.config.evolutionBranch !== this.config.branch) {
         try {
           const branchCheckUrl = `https://api.github.com/repos/${this.config.targetRepo}/git/ref/heads/${this.config.evolutionBranch}`;
-          const branchCheckRes = await fetch(branchCheckUrl, { headers });
+          const branchCheckRes = await ghFetch(branchCheckUrl, { headers });
           if (!branchCheckRes.ok && branchCheckRes.status === 404) {
             // Branch doesn't exist — create it from source branch HEAD
             const sourceRefUrl = `https://api.github.com/repos/${this.config.targetRepo}/git/ref/heads/${this.config.branch}`;
-            const sourceRefRes = await fetch(sourceRefUrl, { headers });
+            const sourceRefRes = await ghFetch(sourceRefUrl, { headers });
             if (sourceRefRes.ok) {
               const sourceRefData = (await sourceRefRes.json()) as { object?: { sha?: string } };
               const sourceSha = sourceRefData.object?.sha;
               if (sourceSha) {
-                const createBranchRes = await fetch(
+                const createBranchRes = await ghFetch(
                   `https://api.github.com/repos/${this.config.targetRepo}/git/refs`,
                   {
                     method: "POST",
@@ -1532,12 +1557,20 @@ class AutonomousLoopRuntime {
         }
         try {
           const fileUrl = `https://api.github.com/repos/${this.config.targetRepo}/contents/${blob.path}?ref=${this.config.branch}`;
-          const fileRes = await fetch(fileUrl, { headers });
+          const fileRes = await ghFetch(fileUrl, { headers });
           if (!fileRes.ok) {
             this.addLog(`Failed to fetch ${blob.path} (${fileRes.status}). Skipping.`, "warn");
             continue;
           }
-          const fileData = (await fileRes.json()) as { content?: string; sha: string };
+          // Parse-guard (same reason as the tree fetch above).
+          const fileData = (await fileRes.json().catch(() => null)) as {
+            content?: string;
+            sha: string;
+          } | null;
+          if (!fileData) {
+            this.addLog(`Failed to parse ${blob.path} (non-JSON body). Skipping.`, "warn");
+            continue;
+          }
           const rawContent = fileData.content
             ? Buffer.from(fileData.content, "base64").toString("utf-8")
             : "";
@@ -1955,7 +1988,7 @@ class AutonomousLoopRuntime {
 
       let commitRes: Response;
       try {
-        commitRes = await fetch(commitUrl, {
+        commitRes = await ghFetch(commitUrl, {
           method: "PUT",
           headers,
           body: JSON.stringify(commitPayload),
@@ -2008,7 +2041,7 @@ class AutonomousLoopRuntime {
 
       let refetchRes: Response;
       try {
-        refetchRes = await fetch(fileUrl, { headers });
+        refetchRes = await ghFetch(fileUrl, { headers });
       } catch (err) {
         return {
           pushed: false,

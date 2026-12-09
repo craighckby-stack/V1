@@ -56,7 +56,6 @@ export async function POST(req: Request) {
         );
     }
     
-    // Handle validation errors (Error instance) or other unexpected errors during parsing
     let errorMessage: string;
     if (e instanceof Error) {
         errorMessage = e.message;
