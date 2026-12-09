@@ -78,7 +78,7 @@ function tokens(s: string): Set<string> {
 /** Does this lesson cover this failure? See module doc for the v0
  *  matching rule (ratio >= 0.30, >= 2 matched tokens). */
 export function lessonCoversFailure(lessonContent: string, failureType: string, symptom: string): boolean {
-  if (!failureType || !symptom) return false;
+  if (!failureType || !symptom || !lessonContent) return false;
   const failureSig = tokens(
     `${failureType.replace(/_/g, " ")} ${symptom.slice(0, 140)}`
   );
@@ -142,7 +142,8 @@ export async function recordLessonLapse(
       out.details.push({ id, lapseCount, lastLapseFile: filePath });
     } catch (error) {
       // best-effort — log specific error context instead of swallowing
-      console.error(`Lapse detection failed for lesson ID ${id} during update:`, error instanceof Error ? error.message : String(error));
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.error(`Lapse detection failed for lesson ID ${id} during update: ${errorMessage}`);
     }
   }
   return out;
