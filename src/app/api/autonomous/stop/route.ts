@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { autonomousLoopRuntime, LoopState } from "@/lib/pipeline/autonomous/loop-runtime";
+import { autonomousLoopRuntime } from "@/lib/pipeline/autonomous/loop-runtime";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -10,7 +10,7 @@ export const runtime = "nodejs";
  */
 export async function POST() {
   try {
-    const state: LoopState = autonomousLoopRuntime.stop();
+    const state = autonomousLoopRuntime.stop();
     return NextResponse.json(state);
   } catch (err) {
     if (err instanceof Error) {
