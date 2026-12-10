@@ -44,12 +44,13 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  let body: { repo?: string; branch?: string };
+  let body: { repo?: string; branch?: string } | null = null;
   let repoContext: string = 'unknown';
 
   try {
-    // Parse body first
-    body = await req.json().catch(() => null);
+    // Parse body once
+    body = await req.json();
+
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
         return NextResponse.json({ ok: false, error: "Request body must be a valid JSON object." }, { status: 400 });
     }
@@ -87,7 +88,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // Run reachability check and token resolution in parallel (token is already resolved, but we can parallelize the next steps)
+    // Run reachability check
     const [defaultBranch] = await Promise.all([
         getRepoDefaultBranch(body.repo, token)
     ]);
