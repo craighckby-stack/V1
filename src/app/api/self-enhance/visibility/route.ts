@@ -46,13 +46,16 @@ export async function GET() {
     if (!t) return NextResponse.json({ configured: false }, { status: 200 });
 
     const repoUrl = encodeRepoPath(t.repo);
-    const r = await ghFetch(repoUrl, t.token);
+    
+    const [r] = await Promise.all([ghFetch(repoUrl, t.token)]);
 
     if (!r.ok) {
       const errorText = await r.text();
+      // Return the actual HTTP status from GitHub API if available, otherwise 500
+      const status = r.status >= 400 && r.status < 500 ? r.status : 500;
       return NextResponse.json(
         { configured: true, repo: t.repo, error: `GitHub API error ${r.status}: ${errorText.slice(0, 200)}` },
-        { status: 200 }
+        { status: status }
       );
     }
     const data = (await r.json()) as { private?: boolean; message?: string };
@@ -98,9 +101,10 @@ export async function POST(req: Request) {
 
     if (!r.ok) {
       const txt = await r.text();
+      // Use the actual status code from GitHub API for better client feedback
       return NextResponse.json(
         { ok: false, error: `GitHub ${r.status}: ${txt.slice(0, 200)}` },
-        { status: 502 }
+        { status: r.status }
       );
     }
     const data = (await r.json()) as { private?: boolean };
