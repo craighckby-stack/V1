@@ -1141,6 +1141,30 @@ function preCommitSecretGate(message: string): string | null {
  * and requires an operator decision; the push-failure circuit breaker
  * escalates to safe-mode if it persists.
  */
+/**
+ * Stage exactly what the caller is allowed to commit. With `paths`
+ * (repo-relative), stages only those (existing ones); with `undefined`, the
+ * legacy `git add -A` sweep. Returns whether anything is actually staged —
+ * the caller skips the commit when false, so a boundary-limited commit can
+ * no-op cleanly instead of throwing "nothing to commit" at git.
+ */
+function stageDeliberate(paths?: string[]): boolean {
+  if (paths) {
+    const existing = paths.filter((p) => existsSync(join(PROJECT_ROOT, p)));
+    if (existing.length > 0) {
+      execFileSync("git", ["add", "--", ...existing], { cwd: PROJECT_ROOT, timeout: 10000, stdio: "pipe" });
+    }
+  } else {
+    execFileSync("git", ["add", "-A"], { cwd: PROJECT_ROOT, timeout: 10000, stdio: "pipe" });
+  }
+  try {
+    execSync("git diff --cached --quiet", { cwd: PROJECT_ROOT, timeout: 5000, stdio: "pipe" });
+    return false; // exit 0 — nothing staged
+  } catch {
+    return true; // exit 1 — staged diff present
+  }
+}
+
 export async function pushCurrentState(opts?: {
   message?: string;
   force?: boolean;
@@ -1150,6 +1174,19 @@ export async function pushCurrentState(opts?: {
    * branching). When omitted, pushes to `target.branch` (the seed — main).
    */
   branchOverride?: string;
+  /**
+   * STAGING BOUNDARY (operator directive 2026-12-10 — commit-sweep audit):
+   * when provided, ONLY these repo-relative paths are staged for the
+   * commit. `git add -A` repeatedly swept unrelated dirty files —
+   * operator edits, agent fixes — into the loop's "Self-enhancement"
+   * commits (d58f0cf0, 5db7117a, 627cb38d), destroying provenance: a
+   * mutation revert would have reverted an operator fix with it. Absent →
+   * legacy `git add -A` behavior for callers that genuinely mean "commit
+   * everything" (manual [PUSH], chat-task). Paths that do not exist are
+   * filtered out; when nothing ends up staged the commit is skipped and
+   * the push still rides HEAD (deferred-commit semantics unchanged).
+   */
+  stagePaths?: string[];
 }): Promise<PushOutcome> {
   // ── SAFE-MODE GATE (audit 3, F1) ──────────────────────────────────
   // A raised safe-mode means the defense layer judged the mutation/push
@@ -1221,28 +1258,32 @@ export async function pushCurrentState(opts?: {
         // ── Pre-push secret-scan gate (GRAFT 1, audit 3) ── stage FIRST,
         // then scan the STAGED diff (untracked files included), then
         // commit. A block unstages so nothing is left half-staged.
-        execFileSync("git", ["add", "-A"], { cwd: PROJECT_ROOT, timeout: 10000 });
-        const blockReason = preCommitSecretGate(message);
-        if (blockReason) {
-          try { execFileSync("git", ["reset"], { cwd: PROJECT_ROOT, timeout: 10000, stdio: "pipe" }); } catch { /* best-effort unstage */ }
-          return { pushed: false, error: blockReason };
+        // STAGING BOUNDARY: stageDeliberate stages ONLY opts.stagePaths
+        // when given — the scan then covers exactly what will commit.
+        if (stageDeliberate(opts?.stagePaths)) {
+          const blockReason = preCommitSecretGate(message);
+          if (blockReason) {
+            try { execFileSync("git", ["reset"], { cwd: PROJECT_ROOT, timeout: 10000, stdio: "pipe" }); } catch { /* best-effort unstage */ }
+            return { pushed: false, error: blockReason };
+          }
+          execFileSync("git", ["commit", "-m", message], {
+            cwd: PROJECT_ROOT,
+            timeout: 10000,
+            stdio: "pipe",
+          });
+          const sha = execSync("git rev-parse HEAD", {
+            cwd: PROJECT_ROOT,
+            encoding: "utf-8",
+            timeout: 5000,
+          }).trim().slice(0, 7);
+          return {
+            pushed: false,
+            commitSha: sha,
+            hadChanges: true,
+            error: "No push target configured. Run: push <token> <owner/repo>",
+          };
         }
-        execFileSync("git", ["commit", "-m", message], {
-          cwd: PROJECT_ROOT,
-          timeout: 10000,
-          stdio: "pipe",
-        });
-        const sha = execSync("git rev-parse HEAD", {
-          cwd: PROJECT_ROOT,
-          encoding: "utf-8",
-          timeout: 5000,
-        }).trim().slice(0, 7);
-        return {
-          pushed: false,
-          commitSha: sha,
-          hadChanges: true,
-          error: "No push target configured. Run: push <token> <owner/repo>",
-        };
+        return { pushed: false, error: "No push target configured. Run: push <token> <owner/repo>" };
       }
       return { pushed: false, error: "No push target configured. Run: push <token> <owner/repo>" };
     } catch (err) {
@@ -1358,23 +1399,30 @@ export async function pushCurrentState(opts?: {
       // to untracked (new) files — a freshly written postmortem JSON
       // whose evidence embedded a leaked token was committed unscanned.
       // A block unstages so nothing is left half-staged.
-      execFileSync("git", ["add", "-A"], { cwd: PROJECT_ROOT, timeout: 10000 });
-      const blockReason = preCommitSecretGate(message);
-      if (blockReason) {
-        try { execFileSync("git", ["reset"], { cwd: PROJECT_ROOT, timeout: 10000, stdio: "pipe" }); } catch { /* best-effort unstage */ }
-        await record({ lastPushError: blockReason.slice(0, 300) });
-        return { pushed: false, repo: target.repo, error: blockReason };
+      // STAGING BOUNDARY (operator directive 2026-12-10): when
+      // opts.stagePaths is given, ONLY those paths stage — unrelated
+      // dirty files (operator or agent edits) stay out of the loop's
+      // commits, so reverting a mutation can never revert an operator
+      // fix. When nothing ends up staged the commit is skipped and the
+      // push still rides HEAD (deferred commits keep their semantics).
+      if (stageDeliberate(opts?.stagePaths)) {
+        const blockReason = preCommitSecretGate(message);
+        if (blockReason) {
+          try { execFileSync("git", ["reset"], { cwd: PROJECT_ROOT, timeout: 10000, stdio: "pipe" }); } catch { /* best-effort unstage */ }
+          await record({ lastPushError: blockReason.slice(0, 300) });
+          return { pushed: false, repo: target.repo, error: blockReason };
+        }
+        execFileSync("git", ["commit", "-m", message], {
+          cwd: PROJECT_ROOT,
+          timeout: 10000,
+          stdio: "pipe",
+        });
+        commitSha = execSync("git rev-parse HEAD", {
+          cwd: PROJECT_ROOT,
+          encoding: "utf-8",
+          timeout: 5000,
+        }).trim().slice(0, 7);
       }
-      execFileSync("git", ["commit", "-m", message], {
-        cwd: PROJECT_ROOT,
-        timeout: 10000,
-        stdio: "pipe",
-      });
-      commitSha = execSync("git rev-parse HEAD", {
-        cwd: PROJECT_ROOT,
-        encoding: "utf-8",
-        timeout: 5000,
-      }).trim().slice(0, 7);
     }
 
     // 1b. OFFLINE GATE (10-day endurance test — net-status.ts): while
@@ -1482,6 +1530,62 @@ export async function pushCurrentState(opts?: {
         } catch {
           /* fetch failed — the postmortem below still records the divergence */
         }
+        // ── SEED-BRANCH REBASE-RETRY (operator, 2026-12-10) ────────────
+        // The gemini-prefetch workflow commits cache updates directly to
+        // the seed branch (main) every 2h by design, and ITS bot rebases
+        // before pushing. The loop's plain HEAD:main push hit the window
+        // between our own operations and got non-FF rejected — under the
+        // audit-3 refusal this wedged an 89-commit backlog (including
+        // every lint fix the batch runner's pre-flight needed) behind a
+        // one-line cache JSON. Replay local commits on top of the remote
+        // tip and retry the push ONCE: a rebase is the NON-destructive
+        // counterpart of the removed `-s ours` heal — remote commits are
+        // preserved as ancestors, local commits are replayed verbatim,
+        // nothing is discarded. Any rebase conflict or retry failure
+        // aborts the rebase (back to the pre-rebase history) and falls
+        // through to the loud refusal below. loop-NN branch pushes never
+        // take this path — their divergence is the stale-slot self-heal.
+        let seedRetrySucceeded = false;
+        if (pushBranch === target.branch && !opts?.force) {
+          try {
+            execSync(`git rebase --autostash origin/${pushBranch}`, {
+              cwd: PROJECT_ROOT,
+              timeout: 60000,
+              stdio: "pipe",
+              env: pushEnv,
+            });
+            try {
+              execSync(`git push origin ${refspec}${forceArg}`, {
+                cwd: PROJECT_ROOT,
+                timeout: 60000,
+                stdio: "pipe",
+                env: pushEnv,
+              });
+              seedRetrySucceeded = true;
+            } catch {
+              // Retry push failed — abort the rebase so the refusal
+              // below reports from the pre-rebase history.
+              try { execSync("git rebase --abort", { cwd: PROJECT_ROOT, timeout: 30000, stdio: "pipe", env: pushEnv }); } catch { /* not mid-rebase */ }
+            }
+          } catch {
+            try { execSync("git rebase --abort", { cwd: PROJECT_ROOT, timeout: 30000, stdio: "pipe", env: pushEnv }); } catch { /* not mid-rebase */ }
+          }
+        }
+        if (seedRetrySucceeded) {
+          // HEAD moved: refresh commitSha so the success path records
+          // the true tip (the read-back below verifies it independently).
+          try {
+            commitSha = execSync("git rev-parse HEAD", {
+              cwd: PROJECT_ROOT,
+              encoding: "utf-8",
+              timeout: 5000,
+              stdio: "pipe",
+            }).trim().slice(0, 7);
+          } catch { /* keep pre-rebase sha; the read-back flags any mismatch honestly */ }
+          console.warn(
+            `[PUSH-TARGET] diverged push to ${pushBranch} — recovered by rebasing local commits onto origin/${pushBranch} and retrying once (gemini-prefetch interleaving unwedged)`
+          );
+        } else {
         const divReason =
           `remote branch ${pushBranch} has diverged from local history — manual resolution required ` +
           `(inspect: git log --oneline HEAD..origin/${pushBranch}, then rebase or merge deliberately; ` +
@@ -1543,6 +1647,7 @@ export async function pushCurrentState(opts?: {
           repo: target.repo,
           error: divReason.slice(0, 400),
         };
+        }
       }
 
       let hint = "";

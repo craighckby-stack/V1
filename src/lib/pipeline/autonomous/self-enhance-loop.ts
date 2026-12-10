@@ -129,6 +129,21 @@ import {
   reapStaleSelfTasks,
   pruneAutonomousCycles,
 } from "./retention";
+/**
+ * STAGING BOUNDARY (operator directive 2026-12-10 — commit-sweep audit):
+ * the loop's own bookkeeping that a mutation commit MAY carry alongside
+ * the mutated file. Everything else (operator edits, agent fixes, docs)
+ * stays unstaged — `git add -A` repeatedly swept those into
+ * "Self-enhancement" commits (d58f0cf0, 5db7117a, 627cb38d), destroying
+ * provenance: a mutation revert would have reverted an operator fix.
+ * Passed as pushCurrentState's stagePaths alongside the mutated file.
+ */
+const LOOP_STATE_STAGE_PATHS = [
+  "postmortems", // the loop's failure records (secret-gate scans them)
+  "memory/lessons.md", // the lesson-table mirror (D6)
+  "gemini-queue.jsonl", // the prefetch seam (gemini-prefetch.yml contract)
+  "cache/gemini", // the prefetch answer cache
+];
 // ── Compounding-intelligence v2 (D1-D8). The integrity-chain modules
 // (lapse-detector, meta-params, meta-tuner, mutation-corpus,
 // lessons-markdown, red-team/*) are PROTECTED — see protected-files.ts.
@@ -1003,12 +1018,23 @@ class SelfEnhanceLoop {
    * Git commit and push the current live state via the configured push target
    * (authenticated; see push-target.ts). Falls back to commit-only when no
    * target is configured.
+   *
+   * STAGING BOUNDARY (operator directive 2026-12-10): when stageRelPath is
+   * given, the commit stages ONLY that file plus the loop's own
+   * bookkeeping (postmortems/, the lessons mirror, the gemini prefetch
+   * seam) — never `git add -A`, which swept operator/agent edits into the
+   * loop's commits and destroyed provenance. Omit it only for pushes that
+   * genuinely mean "commit everything" (none in the loop path).
    */
-  private async gitPush(message: string): Promise<{ pushed: boolean; commitSha?: string; networkError?: boolean }> {
+  private async gitPush(
+    message: string,
+    stageRelPath?: string
+  ): Promise<{ pushed: boolean; commitSha?: string; networkError?: boolean }> {
     try {
       const outcome = await pushCurrentState({
         message,
         ...(this.currentCycleBranch ? { branchOverride: this.currentCycleBranch } : {}),
+        ...(stageRelPath ? { stagePaths: [stageRelPath, ...LOOP_STATE_STAGE_PATHS] } : {}),
       });
       if (outcome.pushed) {
         this.log(`Pushed to GitHub: ${outcome.commitSha} (${outcome.repo})`, "success");
@@ -1562,7 +1588,10 @@ Write ${base}.test.ts — a bun:test characterization suite pinning this ${sourc
         this.stats.testsWritten++;
         const testCount = (code.match(/\btest\s*\(/g) ?? []).length;
         this.log(`Ratchet: PINNED ${relPath} with ${testCount} characterization tests — future refactors run against them (${debate.reason})`, "success");
-        const pushResult = await this.gitPush(`test: pin behavior of ${relPath}\n\n${summary}\n\n(characterization tests — the ratchet: refactors that break these are rejected)`);
+        const pushResult = await this.gitPush(
+          `test: pin behavior of ${relPath}\n\n${summary}\n\n(characterization tests — the ratchet: refactors that break these are rejected)`,
+          relative(PROJECT_ROOT, testPath)
+        );
         if (pushResult.pushed) {
           this.log(`Ratchet: pushed test pin ${pushResult.commitSha}`, "success");
         }
@@ -2394,7 +2423,7 @@ ${systemTail}`;
         // process died mid-write — the highest-blast-radius write in the
         // system now goes through tmp+rename like every config JSON does.
         atomicWriteFileSync(filePath, cleanCode);
-        const pushOutcome = await this.gitPush(commitMessage);
+        const pushOutcome = await this.gitPush(commitMessage, relPath);
         return { kind: "done", pushed: pushOutcome.pushed, commitSha: pushOutcome.commitSha };
       });
       if (writeOutcome.kind === "stopped") {
@@ -2818,7 +2847,7 @@ ${schemaSystemTail}`;
       const commitMessage = changeSummary
         ? `Self-enhancement: ${relPath}\n\n${changeSummary}\n\n(schema gate verified, no behavioral tests — additive gate + debate only, ${result.diffBytes}b diff)`
         : `Self-enhancement: ${relPath} (schema gate verified, no behavioral tests — additive gate + debate only, ${result.diffBytes}b diff)`;
-      const pushResult = await this.gitPush(commitMessage);
+      const pushResult = await this.gitPush(commitMessage, relPath);
       result.pushed = pushResult.pushed;
       result.commitSha = pushResult.commitSha;
       void recordProvenanceEvent({
@@ -3275,7 +3304,7 @@ ${schemaSystemTail}`;
               } catch (wErr) {
                 return { kind: "write-failed", error: (wErr as Error).message };
               }
-              const push = await this.gitPush(pushMsg);
+              const push = await this.gitPush(pushMsg, relative(PROJECT_ROOT, abs));
               return {
                 kind: "done",
                 pushed: push.pushed,

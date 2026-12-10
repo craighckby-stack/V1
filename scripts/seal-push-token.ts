@@ -24,9 +24,11 @@ async function main() {
   const repo = envRepo && envRepo.length > 0 ? envRepo : "craighckby-stack/V1";
 
   try {
-    // Run initial and final state fetches in parallel to reduce latency
-    const [before, result, after] = await Promise.all([
-      getPushTargetPublic(),
+    // Fetch initial state once before attempting to set the target.
+    const before = await getPushTargetPublic();
+    
+    // Run state setting and final state fetch in parallel to reduce latency
+    const [result, after] = await Promise.all([
       setPushTarget({ repo, token, createIfMissing: false }),
       getPushTargetPublic(),
     ]);
