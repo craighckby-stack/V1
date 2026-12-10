@@ -19,6 +19,15 @@ function getBranchFromUrl(req: Request): string | null {
 }
 
 /**
+ * Safely extracts the branch from the request URL, returning null if not present.
+ * @param req The incoming Request object.
+ * @returns The branch string or null.
+ */
+function getPlanFromUrl(req: Request): string | null {
+  return getBranchFromUrl(req);
+}
+
+/**
  * GET /api/self-enhance/merge-back
  *   Returns the list of retained loop-NN branches with a per-branch
  *   merge-back summary (sha, subject, commits ahead of main, src/ files
@@ -43,7 +52,7 @@ function getBranchFromUrl(req: Request): string | null {
  */
 export async function GET(req: Request) {
   try {
-    const branch = getBranchFromUrl(req);
+    const branch = getPlanFromUrl(req);
     if (branch) {
       const plan = analyzeMergeBack(branch);
       if (!plan) {
@@ -88,7 +97,7 @@ export async function POST(req: Request) {
     const strategy =
       validStrategies.includes(body.strategy as string)
         ? body.strategy as "theirs-for-source" | "dry-run"
-        : "dry-run"; // Default to dry-run if strategy is missing or invalid, but only after validation logic is clear.
+        : "dry-run"; // Default to dry-run if strategy is missing or invalid.
     const push = body.push === true;
 
     const result = await executeMergeBack(branch, { strategy, push });
