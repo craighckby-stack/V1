@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/pipeline/manual/finish/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/pipeline/manual/finish/route.ts:189:7 'isZeroDiff' is assigned a value but never used. Allowed unused args must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "677c82bb0bdb1e114d6e31b98baff5917617290d96983d509dbbbb34965aed0d",
   "hash": "ea768335a166d70dece4dca438b8e10351b3f7e7db2013c34390e1747db7b853",
   "lastAttemptAt": "2026-12-10T03:27:27.812Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T03:54:02.810Z",
   "createdAt": "2026-12-09T23:18:40.605Z",
-  "updatedAt": "2026-12-10T03:27:27.812Z",
+  "updatedAt": "2026-12-10T03:54:02.810Z",
   "schema": 2
 }

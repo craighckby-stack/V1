@@ -88,7 +88,7 @@ export async function POST(req: Request) {
   
   const content =
     encoding === "base64"
-      ? Buffer.from(rawContent.replace(/\n/g, ""), "base64").toString("utf-8")
+      ? Buffer.from(rawContent, "base64").toString("utf-8")
       : rawContent;
 
   return NextResponse.json({
