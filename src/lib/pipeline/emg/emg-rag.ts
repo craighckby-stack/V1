@@ -118,6 +118,9 @@ function computeIdf(documents: string[]): Map<string, number> {
  * Vector is normalized to unit length so cosine similarity is just a dot product.
  */
 function tfidfVector(doc: string, idf: Map<string, number>): Map<string, number> {
+  if (!doc) {
+    return new Map<string, number>();
+  }
   const tf = termFreq(doc);
   const vec = new Map<string, number>();
   let norm = 0;
