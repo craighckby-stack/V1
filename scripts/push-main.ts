@@ -10,8 +10,8 @@ import { getStoredTarget } from "../src/lib/pipeline/autonomous/push-target";
 import { execSync } from "node:child_process";
 import { PROJECT_ROOT } from "../src/lib/pipeline/core/paths";
 
-function getGitCommandOutput(err: unknown | null | undefined): { stdout: string; stderr: string } {
-  if (err === null || err === undefined) {
+function getGitCommandOutput(err: unknown | undefined): { stdout: string; stderr: string } {
+  if (err === undefined || err === null) {
     return { stdout: "", stderr: "" };
   }
   if (err instanceof Error) {
@@ -106,8 +106,7 @@ async function main() {
     process.exit(1);
   }
 
-  // Validate git state and check remote divergence — both helpers block on
-  // execSync internally, so these run back-to-back despite the Promise.all.
+  // Run checks in parallel to reduce latency, as they are independent operations.
   const [isClean, isDiverged] = await Promise.all([
     validateGitRepoState(),
     checkRemoteDivergence(),
