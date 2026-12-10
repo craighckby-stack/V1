@@ -50,7 +50,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "be609734d49529f9",
     "mutatedSha": "c8f5b3c2c67545b3",
-    "postmortemId": "cmx9b17s000a9nrz03ors38d3",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Removed unused `runtime` export as it is implicitly handled by Next.js API routes when using `export const dynamic = \"force-dynamic\";` in modern Next.js environments, simplifying configuration without",
     "createdAt": "2026-12-04T18:54:42.946Z"
@@ -64,7 +64,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "5a362e3ff2554cca",
     "mutatedSha": "bbb3be22eb595c6a",
-    "postmortemId": "cmx9b17qt009cnrz0uvtz2m3f",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Added a helper function `getPolicyReportStatus` to provide a quick, non-failing diagnostic of the current policy state, useful for health checks without triggering full report generation overhead.",
     "createdAt": "2026-12-04T18:54:33.424Z"
@@ -78,7 +78,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "d78115890728c666",
     "mutatedSha": "efa17bbe7ffdc857",
-    "postmortemId": "cmx9b17q7008unrz041g82we9",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Removed unused top-level exports `dynamic` and `runtime` as Next.js App Router handles these via configuration or defaults, and they are not strictly necessary for the API route function's execution o",
     "createdAt": "2026-12-04T18:54:22.428Z"
@@ -92,7 +92,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "3fa24ae1f05e0ce8",
     "mutatedSha": "8916b6c8be5c7058",
-    "postmortemId": "cmx9b17qv009dnrz03aqmkgjh",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Removed unused exported symbol `isRepoString` as it is only used internally and its logic can be inlined or simplified without affecting public API.",
     "createdAt": "2026-12-04T18:54:16.225Z"
@@ -120,7 +120,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "55a122d150f68ca9",
     "mutatedSha": "48b8ff056878eba1",
-    "postmortemId": "cmx9b17ya00fcnrz0v9ee2pz2",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Optimized LLM test execution by ensuring `await import(...)` is awaited before calling `testLlmConnection()`, which was previously attempted in parallel with the import itself (though `await import` h",
     "createdAt": "2026-12-04T18:53:36.839Z"
@@ -148,7 +148,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "7a376c82990b55cc",
     "mutatedSha": "d3b9c2dfa6642cb2",
-    "postmortemId": "cmx9b17ry00a8nrz0px0gvicv",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Removed unused constants (`MAX_MATCHED_TERMS`, `MAX_SAMPLE_HITS`, `MAX_KEYWORD_LENGTH`, `DEFAULT_DEMO_KEYWORD`) as they are only used internally in logic that can be simplified or derived from functio",
     "createdAt": "2026-12-04T18:52:43.437Z"
@@ -162,7 +162,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "209589201fc9c93a",
     "mutatedSha": "97208380067aa605",
-    "postmortemId": "cmx9b17oa007anrz0hsdgs966",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Removed the unused helper function `getFrictionPercentage` as its logic is simple enough to inline, reducing unnecessary overhead.",
     "createdAt": "2026-12-04T18:52:29.231Z"
@@ -176,7 +176,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "8d30e45b51efbbc5",
     "mutatedSha": "5e997b9a1f72284b",
-    "postmortemId": "cmx9b17oq007nnrz0njdapgc4",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Removed unused `btnStyle` constant as it is only used in inline styles where it's not strictly necessary, simplifying the component structure without changing behavior.",
     "createdAt": "2026-12-04T18:51:48.578Z"
@@ -204,7 +204,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "a95f4db8b552c80e",
     "mutatedSha": "650341643a6ca077",
-    "postmortemId": "cmx9b17xe00emnrz08knf1ba7",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "De-duplicated the logging logic for `peekNextTask` results by extracting a helper function, improving clarity without altering behavior.",
     "createdAt": "2026-12-04T18:50:44.433Z"
@@ -218,7 +218,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "2e255068d8993375",
     "mutatedSha": "2a2e7f792dd62c04",
-    "postmortemId": "cmx9b17xl00esnrz0pafa8t9n",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Improved input validation logic in `main` to correctly handle the case where `providedRepo` is explicitly passed as an empty string, ensuring consistent error reporting instead of relying solely on `p",
     "createdAt": "2026-12-04T18:50:30.759Z"
@@ -246,7 +246,7 @@
     "failureType": "OTHER",
     "originalSha": "a89285ecdeda5689",
     "mutatedSha": "eebf374ccd6b470f",
-    "postmortemId": "cmx9b17xu00f0nrz0j9njr1yp",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Added a check for empty `targetPath` in `atomicWriteText` to prevent `dirname` from potentially misbehaving or creating unexpected paths, ensuring robust input validation.",
     "createdAt": "2026-12-04T18:49:00.036Z"
@@ -260,7 +260,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "246ddf531028f7fc",
     "mutatedSha": "0bab74a79fdbc2b6",
-    "postmortemId": "cmx9b17x900einrz01si81n5a",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Simplified the derivation of the `by` label by using a single conditional assignment instead of checking length and then assigning the default.",
     "createdAt": "2026-12-04T18:48:38.101Z"
@@ -274,7 +274,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "15b670e585ff3828",
     "mutatedSha": "0f60f2a5b4228bae",
-    "postmortemId": "cmx9b17sq00aunrz0reace4ot",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Optimized `POST` handler by running `resolveTargetToken` and `getTargetConfig` in parallel where possible, reducing latency in the critical path.",
     "createdAt": "2026-12-04T18:48:17.190Z"
@@ -288,7 +288,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "b0c879197dbb2157",
     "mutatedSha": "72c55c1e8ebc307a",
-    "postmortemId": "cmx9b17v200cqnrz0qzdi3hi5",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Improved performance in `maybeReflectAfterFailure` by running LLM completion and content extraction/validation in a more streamlined manner, avoiding redundant checks and ensuring the LLM call is the",
     "createdAt": "2026-12-04T18:47:43.111Z"
@@ -302,7 +302,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "fa336480b9ba35a6",
     "mutatedSha": "0d2b0dbb4a17a21b",
-    "postmortemId": "cmx9b17sv00aznrz0mtsnm8kz",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Removed unused constant `ENVELOPE_PARTS_COUNT` as it is redundant; the logic relies on splitting and checking the resulting array length, not a pre-defined count.",
     "createdAt": "2026-12-04T18:47:24.024Z"
@@ -316,7 +316,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "8db9c57094bfd18f",
     "mutatedSha": "8e31e738cee88d6d",
-    "postmortemId": "cmx9b17xc00eknrz0ipwj2ikc",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Added a helper function `validateEvidenceCompleteness` to encapsulate the required field check, improving readability and isolating input validation logic.",
     "createdAt": "2026-12-04T18:46:47.842Z"
@@ -330,7 +330,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "4e547d3012805a24",
     "mutatedSha": "e28f21c9521679d0",
-    "postmortemId": "cmx9b17ow007snrz0z5m7z88w",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Removed unused import `Terminal` from `lucide-react` as it is only used in a JSX element inside `LogStream` which is not strictly necessary for component functionality and can be replaced by the more",
     "createdAt": "2026-12-04T18:46:22.283Z"
@@ -358,7 +358,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "db5b8f200e8d01c6",
     "mutatedSha": "952e7e0ede2bef4d",
-    "postmortemId": "cmx9b17y200f6nrz0ddkvew86",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Removed unused constants `V1_COMMITS`, `RAGFLOW_COMMITS`, and `_NEXTJS_COMMITS` as they are only used internally to construct `DEMO_ENGINES` and are not exported or used elsewhere in the file after de",
     "createdAt": "2026-12-04T18:45:24.681Z"
@@ -372,7 +372,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "e591d2fc0893d570",
     "mutatedSha": "9bb1336728d711f1",
-    "postmortemId": "cmx9b17q5008tnrz0099ekqkx",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Consolidated error handling logic by reusing `createErrorResponse` in both `GET` and `POST` handlers, simplifying the `try/catch` blocks.",
     "createdAt": "2026-12-04T18:44:38.369Z"
@@ -386,7 +386,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "4ea9fe016cd2f98c",
     "mutatedSha": "747c92e33a4937f9",
-    "postmortemId": "cmx9b17qr009anrz0hk7xdewv",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Removed unused exported symbols (`ERROR_RESPONSE_BASE`, `createErrorResponse`) as they are only used internally and their logic can be integrated directly or simplified without violating the public AP",
     "createdAt": "2026-12-04T18:44:28.654Z"
@@ -400,7 +400,7 @@
     "failureType": "OTHER",
     "originalSha": "7a21f740e9cbf0cc",
     "mutatedSha": "1ad1641955b870e2",
-    "postmortemId": "cmx9b17w700dnnrz0hrwp84dp",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Removed unnecessary input validation and error throwing from `writeCrashBudget` as its contract dictates \"best-effort, never throws,\" and the internal checks were redundant or violated this contract.",
     "createdAt": "2026-12-04T18:44:14.300Z"
@@ -442,7 +442,7 @@
     "failureType": "OTHER",
     "originalSha": "fa774825b92d3757",
     "mutatedSha": "fa0db8fc19dbe06d",
-    "postmortemId": "cmx9b17s500adnrz07kuhefrm",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Optimized request processing by removing redundant error checking in the initial `try/catch` block, relying on `validateDebateRequest` to throw specific, catchable errors, and simplifying the error re",
     "createdAt": "2026-12-04T18:42:08.309Z"
@@ -456,7 +456,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "5e52ff015242e695",
     "mutatedSha": "5cde990420ebd926",
-    "postmortemId": "cmx9b17p1007wnrz05qpy208c",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Added a helper function `getScrambleGlyphCount` to document and allow testing/inspection of the available glyph set size, aligning with the existing helper style.",
     "createdAt": "2026-12-04T18:41:36.782Z"
@@ -526,7 +526,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "6c8791e12b64aac6",
     "mutatedSha": "96f29a32b5d69aa1",
-    "postmortemId": "cmx9b17rx00a7nrz07c9qs2ip",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Improved error handling in `GET` by ensuring the query parameter `q` is available when logging the error, preventing potential logging issues if input validation fails before the `try` block (though c",
     "createdAt": "2026-12-04T18:38:09.982Z"
@@ -540,7 +540,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "1c225b9a31ef484d",
     "mutatedSha": "bf216439b59455db",
-    "postmortemId": "cmx9b17s100aanrz0o9gkj4bm",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Removed unused constant `BAD_REQUEST_STATUS` as its value (400) is used directly in `NextResponse.json` calls, simplifying the code without affecting behavior.",
     "createdAt": "2026-12-04T18:37:53.361Z"
@@ -568,7 +568,7 @@
     "failureType": "OTHER",
     "originalSha": "7b0d2d389254431d",
     "mutatedSha": "9089cf8bc4fbdc52",
-    "postmortemId": "cmx9b17yb00fdnrz07y6jrzsj",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Added a function `getServiceStatus` to expose the internal service state (`clientCount`, `nextJsReachable`, etc.) via a synchronous helper, matching the existing `/health` endpoint's data structure wi",
     "createdAt": "2026-12-04T18:36:28.739Z"
@@ -596,7 +596,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "8fc5a64c13494238",
     "mutatedSha": "c1aedcb1ca671b32",
-    "postmortemId": "cmx9b17ug00c8nrz0iiwdznny",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Refactored `pickDraftTarget` to use a single `try/catch` block around the entire database query and subsequent file checks, simplifying error handling from a bare catch to a more contained scope.",
     "createdAt": "2026-12-04T18:35:13.588Z"
@@ -666,7 +666,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "7ee040db9cb9e7e1",
     "mutatedSha": "6f5061614d0b274e",
-    "postmortemId": "cmx9b17vd00cznrz020mcby2o",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Removed unnecessary `import * as path from 'path'` as `path.join` is used, but the underlying Node.js `path` module is not strictly necessary if we rely on `process.cwd()` and string concatenation or",
     "createdAt": "2026-12-04T18:31:52.726Z"
@@ -680,7 +680,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "d526a52c67f09e0a",
     "mutatedSha": "b1d324c6e4136547",
-    "postmortemId": "cmx9b17xv00f1nrz07cs795xu",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Corrected `runEndedAt` initialization in `result` to use the actual end time, not the start time, fixing a logic bug.",
     "createdAt": "2026-12-04T18:31:15.143Z"
@@ -694,7 +694,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "4889ed66da1bd39c",
     "mutatedSha": "832b829bd39f8465",
-    "postmortemId": "cmx9b17vh00d2nrz0sfx4s9st",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Removed unused helper function `isValidDate` as its logic is redundant/covered by `isTouchStateAtISOString` and direct `Date.parse` checks, simplifying the code without altering public API.",
     "createdAt": "2026-12-04T18:31:06.935Z"
@@ -736,7 +736,7 @@
     "failureType": "OTHER",
     "originalSha": "d1160c97f8e2615f",
     "mutatedSha": "2d67f9d6bf0796ed",
-    "postmortemId": "cmx9b17y600f9nrz0ltgose2s",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Optimized `formatClockTimer` to handle the zero case more cleanly and consistently format output for hours, minutes, and seconds, ensuring correct padding for all components when hours are present, wh",
     "createdAt": "2026-12-04T18:29:12.350Z"
@@ -778,7 +778,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "46dd0c52153f4e8d",
     "mutatedSha": "6a2b40c93df7a8da",
-    "postmortemId": "cmx9b17o80079nrz0kbhomygy",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Improved polling robustness by ensuring `poll` only updates state if `active` is true *before* setting state, preventing stale updates after component unmount.",
     "createdAt": "2026-12-04T18:27:51.931Z"
@@ -834,7 +834,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "5403c2bb53964f46",
     "mutatedSha": "45d50db7f2587c57",
-    "postmortemId": "cmx9b17vk00d4nrz0v3q0xqo0",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Improved error handling in `getDropboxStatus` by ensuring `db.lesson.findMany` errors are logged with clear context, preventing silent failures.",
     "createdAt": "2026-12-04T18:25:32.953Z"
@@ -848,7 +848,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "8146d7f379fd5db1",
     "mutatedSha": "66767decc0f1762e",
-    "postmortemId": "cmx9b17y700fanrz0lwsughki",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Improved input validation in `computeGitHubCooldown` by ensuring `input` is not undefined before proceeding, and ensuring `input.status` is a number when checked.",
     "createdAt": "2026-12-04T18:25:23.784Z"
@@ -862,7 +862,7 @@
     "failureType": "OTHER",
     "originalSha": "2ba7b5ec4cece892",
     "mutatedSha": "fa601731046a5e69",
-    "postmortemId": "cmx9b17y500f8nrz07z77ar9p",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Improved error handling in `fetchRawEngineSource` by checking `apiRes.ok` before attempting `apiRes.text()` and providing a more contextual error message including the response body if available, prev",
     "createdAt": "2026-12-04T18:24:09.095Z"
@@ -918,7 +918,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "68469f8a154ca156",
     "mutatedSha": "f3742787e9eb42dc",
-    "postmortemId": "cmx9b17oi007hnrz0h3gzgyib",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Improved error handling in `clear` by providing more context when the fetch fails, specifically checking for network/parsing errors vs. HTTP status errors.",
     "createdAt": "2026-12-04T18:23:13.740Z"
@@ -988,7 +988,7 @@
     "failureType": "REVIEW_REJECTED",
     "originalSha": "8d5b7f3d65f1d592",
     "mutatedSha": "6ed2a08c967ce519",
-    "postmortemId": "cmx9b17op007mnrz0i26dt1dj",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Improved error handling in `fetchFile` by providing context on which file failed and ensuring the error message is actionable, rather than just relying on a generic message from the API response.",
     "createdAt": "2026-12-04T18:21:32.200Z"
@@ -1016,7 +1016,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "ab74023a0a58412f",
     "mutatedSha": "65e99ab9b2d49b11",
-    "postmortemId": "cmx9b17y000f4nrz07u715ty6",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Improved performance in `parseSources` by using a single `Set` for deduplication based on the canonical lowercase key (`owner/repo` or `owner`), which is more efficient than checking against `seen` fo",
     "createdAt": "2026-12-04T18:20:17.912Z"
@@ -1030,7 +1030,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "f71b67b0e2624e2e",
     "mutatedSha": "d14f188c7738445f",
-    "postmortemId": "cmx9b17o70078nrz0tjdl7rzt",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Optimized data fetching by running prophecy refresh in parallel with the main archaeology result processing, reducing perceived latency.",
     "createdAt": "2026-12-04T18:19:14.660Z"
@@ -1072,7 +1072,7 @@
     "failureType": "COMPILE_ERROR",
     "originalSha": "01f09fbad665d4dd",
     "mutatedSha": "0473153c87bf8de6",
-    "postmortemId": "cmx9b17s200abnrz0krz3dafk",
+    "postmortemId": null,
     "lessonIdsInjected": "[]",
     "transformSummary": "Corrected the type signature for `ctx.params` in `GET`, `POST`, and `HEAD` handlers to match Next.js App Router expectations, removing the unnecessary `Promise<>` wrapper around `{ path: string[] }` w",
     "createdAt": "2026-12-04T18:17:53.464Z"

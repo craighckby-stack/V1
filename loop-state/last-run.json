@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-08T05:45:32.056Z",
+  "at": "2026-12-10T00:17:22.183Z",
   "ok": false,
   "cyclesAttempted": 0,
   "cyclesCompleted": 0,
@@ -7,9 +7,10 @@
   "branchesAfter": 0,
   "frozen": false,
   "preflight": {
-    "typecheck": false,
-    "lint": false
+    "typecheck": true,
+    "lint": false,
+    "reason": "eslint exited 1: \n/home/runner/work/V1/V1/src/app/api/github/repo-tree/route.test.ts\n  25:36  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n/home/runner/work/V1/V1/src/app/api/self-enhance/rescan/route.test.ts\n  2:10  error  'POST' is defined but never used. Allowed unused vars must match /^_/u                              @typescript-eslint/no-unused-vars\n  5:7   error  'mockEnsureWorkerRunning' is assigned a value but never used. Allowed unused vars must match /^_/u  @typ"
   },
-  "durationMs": 1051,
-  "error": "restore failed: 1"
+  "durationMs": 24709,
+  "error": "pre-flight failed: eslint exited 1: \n/home/runner/work/V1/V1/src/app/api/github/repo-tree/route.test.ts\n  25:36  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n\n/home/runner/work/V1/V1/src/app/api/self-enhance/rescan/route.test.ts\n  2:10  error  'POST' is defined but never used. Allowed unused vars must match /^_/u                              @typescript-eslint/no-unused-vars\n  5:7   error  'mockEnsureWorkerRunning' is assigned a value but never used. Allowed unused vars must match /^_/u  @typ"
 }

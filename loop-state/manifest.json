@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "createdAt": "2026-12-04T18:55:55.407Z",
+  "createdAt": "2026-12-10T00:17:22.435Z",
   "tables": {
     "Prophecy": {
       "file": "Prophecy.json",
@@ -12,10 +12,15 @@
       "count": 1000,
       "sha256": "186ca3f9c62867944b6f25d31b279b76ab5b5349ac88cb1125f5e1c78aa68045"
     },
+    "Postmortem": {
+      "file": "Postmortem.json",
+      "count": 0,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
     "MutationCorpus": {
       "file": "MutationCorpus.json",
       "count": 80,
-      "sha256": "884f16548300083dbaeb4f5e525588cf47a86608adde5beb92beb2506905dc90"
+      "sha256": "0704f468c002547282d2f7b68fd7832152368350dbb89786f282bad92c31cd21"
     },
     "Lesson": {
       "file": "Lesson.json",
@@ -35,7 +40,7 @@
     "MetaParam": {
       "file": "MetaParam.json",
       "count": 7,
-      "sha256": "65367c3b2660f662072d0f22a0a609a77ef26d6606b20e14c05248aa0fc7a109"
+      "sha256": "bb749f19cf7918bf87b1f1bf2d56315bc41477eb886ce778c7bc1515106f542c"
     },
     "LoopGoal": {
       "file": "LoopGoal.json",

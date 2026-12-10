@@ -1,7 +1,7 @@
 [
   {
     "key": "loop.runStreak",
-    "value": "{\"consecutiveFailures\":0,\"consecutiveSuccesses\":1,\"lastOk\":true,\"lastRunAt\":\"2026-12-04T18:55:55.288Z\",\"lastCyclesAttempted\":1,\"lastCyclesCompleted\":1,\"lastError\":null}",
+    "value": "{\"consecutiveFailures\":1,\"consecutiveSuccesses\":0,\"lastOk\":false,\"lastRunAt\":\"2026-12-10T00:17:22.255Z\",\"lastCyclesAttempted\":0,\"lastCyclesCompleted\":0,\"lastError\":\"pre-flight failed: eslint exited 1: /home/runner/work/V1/V1/src/app/api/github/repo-tree/route.test.ts 25:36 error Unexpected any. Specify a different type @typescript-eslint/no-explicit-any /home/runner/work/V1/V1/src/app/api/self-enhance/rescan/route.test.ts 2:10 error 'POST' is defined but never \"}",
     "valueType": "string",
     "provenance": "meta-tuned",
     "baselineValue": null,
@@ -10,7 +10,7 @@
     "trialPassRate": null,
     "baselinePassRate": null,
     "createdAt": "2026-11-30T03:07:16.373Z",
-    "updatedAt": "2026-12-04T18:55:55.289Z"
+    "updatedAt": "2026-12-10T00:17:22.256Z"
   },
   {
     "key": "DISTILL_INTERVAL",
