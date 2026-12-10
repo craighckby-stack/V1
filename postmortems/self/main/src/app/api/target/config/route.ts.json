@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/target/config/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/app/api/target/config/route.test.ts — \n::group::src/app/api/target/config/route.test.ts:\n(pass) route constants > dynamic constant must be 'force-dynamic' [0.05ms]\n(pass) route constants > runtime constant must be 'nodejs' [0.02ms]\nDataba",
@@ -12,8 +12,8 @@
   "parentHash": "218c43349ea3c12ebf59a6766f00154075784ef24d54fbfe7a58251aaf53e9a0",
   "hash": "dd78786d627d850a01e2327124be87edeb5fc906f38825a53c45f6183d9023a5",
   "lastAttemptAt": "2026-12-10T05:02:27.228Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T18:11:08.804Z",
   "createdAt": "2026-12-10T04:35:05.298Z",
-  "updatedAt": "2026-12-10T05:02:27.228Z",
+  "updatedAt": "2026-12-10T18:11:08.804Z",
   "schema": 2
 }

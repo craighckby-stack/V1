@@ -40,6 +40,29 @@ const getTaskSummary = (task: SelfTask) => ({
     lastError: task.lastError,
 });
 
+/**
+ * Pure helper to validate and filter tasks based on required structure and kind.
+ * @param rawTasks Array of potentially untyped task objects from API.
+ * @returns Filtered array of SelfTask objects.
+ */
+const filterOracleTasks = (rawTasks: unknown[]): SelfTask[] => {
+    return rawTasks.filter((t): t is SelfTask => {
+        if (t && 
+            typeof t === 'object' && 
+            'id' in t && typeof t.id === 'string' &&
+            'kind' in t && typeof t.kind === 'string' &&
+            'filePath' in t && typeof t.filePath === 'string' &&
+            'evidence' in t && typeof t.evidence === 'string' &&
+            'status' in t && (t.status === "pending" || t.status === "in_progress" || t.status === "done" || t.status === "failed" || t.status === "skipped") &&
+            t.kind === "oracle-failed-prophecy" // Filter oracle tasks during validation
+        ) {
+          return true;
+        }
+        return false;
+    });
+};
+
+
 export function OracleTaskFeedPanel() {
   const [tasks, setTasks] = useState<SelfTask[]>([]);
   const [isLoadingInitial, setIsLoadingInitial] = useState(true);
@@ -73,21 +96,8 @@ export function OracleTaskFeedPanel() {
         throw new Error("API response validation failed: Expected an object containing a 'tasks' array.");
       }
 
-      // Safely assert tasks array and filter
-      const oracleTasks: SelfTask[] = (rawTasks as unknown[]).filter((t): t is SelfTask => {
-        if (t && 
-            typeof t === 'object' && 
-            'id' in t && typeof t.id === 'string' &&
-            'kind' in t && typeof t.kind === 'string' &&
-            'filePath' in t && typeof t.filePath === 'string' &&
-            'evidence' in t && typeof t.evidence === 'string' &&
-            'status' in t && (t.status === "pending" || t.status === "in_progress" || t.status === "done" || t.status === "failed" || t.status === "skipped") &&
-            t.kind === "oracle-failed-prophecy" // Filter oracle tasks during validation
-        ) {
-          return true;
-        }
-        return false;
-      });
+      // Use pure helper for filtering
+      const oracleTasks = filterOracleTasks(rawTasks);
       
       setTasks(oracleTasks);
     } catch (err) {
