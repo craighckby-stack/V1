@@ -44,7 +44,7 @@ export async function POST() {
     const errorMessage = err instanceof Error ? err.message : String(err);
     console.error("[api/oracle/evaluate] Evaluation failed:", errorMessage);
     return NextResponse.json(
-      { ok: false, error: "internal error — see server log", judged: [], skipped: [] },
+      { ok: false, error: "Failed to execute prophecy evaluation. Check server logs for details.", judged: [], skipped: [] },
       { status: 500 },
     );
   }
