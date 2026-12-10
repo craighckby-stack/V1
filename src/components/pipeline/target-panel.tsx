@@ -205,7 +205,7 @@ export function TargetPanel({ open, onClose }: Props) {
         timeoutRef.current = null;
       }
     };
-  }, [open, loadHistory]);
+  }, [open]);
 
   if (!open) return null;
 
