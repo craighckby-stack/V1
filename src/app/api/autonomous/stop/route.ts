@@ -11,13 +11,6 @@ export const runtime = "nodejs";
 export async function POST() {
   try {
     const state: LoopState = autonomousLoopRuntime.stop();
-    if (!state) {
-      // This handles cases where stop() might return null/undefined unexpectedly
-      return NextResponse.json(
-        { error: "failed to retrieve valid loop state after stopping" },
-        { status: 500 }
-      );
-    }
     return NextResponse.json(state);
   } catch (err) {
     if (err instanceof Error) {
