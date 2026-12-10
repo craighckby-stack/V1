@@ -197,9 +197,6 @@ export function deriveLogPaths(
   const extMap: Record<string, string> = {
     'json': 'json',
     'md': 'md',
-    // ArchiveFormat union uses 'markdown' (types/git.ts) — map it to the
-    // real file extension. Without this entry, a markdown archive derived
-    // .json paths (the fallback) while the formatter wrote markdown.
     'markdown': 'md',
     'csv': 'csv',
   };
@@ -217,11 +214,9 @@ export function deriveLogPaths(
   const dir = lastSlash >= 0 ? cleanBase.slice(0, lastSlash + 1) : '';
   const file = lastSlash >= 0 ? cleanBase.slice(lastSlash + 1) : cleanBase;
   
-  // Stem calculation: remove known extensions, default to 'commit-history' if no recognizable stem remains
-  const stem =
-    file
-      .replace(/\.(json|md|markdown|csv)$/i, '')
-      .replace(/\.(successful|failed|engines)$/i, '') || 'commit-history';
+  // Stem calculation: remove known extensions. If nothing is left after stripping extensions, use 'commit-history'.
+  const stemCandidate = file.replace(/\.(json|md|markdown|csv)$/i, '');
+  const stem = stemCandidate.replace(/\.(successful|failed|engines)$/i, '') || 'commit-history';
 
   return {
     successful: `${dir}${stem}.successful.${ext}`,
