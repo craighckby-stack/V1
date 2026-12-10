@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/oracle-task-feed-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 4 net new guard-lexicon line(s) (original 5 → evolved 9), no behavioral signal, 27 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "1f41edd4cddbddb3c55b9989bb8fe91efe1706b3c0c850afc0dcb4c85fdcfdf1",
   "hash": "09ec45ee99791bb3b82de3cf34335de1d17065dafbaa181845c491009faad9fa",
   "lastAttemptAt": "2026-12-10T04:50:18.661Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T18:14:20.076Z",
   "createdAt": "2026-12-10T04:35:05.140Z",
-  "updatedAt": "2026-12-10T04:50:18.661Z",
+  "updatedAt": "2026-12-10T18:14:20.076Z",
   "schema": 2
 }

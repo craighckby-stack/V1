@@ -46,18 +46,6 @@ export interface ReflectResult {
 }
 
 /**
- * Extracts text from LLM response, stripping markdown fences and trimming.
- * @param text Raw content from LLM response.
- * @returns Trimmed text, or null if parsing fails unexpectedly.
- */
-function extractReflectionText(text: string): string | null {
-  // Strip a markdown fence if present
-  const fence = text.match(/```(?:\w*)\s*([\s\S]*?)```/);
-  const content = fence ? fence[1] : text;
-  return content.trim() || null;
-}
-
-/**
  * Maybe produce and store a reflection. Call from runCycle right after
  * a FAILED gate verdict, with the postmortem that failure just wrote.
  * Returns { reflected, reason } — never throws.
@@ -98,7 +86,10 @@ This was attempt #${attempts} for this file. In 2 sentences: what about your rea
       return { reflected: false, reason: "LLM returned successful response but no content" };
     }
 
-    const text = extractReflectionText(res.content);
+    // Strip a markdown fence if present
+    const fence = res.content.match(/```(?:\w*)\s*([\s\S]*?)```/);
+    const content = fence ? fence[1] : res.content;
+    const text = content.trim() || null;
 
     if (!text) {
       return { reflected: false, reason: "reflection content was empty or could not be parsed" };
@@ -114,6 +105,7 @@ This was attempt #${attempts} for this file. In 2 sentences: what about your rea
       ? { reflected: true, reason: "stored" }
       : { reflected: false, reason: "store failed (db)" };
   } catch (e) {
-    return { reflected: false, reason: `error: ${(e as Error).message.slice(0, 80)}` };
+    const errorMessage = e instanceof Error ? e.message : "An unknown error occurred during reflection.";
+    return { reflected: false, reason: `error: ${errorMessage.slice(0, 80)}` };
   }
 }
