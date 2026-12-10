@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/duress/purge/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/duress/purge/route.ts(26,16): error TS18047: 'body' is possibly 'null'.; src/app/api/duress/purge/route.ts(26,44): error TS18047: 'body' is possibly 'null'.; src/app/api/duress/purge/route.ts(27,16): error TS18047: 'body' is possibly 'null'.",
@@ -12,8 +12,8 @@
   "parentHash": "3c289efcc042903eeca88069cee4e085f02145060cf87d1d9ea8556cc0181e0c",
   "hash": "2c1772defc7ff15aa3796b4f378a6edf98847fb55ab95c0d5aa7dc7fccf8ac96",
   "lastAttemptAt": "2026-12-10T14:27:10.261Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T17:14:47.467Z",
   "createdAt": "2026-11-30T07:28:02.061Z",
-  "updatedAt": "2026-12-10T14:27:10.261Z",
+  "updatedAt": "2026-12-10T17:14:47.467Z",
   "schema": 2
 }

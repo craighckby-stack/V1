@@ -30,6 +30,14 @@ export async function POST() {
     );
   }
 
+  if (!r) {
+    // Worker unreachable, but armed state is cleared, so the intent is stopped.
+    return NextResponse.json({
+      stopped: true,
+      message: "Self-enhancement loop stopped (worker unreachable, armed state cleared — will not auto-start on reboot)",
+    });
+  }
+
   return NextResponse.json({
     stopped: true,
     message: "Self-enhancement loop stopped (armed state cleared — will not auto-start on reboot)",
