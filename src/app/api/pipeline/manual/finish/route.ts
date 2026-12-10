@@ -193,7 +193,7 @@ export async function POST(req: Request) {
           astDiffResult: report.astDiffResult,
           sanitizerResult: report.sanitizerResult,
           reviewVerdict: report.reviewVerdict,
-          haltReason: report.haltState?.reason,
+          haltReason: report.haltState?.reason, // Safe access due to optional chaining
         });
         const record = await postmortemStore.recordFailure({
           repo,
