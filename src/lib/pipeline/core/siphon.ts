@@ -85,6 +85,15 @@ export interface ArchitecturalVote {
 }
 
 /**
+ * Checks if the provided ID is a non-empty string.
+ * @param id The ID to validate.
+ * @returns True if valid, false otherwise.
+ */
+export function isSourceIdValid(id: unknown): id is string {
+  return typeof id === "string" && id.trim() !== "";
+}
+
+/**
  * performArchitecturalVote — HONEST NO-OP (audit 7 de-mock).
  *
  * The previous implementation was a MOCK SIMULATION: it matched keywords
@@ -139,7 +148,7 @@ export function performArchitecturalVote(fileName: string, codeSnippet: string):
  * @throws Error if no source with the given ID is found
  */
 export function getSiphonSourceById(id: string): SiphonSource {
-  if (typeof id !== "string" || id.trim() === "") {
+  if (!isSourceIdValid(id)) {
     throw new Error("Invalid input: id must be a non-empty string");
   }
   
