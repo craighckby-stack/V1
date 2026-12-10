@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/status/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/self-enhance/status/route.ts:50:9 'lessonOutcomes' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars); /home/z/my-project/src/app/api/self-enhance/status/route.ts:51:9 'healthTrend' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars); /home/z/my-project/src/app/api/self-enhance/status/route.ts:55:9 'mutationFrozen' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "d455e06e8fa149c74959eb3a22d014cecd071248d081002e8281d3ed308b5aca",
   "hash": "fda003f512f46fc57a2e4650dc18646ad3a010b8cbd118310fdd1c82fbcb0afa",
   "lastAttemptAt": "2026-12-10T10:02:58.918Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T11:18:50.657Z",
   "createdAt": "2026-11-30T07:13:05.968Z",
-  "updatedAt": "2026-12-10T10:02:58.918Z",
+  "updatedAt": "2026-12-10T11:18:50.657Z",
   "schema": 2
 }

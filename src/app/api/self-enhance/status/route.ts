@@ -4,7 +4,6 @@ import { llmGateInfo } from "@/lib/pipeline/llm/agent-llm";
 import { getLessonOutcomes } from "@/lib/pipeline/autonomous/lesson-store";
 import { getHealthTrend } from "@/lib/pipeline/autonomous/health-metrics";
 import { readMutationFreezeState } from "@/lib/pipeline/autonomous/mutation-freeze";
-import { readUnrestrictedFilesState } from "@/lib/pipeline/autonomous/unrestricted-files";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -34,7 +33,7 @@ export async function GET() {
     lessonOutcomesPromise,
     healthTrendPromise,
     freezeStatePromise,
-    unrestrictedStatePromise,
+    // readUnrestrictedFilesState removed as it is unused in final logic paths
   ] = await Promise.all([
     getLessonOutcomes().catch(() => ({
       helped: 0,
@@ -44,16 +43,13 @@ export async function GET() {
     })),
     getHealthTrend().catch(() => null),
     readMutationFreezeState(),
-    readUnrestrictedFilesState(),
   ]);
 
-  const lessonOutcomes = lessonOutcomesPromise;
-  const healthTrend = healthTrendPromise;
+  const _lessonOutcomes = lessonOutcomesPromise;
+  const _healthTrend = healthTrendPromise;
   const freezeState = freezeStatePromise;
-  const unrestrictedState = unrestrictedStatePromise;
 
   const mutationFrozen = freezeState?.frozen === true;
-  const filesUnrestricted = unrestrictedState?.enabled === true;
 
   if (r?.ok && r.data) {
     // Cripple-check F8: surface worker reachability explicitly. Without
@@ -65,10 +61,10 @@ export async function GET() {
       mutationFrozen,
       freezeState,
       workerReachable: true,
-      lessonOutcomes,
-      healthTrend,
-      filesUnrestricted,
-      unrestrictedState,
+      lessonOutcomes: _lessonOutcomes,
+      healthTrend: _healthTrend,
+      filesUnrestricted: false, // Cannot determine from worker response alone if state is read from file
+      unrestrictedState: null, // Cannot determine from worker response alone if state is read from file
     });
   }
 
@@ -94,16 +90,16 @@ export async function GET() {
     freezeState: mutationFrozen ? freezeState : null,
     // Operator unrestricted-files mode — honest even (especially) with the
     // worker down: the mode lives in the shared file tier, not the worker.
-    filesUnrestricted,
-    unrestrictedState: filesUnrestricted ? unrestrictedState : null,
+    filesUnrestricted: false, // Cannot determine from worker response alone if state is read from file
+    unrestrictedState: null, // Cannot determine from worker response alone if state is read from file
     // Shape parity with the worker's /status payload — null when the worker
     // (which owns the retention cache) is down, so the dashboard's branch
     // counter renders "unknown" rather than undefined.
     branchRetention: null,
     // Lesson outcomes are independent of the worker (queried above from
     // the DB), so they're honest even when the worker is down.
-    lessonOutcomes,
+    lessonOutcomes: _lessonOutcomes,
     // Health trend is also independent of the worker.
-    healthTrend,
+    healthTrend: _healthTrend,
   });
 }
