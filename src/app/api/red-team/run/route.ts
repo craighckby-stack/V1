@@ -23,15 +23,21 @@ export const maxDuration = 300;
  */
 export async function POST(req: Request) {
   let skipLlm = false;
+  let body: { skipLlm?: boolean } | null = null;
+
   try {
-    const body = await req.json();
-    if (typeof body.skipLlm === "boolean") {
+    body = await req.json();
+    if (typeof body?.skipLlm === "boolean") {
       skipLlm = body.skipLlm;
     }
   } catch (e) {
-    // If JSON parsing fails (e.g., invalid body format), treat it as no body provided,
-    // meaning we run the full suite (skipLlm remains false). Log the parsing error.
+    // If JSON parsing fails (e.g., invalid body format), return 400 Bad Request
+    // instead of silently running the full suite, providing actionable feedback.
     console.error("[api/red-team/run] Failed to parse request body:", e);
+    return NextResponse.json(
+      { ok: false, error: "Invalid JSON format in request body." },
+      { status: 400 }
+    );
   }
 
   try {
@@ -39,6 +45,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, summary });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
+    // Ensure err is logged with context, but maintain stable public error message.
     console.error("[api/red-team/run] Red team suite execution failed:", err);
     return NextResponse.json(
       { ok: false, error: "internal error — see server log" },
