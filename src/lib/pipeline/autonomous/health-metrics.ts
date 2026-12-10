@@ -382,7 +382,7 @@ export async function getHealthTrend(): Promise<HealthTrend | null> {
  */
 export async function getHealthTrendDigest(): Promise<string | null> {
   const trend = await getHealthTrend();
-  if (!trend || !trend.previous) return null; // need 2+ snapshots
+  if (!trend || !trend.previous) return null; // Need at least 2 snapshots (current and previous)
 
   // Sentinel rows (-1 = the measurement itself failed — timeout, crash) must never participate in a trend comparison.
   const hasSentinel = (s: { tscErrors: number; lintErrors: number; testFail: number }) =>
@@ -401,7 +401,7 @@ export async function getHealthTrendDigest(): Promise<string | null> {
   if (d.tscErrors > 0) parts.push(`tsc errors rose by ${d.tscErrors}`);
   if (d.lintErrors > 0) parts.push(`lint errors rose by ${d.lintErrors}`);
 
-  if (parts.length === 0) return `Codebase health is stable between cycle ${trend.previous.cycleNumber} and ${trend.current.cycleNumber}. No worsening detected.`; // Return stable message instead of null
+  if (parts.length === 0) return `Codebase health is stable between cycle ${trend.previous.cycleNumber} and ${trend.current.cycleNumber}. No worsening detected.`;
 
   return `Codebase health worsened since last snapshot (cycle ${trend.previous.cycleNumber} → ${trend.current.cycleNumber}): ${parts.join("; ")}. The loop's recent mutations made the codebase WORSE — distill a general lesson about what pattern of change to AVOID.`;
 }
