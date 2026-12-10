@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/githistory-corpus.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/autonomous/githistory-corpus.test.ts — \nsrc/lib/pipeline/autonomous/githistory-corpus.test.ts:\n28 | describe(\"githistory-corpus\", () => {\n29 |   test(\"getCorpusStatus loads the real corpus with a coherent shape\", () => {\n30 |     const s =",
@@ -12,8 +12,8 @@
   "parentHash": "bcea71edf02d16da6536373877fda16ead0ea7bd05e7603b875bcb7c0f82c334",
   "hash": "e9ed2347029a120222e658d8b62ea227502130bdd4c57f3a22459f3361dea66d",
   "lastAttemptAt": "2026-12-02T04:40:27.650Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T00:03:16.311Z",
   "createdAt": "2026-11-28T03:43:27.253Z",
-  "updatedAt": "2026-12-02T04:40:27.650Z",
+  "updatedAt": "2026-12-10T00:03:16.311Z",
   "schema": 2
 }
