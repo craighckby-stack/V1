@@ -186,7 +186,7 @@ export async function oracleSchedulerTick(): Promise<{
       "error",
       "scheduler",
     );
-    // Return failure reason, slot release handled by finally
+    // Return failure reason. Slot release is guaranteed by finally.
     return { ran: false, reason: "failed during prophecy evaluation" };
   } finally {
     // Ensure the slot is always released, regardless of success or failure in the evaluation block
