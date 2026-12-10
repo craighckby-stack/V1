@@ -352,8 +352,11 @@ export async function getRecentHealthSnapshots(limit = 2): Promise<HealthSnapsho
 export async function getHealthTrend(): Promise<HealthTrend | null> {
   const snapshots = await getRecentHealthSnapshots(2);
   if (snapshots.length === 0) return null;
+
   const current = snapshots[0];
+  // If only one snapshot, previous is effectively null/zero change from a baseline
   const previous = snapshots.length > 1 ? snapshots[1] : null;
+
   return {
     current,
     previous,
