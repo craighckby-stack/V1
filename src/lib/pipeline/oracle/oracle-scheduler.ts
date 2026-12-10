@@ -139,7 +139,8 @@ export async function oracleSchedulerTick(): Promise<{
       "error",
       "scheduler",
     );
-    s.running = false; // release the claimed slot (see TOCTOU fix above)
+    // Release slot before returning failure
+    s.running = false;
     return { ran: false, reason: "failed to list due prophecies" };
   }
 
@@ -148,7 +149,8 @@ export async function oracleSchedulerTick(): Promise<{
   s.ticks += 1;
 
   if (due.length === 0) {
-    s.running = false; // nothing to evaluate — release the claimed slot
+    // Nothing to evaluate — release the claimed slot
+    s.running = false;
     return { ran: true, judged: 0, skipped: 0 };
   }
 
@@ -178,8 +180,10 @@ export async function oracleSchedulerTick(): Promise<{
       "error",
       "scheduler",
     );
+    // Return failure reason, slot release handled by finally
     return { ran: false, reason: "failed during prophecy evaluation" };
   } finally {
+    // Ensure the slot is always released, regardless of success or failure in the evaluation block
     s.running = false;
   }
 }
