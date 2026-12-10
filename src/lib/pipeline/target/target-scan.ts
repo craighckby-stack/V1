@@ -50,6 +50,11 @@ export const TARGET_KIND_PRIORITY: Record<TargetTaskKind, number> = {
   "non-null-assertion": 6,
 };
 
+/** Safely retrieves the priority for a given kind, defaulting to Infinity if unknown. */
+function getTaskKindPriority(kind: TargetTaskKind): number {
+  return TARGET_KIND_PRIORITY[kind] ?? Infinity;
+}
+
 export interface TargetFinding {
   kind: TargetTaskKind;
   /** 1-based line number. */
@@ -292,8 +297,8 @@ export function pickTargetFinding(
       if (n >= MAX_FINDINGS_PER_KIND) continue;
       counts.set(f.kind, n + 1);
 
-      const fPriority = TARGET_KIND_PRIORITY[f.kind];
-      const bestPriority = best?.finding ? TARGET_KIND_PRIORITY[best.finding.kind] : Infinity;
+      const fPriority = getTaskKindPriority(f.kind);
+      const bestPriority = best?.finding ? getTaskKindPriority(best.finding.kind) : Infinity;
 
       if (
         !best ||
