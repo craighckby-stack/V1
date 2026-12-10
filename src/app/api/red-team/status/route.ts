@@ -33,9 +33,9 @@ export async function GET() {
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/red-team/status]", err);
+    console.error(`[api/red-team/status] Failed to retrieve red-team status:`, err);
     return NextResponse.json(
-      { ok: false, error: "internal error — see server log" },
+      { ok: false, error: "Failed to retrieve red-team status. Check server logs for details." },
       { status: 500 }
     );
   }
