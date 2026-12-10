@@ -1,10 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { GET, POST, dynamic, runtime, maxDuration } from "./route";
-
-// Mock dependencies used by the module under test
-const mockGetLastExperimentRun = async () => ({ runId: "mock-run-123" });
-const mockIsExperimentRunning = () => false;
-const mockRunModelIndependenceExperiment = async ({ taskLimit }: { taskLimit: number }) => ({ result: "mock-experiment-result" });
+import { dynamic, runtime, maxDuration } from "./route";
 
 // Temporarily override module dependencies for testing pure logic paths
 // In a real setup, this would use module mocking, but for bun:test isolation, we simulate the logic flow.

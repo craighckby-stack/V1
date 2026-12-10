@@ -112,6 +112,7 @@ import { recoverCrashedTestGate } from "../core/test-gate-journal";
 // if the process dies mid-write (audit 2026-12-02).
 import { atomicWriteFileSync } from "../core/atomic-file";
 import { runTestsInSandbox, typecheckInSandbox } from "../core/sandbox-test";
+import { lintRefactor } from "../core/gate-runner";
 import { runChildAsync } from "../core/async-spawn";
 // Audit 4 (P1/P2a/P3): shared, best-effort retention helpers for the
 // loop's grow-only DB tables. Fire-and-forget at the cycle end; a prune
@@ -1484,6 +1485,25 @@ Write ${base}.test.ts — a bun:test characterization suite pinning this ${sourc
       const taut = this.antiTautologyCheck(code, base);
       if (!taut.ok) {
         this.log(`Ratchet: rejected test for ${relPath} — ${taut.issues.join("; ")}`, "warn");
+        return false;
+      }
+
+      // Gate 1.5: ESLINT the drafted pin IN MEMORY (operator directive
+      // 2026-12-10, rot audit). The ratchet's pins historically shipped
+      // with unused imports/dead mocks (run 48471175700: 9 lint errors
+      // across 3 ratchet pins — the batch preflight correctly refused to
+      // run on them). File mutations go through verify-refactor's own
+      // gates; the pin path had tsc + debate but NO style gate. Same
+      // contract as every other gate: a pin that fails eslint is
+      // rejected and retried on a later pass, never committed.
+      // ~2-3s (eslint startup) — sits before the sandbox run for
+      // fail-fast on the cheap gate.
+      const pinLint = lintRefactor(testPath, code);
+      if (!pinLint.ok) {
+        this.log(
+          `Ratchet: rejected test for ${relPath} (eslint): ${pinLint.errors.slice(0, 3).join("; ").slice(0, 200)}`,
+          "warn"
+        );
         return false;
       }
 

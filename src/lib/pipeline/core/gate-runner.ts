@@ -102,7 +102,7 @@ import { spawnSync } from "node:child_process";
  *  that may have no eslint config or a different one — adding this there
  *  would spuriously reject every remote mutation.
  */
-function lintRefactor(filePath: string, code: string): { ok: boolean; errors: string[] } {
+export function lintRefactor(filePath: string, code: string): { ok: boolean; errors: string[] } {
   try {
     const result = spawnSync(
       "bunx",

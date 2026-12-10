@@ -1,14 +1,9 @@
 import { describe, test, expect } from "bun:test";
-import { GET, dynamic, runtime } from "./route";
+import { dynamic, runtime } from "./route";
 
 // Mock dependencies to isolate the GET function's logic
 // In a real scenario, these mocks would be set up before the tests run.
 // For this characterization, we simulate the dependency behavior.
-const mockGetLastRedTeamRun = async () => ({
-  runId: "run-123",
-  status: "COMPLETED",
-  durationMs: 12000,
-});
 
 // Mock constants based on typical usage/structure if not provided,
 // but we must assume their structure based on the implementation logic.

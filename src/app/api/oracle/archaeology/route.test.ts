@@ -1,6 +1,6 @@
 import { describe, test, expect } from "bun:test";
 import { GET, POST, dynamic, maxDuration } from "./route";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 
 describe("route constants", () => {
   test("dynamic constant must be 'force-dynamic'", () => {
