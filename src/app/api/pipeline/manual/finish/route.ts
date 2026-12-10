@@ -81,17 +81,15 @@ function validateRepoAndBranch(body: {
   const rawRepo = body.repo;
   const rawBranch = body.branch;
 
-  if (typeof rawRepo !== 'string') {
-    return { ok: false, message: "Repo must be a string." };
+  if (typeof rawRepo !== 'string' || typeof rawBranch !== 'string') {
+    return { ok: false, message: "Both repo and branch must be provided as strings." };
   }
+  
   const repo = normalizeTargetRepo(rawRepo);
   if (!validTargetRepoFormat(repo)) {
     return { ok: false, message: `Invalid repo format provided: "${rawRepo}"` };
   }
 
-  if (typeof rawBranch !== 'string') {
-    return { ok: false, message: "Branch must be a string." };
-  }
   const trimmedBranch = rawBranch.trim();
   if (!validTargetBranchFormat(trimmedBranch)) {
     return { ok: false, message: `Invalid branch format provided: "${rawBranch}"` };
