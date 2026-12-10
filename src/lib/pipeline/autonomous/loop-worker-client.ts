@@ -94,7 +94,8 @@ export async function workerFetch<T = unknown>(
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  const requestTimeoutMs = 500;
+  const timeoutId = setTimeout(() => controller.abort(), requestTimeoutMs);
   // audit 2026-12-09: the old Promise.race timeout promise never cleared its
   // setTimeout — every call held an event-loop timer for timeoutMs after
   // completion (churn on the hot status-poll path). Keep a handle and clear
@@ -173,11 +174,11 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   // Fast path: check health first without triggering spawn logic
   try {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 500);
+    const probeTimeoutId = setTimeout(() => controller.abort(), 500);
     const probe = await fetch(`${WORKER_URL}/health`, {
       signal: controller.signal,
     });
-    clearTimeout(timeoutId);
+    clearTimeout(probeTimeoutId);
     if (probe.ok) {
       spawnGuard.healthCheckSuccessful = true;
       return true;
@@ -271,18 +272,18 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   let workerUp = false;
   for (let attempt = 0; attempt < 10; attempt++) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 500);
+    const probeTimeoutId = setTimeout(() => controller.abort(), 500);
     try {
       const probe = await fetch(`${WORKER_URL}/health`, {
         signal: controller.signal,
       });
-      clearTimeout(timeoutId);
+      clearTimeout(probeTimeoutId);
       if (probe.ok) {
         workerUp = true;
         break;
       }
     } catch {
-      clearTimeout(timeoutId);
+      clearTimeout(probeTimeoutId);
     }
     // Inter-probe gap: a cold boot takes 1-5s — give it room before the
     // next attempt (total worst-case wait ≈ 10 × (500ms timeout + gap)).
