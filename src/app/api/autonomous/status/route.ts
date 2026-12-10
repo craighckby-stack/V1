@@ -14,9 +14,9 @@ export async function GET() {
     return NextResponse.json(state);
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/autonomous/status]", err);
+    console.error("[api/autonomous/status] Failed to retrieve loop state:", err);
     return NextResponse.json(
-      { error: "internal error — see server log" },
+      { error: "internal error: failed to retrieve autonomous loop state" },
       { status: 500 }
     );
   }
