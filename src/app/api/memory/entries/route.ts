@@ -24,11 +24,6 @@ export async function GET() {
     // rather than assuming getAll() handles it internally to reduce latency risk.
     const entriesResult = await emgRagInstance.getAll();
     
-    if (entriesResult === null || entriesResult === undefined) {
-        console.warn("emgRagInstance.getAll() returned null or undefined.");
-        return NextResponse.json({ entries: [] });
-    }
-
     const entries = Array.isArray(entriesResult) ? entriesResult : [];
     return NextResponse.json({ entries: entries });
   } catch (err: unknown) {
