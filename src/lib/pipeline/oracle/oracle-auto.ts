@@ -81,49 +81,47 @@ const SELF_PROPHECY_HORIZON_MS = 10 * 60 * 1000;
  * The result (made or skipped) surfaces only through the event ring —
  * the console stream narrates it; nothing interrupts the loop.
  */
-export function autoProphecyAfterCycle(): void {
-  (async () => {
-    try {
-      // Guard 1: shared LLM gate closed → skip this cycle's prophecy.
-      if (llmIsCoolingDown()) {
-        return; // silent — the cooldown chip already tells the story
-      }
+export async function autoProphecyAfterCycle(): Promise<void> {
+  try {
+    // Guard 1: shared LLM gate closed → skip this cycle's prophecy.
+    if (llmIsCoolingDown()) {
+      return; // silent — the cooldown chip already tells the story
+    }
 
-      // Guard 2: too many unjudged prophecies → skip until the
-      // evaluator catches up.
-      const counts = await getProphecyCounts();
-      
-      // Validate counts structure to prevent runtime errors
-      if (!counts || typeof counts.pending !== 'number') {
-        emitOracleEvent(
-          "Oracle auto-prophecy error: invalid prophecy counts received",
-          "error",
-          "scheduler",
-        );
-        return;
-      }
-
-      if (counts.pending >= MAX_PENDING_PROPHECIES) {
-        return; // silent — bounded backlog by design
-      }
-
-      // Guards passed — make the prophecy. The generator itself
-      // handles every failure mode honestly (llm-unavailable,
-      // unparseable, invalid-shape, store-failed) and emits its own
-      // event on success; a failure here simply means no prophecy this
-      // cycle, which is fine.
-      await generateProphecy();
-    } catch (error) {
-      // Never let the oracle take down the loop. A background
-      // introspection must not become a foreground failure.
-      const errorMessage = String(error);
+    // Guard 2: too many unjudged prophecies → skip until the
+    // evaluator catches up.
+    const counts = await getProphecyCounts();
+    
+    // Validate counts structure to prevent runtime errors
+    if (!counts || typeof counts.pending !== 'number') {
       emitOracleEvent(
-        `Oracle auto-prophecy error (cycle hook) — skipped this cycle due to unexpected exception: ${errorMessage}`,
+        "Oracle auto-prophecy error: invalid prophecy counts received",
         "error",
         "scheduler",
       );
+      return;
     }
-  })();
+
+    if (counts.pending >= MAX_PENDING_PROPHECIES) {
+      return; // silent — bounded backlog by design
+    }
+
+    // Guards passed — make the prophecy. The generator itself
+    // handles every failure mode honestly (llm-unavailable,
+    // unparseable, invalid-shape, store-failed) and emits its own
+    // event on success; a failure here simply means no prophecy this
+    // cycle, which is fine.
+    await generateProphecy();
+  } catch (error) {
+    // Never let the oracle take down the loop. A background
+    // introspection must not become a foreground failure.
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    emitOracleEvent(
+      `Oracle auto-prophecy error (cycle hook) — skipped this cycle due to unexpected exception: ${errorMessage}`,
+      "error",
+      "scheduler",
+    );
+  }
 }
 
 // ── SELF-PROPHECY (audit 7 — the cheap, fast, auto-adjudicated kind) ──
