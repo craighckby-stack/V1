@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): INTERNAL_SERVER_ERROR_STATUS, BAD_REQUEST_STATUS",
   "evidence": "Original: 2662 bytes, Refactored: 2507 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): INTERNAL_SERVER_ERROR_STATUS, BAD_REQUEST_STATUS",
   "constraints": "The previous refactor of src/app/api/emg/sanitize/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 31,
-  "parentHash": "588447d9d56161f36dbb8b8b82a1db4d074604558cad6c1dffedbed2b4d31ea1",
-  "hash": "6dcd57ca265857b229b4b9fe5cfa42698da126e0e6db7f3e673b2f0935f29e8f",
-  "lastAttemptAt": "2026-12-10T15:45:27.129Z",
+  "attempts": 32,
+  "parentHash": "053ecb10c20f025da6b395a4e25ee43d98c9f827b63b76a8888f8adf2d88a6dc",
+  "hash": "226100292adf1815e8b334706e3891b49a1486bdcfcd0a989db392d9bb0f5fe1",
+  "lastAttemptAt": "2026-12-10T18:28:59.640Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.357Z",
-  "updatedAt": "2026-12-10T15:45:27.129Z",
+  "updatedAt": "2026-12-10T18:28:59.640Z",
   "schema": 2
 }

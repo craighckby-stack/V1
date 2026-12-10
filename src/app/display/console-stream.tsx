@@ -134,8 +134,9 @@ function parseTs(ts: string | undefined | null): number {
     if (Number.isNaN(h) || Number.isNaN(min) || Number.isNaN(sec)) return NaN;
 
     let hour = h;
+    const AM_MIDNIGHT_HOUR = 12;
     if (ampm === "AM") {
-      if (h === 12) hour = 0;
+      if (h === AM_MIDNIGHT_HOUR) hour = 0;
     } else { // PM
       if (h !== 12) hour += 12;
     }
