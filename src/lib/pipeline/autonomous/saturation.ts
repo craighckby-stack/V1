@@ -136,35 +136,10 @@ export const TARGET_FILES: string[] = [];
 export const SCAN_SCOPES: Array<{ dir: string; extensions: string[] }> = [
   { dir: "src/lib/pipeline", extensions: [".ts"] },
   { dir: "src/app", extensions: [".ts", ".tsx"] },
-  // v5 (2026-11-17): LOOP-authored display panels re-added. The 69
-  // vendored shadcn primitives in src/components/ui stay excluded
-  // (third-party code). Control-surface components inside this subtree
-  // (api-unlock.tsx, boot-splash.tsx) are protected individually in
-  // PROTECTED_FILES. The operator-PIN gate on [unlock] + the
-  // convergent-move guard are the two friction layers that make this
-  // safe to re-expand (see the v5 note above).
   { dir: "src/components/pipeline", extensions: [".tsx"] },
-  // v6 (2026-11-22): the out-of-src expansion — see the v6 note above.
-  // dev-watchdog is deliberately absent (protected-files.ts).
   { dir: "mini-services/loop-worker", extensions: [".ts"] },
   { dir: "mini-services/loop-ws-service", extensions: [".ts"] },
   { dir: "mini-services/fleet-harvester", extensions: [".ts"] },
-  // v7 (operator-directed, 2026-11-22): the operator utility scripts —
-  // audit-remote, check-llm, inspect-target-tree, q, record-uuid-
-  // postmortem, test-*, repair-prophecy-verdicts. These are bun-run
-  // TypeScript (same language, same gates) and in the ROOT tsconfig
-  // program (tsconfig.json only excludes mini-services, not scripts/),
-  // so the full-project in-memory typecheck covers them natively — no
-  // scoped-program path needed. Deliberate exclusions (protected-files.ts):
-  //   - push-now.ts + seal-push-token.ts: the push/auth path (PAT
-  //     sealing, manual push). Same class as push-target.ts — the loop
-  //     must never rewrite the code that handles its own credentials.
-  //   - dev-daemon.py: the dev-server daemonizer (supervision chain).
-  //     .py isn't scanned today; the entry pins intent for any future
-  //     .py scope widening.
-  //   - .zscripts/ (prefix-protected): the launch layer — dev.sh,
-  //     start.sh, mini-services-*.sh. Same rationale as dev-watchdog:
-  //     the resurrection chain is never a mutation target.
   { dir: "scripts", extensions: [".ts"] },
 ];
 
