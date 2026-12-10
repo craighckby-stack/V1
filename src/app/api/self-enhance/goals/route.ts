@@ -29,8 +29,13 @@ export async function GET() {
     const snapshot = await getGoalsSnapshot();
     return NextResponse.json(snapshot);
   } catch (err) {
+    // Log the full error context internally for debugging the pipeline worker
+    console.error("Error fetching goals snapshot:", err);
+
     const errorMessage =
       (err as Error)?.message || "An unknown error occurred while fetching goals.";
+    
+    // Return a safe, structured error response without exposing internal stack traces
     return NextResponse.json(
       { active: [], retired: [], error: `Failed to retrieve goals: ${errorMessage}` },
       { status: 500 }
