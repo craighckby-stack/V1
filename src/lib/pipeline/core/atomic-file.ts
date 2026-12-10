@@ -28,6 +28,6 @@ export function atomicWriteFileSync(filePath: string, data: string, mode?: numbe
   }
   mkdirSync(dirname(filePath), { recursive: true });
   const tmp = `${filePath}.tmp.${process.pid}`;
-  writeFileSync(tmp, data, mode !== undefined ? { encoding: "utf-8", mode } : "utf-8");
+  writeFileSync(tmp, data, { encoding: "utf-8", mode });
   renameSync(tmp, filePath);
 }
