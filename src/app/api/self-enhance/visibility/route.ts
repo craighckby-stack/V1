@@ -29,7 +29,6 @@ async function ghFetch(path: string, token: string, init?: RequestInit): Promise
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
-      ...(init?.headers ?? {}),
     },
   });
 }
@@ -87,7 +86,7 @@ export async function POST(req: Request) {
     const r = await ghFetch(repoUrl, t.token, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ private: body.private, name: t.repo.split("/")[1] }),
+      body: JSON.stringify({ private: body.private }),
     });
     if (!r.ok) {
       const txt = await r.text();
