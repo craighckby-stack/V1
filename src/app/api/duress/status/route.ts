@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSafeModeState, getConsecutiveAuthFailures, isSafeMode } from "@/lib/pipeline/core/duress";
+import { getSafeModeState, getConsecutiveAuthFailures } from "@/lib/pipeline/core/duress";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -14,7 +14,6 @@ export const runtime = "nodejs";
  * and for external monitoring. See docs/CONCEPTS-GRAFTED.md GRAFT 2.
  */
 export async function GET() {
-  const runtimeFlag = isSafeMode();
   try {
     const [state, failures] = await Promise.all([
       getSafeModeState(),
@@ -31,7 +30,6 @@ export async function GET() {
       },
       consecutiveAuthFailures: failures,
       authFailureThreshold: 5,
-      runtimeFlag: runtimeFlag,
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
