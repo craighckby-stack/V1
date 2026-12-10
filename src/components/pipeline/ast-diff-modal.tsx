@@ -67,32 +67,54 @@ function lineDiff(a: string, b: string): DiffResult {
       return { diff: rows, isTooLarge: false };
   }
 
+  // DP table size is (n+1) x (m+1)
   const dp = new Int32Array((n + 1) * (m + 1));
-  for (let i = n - 1; i >= 0; i--) {
-    for (let j = m - 1; j >= 0; j--) {
-      dp[i * (m + 1) + j] = midA[i] === midB[j]
-        ? dp[(i + 1) * (m + 1) + j + 1] + 1
-        : Math.max(dp[(i + 1) * (m + 1) + j], dp[i * (m + 1) + j + 1]);
+  
+  // Fill DP table (bottom-up approach for easier traceback indexing later)
+  for (let i = n; i >= 0; i--) {
+    for (let j = m; j >= 0; j--) {
+      if (i === 0 || j === 0) {
+        dp[i * (m + 1) + j] = 0;
+        continue;
+      }
+      
+      const currentMatch = midA[i - 1] === midB[j - 1];
+      
+      if (currentMatch) {
+        dp[i * (m + 1) + j] = dp[(i - 1) * (m + 1) + (j - 1)] + 1;
+      } else {
+        dp[i * (m + 1) + j] = Math.max(dp[i - 1] * (m + 1) + j, dp[i * (m + 1) + j - 1]);
+      }
     }
   }
   
-  let i = 0, j = 0;
-  while (i < n && j < m) {
-    if (midA[i] === midB[j]) {
-      rows.push({ kind: "same", text: midA[i] });
-      i++; j++;
-    } else if (dp[(i + 1) * (m + 1) + j] >= dp[i * (m + 1) + j + 1]) {
-      rows.push({ kind: "del", text: midA[i] });
-      i++;
-    } else {
-      rows.push({ kind: "add", text: midB[j] });
-      j++;
+  // Traceback from (n, m)
+  let i = n, j = m;
+  const tracebackRows: DiffRow[] = [];
+
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && midA[i - 1] === midB[j - 1]) {
+      // Match
+      tracebackRows.push({ kind: "same", text: midA[i - 1] });
+      i--; j--;
+    } else if (i > 0 && (j === 0 || dp[i - 1] * (m + 1) + j >= dp[i * (m + 1) + j - 1])) {
+      // Deletion (move up in midA)
+      tracebackRows.push({ kind: "del", text: midA[i - 1] });
+      i--;
+    } else if (j > 0) {
+      // Addition (move left in midB)
+      tracebackRows.push({ kind: "add", text: midB[j - 1] });
+      j--;
     }
   }
-  while (i < n) { rows.push({ kind: "del", text: midA[i] }); i++; }
-  while (j < m) { rows.push({ kind: "add", text: midB[j] }); j++; }
   
+  // Rows are generated in reverse order, so reverse them back
+  tracebackRows.reverse();
+  
+  // Combine prefix, middle diff, and suffix
+  rows.push(...tracebackRows);
   for (let k = endA; k < al.length; k++) rows.push({ kind: "same", text: al[k] });
+  
   return { diff: rows, isTooLarge: false };
 }
 
