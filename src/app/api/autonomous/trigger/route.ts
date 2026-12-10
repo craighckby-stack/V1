@@ -30,7 +30,11 @@ export async function POST() {
     return NextResponse.json(result);
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/autonomous/trigger] Failed to trigger manual cycle:", err);
+    if (err instanceof Error) {
+      console.error("[api/autonomous/trigger] Failed to trigger manual cycle:", err.message, err.stack);
+    } else {
+      console.error("[api/autonomous/trigger] Failed to trigger manual cycle:", err);
+    }
     return NextResponse.json(
       { error: "Internal server error while triggering autonomous cycle. Check server logs for details." },
       { status: 500 }
