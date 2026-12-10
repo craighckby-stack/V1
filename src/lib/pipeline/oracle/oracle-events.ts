@@ -87,13 +87,13 @@ export function emitOracleEvent(
 
   // Input validation for source type
   const validSources: OracleEvent["source"][] = ["generator", "evaluator", "scheduler", "auto-adjudicator"];
-  if (!validSources.includes(source as OracleEvent["source"])) {
+  if (!validSources.includes(source)) {
     throw new TypeError(`Invalid event source: ${source}. Must be one of: ${validSources.join(', ')}`);
   }
 
   // Validate type parameter
   const validTypes: OracleEvent["type"][] = ["info", "success", "warn", "error"];
-  if (!validTypes.includes(type as OracleEvent["type"])) {
+  if (!validTypes.includes(type)) {
     throw new TypeError(`Invalid event type: ${type}. Must be one of: ${validTypes.join(', ')}`);
   }
 
@@ -234,7 +234,6 @@ export function readOracleEvents(afterSeq?: number): {
   // We want the first event whose sequence is > afterSeq.
   // Index = (Target Sequence - Oldest Sequence)
   // Target Sequence is afterSeq + 1.
-  // Corrected index calculation: we want the index corresponding to sequence afterSeq + 1.
   // Index = (afterSeq + 1) - oldestSeq
   let startIndex = afterSeq - oldestSeq + 1;
   
