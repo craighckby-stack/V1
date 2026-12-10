@@ -27,7 +27,13 @@ export async function POST(req: Request) {
 
   try {
     body = await req.json();
-    if (typeof body?.skipLlm === "boolean") {
+    if (body?.skipLlm !== undefined) {
+      if (typeof body.skipLlm !== "boolean") {
+        return NextResponse.json(
+          { ok: false, error: "The 'skipLlm' field must be a boolean." },
+          { status: 400 }
+        );
+      }
       skipLlm = body.skipLlm;
     }
   } catch (e) {
