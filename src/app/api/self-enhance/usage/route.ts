@@ -12,11 +12,6 @@
 import { NextResponse } from "next/server";
 import { getLlmUsageSummary } from "@/lib/pipeline/llm/llm-usage";
 
-// audit 2026-12-09: sibling consistency — this was the only route in the
-// tree without dynamic/runtime exports, silently relying on Next's
-// GET-is-uncached default (its own no-store header shows the author cared
-// about freshness). Match every sibling so a future caching-behavior change
-// or a copy-paste of this file can't regress it.
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 

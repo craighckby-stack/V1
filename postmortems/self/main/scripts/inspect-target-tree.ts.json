@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/inspect-target-tree.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [TEST_DELETION] Original test file had 1 tests, candidate has 0. Refactoring must never delete test cases.",
@@ -12,8 +12,8 @@
   "parentHash": "e4c3f3cbc0cd32859000e3abe548eedda09f8c82dba6888321e6c3361e5e1dfb",
   "hash": "bf9ee17424a02729707585fffa63b787f27210f446add46541753482a2c1db25",
   "lastAttemptAt": "2026-12-09T08:53:49.686Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T00:49:02.320Z",
   "createdAt": "2026-11-23T03:29:46.532Z",
-  "updatedAt": "2026-12-09T08:53:49.686Z",
+  "updatedAt": "2026-12-10T00:49:02.320Z",
   "schema": 2
 }
