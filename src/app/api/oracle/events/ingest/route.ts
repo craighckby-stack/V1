@@ -46,10 +46,10 @@ export async function POST(req: Request) {
   }
 
   const allowedTypes: OracleEvent["type"][] = ["success", "warn", "error", "info"];
-  const type: OracleEvent["type"] = allowedTypes.includes(body.type as OracleEvent["type"]) ? body.type as OracleEvent["type"] : "info";
+  const type = body.type && allowedTypes.includes(body.type as OracleEvent["type"]) ? body.type as OracleEvent["type"] : "info";
 
   const allowedSources: OracleEvent["source"][] = ["generator", "evaluator", "auto-adjudicator", "scheduler"];
-  const source: OracleEvent["source"] = allowedSources.includes(body.source as OracleEvent["source"]) ? body.source as OracleEvent["source"] : "scheduler";
+  const source = body.source && allowedSources.includes(body.source as OracleEvent["source"]) ? body.source as OracleEvent["source"] : "scheduler";
 
   emitOracleEvent(body.message, type, source);
   return NextResponse.json({ ok: true });
