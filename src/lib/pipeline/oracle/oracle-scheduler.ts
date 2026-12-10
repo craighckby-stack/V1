@@ -130,7 +130,7 @@ export async function oracleSchedulerTick(): Promise<{
     return { ran: false, reason: "LLM cooldown active — skipping tick" };
   }
 
-  let due: ProphecyRow[] = [];
+  let due: ProphecyRow[] | null = null;
   try {
     // Fetch due prophecies first
     due = await listDueProphecies();
