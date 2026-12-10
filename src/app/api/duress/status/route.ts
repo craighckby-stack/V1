@@ -33,8 +33,11 @@ export async function GET() {
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    // Ensure err is logged with context, even if it's not a standard Error object.
-    console.error("[api/duress/status] Failed to retrieve duress status:", err instanceof Error ? err.message : String(err));
+    // Ensure err is logged with context, including stack trace if available.
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    const stackTrace = err instanceof Error ? err.stack : 'No stack trace available';
+    console.error(`[api/duress/status] Failed to retrieve duress status. Error: ${errorMessage}\nStack: ${stackTrace}`);
+    
     return NextResponse.json(
       { ok: false, error: "Could not retrieve duress status due to a server error. Check server logs for details." },
       { status: 500 }
