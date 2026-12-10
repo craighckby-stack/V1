@@ -15,16 +15,16 @@ interface ProvenanceDelegate {
 }
 
 function getEventDate(event: Event): Date {
-  // Since createdAt is guaranteed to be a Date object by the type definition,
-  // we prioritize it if occurredAt is null/invalid, but check occurredAt first as it's the primary event time.
+  // Prioritize occurredAt if it is a valid Date object (not null and not NaN time).
   if (event.occurredAt instanceof Date && !isNaN(event.occurredAt.getTime())) {
     return event.occurredAt;
   }
-  // Fallback to createdAt, which is guaranteed to be a Date object by type, but check validity defensively.
+  // Fallback to createdAt, which is guaranteed by type to be a Date object.
+  // We still check for NaN defensively, although type system implies validity.
   if (event.createdAt instanceof Date && !isNaN(event.createdAt.getTime())) {
     return event.createdAt;
   }
-  // This path indicates severe runtime type corruption, as both should be valid Dates.
+  // This path indicates severe runtime type corruption.
   throw new Error(`Event ${event.summary} has no valid date: occurredAt is invalid and createdAt is invalid.`);
 }
 
