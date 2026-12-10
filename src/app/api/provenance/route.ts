@@ -159,13 +159,14 @@ function createPostmortemTimelineEntry(postmortem: {
   resolvedAt: Date | null;
 }): TimelineEntry {
   const actor = getActorFromSource(postmortem.source);
+  const attemptSuffix = postmortem.attempts > 1 ? ` (attempt #${postmortem.attempts})` : "";
+  
   return {
     at: postmortem.createdAt.toISOString(),
     atMs: postmortem.createdAt.getTime(),
     kind: "postmortem",
     actor,
-    title:
-      `${postmortem.failureType} · ${postmortem.status}${postmortem.attempts > 1 ? ` (attempt #${postmortem.attempts})` : ""} · ${postmortem.targetRepo}/${postmortem.branch}`,
+    title: `${postmortem.failureType} · ${postmortem.status}${attemptSuffix} · ${postmortem.targetRepo}/${postmortem.branch}`,
     details: {
       repo: postmortem.targetRepo,
       branch: postmortem.branch,
