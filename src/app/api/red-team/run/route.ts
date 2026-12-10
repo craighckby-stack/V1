@@ -23,10 +23,10 @@ export const maxDuration = 300;
  */
 export async function POST(req: Request) {
   let skipLlm = false;
-  let body: { skipLlm?: boolean };
 
   try {
-    body = await req.json();
+    const body = await req.json();
+
     if (body?.skipLlm !== undefined) {
       if (typeof body.skipLlm !== "boolean") {
         return NextResponse.json(
