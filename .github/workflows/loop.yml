@@ -35,6 +35,15 @@ jobs:
         run: |
           git config user.name "loop-batch"
           git config user.email "loop-batch@noreply.githubusers.com"
+          # Activate the versioned commit-msg gate (`.githooks/commit-msg`).
+          # The hook file is in the repo but core.hooksPath is CLONE-LOCAL
+          # config — a fresh actions/checkout does NOT carry it, so without
+          # this line the constructive commit-message gate (empty-subject +
+          # bare-UUID rejection, per postmortem
+          # system:commit-message-guard-bypass) was dormant in every cron
+          # clone; messages were guarded only by the app-layer
+          # validateCommitMessage convention the hook exists to backstop.
+          git config core.hooksPath .githooks
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
