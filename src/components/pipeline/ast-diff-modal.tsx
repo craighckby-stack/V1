@@ -121,10 +121,11 @@ function lineDiff(a: string, b: string): DiffResult {
       // Rows are generated in reverse order, so reverse them back
       tracebackRows.reverse();
       
-      // Combine prefix, middle diff, and suffix
+      // Combine prefix, middle diff
       rows.push(...tracebackRows);
   }
 
+  // Append suffix regardless of middle section processing
   for (let k = endA; k < al.length; k++) rows.push({ kind: "same", text: al[k] });
   
   return { diff: rows, isTooLarge: false };
