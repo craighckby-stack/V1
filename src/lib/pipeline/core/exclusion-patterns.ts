@@ -66,6 +66,10 @@ export function isExcludedFile(path: string): boolean {
   return isLockfileOrGeneratedFile(path) || isLedgerOrMetaFile(path);
 }
 
+export function isExcludedFileOrPath(path: string): boolean {
+  return isExcludedFile(path);
+}
+
 /** A commit whose EVERY file is lockfile/generated OR ledger/meta is
  *  NOT a real source change — skip it in commit-archaeology pairing
  *  (it would otherwise pollute the wrong/correct counts). Returns true
