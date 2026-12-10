@@ -27,6 +27,15 @@ export const ZERO_USAGE: LlmUsageSnapshot = {
   cachedTokens: 0,
 };
 
+/**
+ * Checks if the provided snapshot is identical to the ZERO_USAGE constant.
+ * @param snapshot The snapshot to check.
+ * @returns True if it matches ZERO_USAGE, false otherwise.
+ */
+export function isZeroUsage(snapshot: LlmUsageSnapshot): boolean {
+  return snapshot.inputTokens === 0 && snapshot.outputTokens === 0 && snapshot.cachedTokens === 0;
+}
+
 /** OpenAI-compatible `usage` block (NVIDIA NIM chat completions, Z.AI SDK). */
 export function parseOpenAiUsage(
   u?: {
@@ -38,9 +47,19 @@ export function parseOpenAiUsage(
   if (!u || (u.prompt_tokens === undefined && u.completion_tokens === undefined)) {
     return undefined;
   }
+
+  const input = u.prompt_tokens ?? 0;
+  const output = u.completion_tokens ?? 0;
+
+  if (input < 0 || output < 0) {
+    // Input validation: provider should not report negative tokens.
+    // Returning undefined signals failure to parse valid usage.
+    return undefined;
+  }
+
   return {
-    inputTokens: u.prompt_tokens ?? 0,
-    outputTokens: u.completion_tokens ?? 0,
+    inputTokens: input,
+    outputTokens: output,
     cachedTokens: u.prompt_tokens_details?.cached_tokens ?? undefined,
   };
 }
@@ -56,9 +75,19 @@ export function parseGeminiUsage(
   if (!u || (u.promptTokenCount === undefined && u.candidatesTokenCount === undefined)) {
     return undefined;
   }
+
+  const input = u.promptTokenCount ?? 0;
+  const output = u.candidatesTokenCount ?? 0;
+
+  if (input < 0 || output < 0) {
+    // Input validation: provider should not report negative tokens.
+    // Returning undefined signals failure to parse valid usage.
+    return undefined;
+  }
+
   return {
-    inputTokens: u.promptTokenCount ?? 0,
-    outputTokens: u.candidatesTokenCount ?? 0,
+    inputTokens: input,
+    outputTokens: output,
     cachedTokens: u.cachedContentTokenCount ?? undefined,
   };
 }
