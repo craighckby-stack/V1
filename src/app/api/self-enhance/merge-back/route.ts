@@ -9,6 +9,16 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
+ * Extracts the branch parameter from the request URL search parameters.
+ * @param req The incoming Request object.
+ * @returns The branch string if present, otherwise null.
+ */
+function getBranchFromUrl(req: Request): string | null {
+  const url = new URL(req.url);
+  return url.searchParams.get("branch");
+}
+
+/**
  * GET /api/self-enhance/merge-back
  *   Returns the list of retained loop-NN branches with a per-branch
  *   merge-back summary (sha, subject, commits ahead of main, src/ files
@@ -33,13 +43,12 @@ export const runtime = "nodejs";
  */
 export async function GET(req: Request) {
   try {
-    const sp = new URL(req.url).searchParams;
-    const branch = sp.get("branch");
+    const branch = getBranchFromUrl(req);
     if (branch) {
       const plan = analyzeMergeBack(branch);
       if (!plan) {
         return NextResponse.json(
-          { ok: false, error: `branch ${branch} not found (or no remote-tracking ref)` },
+          { ok: false, error: `Merge-back plan for branch ${branch} could not be generated. Check if the branch exists or has remote tracking.` },
           { status: 404 },
         );
       }
@@ -51,7 +60,7 @@ export async function GET(req: Request) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/self-enhance/merge-back:GET]", err);
     return NextResponse.json(
-      { ok: false, error: "internal error — see server log" },
+      { ok: false, error: "internal error while fetching merge-back candidates or plan — see server log" },
       { status: 500 },
     );
   }
@@ -71,7 +80,7 @@ export async function POST(req: Request) {
     const branch = typeof body.branch === "string" ? body.branch : null;
     if (!branch) {
       return NextResponse.json(
-        { ok: false, error: "missing 'branch' (e.g. \"loop-198\")" },
+        { ok: false, error: "missing 'branch' parameter in request body (e.g. \"loop-198\")" },
         { status: 400 },
       );
     }
@@ -88,7 +97,7 @@ export async function POST(req: Request) {
     // (merge-back drives git — the raw text carried command stderr).
     console.error("[api/self-enhance/merge-back:POST]", err);
     return NextResponse.json(
-      { ok: false, error: "internal error — see server log" },
+      { ok: false, error: "internal error during merge-back execution — see server log" },
       { status: 500 },
     );
   }
