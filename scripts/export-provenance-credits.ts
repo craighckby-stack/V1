@@ -19,11 +19,13 @@ function getEventDate(event: Event): Date {
   if (date instanceof Date && !isNaN(date.getTime())) {
     return date;
   }
-  // Fallback if both are invalid/null, though createdAt should always be valid Date
+  // Since createdAt is guaranteed to be a Date object by the type definition,
+  // we only need to check its validity if occurredAt failed.
   if (event.createdAt instanceof Date && !isNaN(event.createdAt.getTime())) {
     return event.createdAt;
   }
-  // If even createdAt is invalid, throw to prevent silent failure downstream
+  // This path should theoretically be unreachable given Event type definition,
+  // but we keep the throw for absolute safety against runtime type corruption.
   throw new Error(`Event ${event.summary} has no valid date (occurredAt: ${date}, createdAt: ${event.createdAt})`);
 }
 
