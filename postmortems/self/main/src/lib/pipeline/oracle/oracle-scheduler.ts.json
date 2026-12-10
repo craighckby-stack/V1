@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/oracle/oracle-scheduler.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: isSchedulerActive. Public API must be preserved.",
@@ -12,8 +12,8 @@
   "parentHash": "795c6b9ab7ea91f213826b892501803e786fcf3cfc32058010c37ad311f6e791",
   "hash": "bf3d4fc35c5ff7c070da442552d80c902d21630243dafd005c48910d82adef34",
   "lastAttemptAt": "2026-12-10T03:49:34.706Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T04:41:01.367Z",
   "createdAt": "2026-11-23T03:29:46.208Z",
-  "updatedAt": "2026-12-10T03:49:34.706Z",
+  "updatedAt": "2026-12-10T04:41:01.367Z",
   "schema": 2
 }

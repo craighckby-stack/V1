@@ -19,14 +19,19 @@ export async function GET() {
   try {
     const summary = await getLlmUsageSummary();
     if (!summary) {
-      return NextResponse.json({ error: "Usage summary could not be retrieved; the underlying service returned no data." }, { status: 503 });
+      return NextResponse.json(
+        { error: "Usage summary could not be retrieved; the underlying service returned no data." },
+        { status: 503 }
+      );
     }
     return NextResponse.json(summary, {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "An unknown error occurred during usage summary retrieval.";
-    // Return a specific error structure with context for better client handling
-    return NextResponse.json({ error: `Failed to retrieve LLM usage summary. Check database connectivity or usage service health. Details: ${message}` }, { status: 500 });
+    return NextResponse.json(
+      { error: `Failed to retrieve LLM usage summary. Check database connectivity or usage service health. Details: ${message}` },
+      { status: 500 }
+    );
   }
 }
