@@ -27,9 +27,11 @@ export async function POST(req: Request) {
     const plan = await proposeTaskPlan(goal);
     return NextResponse.json(plan);
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client
-    // (the raw text used to leak LLM-provider and internal stack details).
-    console.error("[api/self-enhance/chat-task/propose]", err);
+    if (err instanceof Error) {
+      console.error("[api/self-enhance/chat-task/propose]", err.message, err.stack);
+    } else {
+      console.error("[api/self-enhance/chat-task/propose]", "An unknown error occurred during request processing.", err);
+    }
     return NextResponse.json(
       { ok: false, error: "internal error — see server log" },
       { status: 500 }
