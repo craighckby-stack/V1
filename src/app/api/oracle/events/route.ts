@@ -36,7 +36,7 @@ export async function GET(req: Request) {
   let since: number | undefined;
 
   if (sinceParam !== null) {
-    const parsed = Number(sinceParam);
+    const parsed = parseInt(sinceParam, 10);
     if (Number.isFinite(parsed) && parsed >= 0) {
       since = parsed;
     } else {
@@ -71,7 +71,6 @@ export async function GET(req: Request) {
 
     // Cursor poll. The caller has seen `since` appends. Fresh appends
     // are (since+1 .. seq). The buffer holds only the LAST min(seq, 200) appends.
-    // We want the events from index (events.length - freshCount) onwards.
     const freshCount = Math.min(seq - since, events.length);
     
     if (freshCount > 0) {
