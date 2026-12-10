@@ -66,7 +66,7 @@ export function computeTreeFingerprintHash(
   files: Array<{ path: string; sha?: string; size?: number }>
 ): string {
   const sorted = [...files].sort((a, b) => a.path.localeCompare(b.path));
-  const raw = sorted.map((f) => `${f.path}:${f.sha ?? f.size ?? 0}`).join("|");
+  const raw = sorted.map((f) => `${f.path}:${f.sha ?? ''}:${f.size ?? 0}`).join("|");
   return "tree_fp_" + createHash("sha256").update(raw).digest("hex");
 }
 
