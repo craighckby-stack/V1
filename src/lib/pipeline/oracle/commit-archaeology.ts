@@ -101,7 +101,8 @@ async function fetchCommitPage(
   if (!REPO_REGEX.test(repo)) {
     throw new Error(`invalid repo format (expected owner/repo): ${repo}`);
   }
-  const url = `https://api.github.com/repos/${encodeURIComponent(repo.split("/")[0])}/${encodeURIComponent(repo.split("/")[1])}/commits?sha=${encodeURIComponent(
+  const parts = repo.split("/");
+  const url = `https://api.github.com/repos/${encodeURIComponent(parts[0])}/${encodeURIComponent(parts[1])}/commits?sha=${encodeURIComponent(
     branch
   )}&per_page=${perPage}&page=${page}`;
   const headers: Record<string, string> = {
@@ -114,7 +115,7 @@ async function fetchCommitPage(
     if (res.status === 404) throw new Error(`Repo ${repo} not found (404)`);
     if (res.status === 401 || res.status === 403)
       throw new Error(`GitHub auth failed (${res.status}) — check the token has read access to ${repo}`);
-    throw new Error(`GitHub commits fetch failed (HTTP ${res.status})`);
+    throw new Error(`GitHub commits fetch failed (HTTP ${res.status}) for repo ${repo} (page ${page}, perPage ${perPage})`);
   }
   return (await res.json()) as RawCommit[];
 }
