@@ -223,7 +223,7 @@ export async function GET() {
 
   const hotSwapPromise = (async () => {
     try {
-      return { lifetime: await getHotSwapSuccessCount(), thisBoot: 0 }; // getSwapCount was unused, replaced with 0 as it's not available here without import
+      return { lifetime: await getHotSwapSuccessCount(), thisBoot: 0 };
     } catch (e) {
       if (e instanceof Error) {
         console.error("Error retrieving hot-swap counts:", e.message);
@@ -281,8 +281,7 @@ export async function GET() {
   const passRate = results[1].status === 'fulfilled' ? results[1].value : null;
   // Scars must be a number (0 on failure) as per Honesty rule.
   const scarsResult = results[2].status === 'fulfilled' ? results[2].value : 0;
-  const HOT_SWAP_INDEX = 3;
-  const hotSwap = results[HOT_SWAP_INDEX].status === 'fulfilled' ? results[HOT_SWAP_INDEX].value : null;
+  const hotSwap = results[3].status === 'fulfilled' ? results[3].value : null;
   const autonomy = results[4].status === 'fulfilled' ? results[4].value : null;
   const zai = results[5].status === 'fulfilled' ? results[5].value : null;
 
