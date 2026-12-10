@@ -22,10 +22,13 @@ function readKeyed(filePath: string): Map<string, string> {
   if (!existsSync(filePath)) return map;
 
   try {
-    for (const line of readFileSync(filePath, "utf8").split("\n")) {
+    const content = readFileSync(filePath, "utf8");
+    for (const line of content.split("\n")) {
       const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
-      // Check m, m[1], m[2] existence before using them
-      if (m && MANAGED_KEYS_SET.has(m[1]) && m[2] !== undefined) map.set(m[1], m[2]);
+      // Check m, m[1], m[2] existence and ensure value is not empty
+      if (m && MANAGED_KEYS_SET.has(m[1]) && m[2] !== undefined && m[2].length > 0) {
+        map.set(m[1], m[2]);
+      }
     }
   } catch (e) {
     console.error(`[ENV-HEAL] Error reading file ${filePath}: ${(e as Error).message}`);
