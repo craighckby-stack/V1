@@ -99,7 +99,7 @@ function parseTestOutput(output: string): { testCount: number; testFail: number 
   const passMatch = output.match(/^\s*(\d+)\s+pass\b/im);
   const failMatch = output.match(/^\s*(\d+)\s+fail\b/im);
 
-  if (ranMatch) {
+  if (ranMatch && ranMatch[1]) {
     const testCount = parseInt(ranMatch[1], 10);
     const testFail = failMatch ? parseInt(failMatch[1], 10) : 0;
     return { testCount, testFail };
