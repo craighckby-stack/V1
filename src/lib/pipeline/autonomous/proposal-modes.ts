@@ -159,12 +159,6 @@ export function pickProposalFraming(
     ? ALL_FRAMINGS
     : ALL_FRAMINGS.filter((f) => f !== "graft");
 
-  if (menu.length === 0) {
-    // This should ideally not happen if ALL_FRAMINGS is correctly defined,
-    // but guards against runtime crash if filtering results in an empty set.
-    throw new Error("Proposal framing menu is empty; cannot select a framing.");
-  }
-
   // A finished file (high finishedScore) leans toward the frames that break
   // out of the improvement rut: novelty (add something) and removal (clear
   // dead weight). An unfinished file (low finishedScore) keeps all framings
