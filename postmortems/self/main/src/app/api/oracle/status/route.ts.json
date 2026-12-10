@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/status/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/oracle/status/route.ts(20,46): error TS2339: Property 'confidence' does not exist on type '{ confidence: number; status: string; }[]'.; src/app/api/oracle/status/route.ts(21,49): error TS2339: Property 'status' does not exist on type '{ confidence: number; status: string; }[]'.; src/app/api/oracle/status/route.ts(65,46): error TS2345: Argument of type '{ confidence: number; status: string; }[]' is not assignable to parameter of type '{ confidence: number; status: string; }[][]'.\n  Type '{ confidence: number; status: string; }' is missing the following properties from type '{ confidence: number; status: string; }[]': length, pop, push, concat, and 35 more.",
@@ -12,8 +12,8 @@
   "parentHash": "8847a68edefcfebb3b6d4f222c5049b3ce77b2a6dd784f4a9597ee7327948af3",
   "hash": "634b362a5d28c491b32696d0c3c990322ebfb66fdb927f8566b579dba3ac0f94",
   "lastAttemptAt": "2026-12-10T04:03:57.563Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T13:43:35.964Z",
   "createdAt": "2026-11-30T07:19:34.303Z",
-  "updatedAt": "2026-12-10T04:03:57.563Z",
+  "updatedAt": "2026-12-10T13:43:35.964Z",
   "schema": 2
 }
