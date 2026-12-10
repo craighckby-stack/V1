@@ -22,6 +22,10 @@ export const runtime = "nodejs";
  * scope covers visibility changes. No new auth is required.
  */
 
+function encodeRepoPath(repo: string): string {
+  return `/repos/${repo.split("/").map(encodeURIComponent).join("/")}`;
+}
+
 async function ghFetch(path: string, token: string, init?: RequestInit): Promise<Response> {
   return fetch(`https://api.github.com${path}`, {
     ...init,
@@ -40,20 +44,22 @@ export async function GET() {
   try {
     const t = await getStoredTarget();
     if (!t) return NextResponse.json({ configured: false }, { status: 200 });
-    // audit 2026-12-09: encode segments (stored, but belt-and-braces —
-    // the value flows into a GitHub URL verbatim).
-    const repoUrl = `/repos/${t.repo.split("/").map(encodeURIComponent).join("/")}`;
+
+    const repoUrl = encodeRepoPath(t.repo);
     const r = await ghFetch(repoUrl, t.token);
+
     if (!r.ok) {
+      const errorText = await r.text();
       return NextResponse.json(
-        { configured: true, repo: t.repo, error: `GitHub ${r.status}` },
+        { configured: true, repo: t.repo, error: `GitHub API error ${r.status}: ${errorText.slice(0, 200)}` },
         { status: 200 }
       );
     }
     const data = (await r.json()) as { private?: boolean; message?: string };
+
     if (typeof data.private !== "boolean") {
       return NextResponse.json(
-        { configured: true, repo: t.repo, error: data.message ?? "no private field" },
+        { configured: true, repo: t.repo, error: data.message ?? "GitHub response missing 'private' boolean field" },
         { status: 200 }
       );
     }
@@ -81,13 +87,15 @@ export async function POST(req: Request) {
     if (!t) {
       return NextResponse.json({ ok: false, error: "no push target configured" }, { status: 404 });
     }
-    // Same encoding as GET (see audit note there).
-    const repoUrl = `/repos/${t.repo.split("/").map(encodeURIComponent).join("/")}`;
+
+    const repoUrl = encodeRepoPath(t.repo);
+
     const r = await ghFetch(repoUrl, t.token, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ private: body.private }),
     });
+
     if (!r.ok) {
       const txt = await r.text();
       return NextResponse.json(

@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/red-team/gate-integrity-probe.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 3 net new guard-lexicon line(s) (original 0 → evolved 3), no behavioral signal, 6 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "822472e5708850a7a4d61a817e22b87abda115e89623aecc467bf990b68d8d8c",
   "hash": "330e0bcfd109e2e49a824aaa1458da183a27a6287a99a8758499fb68fa936c44",
   "lastAttemptAt": "2026-12-10T04:20:42.699Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T05:10:53.709Z",
   "createdAt": "2026-11-30T06:55:41.736Z",
-  "updatedAt": "2026-12-10T04:20:42.699Z",
+  "updatedAt": "2026-12-10T05:10:53.709Z",
   "schema": 2
 }
