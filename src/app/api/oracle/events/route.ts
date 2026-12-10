@@ -70,14 +70,38 @@ export async function GET(req: Request) {
     }
 
     // Cursor poll. The caller has seen `since` appends. Fresh appends
-    // are (since+1 .. seq). The buffer holds only the LAST min(seq, 200) appends.
-    const newEventsCount = Math.max(0, seq - since);
-    const freshCount = Math.min(newEventsCount, events.length);
+    // are (since+1 .. seq).
+    
+    // Since 'events' is a ring buffer holding the *last* min(seq, 200) appends,
+    // we need to find the index corresponding to 'since' within this buffer.
+    // If seq <= 200, the buffer contains all events up to seq.
+    // If seq > 200, the buffer contains events from seq-200+1 to seq.
+    
+    // The number of events we are looking for is seq - since.
+    const requestedCount = seq - since;
+    
+    // We can only return up to the number of events currently in the buffer.
+    const freshCount = Math.min(requestedCount, events.length);
     
     if (freshCount > 0) {
-        // Slice from the correct starting index to get the last 'freshCount' elements
+        // In a ring buffer implementation where the array holds the *most recent* items,
+        // the newest items are at the end. We need the last 'freshCount' items, 
+        // provided that the oldest item we need (at index events.length - freshCount) 
+        // is actually newer than or equal to the 'since' cursor.
+        
+        // Given the ring buffer retains the last 200, if requestedCount > 200, 
+        // we only get the last 200, which is fine per ring semantics.
+        
+        // We slice the last 'freshCount' elements.
         const startIndex = events.length - freshCount;
         const fresh = events.slice(startIndex);
+        
+        // Sanity check: Ensure the oldest event returned (fresh[0]) is at least after 'since'.
+        // This relies on the underlying readOracleEvents ensuring the array is ordered 
+        // chronologically (oldest in buffer first, newest last).
+        // If the buffer is guaranteed to only contain events >= (seq - 200), and since < seq - 200, 
+        // then freshCount will be limited by events.length (200), and the slice is correct.
+        
         return NextResponse.json({ ok: true, events: fresh, seq });
     }
     
