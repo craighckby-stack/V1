@@ -32,10 +32,13 @@ export interface StructureResult {
  */
 function checkFileLength(code: string): StructureIssue | null {
   const MAX_BYTES = 18000;
-  if (new TextEncoder().encode(code).length > MAX_BYTES) {
+  const encoded = new TextEncoder().encode(code);
+  const byteLength = encoded.length;
+
+  if (byteLength > MAX_BYTES) {
     return {
       code: "FILE_TOO_LARGE",
-      message: `Refactored code exceeds the maximum allowed size of ${MAX_BYTES} bytes. Current size: ${new TextEncoder().encode(code).length} bytes.`,
+      message: `Refactored code exceeds the maximum allowed size of ${MAX_BYTES} bytes. Current size: ${byteLength} bytes.`,
     };
   }
   return null;
@@ -138,37 +141,38 @@ export function validateStructure(
 function extractTopLevelExports(code: string): Set<string> {
   const exports = new Set<string>();
   const lines = code.split("\n");
-  // Match `export <kind> <name>` and `export { ... }`
-  // Updated regex to handle optional 'default' keyword correctly in the main pattern
-  const exportRe = /^export\s+(?:default\s+)?(?:async\s+)?(?:function|class|const|let|var|interface|type|enum|abstract\s+class)\s+([A-Za-z_$][A-Za-z0-9_$]*)/;
-  const exportDefaultRe = /^export\s+default\b/;
+  // Regex to capture named exports: export <kind> <name>
+  const namedExportRe = /^export\s+(?:async\s+)?(?:function|class|const|let|var|interface|type|enum|abstract\s+class)\s+([A-Za-z_$][A-Za-z0-9_$]*)/;
+  // Regex to capture default exports: export default <name> OR export default
+  const defaultExportRe = /^export\s+default\s+([A-Za-z_$][A-Za-z0-9_$]*)\b$/;
+  const bareDefaultExportRe = /^export\s+default\b$/;
+  // Regex to capture namespace exports: export { name1, name2 }
   const exportBraceRe = /^export\s*\{([^}]+)\}/;
 
   for (const line of lines) {
     const trimmed = line.trim();
     
-    // Check for explicit default export first, as it might not fit the named export regex cleanly
-    if (exportDefaultRe.test(trimmed)) {
-      // If it's a default export, we need to check if it's followed by a name (e.g., export default MyFunc;)
-      // or if it's just 'export default'. If it's just 'export default', we add "default".
-      // If it's 'export default name', the exportRe might catch it, but we prioritize explicit default handling.
-      const defaultMatch = trimmed.match(/^export\s+default\s+([A-Za-z_$][A-Za-z0-9_$]*)\b/);
-      if (defaultMatch && defaultMatch[1]) {
-        exports.add(defaultMatch[1]);
-      } else {
-        // If it's just 'export default' without a name, we register "default" as per original intent, 
-        // though this is less precise for API validation.
-        exports.add("default");
-      }
-      continue;
-    }
-
-    const m = trimmed.match(exportRe);
+    // 1. Check for named exports
+    let m = trimmed.match(namedExportRe);
     if (m && m[1]) {
       exports.add(m[1]);
       continue;
     }
+
+    // 2. Check for default exports (named or bare)
+    m = trimmed.match(defaultExportRe);
+    if (m && m[1]) {
+      exports.add(m[1]);
+      continue;
+    }
+    m = trimmed.match(bareDefaultExportRe);
+    if (m) {
+      // Only add "default" if it's a bare default export, maintaining original intent for this edge case.
+      exports.add("default");
+      continue;
+    }
     
+    // 3. Check for namespace exports
     const braceMatch = trimmed.match(exportBraceRe);
     if (braceMatch && braceMatch[1]) {
       for (const name of braceMatch[1].split(",")) {
