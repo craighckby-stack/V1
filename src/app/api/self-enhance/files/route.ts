@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { readdirSync } from "fs";
-import { join, relative } from "path";
+import { join } from "path";
 import { isProtectedPath } from "@/lib/pipeline/autonomous/protected-files";
 import { SCAN_SCOPES } from "@/lib/pipeline/autonomous/saturation";
 import { PROJECT_ROOT } from "@/lib/pipeline/core/paths";
@@ -55,7 +55,7 @@ export async function GET() {
             (extensions.includes(".ts") && isTs) ||
             (extensions.includes(".tsx") && isTsx);
           if (matches) {
-            const relPath = relative(PROJECT_ROOT, fullPath);
+            const relPath = join(PROJECT_ROOT, fullPath).replace(new RegExp(`^${PROJECT_ROOT}\\/`), "");
             files.push({
               path: relPath,
               protectedFile: isProtectedPath(relPath),
