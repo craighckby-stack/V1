@@ -24,7 +24,8 @@ function readKeyed(filePath: string): Map<string, string> {
   try {
     for (const line of readFileSync(filePath, "utf8").split("\n")) {
       const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
-      if (m && MANAGED_KEYS_SET.has(m[1]) && m[2]) map.set(m[1], m[2]);
+      // Check m, m[1], m[2] existence before using them
+      if (m && MANAGED_KEYS_SET.has(m[1]) && m[2] !== undefined) map.set(m[1], m[2]);
     }
   } catch (e) {
     console.error(`[ENV-HEAL] Error reading file ${filePath}: ${(e as Error).message}`);
@@ -112,7 +113,7 @@ try {
   }
 } catch (error) {
   // NEVER block the boot on a heal failure.
-  console.error(`[ENV-HEAL] heal failed (non-fatal): ${(error as Error).message}`);
+  console.error(`[ENV-HEAL] Critical heal failure during initial setup: ${(error as Error).message}`);
 }
 
 process.exit(0);
