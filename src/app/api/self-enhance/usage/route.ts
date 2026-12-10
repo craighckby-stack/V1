@@ -18,6 +18,9 @@ export const runtime = "nodejs";
 export async function GET() {
   try {
     const summary = await getLlmUsageSummary();
+    if (!summary) {
+      return NextResponse.json({ error: "Usage summary could not be retrieved; the underlying service returned no data." }, { status: 503 });
+    }
     return NextResponse.json(summary, {
       headers: { "Cache-Control": "no-store" },
     });

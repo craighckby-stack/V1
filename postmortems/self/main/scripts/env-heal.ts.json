@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/env-heal.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/scripts/env-heal.ts:20:10 'getManagedKeys' is defined but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "9ea5f4b575c52520582e33e22dd6c36a05da3c7a9262d36c7b83059928461c91",
   "hash": "35ed17302a0f6c263353072e8273c74f0410f3f4f261f4f7d26301c63c69360e",
   "lastAttemptAt": "2026-12-10T03:29:22.943Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T03:50:34.476Z",
   "createdAt": "2026-12-09T05:27:28.339Z",
-  "updatedAt": "2026-12-10T03:29:22.943Z",
+  "updatedAt": "2026-12-10T03:50:34.476Z",
   "schema": 2
 }
