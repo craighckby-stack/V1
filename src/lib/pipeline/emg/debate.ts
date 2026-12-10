@@ -33,3 +33,12 @@ export interface DebateVerdict {
   judgeSummary?: string;
   arguments: DebateArgument[];
 }
+
+/**
+ * Checks if the debate verdict resulted in full approval.
+ * @param verdict The debate verdict to check.
+ * @returns True if consensus is "APPROVED", false otherwise.
+ */
+export const isConsensusApproved = (verdict: DebateVerdict): boolean => {
+  return verdict.consensus === "APPROVED";
+};
