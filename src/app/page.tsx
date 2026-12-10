@@ -530,6 +530,145 @@ export default function Home() {
   const inputRef = useRef<HTMLInputElement>(null);
   const cfgTokenRef = useRef<HTMLInputElement>(null);
   const cfgRepoRef = useRef<HTMLInputElement>(null);
+  // Header button strip (mobile ticker). Drag-pan bookkeeping: `moved`
+  // suppresses the synthesized click after a real drag — a drag ending on
+  // [START] must never START the loop.
+  const lbtnRowRef = useRef<HTMLDivElement>(null);
+  const rowDragRef = useRef({ down: false, moved: false, startX: 0, startScroll: 0, pointerId: -1 });
+  // Which ends of the strip still hide keys (drives the edge fades).
+  const [lbtnRowEdges, setLbtnRowEdges] = useState({ left: false, right: false });
+  // ── Header button strip: desktop scroll affordances ──────────────────
+  // On ≤640px the 15 header keys form ONE nowrap horizontal strip
+  // (overflow-x: auto, scrollbar hidden). Touch pans it natively — but
+  // with desktop input the strip was a dead zone: a vertical wheel does
+  // nothing on a horizontal scroller (and this page's root is
+  // fixed/overflow-hidden, so the wheel dies entirely), mouse drag has no
+  // native pan, and there is no scrollbar to grab. [CONFIG] sits ~400px
+  // past the fold — unreachable with a mouse. Three affordances close
+  // that gap:
+  //   wheel → vertical wheel over the strip scrolls it sideways
+  //           (pass-through at either end so the wheel never traps;
+  //           ctrl+wheel = zoom, untouched)
+  //   drag  → mouse drag-to-pan with a 6px intent threshold; the click
+  //           following a real drag is suppressed capture-phase so a
+  //           drag ending on [START] never STARTS the loop
+  //   fades → edge gradients show where hidden keys remain (replaces
+  //           the invisible scrollbar as the affordance)
+  // React's synthetic wheel listener is passive — preventDefault needs a
+  // native non-passive registration, hence the raw useEffect below.
+  useEffect(() => {
+    const el = lbtnRowRef.current;
+    if (!el) return;
+
+    const syncEdges = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      const left = el.scrollLeft > 1;
+      const right = max > 0 && el.scrollLeft < max - 1;
+      // Same-value bailout: scroll events re-render nothing until an
+      // edge actually appears or disappears.
+      setLbtnRowEdges((prev) =>
+        prev.left === left && prev.right === right ? prev : { left, right },
+      );
+    };
+
+    // Vertical wheel → horizontal scroll of the strip. NON-passive:
+    // without preventDefault the browser would route the wheel to the
+    // (non-scrollable, fixed) page instead and the strip stays dead.
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return; // pinch-zoom / browser zoom — never touch
+      // Horizontal trackpad pans already scroll the strip natively.
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if (max <= 0) return; // desktop widths: strip wraps, nothing to pan
+      // Pass-through at the ends: once the strip can scroll no further
+      // in the wheel's direction, the event goes to the page instead of
+      // trapping the reader at a wall.
+      const atEnd = e.deltaY > 0 ? el.scrollLeft >= max - 1 : el.scrollLeft <= 1;
+      if (!atEnd) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    };
+
+    // Mouse drag-to-pan (pointerType guard: touch keeps native panning,
+    // so no double-scroll on phones).
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      const d = rowDragRef.current;
+      d.down = true;
+      d.moved = false;
+      d.startX = e.clientX;
+      d.startScroll = el.scrollLeft;
+      d.pointerId = e.pointerId;
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      const d = rowDragRef.current;
+      if (!d.down || e.pointerId !== d.pointerId) return;
+      const dx = e.clientX - d.startX;
+      // Intent threshold: sub-6px jitters stay clicks, not drags.
+      if (!d.moved && Math.abs(dx) < 6) return;
+      d.moved = true;
+      el.scrollLeft = d.startScroll - dx;
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      const d = rowDragRef.current;
+      if (e.pointerId !== d.pointerId) return;
+      d.down = false;
+      d.pointerId = -1;
+      if (d.moved) {
+        // Keep `moved` armed until the synthesized click has been
+        // suppressed (click dispatches after pointerup, before timers).
+        window.setTimeout(() => {
+          d.moved = false;
+        }, 0);
+      }
+    };
+    const onPointerCancel = (e: PointerEvent) => {
+      const d = rowDragRef.current;
+      if (e.pointerId === d.pointerId) {
+        d.down = false;
+        d.pointerId = -1;
+        d.moved = false;
+      }
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    el.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerCancel);
+    // Suppress the click synthesized after a real drag — capture phase on
+    // the strip so the key under the release point never fires.
+    const onClickCapture = (e: MouseEvent) => {
+      if (rowDragRef.current.moved) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    el.addEventListener("click", onClickCapture, true);
+
+    el.addEventListener("scroll", syncEdges, { passive: true });
+    // Chips mount/unmount with loop state (FROZEN, UNRESTRICTED, hot-swap
+    // …) — re-sync the fades when the strip or its children resize.
+    const ro = new ResizeObserver(syncEdges);
+    ro.observe(el);
+    const mo = new MutationObserver(syncEdges);
+    mo.observe(el, { childList: true });
+    syncEdges();
+
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerCancel);
+      el.removeEventListener("click", onClickCapture, true);
+      el.removeEventListener("scroll", syncEdges);
+      ro.disconnect();
+      mo.disconnect();
+    };
+  }, []);
+
   // Dedup set for server logs — once a log (timestamp|message) is in the
   // unified stream, it's never re-added even if it reappears in a later poll
   // (the server sends a fixed-size log buffer on every poll).
@@ -3391,9 +3530,31 @@ export default function Home() {
               gap: 5px;
               padding-bottom: 2px;
               scrollbar-width: none;
+              position: relative; /* anchors the edge fades */
+              cursor: grab; /* the strip pans under the mouse */
             }
             .lbtn-row::-webkit-scrollbar { display: none; }
             .lbtn, .lswap { font-size: 11px; padding: 5px 9px; }
+            /* Edge fades — paint where hidden keys remain (right = more
+               ahead, left = scrolled back). Out-of-flow (absolute, not
+               flex items) and pointer-events: none so they never steal a
+               click meant for the key underneath. */
+            .lbtn-fade {
+              position: absolute;
+              top: 0;
+              bottom: 0;
+              width: 28px;
+              pointer-events: none;
+              z-index: 1;
+            }
+            .lbtn-fade--r {
+              right: 0;
+              background: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.92));
+            }
+            .lbtn-fade--l {
+              left: 0;
+              background: linear-gradient(to left, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.92));
+            }
           }
           /* Coarse pointers (phones/tablets): 44px touch targets. Height
              only — the old 16px side-padding override also landed here and
@@ -3402,7 +3563,7 @@ export default function Home() {
             .lbtn { min-height: 44px; }
           }
         `}</style>
-        <div className="lbtn-row">
+        <div className="lbtn-row" ref={lbtnRowRef}>
           {/* WS transport chip — live/idle state of the socket.io link to
               the loop-ws mini-service (:3003 via the gateway). Green when
               connected (same chrome as a hot lswap), dim when idle. The
@@ -3613,6 +3774,13 @@ export default function Home() {
             dialog
             active={mergeBackOpen}
           />
+          {/* Edge fades — "more keys this way" affordance for the
+              hidden-scrollbar strip. Rendered last, out-of-flow (absolute
+              positioning removes them from flex layout) and
+              pointer-events: none, so they never take a flex slot nor
+              intercept a click meant for a key underneath. */}
+          {lbtnRowEdges.left && <span aria-hidden className="lbtn-fade lbtn-fade--l" />}
+          {lbtnRowEdges.right && <span aria-hidden className="lbtn-fade lbtn-fade--r" />}
         </div>
       </div>
 
