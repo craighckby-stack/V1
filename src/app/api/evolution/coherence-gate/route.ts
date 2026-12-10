@@ -18,24 +18,6 @@ interface CoherenceGateResponse {
 }
 
 /**
- * Determines the CoherenceStatus based on the structural drift ratio threshold.
- * @param structuralDriftRatio The calculated drift ratio.
- * @returns The corresponding CoherenceStatus.
- */
-function getCoherenceStatus(structuralDriftRatio: number): CoherenceStatus {
-  return structuralDriftRatio < 0.7 ? "COHERENT" : "EXCESSIVE_DRIFT";
-}
-
-/**
- * Handles the structural drift ratio calculation when the original code length is zero.
- * @param propLen Length of proposed code.
- * @returns The structural drift ratio (0 if propLen is 0, 1 if propLen > 0).
- */
-function getDriftRatioForEmptyOriginal(propLen: number): number {
-  return propLen === 0 ? 0 : 1;
-}
-
-/**
  * Calculates the structural drift ratio and saturation score based on code lengths.
  * @param originalLen Length of original code.
  * @param propLen Length of proposed code.
@@ -47,7 +29,7 @@ function calculateCoherence(originalLen: number, propLen: number): { structuralD
   if (originalLen === 0) {
     // If original code is empty, drift is 0 if proposed is also empty, 
     // otherwise, it's considered maximal drift (1.0) based on the formula 1 - saturation.
-    structuralDriftRatio = getDriftRatioForEmptyOriginal(propLen);
+    structuralDriftRatio = propLen === 0 ? 0 : 1;
   } else {
     structuralDriftRatio = Math.abs(propLen - originalLen) / originalLen;
   }
@@ -125,7 +107,7 @@ export async function POST(req: Request) : Promise<NextResponse<unknown>> {
   
   const { structuralDriftRatio, saturationScore } = calculateCoherence(origLen, propLen);
       
-  const status: CoherenceStatus = getCoherenceStatus(structuralDriftRatio);
+  const status: CoherenceStatus = structuralDriftRatio < 0.7 ? "COHERENT" : "EXCESSIVE_DRIFT";
   const passed = status === "COHERENT";
 
   const response: CoherenceGateResponse = {
