@@ -10,6 +10,30 @@ export const runtime = "nodejs";
 export const maxDuration = 800;
 
 /**
+ * Retrieves the current experiment status, handling internal errors gracefully.
+ * @returns {Promise<{ ok: boolean; running: boolean; run?: any }>} Status object.
+ */
+async function getExperimentStatus() {
+  try {
+    const run = await getLastExperimentRun();
+    return {
+      ok: true,
+      running: isExperimentRunning(),
+      run,
+    };
+  } catch (err) {
+    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    console.error("[api/self-enhance/model-independence:GET] Error retrieving experiment status:", err);
+    // Return { ok: false } as per documentation when no run exists or on internal failure.
+    return {
+      ok: false,
+      running: isExperimentRunning(), // Still check running state even on read error
+      run: undefined,
+    };
+  }
+}
+
+/**
  * GET  /api/self-enhance/model-independence
  *   → the LAST completed run (per-process cache, falling back to the
  *     wipe-proof JSON at .git/info/loop-experiments/), or { ok: false }
@@ -41,17 +65,15 @@ export const maxDuration = 800;
  * attribution — an unavailable provider is not a code fingerprint.
  */
 export async function GET() {
-  try {
-    const run = await getLastExperimentRun();
+  const status = await getExperimentStatus();
+  
+  if (status.ok) {
     return NextResponse.json({
       ok: true,
-      running: isExperimentRunning(),
-      run,
+      running: status.running,
+      run: status.run,
     });
-  } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/self-enhance/model-independence:GET]", err);
-    // Return { ok: false } as per documentation when no run exists or on internal failure.
+  } else {
     return NextResponse.json(
       { ok: false, error: "Failed to retrieve experiment status due to internal service error." },
       { status: 500 }
@@ -94,7 +116,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, run });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/self-enhance/model-independence:POST]", err);
+    console.error("[api/self-enhance/model-independence:POST] Error executing experiment:", err);
     return NextResponse.json(
       { ok: false, error: "Failed to execute model independence experiment. Check server logs for details." },
       { status: 500 }

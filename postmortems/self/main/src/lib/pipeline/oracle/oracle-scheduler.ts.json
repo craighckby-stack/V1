@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/oracle/oracle-scheduler.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/oracle/oracle-scheduler.test.ts — \nsrc/lib/pipeline/oracle/oracle-scheduler.test.ts:\n(pass) oracle-scheduler > isSchedulerRunning returns false initially [1.52ms]\n(pass) oracle-scheduler > oracleSchedulerStatus returns initial status ",
@@ -12,8 +12,8 @@
   "parentHash": "795c6b9ab7ea91f213826b892501803e786fcf3cfc32058010c37ad311f6e791",
   "hash": "1143e5d96017f1f466576d17cb37c65d02b4c125abcc267bb293549ac10cd489",
   "lastAttemptAt": "2026-12-10T05:51:19.956Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T08:46:34.386Z",
   "createdAt": "2026-11-23T03:29:46.208Z",
-  "updatedAt": "2026-12-10T05:51:19.956Z",
+  "updatedAt": "2026-12-10T08:46:34.386Z",
   "schema": 2
 }
