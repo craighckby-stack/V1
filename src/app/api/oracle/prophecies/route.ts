@@ -24,9 +24,6 @@ export async function GET(req: Request) {
     // Input validation: Ensure parsed is a finite, positive number
     if (Number.isFinite(parsed) && parsed > 0) {
       limit = Math.min(200, Math.round(parsed));
-    } else {
-      // Log invalid input but proceed with default limit to prevent crash
-      console.warn("[api/oracle/prophecies] Invalid limit parameter provided:", limitParam);
     }
   }
 
