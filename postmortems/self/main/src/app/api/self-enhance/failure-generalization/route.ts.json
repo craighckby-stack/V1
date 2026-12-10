@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/failure-generalization/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: dynamic, runtime. Public API must be preserved.",
@@ -12,8 +12,8 @@
   "parentHash": "2c6957d43b8405536c75f88d25cd17d85a29c0da9ce44b82c25a83fcb680fccc",
   "hash": "71b59dd57f103af056b2a7291554ec868d7177b359156fd7d8a74f73488b69f9",
   "lastAttemptAt": "2026-12-10T10:06:49.926Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T13:49:49.642Z",
   "createdAt": "2026-12-09T10:43:22.209Z",
-  "updatedAt": "2026-12-10T10:06:49.926Z",
+  "updatedAt": "2026-12-10T13:49:49.642Z",
   "schema": 2
 }
