@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import {
   markUnrestrictedFiles,
   readUnrestrictedFilesState,
-  unrestrictedFilesNotice,
 } from "@/lib/pipeline/autonomous/unrestricted-files";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +19,6 @@ export async function GET() {
     ok: true,
     unrestricted: state?.enabled === true,
     state,
-    notice: unrestrictedFilesNotice(),
   });
 }
 
@@ -42,7 +40,7 @@ export async function GET() {
  * retention, structural validation, the sandboxed test gate, typecheck,
  * the debate tribunal, the commit-message guard.
  *
- *   { unrestricted: true }  — ENABLE. PINLESS (operator, 2026-12-08):
+ *   { unrestricted: true }  — ENABLE. PINless (operator, 2026-12-08):
  *                       the last remaining PIN was retired from the
  *                       dangerous-direction transitions (it protected
  *                       nothing the gate chain doesn't already protect,
@@ -100,7 +98,6 @@ export async function POST(req: Request) {
         ok: true,
         unrestricted: true,
         state: readUnrestrictedFilesState(),
-        notice: unrestrictedFilesNotice(),
         message:
           "UNRESTRICTED FILES engaged — every path restriction is lifted (protected files, prefixes, scaffolding): all files are in scope. Content gates (evil tokens, secret scan, AST, sandboxed tests, typecheck, debate) still enforce. The next scan/task cycle sees the open scope; restrictions can be restored any time via [RESTRICT] (one click).",
       });
@@ -113,7 +110,6 @@ export async function POST(req: Request) {
       ok: true,
       unrestricted: false,
       state: readUnrestrictedFilesState(),
-      notice: null,
       message:
         "Unrestricted files restored — the full protection set (protected files, prefixes, scaffolding) is active again in every process, mid-cycle included.",
     });
