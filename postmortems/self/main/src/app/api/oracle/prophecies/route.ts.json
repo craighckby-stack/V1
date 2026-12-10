@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/prophecies/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: dynamic, runtime. Public API must be preserved.",
@@ -12,8 +12,8 @@
   "parentHash": "821f19bbb4272e00517840546d7b3c1fc78b4feebd66a77a53b08a67b7b9cc07",
   "hash": "5447837cd608b2099d14f30a06509e58493cc0d1b853da1b8d24c8cbdea1c9ce",
   "lastAttemptAt": "2026-12-10T14:53:29.878Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T17:29:49.634Z",
   "createdAt": "2026-11-30T07:30:37.392Z",
-  "updatedAt": "2026-12-10T14:53:29.878Z",
+  "updatedAt": "2026-12-10T17:29:49.634Z",
   "schema": 2
 }
