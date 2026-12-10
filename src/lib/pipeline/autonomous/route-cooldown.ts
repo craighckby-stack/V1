@@ -56,14 +56,20 @@ export function assertRouteCooldown(
 
   const now = Date.now();
   const entry = routeCooldowns.get(route);
+
   if (entry && entry.intervalMs === minIntervalMs) {
     const elapsed = now - entry.lastFired;
     if (elapsed < minIntervalMs) {
-      return { ok: false, retryAfterMs: Math.ceil((minIntervalMs - elapsed) / 1000) };
+      const remainingMs = minIntervalMs - elapsed;
+      // Calculate retryAfterMs in seconds, ensuring at least 1 if remainingMs > 0
+      return { ok: false, retryAfterMs: Math.ceil(remainingMs / 1000) };
     }
+    // Cooldown expired, update time and allow proceed
     entry.lastFired = now;
     return { ok: true, retryAfterMs: 0 };
   }
+
+  // No existing entry or interval mismatch, set new entry and allow proceed
   routeCooldowns.set(route, { intervalMs: minIntervalMs, lastFired: now });
   return { ok: true, retryAfterMs: 0 };
 }

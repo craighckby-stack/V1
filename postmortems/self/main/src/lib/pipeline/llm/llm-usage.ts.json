@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/llm/llm-usage.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/llm/llm-usage.test.ts — \n::group::src/lib/pipeline/llm/llm-usage.test.ts:\n(pass) recordLlmUsage > silently drops records missing a provider [0.12ms]\n(pass) recordLlmUsage > calculates cost correctly when full usage snapshot ",
@@ -12,8 +12,8 @@
   "parentHash": "6b52abefadab807c0aa414b889fe7e5feab0219e7f32b0b72eaf0eaa0323727a",
   "hash": "5ce93090539dac91fa54e3c0c4e9906ec413f59d79f2b680b0bf292728ee0193",
   "lastAttemptAt": "2026-12-10T04:37:28.378Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T14:21:49.861Z",
   "createdAt": "2026-12-10T04:35:05.474Z",
-  "updatedAt": "2026-12-10T04:37:28.378Z",
+  "updatedAt": "2026-12-10T14:21:49.861Z",
   "schema": 2
 }
