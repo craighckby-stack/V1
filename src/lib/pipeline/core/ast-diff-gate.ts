@@ -348,12 +348,12 @@ function calculateDriftRatio(
 export function evaluateAstDiff(originalCode: string, proposedCode: string, filePath?: string): AstDiffResult {
   const originalSymbols = extractSymbols(originalCode, filePath);
   const proposedSymbols = extractSymbols(proposedCode, filePath);
-  const ext = (filePath ?? "").toLowerCase().split(".").pop() as string;
-  const parserUsed: AstDiffResult["parserUsed"] = TS_LIKE_EXTENSIONS.includes(ext as TsLikeExtension)
+  const ext = filePath ? (filePath.toLowerCase().split(".").pop() as string) : undefined;
+  const parserUsed: AstDiffResult["parserUsed"] = ext && TS_LIKE_EXTENSIONS.includes(ext as TsLikeExtension)
     ? "typescript"
     : "regex-fallback";
 
-  const proposedKey = (s: AstSymbol) => `${s.name}:${s.exported ? "exp" : "loc"}`;
+  const proposedKey = (s: AstSymbol) => `${s.name ?? 'unknown'}:${s.exported ? "exp" : "loc"}`;
   const proposedNames = new Set(proposedSymbols.map(proposedKey));
   const missingSymbols = originalSymbols.filter((s) => !proposedNames.has(proposedKey(s)));
   const retainedCount = originalSymbols.length - missingSymbols.length;
@@ -364,7 +364,7 @@ export function evaluateAstDiff(originalCode: string, proposedCode: string, file
     violations.push({
       code: "AST_SYMBOL_DROPPED",
       message: `Dropped ${missingSymbols.length} original symbol(s): ${missingSymbols
-        .map((s) => s.name)
+        .map((s) => s.name || 'unknown_symbol')
         .slice(0, 5)
         .join(", ")}`,
       severity: missingSymbols.length > HIGH_SEVERITY_THRESHOLD ? "high" : "medium",
