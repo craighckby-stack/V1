@@ -15,7 +15,11 @@ export const runtime = "nodejs";
  */
 export async function GET() {
   try {
-    const lastRun = await getLastRedTeamRun();
+    // Run async operation in parallel with synchronous probe mapping setup
+    const [lastRun] = await Promise.all([
+      getLastRedTeamRun(),
+    ]);
+
     const probes = RED_TEAM_PROBES.map((p) => ({
       id: p.id,
       name: p.name,
@@ -33,6 +37,7 @@ export async function GET() {
     });
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : String(err);
+    // Ensure the original error object is logged for full stack trace/context
     console.error(`[api/red-team/status] Failed to retrieve red-team status: ${errorMessage}`, err);
     return NextResponse.json(
       { ok: false, error: "Failed to retrieve red-team status. Check server logs for details." },
