@@ -24,7 +24,11 @@ export async function GET(req: Request) {
     const [tasks, queue] = await Promise.all([listTasks(status, limit), getQueueStats()]);
     return NextResponse.json({ tasks, queue });
   } catch (err) {
-    console.error("[api/self-enhance/tasks]", err);
+    if (err instanceof Error) {
+      console.error("[api/self-enhance/tasks]", err.message);
+    } else {
+      console.error("[api/self-enhance/tasks]", "An unknown error occurred during task retrieval.");
+    }
     return NextResponse.json(
       { tasks: [], queue: null, error: "internal error — see server log" },
       { status: 500 }
