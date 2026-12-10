@@ -263,6 +263,6 @@ export async function ensureOnlineForPush(): Promise<boolean> {
   const up = await probeConnectivity();
   const { recovered } = recordProbeResult(up);
 
-  // We only allow push attempts if the state has been confirmed ONLINE via probe success.
+  // Return true only if the probe succeeded and recovered the state.
   return recovered;
 }
