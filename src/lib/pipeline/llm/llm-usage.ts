@@ -34,6 +34,7 @@ const USD_PER_M_OUTPUT = 2.2;
 const USD_PER_M_CACHED = 0.11;
 const M_TO_USD_CONVERSION_FACTOR = 1e6;
 const TOP_MODELS_TO_SHOW = 10;
+const RECENT_USAGE_LIMIT = 20;
 
 /** List-price cost estimate for one call, in USD. */
 function computeCostUsd(inputTokens: number, cachedTokens: number, outputTokens: number): number {
@@ -201,7 +202,7 @@ export async function getLlmUsageSummary(): Promise<LlmUsageSummary> {
              COALESCE(sum("outputTokens"), 0) AS output,
              COALESCE(sum("costUsd"), 0) AS cost
       FROM "LlmUsage" GROUP BY day ORDER BY day DESC LIMIT 14`,
-    db.llmUsage.findMany({ orderBy: { at: "desc" }, take: 20 }),
+    db.llmUsage.findMany({ orderBy: { at: "desc" }, take: RECENT_USAGE_LIMIT }),
     db.llmUsage.count({ where: { ok: true } }),
     db.llmUsage.count({ where: { estimated: true } }),
   ]);
