@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/check-llm.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 116 to 64 lines (45% deletion). Refactoring must preserve the full file.",
@@ -12,8 +12,8 @@
   "parentHash": "404c76dae936e59962200ec82c49fa66571acee566a23f58712f5c0c12ec2274",
   "hash": "27c4af77a9d79d52a2772e35866be7fd0ac122f247e341d992aa6aa0ee4ebf40",
   "lastAttemptAt": "2026-12-10T17:54:45.592Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T19:24:41.637Z",
   "createdAt": "2026-11-23T20:41:26.451Z",
-  "updatedAt": "2026-12-10T17:54:45.592Z",
+  "updatedAt": "2026-12-10T19:24:41.637Z",
   "schema": 2
 }

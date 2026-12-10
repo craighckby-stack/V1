@@ -120,9 +120,10 @@ export function readArmedState(): ArmedState | null {
     const errorMessage = error instanceof Error ? error.message : String(error);
     // If the error is 'file not found', we treat it as absent (null), which is the fail-closed contract.
     if (errorMessage.includes("ENOENT")) {
-        return null;
+        return null; // File absent, fail-closed contract met.
     }
-    console.error(`readArmedState: Failed to read armed state from ${ARMED_STATE_FILE}. Check file permissions or disk integrity. Error: ${errorMessage}`);
+    // For all other I/O errors (permissions, disk failure), log with context but maintain fail-closed contract.
+    console.error(`readArmedState: Failed to read armed state from ${ARMED_STATE_FILE} due to I/O error (not 'file not found'). Check file permissions or disk integrity. Error: ${errorMessage}`);
     return null;
   }
 }
