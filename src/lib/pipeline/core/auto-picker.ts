@@ -269,7 +269,10 @@ export interface FindingSummary {
 }
 
 /** Collapse findings to per-kind counts, most-urgent kind first. Pure. */
-export function summarizeFindings(findings: TargetFinding[]): FindingSummary[] {
+export function summarizeFindings(findings: TargetFinding[] | null | undefined): FindingSummary[] {
+  if (!findings) {
+    return [];
+  }
   const counts = new Map<TargetFinding["kind"], number>();
   for (const f of findings) counts.set(f.kind, (counts.get(f.kind) ?? 0) + 1);
   return [...counts.entries()]
