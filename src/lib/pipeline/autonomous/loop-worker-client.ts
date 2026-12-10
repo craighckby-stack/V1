@@ -271,7 +271,8 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   // for a worker that was actually coming up. Probe SEQUENTIALLY over the
   // deadline so the full ~5s budget is actually available.
   let workerUp = false;
-  for (let attempt = 0; attempt < 10; attempt++) {
+  const MAX_BOOT_ATTEMPTS = 10;
+  for (let attempt = 0; attempt < MAX_BOOT_ATTEMPTS; attempt++) {
     const controller = new AbortController();
     const probeTimeoutId = setTimeout(() => controller.abort(), 500);
     try {
