@@ -65,7 +65,7 @@ async function loadScarCooldown(repo: string): Promise<ScarCooldownMap> {
     }
     return map;
   } catch (e) {
-    console.error(`[api/pipeline/auto/pick] Database error while loading scar cooldown for ${repo}:`, e);
+    console.error(`[api/pipeline/auto/pick] Database error while loading scar cooldown for ${repo}:`, e instanceof Error ? e.message : String(e));
     return new Map();
   }
 }
