@@ -47,7 +47,7 @@ export async function POST() {
     return NextResponse.json(
       { 
         ok: false, 
-        error: "Prophecy evaluation failed. See server logs for detailed error context.", 
+        error: `Prophecy evaluation failed. Context: ${errorMessage}. See server logs for detailed error context.`, 
         judged: [], 
         skipped: [] 
       },
