@@ -48,7 +48,7 @@ export async function POST() {
     console.error("[api/self-enhance/push] Failed to push state:", errorMessage, err);
     
     return NextResponse.json(
-      { pushed: false, error: `Internal pipeline error during push: ${errorMessage}. See server logs for details.` }, 
+      { pushed: false, error: "Internal pipeline error during push. Please check server logs for details." }, 
       { status: 500 }
     );
   }
