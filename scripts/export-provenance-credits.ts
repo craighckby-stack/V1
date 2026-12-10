@@ -15,18 +15,17 @@ interface ProvenanceDelegate {
 }
 
 function getEventDate(event: Event): Date {
-  const date = event.occurredAt ?? event.createdAt;
-  if (date instanceof Date && !isNaN(date.getTime())) {
-    return date;
-  }
   // Since createdAt is guaranteed to be a Date object by the type definition,
-  // we only need to check its validity if occurredAt failed.
+  // we prioritize it if occurredAt is null/invalid, but check occurredAt first as it's the primary event time.
+  if (event.occurredAt instanceof Date && !isNaN(event.occurredAt.getTime())) {
+    return event.occurredAt;
+  }
+  // Fallback to createdAt, which is guaranteed to be a Date object by type, but check validity defensively.
   if (event.createdAt instanceof Date && !isNaN(event.createdAt.getTime())) {
     return event.createdAt;
   }
-  // This path should theoretically be unreachable given Event type definition,
-  // but we keep the throw for absolute safety against runtime type corruption.
-  throw new Error(`Event ${event.summary} has no valid date (occurredAt: ${date}, createdAt: ${event.createdAt})`);
+  // This path indicates severe runtime type corruption, as both should be valid Dates.
+  throw new Error(`Event ${event.summary} has no valid date: occurredAt is invalid and createdAt is invalid.`);
 }
 
 async function main() {
@@ -36,13 +35,18 @@ async function main() {
 
   const delegate = db as ProvenanceDelegate;
   if (!delegate.provenanceEvent) {
-    throw new Error("ProvenanceEvent delegate unavailable; run prisma generate first.");
+    throw new Error("ProvenanceEvent delegate unavailable. Ensure Prisma is initialized and 'prisma generate' has been run.");
   }
   
-  const events = await delegate.provenanceEvent.findMany({
-    orderBy: { createdAt: "asc" },
-    take: 10000,
-  });
+  let events: Event[];
+  try {
+    events = await delegate.provenanceEvent.findMany({
+      orderBy: { createdAt: "asc" },
+      take: 10000,
+    });
+  } catch (dbError) {
+    throw new Error(`Failed to fetch provenance events from database: ${dbError instanceof Error ? dbError.message : String(dbError)}`);
+  }
   
   if (events.length === 10000) {
     console.warn(
@@ -63,7 +67,7 @@ async function main() {
     groups.set(key, list);
   }
 
-  const lines = [
+  const lines: string[] = [
     "# Generated Credits and Provenance",
     "",
     "> Generated from the runtime provenance ledger. This report reflects recorded evidence only; it is not a substitute for third-party licence notices.",
