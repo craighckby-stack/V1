@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/red-team/status/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
@@ -12,8 +12,8 @@
   "parentHash": "84348b38175d85685cd895aa139691c3fcdb89e1da3d04fbbd1e09adfbd87009",
   "hash": "4fb25ac352eae4fa1ab010de5f9b7ee14915110827573b125f63e4a69c2262d3",
   "lastAttemptAt": "2026-12-01T10:46:55.587Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T00:01:45.312Z",
   "createdAt": "2026-12-01T04:28:21.939Z",
-  "updatedAt": "2026-12-01T10:46:55.587Z",
+  "updatedAt": "2026-12-10T00:01:45.312Z",
   "schema": 2
 }

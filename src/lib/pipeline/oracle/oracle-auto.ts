@@ -82,7 +82,7 @@ const SELF_PROPHECY_HORIZON_MS = 10 * 60 * 1000;
  * the console stream narrates it; nothing interrupts the loop.
  */
 export function autoProphecyAfterCycle(): void {
-  void (async () => {
+  (async () => {
     try {
       // Guard 1: shared LLM gate closed → skip this cycle's prophecy.
       if (llmIsCoolingDown()) {
@@ -94,7 +94,7 @@ export function autoProphecyAfterCycle(): void {
       const counts = await getProphecyCounts();
       
       // Validate counts structure to prevent runtime errors
-      if (!counts || typeof counts.pending !== 'number' || counts.pending < 0) {
+      if (!counts || typeof counts.pending !== 'number') {
         emitOracleEvent(
           "Oracle auto-prophecy error: invalid prophecy counts received",
           "error",
@@ -116,7 +116,7 @@ export function autoProphecyAfterCycle(): void {
     } catch (error) {
       // Never let the oracle take down the loop. A background
       // introspection must not become a foreground failure.
-      const errorMessage = error instanceof Error ? error.message : String(error);
+      const errorMessage = String(error);
       emitOracleEvent(
         `Oracle auto-prophecy error (cycle hook) — skipped this cycle due to unexpected exception: ${errorMessage}`,
         "error",
