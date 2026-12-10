@@ -87,17 +87,6 @@ function isTouchStateValid(parsed: unknown): boolean {
   );
 }
 
-/** Validates if a string is a valid ISO 8601 timestamp that can be parsed by Date.parse. */
-function isTouchStateAtISOString(at: string): boolean {
-  const timestamp = Date.parse(at);
-  return !isNaN(timestamp);
-}
-
-/** Helper to validate Date objects */
-function isValidDate(date: Date): boolean {
-  return date instanceof Date && !isNaN(date.getTime());
-}
-
 /** Helper to validate and parse touch state */
 function validateTouchState(parsed: unknown): OperatorTouchState | null {
   if (!isTouchStateValid(parsed)) {
@@ -107,7 +96,8 @@ function validateTouchState(parsed: unknown): OperatorTouchState | null {
 
   const state = parsed as OperatorTouchState;
 
-  if (!isTouchStateAtISOString(state.at)) {
+  const timestamp = Date.parse(state.at);
+  if (isNaN(timestamp)) {
     console.error(`Invalid timestamp format in operator touch file: '${state.at}' is not a valid ISO date string`);
     return null;
   }
@@ -146,10 +136,7 @@ export function markOperatorTouch(by: string, now: Date = new Date()): void {
   }
 
   // Input validation: ensure 'now' is a valid date if provided
-  if (!isValidDate(now)) {
-    console.error(`markOperatorTouch: Provided 'now' date is invalid. Falling back to current time for ${OPERATOR_TOUCH_FILE}.`);
-    now = new Date();
-  }
+  const finalNow = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
 
   try {
     // Ensure directory exists for atomic write to succeed reliably on first run.
@@ -157,7 +144,7 @@ export function markOperatorTouch(by: string, now: Date = new Date()): void {
     mkdirSync(dirPath, { recursive: true });
     
     // Create the touch state
-    const at = isValidDate(now) ? now.toISOString() : new Date().toISOString();
+    const at = finalNow.toISOString();
     const entry: OperatorTouchState = { 
       at,
       by 
@@ -204,7 +191,7 @@ export function getOperatorTouchAge(now: Date = new Date()): number | null {
   const state = readOperatorTouch();
   if (!state) return null;
 
-  const nowTime = isValidDate(now) ? now.getTime() : Date.now();
+  const nowTime = (now instanceof Date && !isNaN(now.getTime())) ? now.getTime() : Date.now();
   const lastTouchTime = Date.parse(state.at);
 
   return nowTime - lastTouchTime;
@@ -226,12 +213,8 @@ export function isDeadMansTripped(
   }
 
   // Validate the 'now' parameter
-  if (!isValidDate(now)) {
-    console.error(`isDeadMansTripped: Invalid 'now' Date object provided. Using current time as fallback for ${OPERATOR_TOUCH_FILE}.`);
-    now = new Date();
-  }
-
-  const nowTime = now.getTime();
+  const finalNow = (now instanceof Date && !isNaN(now.getTime())) ? now : new Date();
+  const nowTime = finalNow.getTime();
 
   const state = readOperatorTouch();
   if (!state) return true; // never touched, unreadable, or malformed → tripped
