@@ -35,6 +35,20 @@ export interface DebateVerdict {
 }
 
 /**
+ * Checks if the debate verdict is structurally complete, ensuring all required
+ * summary fields are present, which is necessary for reliable downstream processing.
+ * @param verdict The debate verdict to check.
+ * @returns True if all required fields (leadSummary, securityPoints, architecturePoints) are present and non-empty.
+ */
+export const isVerdictComplete = (verdict: DebateVerdict): boolean => {
+  return (
+    !!verdict.leadSummary &&
+    verdict.securityPoints.length > 0 &&
+    verdict.architecturePoints.length > 0
+  );
+};
+
+/**
  * Checks if the debate verdict resulted in full approval.
  * @param verdict The debate verdict to check.
  * @returns True if consensus is "APPROVED", false otherwise.
