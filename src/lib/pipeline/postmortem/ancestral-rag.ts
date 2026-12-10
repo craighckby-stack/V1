@@ -150,7 +150,7 @@ export async function queryRelevantPostmortems(opts: {
     });
   } catch (error) {
     // Improved error handling: log the actual error context instead of swallowing
-    console.error("Database query failed while fetching ancestral postmortems:", error);
+    console.error(`[AncestralRAG] Database query failed while fetching ancestral postmortems for repo ${repo}:`, error instanceof Error ? error.message : String(error));
     return { hits: [], corpusSize: 0, query: { keywords, failureType: opts.failureType, limit } };
   }
 
