@@ -1,7 +1,7 @@
 [
   {
     "key": "loop.runStreak",
-    "value": "{\"consecutiveFailures\":0,\"consecutiveSuccesses\":1,\"lastOk\":true,\"lastRunAt\":\"2026-12-10T05:09:21.427Z\",\"lastCyclesAttempted\":1,\"lastCyclesCompleted\":1,\"lastError\":null}",
+    "value": "{\"consecutiveFailures\":0,\"consecutiveSuccesses\":2,\"lastOk\":true,\"lastRunAt\":\"2026-12-10T16:20:14.552Z\",\"lastCyclesAttempted\":1,\"lastCyclesCompleted\":1,\"lastError\":null}",
     "valueType": "string",
     "provenance": "meta-tuned",
     "baselineValue": null,
@@ -10,7 +10,7 @@
     "trialPassRate": null,
     "baselinePassRate": null,
     "createdAt": "2026-11-30T03:07:16.373Z",
-    "updatedAt": "2026-12-10T05:09:21.428Z"
+    "updatedAt": "2026-12-10T16:20:14.553Z"
   },
   {
     "key": "DISTILL_INTERVAL",
@@ -79,7 +79,7 @@
   },
   {
     "key": "IDEA_TEMPERATURE",
-    "value": "0.4",
+    "value": "0.25",
     "valueType": "float",
     "provenance": "seed",
     "baselineValue": "0.4",
@@ -88,6 +88,6 @@
     "trialPassRate": null,
     "baselinePassRate": null,
     "createdAt": "2026-11-30T04:31:37.159Z",
-    "updatedAt": "2026-12-10T05:09:21.430Z"
+    "updatedAt": "2026-12-10T16:20:14.555Z"
   }
 ]
