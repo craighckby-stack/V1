@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/session-key/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The Security Reviewer's finding regarding the exposure of a secret key (LOOP_API_KEY) via an HTTP GET endpoint is critical and overrides the architectural benefits of encapsulation. Exposing secrets, even read-only, via an API endpoint is an unacceptable security risk, regardless of origin checks or assumed single-tenant access. The refactoring should be abandoned in its current form. The key should be accessed securely (e.g., via a secure internal service or runtime injection) and not exposed via this endpoint. The encapsulation improvement is valuable but cannot compensate for the security flaw.",
@@ -12,8 +12,8 @@
   "parentHash": "97a9701eeac591c42b92c1f2f508ce7cc3e781d17323ee1c28420febadbc8f1a",
   "hash": "be5b56b366ed382254ebbf2d5fa00e8f4d4aba55ea962267e507788a02999462",
   "lastAttemptAt": "2026-12-10T13:45:52.682Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T16:22:20.731Z",
   "createdAt": "2026-12-09T10:50:31.575Z",
-  "updatedAt": "2026-12-10T13:45:52.682Z",
+  "updatedAt": "2026-12-10T16:22:20.731Z",
   "schema": 2
 }
