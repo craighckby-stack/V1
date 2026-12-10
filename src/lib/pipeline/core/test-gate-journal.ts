@@ -1,4 +1,4 @@
-import { readFileSync, existsSync, mkdirSync, rmSync } from "fs";
+import { readFileSync, existsSync, rmSync } from "fs";
 import { join } from "path";
 import { PROJECT_ROOT } from "./paths";
 import { atomicWriteFileSync } from "./atomic-file";
@@ -40,7 +40,6 @@ interface TestGateJournal {
  *  positively identify as the crashed candidate. */
 export function writeTestGateJournal(filePath: string, originalCode: string, candidateCode?: string): void {
   try {
-    mkdirSync(JOURNAL_DIR, { recursive: true });
     const entry: TestGateJournal = {
       filePath,
       originalCode,
