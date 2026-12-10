@@ -143,6 +143,10 @@ export const SCAN_SCOPES: Array<{ dir: string; extensions: string[] }> = [
   { dir: "scripts", extensions: [".ts"] },
 ];
 
+export function getRelevantScanScopes(prefix: string): Array<{ dir: string; extensions: string[] }> {
+  return SCAN_SCOPES.filter(scope => scope.dir.startsWith(prefix));
+}
+
 /** The Prisma schema — handled as a special single-file scope. Not a
  *  directory scan; enhanceFile routes .prisma through the additive-only
  *  schema gate instead of the tsc/AST/debate chain (which don't apply
