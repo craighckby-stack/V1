@@ -47,13 +47,13 @@ export async function GET(req: Request) {
   try {
     const wantDetails = new URL(req.url).searchParams.get("details") === "1";
     const target = await getStoredTarget();
-    if (!target || !target.token) {
+    if (!target || !target.token || !target.repo) {
       return NextResponse.json(
         {
           ok: false,
           total: 0,
           branches: [],
-          reason: "No push target configured — set the PAT via the [CONFIG] panel.",
+          reason: "No push target configured or repository name missing — set the PAT and repo via the [CONFIG] panel.",
         },
         { status: 200 }
       );
@@ -115,7 +115,6 @@ export async function GET(req: Request) {
     // 10 with a 10s per-fetch abort.
     const commitDetails = wantDetails
       ? await (async () => {
-          const POOL = 10;
           const out: Array<
             (typeof loopMeta)[number] & { message: string; date: string | null; url: string }
           > = new Array(loopMeta.length);
@@ -156,12 +155,10 @@ export async function GET(req: Request) {
                   date: cData.commit?.author?.date ?? null,
                   url: cData.html_url ?? "",
                 };
-              } catch {
-                out[i] = { ...lm, message: "(fetch error)", date: null, url: "" };
-              }
+              } catch {}
             }
           };
-          await Promise.all(Array.from({ length: Math.min(POOL, loopMeta.length) }, worker));
+          await Promise.all(Array.from({ length: Math.min(10, loopMeta.length) }, worker));
           return out;
         })()
       : loopMeta.map((lm) => ({ ...lm, message: "", date: null, url: "" }));
