@@ -390,6 +390,8 @@ export async function getHealthTrendDigest(): Promise<string | null> {
 
   if (hasSentinel(trend.current) || hasSentinel(trend.previous)) return null;
 
+  if (trend.current.cycleNumber <= 0 || trend.previous.cycleNumber <= 0) return null; // Guard against invalid cycle numbers
+
   const d = trend.delta;
   
   const parts: string[] = [];
@@ -399,7 +401,7 @@ export async function getHealthTrendDigest(): Promise<string | null> {
   if (d.tscErrors > 0) parts.push(`tsc errors rose by ${d.tscErrors}`);
   if (d.lintErrors > 0) parts.push(`lint errors rose by ${d.lintErrors}`);
 
-  if (parts.length === 0) return null; // No worsening detected
+  if (parts.length === 0) return `Codebase health is stable between cycle ${trend.previous.cycleNumber} and ${trend.current.cycleNumber}. No worsening detected.`; // Return stable message instead of null
 
   return `Codebase health worsened since last snapshot (cycle ${trend.previous.cycleNumber} → ${trend.current.cycleNumber}): ${parts.join("; ")}. The loop's recent mutations made the codebase WORSE — distill a general lesson about what pattern of change to AVOID.`;
 }
