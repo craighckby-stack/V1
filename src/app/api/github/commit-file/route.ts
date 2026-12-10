@@ -32,19 +32,24 @@ async function fetchShaFromRef(
   repo: string,
   refName: string,
   headers: { Authorization: string; Accept: string; "User-Agent": string }
-): Promise<string | null> {
+): Promise<string> {
   const res = await fetch(
     `https://api.github.com/repos/${repo}/git/ref/heads/${encodeURIComponent(refName)}`,
     { headers }
   );
+  if (res.status === 404) {
+    throw new Error(`Reference ${refName} not found in repository ${repo}.`);
+  }
   if (!res.ok) {
-    if (res.status === 404) return null; // Not found, which is expected sometimes
-    // Return null on other errors but log contextually if needed elsewhere
-    console.error(`GitHub API error fetching ref ${refName} for ${repo}: Status ${res.status}`);
-    return null;
+    const errorBody = await res.json().catch(() => ({ message: "Unknown error" }));
+    throw new Error(`GitHub API error fetching ref ${refName} for ${repo}: Status ${res.status}. Details: ${errorBody.message || 'No details provided'}`);
   }
   const data = (await res.json()) as { object?: { sha?: string } };
-  return data.object?.sha ?? null;
+  const sha = data.object?.sha;
+  if (!sha) {
+    throw new Error(`SHA not found in response for ref ${refName} in ${repo}.`);
+  }
+  return sha;
 }
 
 /**
@@ -82,8 +87,12 @@ async function ensureBranch(
 
   // 1. Try explicit baseBranch if provided
   if (baseBranch) {
-    baseSha = await fetchShaFromRef(repo, baseBranch, headers);
-    if (baseSha) return await createBranchRef(repo, branch, baseSha, headers);
+    try {
+      baseSha = await fetchShaFromRef(repo, baseBranch, headers);
+      return await createBranchRef(repo, branch, baseSha, headers);
+    } catch (e) {
+      console.error(`Error fetching base branch ${baseBranch} for ${repo}:`, e instanceof Error ? e.message : String(e));
+    }
   }
 
   // 2. If baseBranch failed or wasn't provided, fetch repo details to find default branch
@@ -97,8 +106,12 @@ async function ensureBranch(
 
   if (def) {
     // 3. Try default branch SHA
-    baseSha = await fetchShaFromRef(repo, def, headers);
-    if (baseSha) return await createBranchRef(repo, branch, baseSha, headers);
+    try {
+      baseSha = await fetchShaFromRef(repo, def, headers);
+      return await createBranchRef(repo, branch, baseSha, headers);
+    } catch (e) {
+      console.error(`Error fetching default branch ${def} for ${repo}:`, e instanceof Error ? e.message : String(e));
+    }
   }
 
   // If we reached here, no valid base SHA could be determined
@@ -121,7 +134,7 @@ async function createBranchRef(
 }
 
 export async function POST(req: Request) {
-  let body: CommitFileRequest | null = null;
+  let body: CommitFileRequest;
   try {
     body = (await req.json()) as CommitFileRequest;
   } catch (e) {
@@ -132,7 +145,7 @@ export async function POST(req: Request) {
     );
   }
     
-  if (!body || !body.repo || !body.path || !body.branch || typeof body.content !== "string" || !body.message) {
+  if (!body.repo || !body.path || !body.branch || typeof body.content !== "string" || !body.message) {
     return NextResponse.json(
       { error: "repo, path, branch, content (string, may be empty), and message are required" },
       { status: 400 }
