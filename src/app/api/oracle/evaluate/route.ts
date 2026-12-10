@@ -38,8 +38,6 @@ export async function POST() {
       ok: true,
       judged,
       skipped,
-      judgedCount: judged.length,
-      skippedCount: skipped.length,
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
