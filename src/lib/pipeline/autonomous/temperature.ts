@@ -54,6 +54,14 @@ import { getMetaFloat } from "./meta-params";
  *  that never makes the loop COLDER than its baseline, only freer. */
 export const IDEA_TEMPERATURE_SEED = 0.4;
 
+/** The maximum temperature allowed for the proposal LLM call. */
+export const IDEA_TEMPERATURE_MAX = 1.0;
+
+/** Returns the defined operational range for IDEA_TEMPERATURE. */
+export function getTemperatureRange(): [number, number] {
+  return [IDEA_TEMPERATURE_SEED, IDEA_TEMPERATURE_MAX];
+}
+
 /** Read the loop's current idea-stage temperature. Resolves through the
  *  meta-params cache → DB row → seed. Never throws — a temperature read
  *  failure must never fail a cycle (the call site gets the seed and the
