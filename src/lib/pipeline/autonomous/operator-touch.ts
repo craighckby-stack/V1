@@ -78,6 +78,12 @@ function isTestOrigin(): boolean {
   return /\.test\.[cm]?[jt]sx?$/.test(entry);
 }
 
+/** Checks if a string is a valid ISO 8601 date string parsable by Date.parse. */
+function isTouchStateAtISOString(isoString: string): boolean {
+  const timestamp = Date.parse(isoString);
+  return !isNaN(timestamp);
+}
+
 /** Validates if a parsed object conforms strictly to OperatorTouchState requirements. */
 function isTouchStateValid(parsed: unknown): boolean {
   return (
@@ -96,8 +102,7 @@ function validateTouchState(parsed: unknown): OperatorTouchState | null {
 
   const state = parsed as OperatorTouchState;
 
-  const timestamp = Date.parse(state.at);
-  if (isNaN(timestamp)) {
+  if (!isTouchStateAtISOString(state.at)) {
     console.error(`Invalid timestamp format in operator touch file: '${state.at}' is not a valid ISO date string`);
     return null;
   }
