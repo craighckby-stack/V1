@@ -72,8 +72,7 @@ export async function createProphecy(input: {
  *  we said it would." */
 export async function listPendingProphecies(): Promise<ProphecyRow[]> {
   if (!db) {
-    console.error("Database connection (db) is not initialized in listPendingProphecies.");
-    return [];
+    throw new Error("Database connection (db) is not initialized. Cannot list pending prophecies.");
   }
   try {
     return await db.prophecy.findMany({
@@ -82,8 +81,7 @@ export async function listPendingProphecies(): Promise<ProphecyRow[]> {
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`Failed to list pending prophecies in listPendingProphecies: DB query failed. Error: ${errorMessage}`);
-    return [];
+    throw new Error(`Failed to query pending prophecies from the database. Check DB connection or schema. Error: ${errorMessage}`);
   }
 }
 
