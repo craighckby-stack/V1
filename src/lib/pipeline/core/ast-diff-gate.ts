@@ -347,9 +347,10 @@ function calculateDriftRatio(
 ): number {
   const cleanOrig = stripSyntheticDecorations(originalCode);
   const cleanProp = stripSyntheticDecorations(proposedCode);
-  const origLen = cleanOrig.length || originalCode.length;
-  const propLen = cleanProp.length || proposedCode.length;
-  const lengthRatio = origLen === 0 ? 0 : Math.abs(propLen - origLen) / Math.max(origLen, 400);
+  const origLen = cleanOrig.length;
+  const propLen = cleanProp.length;
+  
+  const lengthRatio = origLen === 0 ? 0 : Math.abs(propLen - origLen) / Math.max(origLen, 1);
 
   let driftRatio = lengthRatio;
   if (originalSymbols.length > 0) {

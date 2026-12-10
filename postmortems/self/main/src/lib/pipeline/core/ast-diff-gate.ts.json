@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/core/ast-diff-gate.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security reviewer endorses the input validation, but the architecture reviewer correctly identifies it as low-value churn given the strong TypeScript typing. Since the change does not advance any stated system goals (latency, back-pressure, etc.) and only adds redundant runtime checks, this change should be reverted to maintain clean, type-safe code without unnecessary cognitive load. No change beats churn.",
@@ -12,8 +12,8 @@
   "parentHash": "d92196e319c527a4b1025e99c3aef14d9d8ff579cc238b312e5f278da23690a6",
   "hash": "160da887d364161bc00bdc41e90c9086d956aaca1def37b573f62dd9c2b94271",
   "lastAttemptAt": "2026-12-10T05:40:53.419Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T08:53:37.713Z",
   "createdAt": "2026-11-28T08:44:21.637Z",
-  "updatedAt": "2026-12-10T05:40:53.419Z",
+  "updatedAt": "2026-12-10T08:53:37.713Z",
   "schema": 2
 }
