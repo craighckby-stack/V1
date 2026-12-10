@@ -87,6 +87,7 @@ function getActorFromSource(source: string): "operator" | "loop" | "system" | "m
 
 function createGitTimelineEntry(commit: { at: string; sha: string; author: string; message: string }): TimelineEntry {
   const actor = classifyCommitActor(commit.message);
+  const firstLine = commit.message?.split("\n")?.[0] || "";
   return {
     at: commit.at,
     atMs: Date.parse(commit.at) || 0,
@@ -95,7 +96,7 @@ function createGitTimelineEntry(commit: { at: string; sha: string; author: strin
     title:
       actor === "loop"
         ? `loop self-enhancement commit ${commit.sha}`
-        : `${commit.author} · ${commit.message.split("\n")[0].slice(0, 80)}`,
+        : `${commit.author} · ${firstLine.slice(0, 80)}`,
     details: { sha: commit.sha, author: commit.author, message: commit.message },
   };
 }
