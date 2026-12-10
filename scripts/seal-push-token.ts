@@ -1,19 +1,8 @@
-/**
- * Operator utility — seal a fresh GitHub PAT into the push-target vault
- * WITHOUT the token ever touching a tracked file, argv, or a log.
- *
- * Usage:
- *   LOOP_PUSH_TOKEN=ghp_... LOOP_PUSH_REPO=owner/name bun run scripts/seal-push-token.ts
- *
- * The token is read from the environment, verified against GitHub /user,
- * and stored via setPushTarget (AES-256-GCM sealed in .git/info/ + DB tiers).
- * It is never echoed — only the public outcome is printed.
- */
 import { setPushTarget, getPushTargetPublic } from "@/lib/pipeline/autonomous/push-target";
 
 async function main() {
-  const token = process.env.LOOP_PUSH_TOKEN?.trim();
-  const envRepo = process.env.LOOP_PUSH_REPO?.trim();
+  const token = process.env.LOOP_PUSH_TOKEN;
+  const envRepo = process.env.LOOP_PUSH_REPO;
   
   if (!token) {
     console.error("LOOP_PUSH_TOKEN env var is required (never pass the token as argv)");
