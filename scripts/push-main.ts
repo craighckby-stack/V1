@@ -101,8 +101,8 @@ async function checkRemoteDivergence(): Promise<boolean> {
 
 async function main() {
   const target = await getStoredTarget();
-  if (!target?.token) {
-    console.error("[push-main] No stored push target with token — configure one first (dashboard target config).");
+  if (!target || !target.token) {
+    console.error("[push-main] Configuration error: No stored push target or token found. Configure one first (dashboard target config).");
     process.exit(1);
   }
 
