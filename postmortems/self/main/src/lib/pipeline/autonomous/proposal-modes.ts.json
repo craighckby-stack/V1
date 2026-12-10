@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/proposal-modes.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/lib/pipeline/autonomous/proposal-modes.ts:115:10 'getFramingDescription' is defined but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "13bdf4b8526da005f6dd0c0694eae0335685a4857cb40db8ba11e2cab42605da",
   "hash": "cd8ba2a7a11aaf86a88686360528dcdf8518dcf86abd6cf2ab3e2fc71d8cebe5",
   "lastAttemptAt": "2026-12-09T08:39:48.280Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T00:48:12.669Z",
   "createdAt": "2026-12-01T16:18:28.479Z",
-  "updatedAt": "2026-12-09T08:39:48.280Z",
+  "updatedAt": "2026-12-10T00:48:12.669Z",
   "schema": 2
 }

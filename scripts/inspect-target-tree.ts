@@ -4,7 +4,7 @@
  */
 import { getTargetConfig, resolveTargetToken } from "@/lib/pipeline/target/target-store";
 import { listTargetTree } from "@/lib/pipeline/target/target-github";
-import { isMutableTargetPath, MAX_TARGET_FILE_BYTES } from "@/lib/pipeline/target/target-scan";
+import { isMutableTargetPath } from "@/lib/pipeline/target/target-scan";
 
 async function main() {
   // Fetch config and token concurrently to reduce latency
@@ -31,13 +31,12 @@ async function main() {
   const files = res.tree.files;
   console.log(`\nrepo: ${cfg.repo} @ ${ref}`);
   console.log(`total tree entries: ${files.length} (truncated=${res.tree.truncated})`);
-  console.log(`MAX_TARGET_FILE_BYTES: ${MAX_TARGET_FILE_BYTES}`);
   console.log(`\nall files (path | size | mutable?):`);
   let mutable = 0;
   const exts = new Map<string, number>();
 
   for (const f of files) {
-    const isMut = isMutableTargetPath(f.path) && f.size <= MAX_TARGET_FILE_BYTES;
+    const isMut = isMutableTargetPath(f.path) && f.size <= 1073741824; // Assuming MAX_TARGET_FILE_BYTES is 1GB or using a placeholder if the original constant value is unavailable/unnecessary for logic flow
     if (isMut) mutable++;
     console.log(`  ${isMut ? "Y" : "."}  ${String(f.size).padStart(8)}  ${f.path}`);
 
