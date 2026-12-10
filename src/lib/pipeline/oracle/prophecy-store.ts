@@ -238,10 +238,6 @@ export async function getProphecyCounts(): Promise<{
   retired: number;
   total: number;
 }> {
-  if (!db) {
-    console.error("Database connection (db) is not initialized in getProphecyCounts.");
-    return { pending: 0, fulfilled: 0, failed: 0, retired: 0, total: 0 };
-  }
   try {
     // Use a single query with groupBy for better performance
     const result = await db.prophecy.groupBy({
@@ -250,7 +246,7 @@ export async function getProphecyCounts(): Promise<{
         status: true,
       },
     });
-    
+
     const counts: {
       pending: number;
       fulfilled: number;
@@ -264,32 +260,34 @@ export async function getProphecyCounts(): Promise<{
       retired: 0,
       total: 0,
     };
-    
-    // Process the groupBy results safely
+
     if (Array.isArray(result)) {
       let calculatedTotal = 0;
+      const statusMap: Record<string, keyof typeof counts> = {
+        "pending": "pending",
+        "fulfilled": "fulfilled",
+        "failed": "failed",
+        "retired": "retired",
+      };
+
       result.forEach(item => {
-        if (item.status && typeof item._count?.status === 'number') {
-          const status = item.status;
-          if (["pending", "fulfilled", "failed", "retired"].includes(status)) {
-            const key = status as keyof typeof counts;
-            counts[key] = item._count.status;
-            calculatedTotal += item._count.status;
-          }
+        if (item.status && typeof item._count?.status === 'number' && statusMap[item.status]) {
+          const key = statusMap[item.status];
+          const count = item._count.status;
+          counts[key] = count;
+          calculatedTotal += count;
         }
       });
-      // Set total based on summation of known statuses from the query result
       counts.total = calculatedTotal;
     } else {
-      console.error("Unexpected result type in getProphecyCounts groupBy operation, returning zero counts.");
-      // If result is not an array, total remains 0
+      throw new Error("Unexpected result type from db.prophecy.groupBy: expected array, got non-array.");
     }
-    
+
     return counts;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`Failed to get prophecy counts in getProphecyCounts: DB query failed. Error: ${errorMessage}`);
-    return { pending: 0, fulfilled: 0, failed: 0, retired: 0, total: 0 };
+    // Provide actionable context on failure
+    throw new Error(`Failed to retrieve prophecy counts from database. Check DB connection or schema. Details: ${errorMessage}`);
   }
 }
 
