@@ -16,6 +16,19 @@ export async function GET() {
 
     // Execute status retrieval
     const status = await getSupervisorStatus();
+    
+    if (!status) {
+        // Handle case where status retrieval succeeds but returns falsy data (e.g., null, undefined)
+        return NextResponse.json(
+            {
+                ok: false,
+                error: "Supervisor status is unavailable",
+                detail: "Supervisor returned no status data.",
+            },
+            { status: 503 }
+        );
+    }
+    
     return NextResponse.json(status);
   } catch (err) {
     // Ensure err is an Error object before accessing properties

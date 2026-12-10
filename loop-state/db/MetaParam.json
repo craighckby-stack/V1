@@ -1,7 +1,7 @@
 [
   {
     "key": "loop.runStreak",
-    "value": "{\"consecutiveFailures\":3,\"consecutiveSuccesses\":0,\"lastOk\":false,\"lastRunAt\":\"2026-12-10T04:20:49.557Z\",\"lastCyclesAttempted\":0,\"lastCyclesCompleted\":0,\"lastError\":\"pre-flight failed: eslint exited 1: /home/runner/work/V1/V1/src/app/api/self-enhance/model-independence/route.test.ts 2:10 error 'GET' is defined but never used. Allowed unused vars must match /^_/u @typescript-eslint/no-unused-vars 2:15 error 'POST' is defined but never used. Allowed unused vars mu\"}",
+    "value": "{\"consecutiveFailures\":0,\"consecutiveSuccesses\":2,\"lastOk\":true,\"lastRunAt\":\"2026-12-10T16:20:14.552Z\",\"lastCyclesAttempted\":1,\"lastCyclesCompleted\":1,\"lastError\":null}",
     "valueType": "string",
     "provenance": "meta-tuned",
     "baselineValue": null,
@@ -10,7 +10,7 @@
     "trialPassRate": null,
     "baselinePassRate": null,
     "createdAt": "2026-11-30T03:07:16.373Z",
-    "updatedAt": "2026-12-10T04:20:49.558Z"
+    "updatedAt": "2026-12-10T16:20:14.553Z"
   },
   {
     "key": "DISTILL_INTERVAL",
@@ -79,7 +79,7 @@
   },
   {
     "key": "IDEA_TEMPERATURE",
-    "value": "0.55",
+    "value": "0.25",
     "valueType": "float",
     "provenance": "seed",
     "baselineValue": "0.4",
@@ -88,6 +88,6 @@
     "trialPassRate": null,
     "baselinePassRate": null,
     "createdAt": "2026-11-30T04:31:37.159Z",
-    "updatedAt": "2026-12-10T04:20:49.578Z"
+    "updatedAt": "2026-12-10T16:20:14.555Z"
   }
 ]
