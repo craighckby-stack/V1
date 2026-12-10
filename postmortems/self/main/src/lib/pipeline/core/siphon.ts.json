@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/core/siphon.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/core/siphon.test.ts — \nsrc/lib/pipeline/core/siphon.test.ts:\n(pass) siphon constants and structure > SIPHON_SOURCES must be an array containing exactly three sources [0.07ms]\n(pass) siphon constants and structure > The fir",
@@ -12,8 +12,8 @@
   "parentHash": "74efcb53cde57c4b061bffcff1be9f69749d837d6e7642e0c2ddaefde6ff7d24",
   "hash": "9a58fdd227457999268bfa960915a0477008e161783357afb2d5cdf7271ab8e8",
   "lastAttemptAt": "2026-12-10T04:15:37.417Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T05:05:46.202Z",
   "createdAt": "2026-11-30T07:18:24.161Z",
-  "updatedAt": "2026-12-10T04:15:37.417Z",
+  "updatedAt": "2026-12-10T05:05:46.202Z",
   "schema": 2
 }

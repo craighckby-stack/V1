@@ -49,11 +49,8 @@ export const isConsensusApproved = (verdict: DebateVerdict): boolean => {
  * @returns True if consensus is APPROVED, REJECTED, CONDITIONAL_APPROVAL, or REQUIRES_REWRITE.
  */
 export const isConsensusDecided = (verdict: DebateVerdict): boolean => {
-  const decidedConsensus = [
-    "APPROVED",
-    "REJECTED",
-    "CONDITIONAL_APPROVAL",
-    "REQUIRES_REWRITE",
-  ] as const;
-  return (verdict.consensus as DebateVerdict['consensus']) in decidedConsensus;
+  return verdict.consensus === "APPROVED" ||
+    verdict.consensus === "REJECTED" ||
+    verdict.consensus === "CONDITIONAL_APPROVAL" ||
+    verdict.consensus === "REQUIRES_REWRITE";
 };
