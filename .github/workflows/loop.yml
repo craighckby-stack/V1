@@ -124,6 +124,36 @@ jobs:
             exit 1
           fi
 
+          # audit 2026-12-10 (run 48466117577): rejected mutations leave
+          # postmortem/queue mirrors (postmortems/*.json, gemini-queue.jsonl)
+          # uncommitted in the batch checkout — the branch switch below then
+          # aborted with "local changes would be overwritten by checkout" and
+          # failed the whole job AFTER a healthy batch. The local loop commits
+          # these same mirrors (LOOP_STATE_STAGE_PATHS in self-enhance-loop);
+          # mirror that here: commit them, best-effort push to main with a
+          # pull --rebase first (the gemini-prefetch bot pattern — a moved
+          # main is rebased onto, never force-pushed over). The DURABLE
+          # records are the exported DB rows in loop-state/ either way; a
+          # mirror-push failure is non-fatal.
+          if [ -n "$(git status --porcelain postmortems gemini-queue.jsonl)" ]; then
+            git add postmortems gemini-queue.jsonl
+            git commit -m "loop-batch: postmortem/queue mirror (run ${GITHUB_RUN_ID:-manual})" || true
+            if [ -n "${LOOP_PUSH_TOKEN:-}" ]; then
+              git config --unset-all http.https://github.com/.extraheader 2>/dev/null || true
+              if git pull --rebase --autostash origin main; then
+                GIT_CONFIG_COUNT=1 \
+                GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
+                GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$LOOP_PUSH_TOKEN" | base64 -w0)" \
+                  git push origin HEAD:refs/heads/main \
+                  || echo "::warn::main mirror push failed (non-fatal — durable state rides loop-state)"
+                unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+              else
+                echo "::warn::main mirror rebase failed (non-fatal — durable state rides loop-state)"
+                git rebase --abort 2>/dev/null || true
+              fi
+            fi
+          fi
+
           # Preserve the loop-state branch's commit history. Keep loop-state
           # snapshots small and auditable instead of force-replacing every run
           # with an unrelated orphan branch.
