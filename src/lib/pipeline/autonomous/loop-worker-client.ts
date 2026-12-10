@@ -272,6 +272,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   // deadline so the full ~5s budget is actually available.
   let workerUp = false;
   const MAX_BOOT_ATTEMPTS = 10;
+  const PROBE_INTERVAL_MS = 500;
   for (let attempt = 0; attempt < MAX_BOOT_ATTEMPTS; attempt++) {
     const controller = new AbortController();
     const probeTimeoutId = setTimeout(() => controller.abort(), 500);
@@ -289,7 +290,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
     }
     // Inter-probe gap: a cold boot takes 1-5s — give it room before the
     // next attempt (total worst-case wait ≈ 10 × (500ms timeout + gap)).
-    await new Promise((r) => setTimeout(r, 500));
+    await new Promise((r) => setTimeout(r, PROBE_INTERVAL_MS));
   }
 
   spawnGuard.healthCheckSuccessful = workerUp;
