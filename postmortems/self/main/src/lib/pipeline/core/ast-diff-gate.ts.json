@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/core/ast-diff-gate.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/core/ast-diff-gate.ts(326,49): error TS2345: Argument of type '(node: any) => any' is not assignable to parameter of type 'TransformerFactory<SourceFile>[]'.; src/lib/pipeline/core/ast-diff-gate.ts(330,12): error TS2339: Property 'isComment' does not exist on type 'typeof ts'.; src/lib/pipeline/core/ast-diff-gate.ts(331,17): error TS2339: Property 'skipToken' does not exist on type 'typeof ts'.",
@@ -12,8 +12,8 @@
   "parentHash": "3ba6a26855b046dcba2f8a99b01fb13ad0bd4d2e6d4daa02ac6cf1987da4335a",
   "hash": "7d93d7c9763b5116a438f843356d7ca422ac229212f61a85c7fbb1a95efb0711",
   "lastAttemptAt": "2026-12-10T10:08:23.670Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T13:36:02.199Z",
   "createdAt": "2026-11-28T08:44:21.637Z",
-  "updatedAt": "2026-12-10T10:08:23.670Z",
+  "updatedAt": "2026-12-10T13:36:02.199Z",
   "schema": 2
 }

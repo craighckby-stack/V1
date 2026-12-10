@@ -213,6 +213,14 @@ export async function recordSelfProphecy(input: {
     );
     return;
   }
+  if (input.cycleNumber > Math.floor(SELF_PROPHECY_HORIZON_MS / (1000 * 60 * 60 * 24))) {
+    emitOracleEvent(
+      "recordSelfProphecy error: cycleNumber is too high for defined horizon",
+      "error",
+      "scheduler",
+    );
+    return;
+  }
   try {
     const claim =
       `The ${input.mode} mutation attempt on ${input.filePath} at cycle ` +
@@ -242,7 +250,7 @@ export async function recordSelfProphecy(input: {
     });
   } catch (e) {
     emitOracleEvent(
-      `Failed to record self-prophecy for ${input.filePath} at cycle ${input.cycleNumber}. Error: ${e instanceof Error ? e.message : String(e)}`,
+      `Failed to record self-prophecy for ${input.filePath} at cycle ${input.cycleNumber}. Context: ${JSON.stringify(input)}. Error: ${e instanceof Error ? e.message : String(e)}`,
       "error",
       "scheduler",
     );
