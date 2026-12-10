@@ -274,6 +274,11 @@ function extractSymbolsRegex(code: string, filePath?: string): AstSymbol[] {
 }
 
 export function extractSymbols(code: string, filePath?: string): AstSymbol[] {
+  if (!code || typeof code !== 'string') {
+    console.error("Input code must be a non-empty string for symbol extraction.");
+    return [];
+  }
+
   if (!filePath) {
     return extractSymbolsRegex(code);
   }
@@ -304,8 +309,8 @@ export function extractSymbols(code: string, filePath?: string): AstSymbol[] {
     );
     return extractSymbolsFromTs(sourceFile);
   } catch (error) {
-    // Log error context instead of swallowing it silently
-    console.error(`Error parsing TypeScript source file for path ${filePath}:`, error);
+    // Log error context with actionable path information
+    console.error(`Failed to parse TypeScript source file at path ${filePath}. Check syntax. Error:`, error);
     return extractSymbolsRegex(code);
   }
 }
