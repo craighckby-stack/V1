@@ -8,7 +8,14 @@ export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
     const statusRaw = url.searchParams.get("status");
-    const status = statusRaw?.trim() || undefined;
+    const status = statusRaw?.trim();
+
+    if (status !== undefined && status === "") {
+      return NextResponse.json(
+        { tasks: [], queue: null, error: "status parameter cannot be empty" },
+        { status: 400 }
+      );
+    }
 
     const limitRaw = url.searchParams.get("limit");
     let limit = 30; // Default limit
@@ -25,12 +32,12 @@ export async function GET(req: Request) {
     return NextResponse.json({ tasks, queue });
   } catch (err) {
     if (err instanceof Error) {
-      console.error("[api/self-enhance/tasks]", err.message);
+      console.error("[api/self-enhance/tasks] Error retrieving tasks: ", err.message);
     } else {
-      console.error("[api/self-enhance/tasks]", "An unknown error occurred during task retrieval.");
+      console.error("[api/self-enhance/tasks] An unknown error occurred during task retrieval.");
     }
     return NextResponse.json(
-      { tasks: [], queue: null, error: "internal error — see server log" },
+      { tasks: [], queue: null, error: "Internal server error during task retrieval. Check server logs for details." },
       { status: 500 }
     );
   }
