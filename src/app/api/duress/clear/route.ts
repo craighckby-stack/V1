@@ -22,7 +22,7 @@ export async function POST(req: Request) {
 
   try {
     body = await req.json();
-    if (body?.by && typeof body.by === "string" && body.by.trim()) {
+    if (body?.by && typeof body.by === "string" && body.by.trim().length > 0) {
       by = body.by.trim().slice(0, 60);
     }
   } catch (e) {

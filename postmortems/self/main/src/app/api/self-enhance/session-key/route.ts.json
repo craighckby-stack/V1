@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 75 to 42 lines (44% deletion). Refactoring must preserve the full file.",
   "evidence": "Original: 2941 bytes, Refactored: 1177 bytes. Errors: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 75 to 42 lines (44% deletion). Refactoring must preserve the full file.",
   "constraints": "The previous refactor of src/app/api/self-enhance/session-key/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 6,
-  "parentHash": "ba8117634bf3829ef2dbeea6469fdb24c47832fb864110c342c8f2166d6505e5",
-  "hash": "d00e2a9bf11ded93e0d6dd5c382b19d84e9f41898ea9ac34b4b72d0b9f5afbba",
-  "lastAttemptAt": "2026-12-10T04:50:10.479Z",
+  "attempts": 7,
+  "parentHash": "0067d0f3e859213e14c8a582296184585b29b158ef8083520b6fdaf4208e7100",
+  "hash": "7738ed9c1448dfc50f9adf5575b4838c559f1bc81df0f2af8a5d8e4638ed6d11",
+  "lastAttemptAt": "2026-12-10T05:41:55.381Z",
   "resolvedAt": null,
   "createdAt": "2026-12-09T10:50:31.575Z",
-  "updatedAt": "2026-12-10T04:50:10.479Z",
+  "updatedAt": "2026-12-10T05:41:55.381Z",
   "schema": 2
 }
