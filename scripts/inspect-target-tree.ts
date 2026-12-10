@@ -28,6 +28,12 @@ async function main() {
     return;
   }
 
+  if (!res.tree || !res.tree.files) {
+    console.error(`API response for ${cfg.repo} @ ${ref} was successful but missing 'tree.files'.`);
+    process.exitCode = 1;
+    return;
+  }
+
   const files = res.tree.files;
   console.log(`\nrepo: ${cfg.repo} @ ${ref}`);
   console.log(`total tree entries: ${files.length} (truncated=${res.tree.truncated})`);
@@ -49,8 +55,10 @@ async function main() {
       ext = f.path.substring(lastDotIndex + 1);
     } else if (lastDotIndex === 0 && f.path.length > 1) {
       // Dotfile case (e.g., .gitignore, .config/file)
-      const nameWithoutDot = f.path.substring(1);
-      const parts = nameWithoutDot.split(".");
+      // First, strip path separators to isolate filename components for extension logic
+      const filenameWithDot = f.path.substring(1).split('/').pop() || f.path.substring(1);
+      
+      const parts = filenameWithDot.split(".");
       
       // If there are no more dots (e.g., .gitignore), the extension is the whole name (parts[0]).
       // If there are more dots (e.g., .config/file), use the last segment.
