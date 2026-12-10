@@ -111,6 +111,13 @@ async function isCuriosityDriveEnabled(): Promise<boolean> {
   }
 }
 
+/** Checks if the health trend indicates flat or worsening health. */
+function isHealthTrendFlatOrWorsening(healthTrend: HealthTrend | null): boolean {
+  if (!healthTrend) return false; // Cannot confirm condition if data is missing
+  const d = healthTrend.delta;
+  return d.testCount <= 0 || d.tscErrors >= 0 || d.lintErrors >= 0;
+}
+
 /** Compute the per-file curiosity bonus.
  *  - empiricalConfidence: the Laplace-smoothed pass rate (0..1). 0.5
  *    for files with no history (neutral — the bandit's exploration term
@@ -196,11 +203,10 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
   }
 
   // Condition 2: health trend flat or worsening.
-  const d = healthTrend.delta;
-  const flatOrWorsening =
-    d.testCount <= 0 || d.tscErrors >= 0 || d.lintErrors >= 0;
+  const flatOrWorsening = isHealthTrendFlatOrWorsening(healthTrend);
 
   if (!flatOrWorsening) {
+    const d = healthTrend.delta;
     return {
       enabled: true,
       firing: false,
@@ -211,6 +217,7 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
   }
 
   // Both conditions met — the drive fires.
+  const d = healthTrend.delta;
   return {
     enabled: true,
     firing: true,
