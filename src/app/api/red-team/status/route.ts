@@ -32,11 +32,8 @@ export async function GET() {
       lastRun: lastRun || null, // Explicitly set to null if undefined/null from runner
     });
   } catch (err) {
-    if (err instanceof Error) {
-      console.error(`[api/red-team/status] Failed to retrieve red-team status:`, err.message);
-    } else {
-      console.error(`[api/red-team/status] Failed to retrieve red-team status:`, err);
-    }
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    console.error(`[api/red-team/status] Failed to retrieve red-team status: ${errorMessage}`, err);
     return NextResponse.json(
       { ok: false, error: "Failed to retrieve red-team status. Check server logs for details." },
       { status: 500 }
