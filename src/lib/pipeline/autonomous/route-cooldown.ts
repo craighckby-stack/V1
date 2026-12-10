@@ -50,8 +50,8 @@ export function assertRouteCooldown(
   route: string,
   minIntervalMs: number
 ): { ok: boolean; retryAfterMs: number } {
-  if (minIntervalMs <= 0) {
-    throw new Error(`Invalid minIntervalMs provided for route ${route}: must be a positive number.`);
+  if (minIntervalMs <= 0 || !Number.isFinite(minIntervalMs)) {
+    throw new Error(`Invalid minIntervalMs provided for route ${route}: must be a positive, finite number.`);
   }
 
   const now = Date.now();
@@ -72,4 +72,12 @@ export function assertRouteCooldown(
   // No existing entry or interval mismatch, set new entry and allow proceed
   routeCooldowns.set(route, { intervalMs: minIntervalMs, lastFired: now });
   return { ok: true, retryAfterMs: 0 };
+}
+
+/**
+ * Retrieves the current cooldown status for a route without modifying the state.
+ * Returns null if no cooldown is configured for the route.
+ */
+export function getRouteCooldownStatus(route: string): RouteCooldownEntry | null {
+  return routeCooldowns.get(route) || null;
 }
