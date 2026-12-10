@@ -46,7 +46,8 @@ export async function GET() {
     return NextResponse.json({ ok: true, ...gen });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/self-enhance/failure-generalization] Failed to retrieve failure generalization:", err);
+    const error = err instanceof Error ? err : new Error("Unknown error during failure generalization retrieval");
+    console.error("[api/self-enhance/failure-generalization] Failed to retrieve failure generalization:", error);
     return NextResponse.json(
       { ok: false, error: "Failed to process mutation corpus due to an internal server error. Check server logs for details." },
       { status: 500 }
