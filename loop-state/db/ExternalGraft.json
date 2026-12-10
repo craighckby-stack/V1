@@ -1,5 +1,44 @@
 [
   {
+    "id": "cmxh2ccop000013umfp7m307f",
+    "studyId": "siphon-20261210043442-66dc",
+    "systemId": "milo",
+    "repoUrl": "https://github.com/acarr/milo",
+    "licence": "none",
+    "lesson": "Work isolation is achieved via per-job git worktrees managed by the core system, ensuring job independence and clean setup/teardown.",
+    "evidence": "[{\"path\":\"packages/core/worktree.ts\",\"why\":\"This file manages the creation, attachment, and teardown of isolated git worktrees for each job.\"},{\"path\":\"README.md\",\"why\":\"The documentation explicitly states each job runs in its own git worktree.\"}]",
+    "targetHints": "[\"worktree or sandbox isolation\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-10T05:09:03.732Z",
+    "createdAt": "2026-12-10T04:34:47.738Z"
+  },
+  {
+    "id": "cmxh2ccop000213umdxnhgcbn",
+    "studyId": "siphon-20261210043442-66dc",
+    "systemId": "milo",
+    "repoUrl": "https://github.com/acarr/milo",
+    "licence": "none",
+    "lesson": "System reliability is guaranteed by treating polling as the source of truth, ensuring no work is silently lost even if webhooks fail.",
+    "evidence": "[{\"path\":\"README.md\",\"why\":\"The system guarantees 'Never silently fail to start' because polling acts as the durable record, not webhooks.\"},{\"path\":\"docs/reliability.md\",\"why\":\"This document details the two sacred invariants, emphasizing the poll-backstop.\"}]",
+    "targetHints": "[\"state persistence across runs\",\"unattended failure recovery\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-10T05:09:03.732Z",
+    "createdAt": "2026-12-10T04:34:47.738Z"
+  },
+  {
+    "id": "cmxh2ccop000113umvik7plie",
+    "studyId": "siphon-20261210043442-66dc",
+    "systemId": "milo",
+    "repoUrl": "https://github.com/acarr/milo",
+    "licence": "none",
+    "lesson": "Job state persistence and recovery across daemon crashes are managed by a durable SQLite ledger, which automatically requeues stranded jobs upon startup.",
+    "evidence": "[{\"path\":\"packages/core/store.ts\",\"why\":\"This file implements the SQLite layer, including WAL mode and schema definition.\"},{\"path\":\"docs/architecture.md\",\"why\":\"The architecture section confirms SQLite is the source of truth and mentions `recoverOnStartup`.\"}]",
+    "targetHints": "[\"state persistence across runs\",\"unattended failure recovery\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-10T05:09:03.732Z",
+    "createdAt": "2026-12-10T04:34:47.738Z"
+  },
+  {
     "id": "cmx9b0nn50000nrz0c3n2egwc",
     "studyId": "siphon-20261204181524-b529",
     "systemId": "dodo",
@@ -9,7 +48,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The documentation explicitly states a deploy or restart mid-turn resumes the session without restarting from the beginning.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-04T18:55:21.424Z",
+    "injectedAt": "2026-12-10T05:07:59.296Z",
     "createdAt": "2026-12-04T18:15:29.202Z"
   },
   {
@@ -22,7 +61,7 @@
     "evidence": "[{\"path\":\"CONTEXT.md\",\"why\":\"Each session maps to a distinct `CodingAgent` Durable Object, which encapsulates its workspace and state.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-04T18:55:21.424Z",
+    "injectedAt": "2026-12-10T05:07:59.296Z",
     "createdAt": "2026-12-04T18:15:29.202Z"
   },
   {
@@ -35,7 +74,7 @@
     "evidence": "[{\"path\":\"CONTEXT.md\",\"why\":\"The system uses fibers with `stashFiber()` checkpoints to ensure long prompts survive Durable Object eviction.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-04T18:55:21.424Z",
+    "injectedAt": "2026-12-10T05:07:59.296Z",
     "createdAt": "2026-12-04T18:15:29.202Z"
   },
   {
@@ -48,7 +87,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It defines pre_hooks (failure aborts) and post_hooks (failure retries) in configuration.\"},{\"path\":\".claude/skills/commit-review/SKILL.md\",\"why\":\"The skill uses pre-commit checks and decision rules (Blocker/Warning) to gate commits.\"}]",
     "targetHints": "[\"mutation gating\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-04T18:55:45.670Z",
+    "injectedAt": "2026-12-10T05:08:41.277Z",
     "createdAt": "2026-12-01T09:16:54.335Z"
   },
   {
@@ -61,7 +100,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It states code changes happen in isolated git worktrees, never the main working tree.\"},{\"path\":\".sigil/worktrees/\",\"why\":\"This directory is designated for temporary isolated execution sandboxes.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\",\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-04T18:55:45.670Z",
+    "injectedAt": "2026-12-10T05:08:41.277Z",
     "createdAt": "2026-12-01T09:16:54.334Z"
   },
   {
@@ -74,7 +113,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It explicitly mentions updating knowledge and saving ideas to .sigil/.\"},{\"path\":\".sigil/ideas/\",\"why\":\"This directory is designated for overflow ideas saved for future runs.\"}]",
     "targetHints": "[\"state persistence across runs\",\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-04T18:55:45.670Z",
+    "injectedAt": "2026-12-10T05:08:41.277Z",
     "createdAt": "2026-12-01T09:16:54.332Z"
   },
   {
@@ -87,7 +126,7 @@
     "evidence": "[{\"path\":\"/ README.md\",\"why\":\"It describes Harbor mode which runs tasks in sandboxed containers and reads verifier rewards.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-04T18:54:35.450Z",
+    "injectedAt": "2026-12-10T05:09:15.360Z",
     "createdAt": "2026-12-01T06:01:31.349Z"
   },
   {
@@ -100,7 +139,7 @@
     "evidence": "[{\"path\":\"/ README.md\",\"why\":\"It states skills are packaged as reusable folders with instructions and metadata, compatible with many coding agents.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-04T18:54:35.450Z",
+    "injectedAt": "2026-12-10T05:09:15.360Z",
     "createdAt": "2026-12-01T06:01:31.340Z"
   },
   {
@@ -113,7 +152,7 @@
     "evidence": "[{\"path\":\"/ .claude/skills/skill-creator/SKILL.md\",\"why\":\"The file details a three-level loading system: Metadata, SKILL.md body, and Bundled resources.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-04T18:54:35.450Z",
+    "injectedAt": "2026-12-10T05:09:15.360Z",
     "createdAt": "2026-12-01T06:01:31.330Z"
   },
   {
@@ -126,7 +165,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The `dgm_metadata.jsonl` file is loaded to reconstruct the `archive` and `generation` count for continuation.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-04T18:54:49.033Z",
+    "injectedAt": "2026-12-10T05:07:51.461Z",
     "createdAt": "2026-12-01T05:48:10.477Z"
   },
   {
@@ -139,7 +178,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The function `choose_selfimproves` implements methods like 'score_child_prop' which weight score by children count.\"}]",
     "targetHints": "[\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-04T18:54:49.033Z",
+    "injectedAt": "2026-12-10T05:07:51.461Z",
     "createdAt": "2026-12-01T05:48:10.475Z"
   },
   {
@@ -152,7 +191,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The initialization logic loads a previous run's archive to determine the starting point for the current generation.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-04T18:54:49.033Z",
+    "injectedAt": "2026-12-10T05:07:51.461Z",
     "createdAt": "2026-12-01T05:48:10.473Z"
   }
 ]
