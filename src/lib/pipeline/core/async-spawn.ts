@@ -81,7 +81,7 @@ export function runChildAsync(
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
-      try { child.stdin?.end(); } catch { /* already closed */ }
+      child.stdin?.end();
       resolve({ status, stdout, stderr, timedOut });
     };
 
