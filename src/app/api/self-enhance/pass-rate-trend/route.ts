@@ -36,7 +36,7 @@ export async function GET() {
     const trend = await getPassRateTrend();
     
     // Input validation: Ensure trend is not null/undefined AND has expected structure keys
-    if (!trend || typeof trend.overallPassRate === 'undefined') {
+    if (!trend || typeof trend.overallPassRate === 'undefined' || !trend.lastWindow) {
       return NextResponse.json(
         { ok: false, reason: "Mutation corpus unreadable or incomplete — pass rate unknown." },
         { status: 200 }
