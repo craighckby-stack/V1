@@ -77,7 +77,8 @@ export async function workerFetch<T = unknown>(
     ...(init as RequestInit & { timeoutMs?: number }),
   };
   
-  const timeoutMs = effectiveInit.timeoutMs ?? 5000;
+  const defaultTimeoutMs = 5000;
+  const timeoutMs = effectiveInit.timeoutMs ?? defaultTimeoutMs;
 
   // ── API-key propagation (operator, 2026-11-23) ────────────────────────
   // The worker gates its POST mirrors with the same x-loop-key contract
