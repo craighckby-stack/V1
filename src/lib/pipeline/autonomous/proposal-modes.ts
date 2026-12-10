@@ -180,12 +180,21 @@ export function pickProposalFraming(
 
   const roll = rng();
   let cumulativeProb = 0;
-  for (let i = 0; i < menu.length; i++) {
+  const menuLength = menu.length;
+
+  if (menuLength === 0) {
+    // Should not happen if ALL_FRAMINGS is non-empty, but prevents crash.
+    // Returning a default or throwing context-specific error would be better,
+    // but must maintain signature.
+    return ALL_FRAMINGS[0] as ProposalFraming; 
+  }
+
+  for (let i = 0; i < menuLength; i++) {
     cumulativeProb += probs[i];
     if (roll < cumulativeProb) return menu[i];
   }
   // Fallback for floating point inaccuracies where roll might be >= 1.0
-  return menu[menu.length - 1];
+  return menu[menuLength - 1];
 }
 
 function calculateSoftmax(values: number[]): number[] {

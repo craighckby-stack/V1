@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/visibility/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
@@ -12,8 +12,8 @@
   "parentHash": "b480afa4d4ffd6058d9ac432763d9c3bc143b9a48edaee11e4556ddd5ddf636a",
   "hash": "d505f9b0e320344bea7f4c37c9c803239ca9d130e415229592f25ede46c5d996",
   "lastAttemptAt": "2026-12-10T04:30:54.791Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T05:12:53.578Z",
   "createdAt": "2026-11-30T07:03:54.216Z",
-  "updatedAt": "2026-12-10T04:30:54.791Z",
+  "updatedAt": "2026-12-10T05:12:53.578Z",
   "schema": 2
 }
