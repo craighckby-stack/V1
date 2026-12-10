@@ -312,20 +312,15 @@ export async function getProphecyCounts(): Promise<{
 export async function getJudgedPropheciesForCalibration(): Promise<
   Array<{ confidence: number; status: string }>
 > {
-  if (!db) {
-    console.error("Database connection (db) is not initialized in getJudgedPropheciesForCalibration.");
-    return [];
-  }
   try {
     const prophecies = await db.prophecy.findMany({
       where: { status: { in: ["fulfilled", "failed"] } },
       select: { confidence: true, status: true },
     });
     
-    return prophecies;
+    return prophecies as Array<{ confidence: number; status: string }>;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`Failed to get judged prophecies for calibration in getJudgedPropheciesForCalibration: DB query failed. Error: ${errorMessage}`);
-    return [];
+    throw new Error(`Failed to retrieve judged prophecies for calibration: DB query failed. Context: getJudgedPropheciesForCalibration. Error: ${errorMessage}`);
   }
 }
