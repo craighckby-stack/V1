@@ -93,8 +93,7 @@ export async function recordGrafts(candidates: GraftCandidate[]): Promise<number
 /** Candidate lessons for a proposal prompt, least-recently-injected
  *  first. Empty array on any failure (fail-soft). */
 export async function getGraftHints(limit = 3): Promise<GraftCandidate[]> {
-  // Validate limit parameter: must be at least 1 for meaningful rotation,
-  // but remove arbitrary upper bound of 10 as it wasn't specified.
+  // Validate limit parameter: must be at least 1 for meaningful rotation.
   const validatedLimit = Math.max(1, limit);
   
   try {
