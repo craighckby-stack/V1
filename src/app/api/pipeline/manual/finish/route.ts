@@ -81,17 +81,27 @@ function validateRepoAndBranch(body: {
   if (!body || typeof body !== 'object') {
     return { ok: false, message: "Input body must be a non-null object." };
   }
-  const rawRepo = typeof body.repo === "string" ? body.repo : "";
+
+  const rawRepo = body.repo;
+  const rawBranch = body.branch;
+
+  if (typeof rawRepo !== 'string') {
+    return { ok: false, message: "Repo must be a string." };
+  }
   const repo = normalizeTargetRepo(rawRepo);
   if (!validTargetRepoFormat(repo)) {
-    return { ok: false, message: `Invalid repo "${body.repo ?? ""}"` };
+    return { ok: false, message: `Invalid repo format provided: "${rawRepo}"` };
   }
 
-  const rawBranch = typeof body.branch === "string" ? body.branch : "";
-  if (!validTargetBranchFormat(rawBranch.trim())) {
-    return { ok: false, message: `Invalid branch "${body.branch ?? ""}"` };
+  if (typeof rawBranch !== 'string') {
+    return { ok: false, message: "Branch must be a string." };
   }
-  return { ok: true, repo, branch: rawBranch.trim() };
+  const trimmedBranch = rawBranch.trim();
+  if (!validTargetBranchFormat(trimmedBranch)) {
+    return { ok: false, message: `Invalid branch format provided: "${rawBranch}"` };
+  }
+  
+  return { ok: true, repo, branch: trimmedBranch };
 }
 
 export async function POST(req: Request) {
