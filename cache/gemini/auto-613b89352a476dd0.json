@@ -1,0 +1,11 @@
+{
+  "id": "auto-613b89352a476dd0",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Created characterization tests for `scripts/test-target-dry.ts` (which has no named exports).\n- Validated that importing the side-effect-only script module succeeds without throwing errors.\n\n```typescript\nimport { describe, test, expect } from \"bun:test\";\n\ndescribe(\"scripts/test-target-dry.ts\", () => {\n  test(\"module can be imported successfully as a side-effect script\", async () => {\n    // The module has no named exports, but importing it should not throw at load time.\n    let imported = false;\n    try {\n      await import(\"./test-target-dry\");\n      imported = true;\n    } catch (_e) {\n      imported = false;\n    }\n    expect(imported).toBe(true);\n  });\n\n  test(\"confirms module is a script and exports nothing\", async () => {\n    const mod = await import(\"./test-target-dry\");\n    const keys = Object.keys(mod);\n    expect(keys).toEqual([]);\n  });\n});\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-10T16:39:22.803047+00:00",
+  "runId": "48595356385"
+}
