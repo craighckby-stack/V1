@@ -8,15 +8,22 @@ import { recordProvenanceEvent } from "../src/lib/pipeline/autonomous/provenance
 async function main() {
   if (!db) {
     console.error("[provenance-seed] Database connection (db) is not available. Cannot seed provenance.");
-    process.stdout.write(JSON.stringify({ inserted: 0, totalEvents: null, note: "Database connection unavailable; no events recorded." }) + "\n");
+    process.stdout.write(JSON.stringify({ inserted: 0, totalEvents: 0, note: "Database connection unavailable; no events recorded." }) + "\n");
     return;
+  }
+
+  const operatorId = process.env.LOOP_OPERATOR_ID || "craighckby-stack";
+  const operatorDisplay = process.env.LOOP_OPERATOR_DISPLAY || "Project originator (craighckby-stack)";
+
+  if (!process.env.LOOP_OPERATOR_ID && !process.env.LOOP_OPERATOR_DISPLAY) {
+    console.warn("[provenance-seed] Warning: Neither LOOP_OPERATOR_ID nor LOOP_OPERATOR_DISPLAY environment variables were set. Using hardcoded defaults.");
   }
 
   const events = [
     {
       actorType: "human" as const,
-      actorId: process.env.LOOP_OPERATOR_ID || "craighckby-stack",
-      actorDisplay: process.env.LOOP_OPERATOR_DISPLAY || "Project originator (craighckby-stack)",
+      actorId: operatorId,
+      actorDisplay: operatorDisplay,
       role: "direction",
       activity: "project_origin_recorded",
       verificationStatus: "not_applicable" as const,
@@ -41,7 +48,7 @@ async function main() {
   }
 
   const d = (db as unknown as { provenanceEvent?: { count?: () => Promise<number> } }).provenanceEvent;
-  let count: number | null = null;
+  let count: number = 0;
 
   if (d?.count) {
     try {
