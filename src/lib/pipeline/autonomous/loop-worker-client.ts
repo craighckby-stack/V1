@@ -193,7 +193,8 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   // slow cold boot passed the guard and double-spawned the worker. The
   // window now covers spawn + the ~10s probe budget with margin, and
   // isSpawning stays held until the probe loop resolves.
-  if (Date.now() - spawnGuard.lastSpawnAt < 20_000 || spawnGuard.isSpawning) return spawnGuard.healthCheckSuccessful;
+  const SPAWN_COOLDOWN_MS = 20_000;
+  if (Date.now() - spawnGuard.lastSpawnAt < SPAWN_COOLDOWN_MS || spawnGuard.isSpawning) return spawnGuard.healthCheckSuccessful;
   
   spawnGuard.lastSpawnAt = Date.now();
   spawnGuard.isSpawning = true;
