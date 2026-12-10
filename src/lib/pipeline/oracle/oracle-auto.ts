@@ -284,6 +284,17 @@ export async function adjudicateSelfProphecies(
     const pending = await listPendingProphecies();
     for (const p of pending) {
       if (p.domain !== "self-prediction") continue;
+      
+      // Safety check against malformed records from store
+      if (!p.id) {
+        emitOracleEvent(
+          `Oracle self-prophecy record missing ID, skipping: "${p.claim.slice(0, 80)}"`,
+          "warn",
+          "auto-adjudicator",
+        );
+        continue;
+      }
+
       // Parse the stashed metadata to find which file+cycle this
       // prophecy predicted. Skip unparseable ones (let the LLM
       // evaluator handle them as deadline-failed).
@@ -292,10 +303,17 @@ export async function adjudicateSelfProphecies(
         if (p.historySnapshot) {
           meta = JSON.parse(p.historySnapshot);
         }
-      } catch {
+      } catch (e) {
+        emitOracleEvent(
+          `Failed to parse historySnapshot for prophecy ${p.id}: ${String(e)}`,
+          "warn",
+          "auto-adjudicator",
+        );
         continue;
       }
+
       if (meta.filePath !== filePath) continue;
+      
       // Only judge self-prophecies whose predicted attempt has happened:
       // same-attempt semantics (2026-11-22) — a prophecy made at cycle N
       // predicts the attempt AT cycle N (the one in flight when it was
@@ -304,18 +322,16 @@ export async function adjudicateSelfProphecies(
       if (typeof meta.cycleNumber !== "number") continue;
       if (currentCycleNumber < meta.cycleNumber) continue;
       
-      if (!p.id) continue; // Safety check against malformed records from store
-      
       const verdict = enhanced ? "fulfilled" : "failed";
       const evaluation =
         `Auto-adjudicated (no LLM): the ${meta.mode ?? "refactor"} attempt on ` +
         `${filePath} at cycle ${currentCycleNumber} returned ` +
         `${enhanced ? "enhanced=true" : "enhanced=false"}. ` +
         `Self-prophecy made at cycle ${meta.cycleNumber} with confidence ${p.confidence.toFixed(2)}.`;
-      // AUDIT FIX: the return value was ignored — on a DB error the row
-      // stayed pending while the console announced it settled. Emit the
-      // verdict event only when the persistence actually happened.
+      
+      // AUDIT FIX: Emit the verdict event only when the persistence actually happened.
       const settled = await judgeProphecy(p.id, verdict, evaluation);
+      
       if (settled) {
         emitOracleEvent(
           `Oracle self-prophecy ${verdict.toUpperCase()}: "${p.claim.slice(0, 80)}" (confidence ${(p.confidence * 100).toFixed(0)}%)`,
@@ -331,10 +347,10 @@ export async function adjudicateSelfProphecies(
       }
     }
   } catch (e) {
-    // fail-soft: ignore DB errors, do not halt the cycle.
+    // fail-soft: log the error context but do not halt the cycle.
     const errorMessage = e instanceof Error ? e.message : String(e);
     emitOracleEvent(
-      `Oracle self-prophecy adjudication error: ${errorMessage}`,
+      `Critical Oracle self-prophecy adjudication error: ${errorMessage}. Cycle ${currentCycleNumber} continues.`,
       "error",
       "auto-adjudicator",
     );
