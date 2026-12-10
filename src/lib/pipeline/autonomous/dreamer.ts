@@ -105,6 +105,7 @@ async function pickDraftTarget(): Promise<{ absPath: string; relPath: string; at
       select: { filePath: true, attempts: true },
     });
     for (const r of rows) {
+      if (!r.filePath) continue; // Input validation: ensure filePath exists
       const abs = join(PROJECT_ROOT, r.filePath);
       if (!existsSync(abs)) continue;
       const ext = abs.endsWith(".tsx") ? ".tsx" : ".ts";
@@ -115,15 +116,18 @@ async function pickDraftTarget(): Promise<{ absPath: string; relPath: string; at
         const src = readFileSync(abs, "utf-8");
         if (src.length > 12000) continue;
         return { absPath: abs, relPath: r.filePath, attempts: r.attempts };
-      } catch {
+      } catch (e) {
+        // Log file read error but continue searching other targets
+        console.warn(`Could not read source file for draft target ${abs}: ${(e as Error).message}`);
         continue;
       }
     }
   } catch (e) {
     if (e instanceof Error) {
-      console.error("Database error while picking draft target:", e.message);
+      console.error("Database error while picking draft target: Failed to query postmortems. Context: Check DB connection/schema.", e.message);
+    } else {
+      console.error("Unknown error while picking draft target: No error object provided.");
     }
-    /* db unavailable or query failed */
   }
   return null;
 }
