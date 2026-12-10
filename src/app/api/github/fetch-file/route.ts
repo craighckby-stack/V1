@@ -23,8 +23,8 @@ export async function POST(req: Request) {
   let body: FetchFileRequest | null = null;
   try {
     body = await req.json();
-  } catch (e) {
-    if (e instanceof SyntaxError) {
+  } catch (err) {
+    if (err instanceof SyntaxError) {
       return NextResponse.json(
         { error: "Invalid JSON format in request body" },
         { status: 400 }
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     }
     // Handle other request reading errors with context
     return NextResponse.json(
-      { error: "Failed to parse request body due to an unexpected error" },
+      { error: "Failed to parse request body due to an unexpected error during stream reading" },
       { status: 500 }
     );
   }
