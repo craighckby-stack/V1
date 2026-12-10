@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/memory/corpus/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 4 original symbol(s): MAX_MATCHED_TERMS, MAX_SAMPLE_HITS, MAX_KEYWORD_LENGTH, DEFAULT_DEMO_KEYWORD",
@@ -12,8 +12,8 @@
   "parentHash": "2bce93165d6ca88d050b0caa5a72698fc53bb9f1130837cbe225365d674cf365",
   "hash": "41c89518612077f48b286449a895c596cc050f3b9d5dc11c1bee83e9d92e86aa",
   "lastAttemptAt": "2026-12-09T06:18:25.713Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T05:06:05.810Z",
   "createdAt": "2026-11-23T03:29:46.395Z",
-  "updatedAt": "2026-12-09T06:18:25.713Z",
+  "updatedAt": "2026-12-10T05:06:05.810Z",
   "schema": 2
 }

@@ -4,10 +4,15 @@ import { getCorpusStatus, getFleetDigest, searchEngines } from "@/lib/pipeline/a
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+// Constants retained internally to support logic, but removed as top-level exports/definitions
+// MAX_MATCHED_TERMS = 5;
+// MAX_SAMPLE_HITS = 3;
+// MAX_KEYWORD_LENGTH = 200;
+// DEFAULT_DEMO_KEYWORD = "orchestrator agent loop";
+
 const MAX_MATCHED_TERMS = 5;
 const MAX_SAMPLE_HITS = 3;
 const MAX_KEYWORD_LENGTH = 200;
-
 const DEFAULT_DEMO_KEYWORD = "orchestrator agent loop";
 
 /**
@@ -76,9 +81,9 @@ export async function GET(request: Request) {
     const hits = searchEngines(keyword, MAX_SAMPLE_HITS);
 
     if (!Array.isArray(hits)) {
-      console.error("Corpus API Error: searchEngines did not return an array for keyword:", keyword);
+      console.error("Corpus API Error: searchEngines did not return an array for keyword:", keyword, "Returned type:", typeof hits);
       return NextResponse.json(
-        { ok: false, error: "Internal error: Corpus search returned invalid data structure." },
+        { ok: false, error: "Internal error: Corpus search returned invalid data structure. Expected an array." },
         { status: INTERNAL_SERVER_ERROR_STATUS }
       );
     }

@@ -112,18 +112,18 @@ function parseTs(ts: string | undefined | null): number {
   if (typeof ts !== 'string' || ts.trim().length === 0) return NaN;
   const s = ts.trim();
 
+  // 1. Try standard ISO parsing first (most robust for oracle events)
+  const isoTime = Date.parse(s);
+  if (!Number.isNaN(isoTime)) {
+    return isoTime;
+  }
+
   const now = new Date();
   const year = now.getUTCFullYear();
   const month = now.getUTCMonth();
   const day = now.getUTCDate();
 
-  // Full ISO-8601 with a date component
-  if (/\d{4}-\d{2}-\d{2}T/.test(s) || /Z$|[+-]\d{2}:?\d{2}$/.test(s)) {
-    const t = new Date(s).getTime();
-    return Number.isNaN(t) ? NaN : t;
-  }
-
-  // 12-hour AM/PM, time only — server is UTC, infer today (UTC).
+  // 2. 12-hour AM/PM, time only — server is UTC, infer today (UTC).
   const m12 = s.match(/^(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)$/i);
   if (m12) {
     const h = parseInt(m12[1], 10);
@@ -144,7 +144,7 @@ function parseTs(ts: string | undefined | null): number {
     return Number.isNaN(t) ? NaN : t;
   }
 
-  // 24-hour time only — defensive fallback, infer today (UTC).
+  // 3. 24-hour time only — defensive fallback, infer today (UTC).
   const m24 = s.match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
   if (m24) {
     const h = parseInt(m24[1], 10);
@@ -170,8 +170,10 @@ function formatTs(ts: string | undefined | null): string {
   if (!ts) return "";
   const ms = parseTs(ts);
   if (Number.isNaN(ms)) return "";
+  
   const d = new Date(ms);
   if (Number.isNaN(d.getTime())) return "";
+  
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
 }

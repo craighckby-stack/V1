@@ -155,7 +155,7 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error("\nFATAL: An unhandled error occurred during the dry-run test.");
-  console.error(e);
+  line("\nFATAL: An unhandled error occurred during the dry-run test.");
+  line(`Error: ${e instanceof Error ? e.message : String(e)}`);
   process.exitCode = 2;
 });

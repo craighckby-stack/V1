@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/autonomous/model-independence.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: [FILE_TOO_LARGE] Refactored code exceeds the maximum allowed size of 18000 bytes. Current size: 35235 bytes.",
+  "evidence": "Original: 34521 bytes, Refactored: 34537 bytes. Errors: [FILE_TOO_LARGE] Refactored code exceeds the maximum allowed size of 18000 bytes. Current size: 35235 bytes.",
+  "constraints": "The previous refactor of src/lib/pipeline/autonomous/model-independence.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "dc5b15ee4bb3d71fc97478b45572b3688d788af70a9953011525cac72ddb36f2",
+  "hash": "5c767ddf09db692dc6d17978e1ac4df186e722fc529677a46cfa5ab9263cffb5",
+  "lastAttemptAt": "2026-12-10T04:35:09.288Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-10T04:35:09.289Z",
+  "updatedAt": "2026-12-10T04:35:09.289Z",
+  "schema": 2
+}

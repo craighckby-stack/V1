@@ -1,6 +1,6 @@
 import { appendFileSync, chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
-// import { fileURLToPath } from "node:url"; // Removed unused import
+import { fileURLToPath } from "node:url";
 
 // audit 2026-12-09: anchored to this script's own location (the exact
 // pattern loop-state.ts uses — path.resolve(dirname(fileURLToPath(...)),
@@ -8,7 +8,13 @@ import * as path from "node:path";
 // dir first previously healed — or tier-refreshed — the wrong .env and
 // .git/info, silently defeating the heal. fileURLToPath is in the tsconfig
 // types via @types/node, unlike Bun-only import.meta.dir.
-const PROJECT_DIR = path.resolve(path.dirname(import.meta.url), "..");
+// merge-resolve 2026-12-10: the loop's lint sweep removed fileURLToPath as
+// "unused" and substituted path.dirname(import.meta.url) — but dirname on
+// a file:// URL yields "file:///…" and resolve turns PROJECT_DIR into
+// /home/z/<cwd>/file:/home/z/… (verified empirically in Bun), silently
+// healing NOTHING. The import WAS used — restored. This is exactly the
+// staging-boundary lesson: lint-only sweeps need semantic review.
+const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ENV_FILE = path.join(PROJECT_DIR, ".env");
 const TIER_FILE = path.join(PROJECT_DIR, ".git", "info", "loop-env-tier.env");
 
@@ -27,8 +33,10 @@ function readKeyed(filePath: string): Map<string, string> {
       const trimmed = line.trim();
       if (!trimmed) continue;
       const m = /^([A-Z0-9_]+)=(.*)$/.exec(trimmed);
-      // Check m and key existence before using them
-      if (m && MANAGED_KEYS_SET.has(m[1])) {
+      // Union of both loop mutations: skip blank lines (local) and skip
+      // empty values (remote) so a blank `KEY=` line never masks a tier
+      // value with an empty string.
+      if (m && MANAGED_KEYS_SET.has(m[1]) && m[2] !== undefined && m[2].length > 0) {
         map.set(m[1], m[2]);
       }
     }

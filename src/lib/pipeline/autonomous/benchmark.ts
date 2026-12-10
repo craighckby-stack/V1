@@ -145,8 +145,11 @@ function confidenceFor(minArmN: number): BenchmarkResult["confidence"] {
 
 /** A verdict string from the delta + confidence. */
 function verdictFor(name: string, deltaPct: number, confidence: BenchmarkResult["confidence"]): string {
+  if (!confidence) {
+    return `Error: Confidence for ${name} is missing or invalid. Cannot provide a verdict.`;
+  }
   if (confidence === "insufficient") {
-    return `Insufficient data — need ${MIN_N_FOR_DELTA}+ attempts in each arm to call it. Accumulating as the loop runs for ${name}.`;
+    return `Insufficient data — need ${MIN_N_FOR_DELTA}+ attempts in each arm to call it. Accumulating results for ${name}.`;
   }
   if (deltaPct === 0) {
     return `${name} shows no measurable effect (0.0pp, ${confidence}). The complexity appears neutral on this axis within current precision.`;

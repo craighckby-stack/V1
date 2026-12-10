@@ -7,6 +7,25 @@ export const runtime = "nodejs";
 const INTERNAL_SERVER_ERROR_STATUS = 500;
 
 /**
+ * Helper to transform a raw VectorEntry into a clean, consumable object.
+ * Returns null if the entry is invalid or null.
+ */
+const formatVectorEntry = (e: VectorEntry | null | undefined): NonNullable<typeof e> | null => {
+  if (e == null) return null;
+  return {
+    id: e.id,
+    provenance: e.provenance,
+    trust: e.trust,
+    filePath: e.filePath,
+    content: e.content,
+    diagnosis: e.diagnosis,
+    cleanSnippet: e.cleanSnippet,
+    ruleToAvoid: e.ruleToAvoid,
+    timestamp: e.timestamp,
+  };
+};
+
+/**
  * GET /api/memory/query?q=<text>
  * Returns TF-IDF ranked top fixes + top failures with similarity scores,
  * the cognitive friction score, and the epistemic ruling.
@@ -61,20 +80,7 @@ export async function GET(req: Request) {
 
     // Helper to map and clean array elements
     const mapResultArray = (arr: VectorEntry[]) => 
-      arr.map((e) => {
-        if (e == null) return null;
-        return {
-          id: e.id,
-          provenance: e.provenance,
-          trust: e.trust,
-          filePath: e.filePath,
-          content: e.content,
-          diagnosis: e.diagnosis,
-          cleanSnippet: e.cleanSnippet,
-          ruleToAvoid: e.ruleToAvoid,
-          timestamp: e.timestamp,
-        };
-      }).filter((e): e is NonNullable<typeof e> => e !== null);
+      arr.map(formatVectorEntry).filter((e): e is NonNullable<typeof e> => e !== null);
 
     const safeTopFixes = mapResultArray(queryResultSequential.topFixes);
     const safeTopFailures = mapResultArray(queryResultSequential.topFailures);
