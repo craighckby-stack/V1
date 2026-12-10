@@ -56,7 +56,7 @@ async function resolveToken(
   repo: string,
   tokenParam: string | null
 ): Promise<{ token: string | null; error: string | null }> {
-  const explicit = tokenParam && tokenParam.length >= 20 ? tokenParam : null;
+  const explicit = tokenParam && typeof tokenParam === 'string' && tokenParam.length >= 20 ? tokenParam : null;
   if (explicit) return { token: explicit, error: null };
 
   let configuredRepo: string | null = null;
@@ -67,7 +67,8 @@ async function resolveToken(
       configuredRepo = target.repo;
       storedToken = target.token;
     }
-  } catch {
+  } catch (e) {
+    console.error(`[api/oracle/archaeology:resolveToken] Failed to retrieve stored target:`, e);
     /* no stored target — proceed unauthenticated (public repo only) */
   }
 
