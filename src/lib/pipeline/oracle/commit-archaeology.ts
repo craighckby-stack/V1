@@ -304,7 +304,7 @@ export function classifyCommitPairs(
  *  signal when phrasing prophecies, not as fresh pairs on their own. */
 export function flagSelfIdentifiedFailures(commits: ArchaeologyCommit[]): ArchaeologyCommit[] {
   return commits.map((c) => {
-    if (FAILURE_WORDS.test(c.subject) || FAILURE_WORDS.test(c.body)) {
+    if (FAILURE_WORDS.test(c.subject + " " + c.body)) {
       return { ...c, verdict: c.verdict === "NEUTRAL" ? "WRONG" : c.verdict };
     }
     return c;
