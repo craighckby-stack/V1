@@ -48,7 +48,6 @@ function isSameOrigin(req: Request): boolean {
   if (origin) {
     try {
       const originHost = new URL(origin).host;
-      // Only compare hosts if both host and originHost are available
       if (host && originHost && originHost !== host) return false;
     } catch {
       return false;
