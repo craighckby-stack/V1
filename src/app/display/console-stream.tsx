@@ -170,10 +170,10 @@ function parseTs(ts: string | undefined | null): number {
 function formatTs(ts: string | undefined | null): string {
   if (!ts) return "";
   const ms = parseTs(ts);
-  if (Number.isNaN(ms)) return ts; // FIX: Return raw ts if parsing fails, per documentation.
+  if (Number.isNaN(ms)) return ts; // Return raw ts if parsing fails, per documentation.
   
   const d = new Date(ms);
-  if (Number.isNaN(d.getTime())) return ts; // Added safeguard for Date constructor failure
+  if (Number.isNaN(d.getTime())) return ts; // Safeguard for Date constructor failure
   
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
