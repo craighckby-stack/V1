@@ -403,7 +403,9 @@ export function getCorpusStatus(): {
   generatedAt: string | null;
 } {
   const corpus = loadCorpus();
-  const repos = new Set<string>([...corpus.engines.map((e) => e.repo), ...corpus.failed.map((c) => c.repo), ...corpus.successful.map((c) => c.repo)]);
+  const repos = new Set<string>(
+    [...corpus.engines.map((e) => e.repo), ...corpus.failed.map((c) => c.repo), ...corpus.successful.map((c) => c.repo)]
+  );
   return {
     loaded: corpus.engines.length > 0 || corpus.failed.length > 0 || corpus.successful.length > 0,
     engines: corpus.engines.length,
