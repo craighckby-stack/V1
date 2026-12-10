@@ -9,6 +9,7 @@ async function main() {
   if (!db) {
     console.error("[provenance-seed] Database connection (db) is not available. Cannot seed provenance.");
     process.stdout.write(JSON.stringify({ inserted: 0, totalEvents: 0, note: "Database connection unavailable; no events recorded." }) + "\n");
+    process.exitCode = 1; // Explicitly signal failure if DB is missing
     return;
   }
 
@@ -67,7 +68,7 @@ async function main() {
 main()
   .catch((error) => {
     console.error("[provenance-seed] Seed process failed during execution:", error instanceof Error ? error.message : String(error));
-    process.exitCode = 1;
+    process.exitCode = 1; // Ensure exit code is set on failure
   })
   .finally(async () => {
     if (db) {
