@@ -168,8 +168,8 @@ function walkDir(dir: string, acc: string[] = []): string[] {
       }
     }
   } catch (error) {
-    // Log specific error instead of silently swallowing it
-    console.error(`Error reading directory ${dir}:`, error);
+    // Log specific error with context instead of silently swallowing it
+    console.error(`Error reading directory ${dir}: ${(error as Error).message}`);
   }
   return acc;
 }
