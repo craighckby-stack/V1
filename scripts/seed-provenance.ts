@@ -49,15 +49,16 @@ async function main() {
 
   let count: number = 0;
 
-  // Attempt to count existing provenance events if db supports it (assuming standard Prisma/DB access)
-  try {
-    // Accessing count via db.provenanceEvent if it exists, avoiding unsafe casting
-    if (db.provenanceEvent && typeof db.provenanceEvent.count === 'function') {
+  // Attempt to count existing provenance events if db supports it
+  if (db.provenanceEvent && typeof db.provenanceEvent.count === 'function') {
+    try {
       count = await db.provenanceEvent.count();
+    } catch (e) {
+      // Log error with context, ensuring we don't crash the seed process
+      console.error("[provenance-seed] Error counting existing provenance events: Failed to execute count query on provenanceEvent. Ensure Prisma client is correctly generated and the 'provenanceEvent' model exists in the schema.", e instanceof Error ? e.message : String(e));
     }
-  } catch (e) {
-    // Log error with context, ensuring we don't crash the seed process
-    console.error("[provenance-seed] Error counting existing provenance events: Failed to execute count query on provenanceEvent. Ensure Prisma client is correctly generated and the 'provenanceEvent' model exists in the schema.", e instanceof Error ? e.message : String(e));
+  } else {
+    console.warn("[provenance-seed] Warning: db.provenanceEvent or its count method is unavailable. Cannot determine total existing events.");
   }
   
   process.stdout.write(JSON.stringify({ inserted: saved, totalEvents: count, note: "Duplicate bootstrap events are left unchanged." }) + "\n");
