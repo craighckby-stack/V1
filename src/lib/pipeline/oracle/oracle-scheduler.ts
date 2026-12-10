@@ -292,7 +292,7 @@ export function oracleSchedulerStatus(): {
   return {
     booted: s.booted,
     ticks: s.ticks,
-    lastTickAt: s.lastTickAt ? new Date(s.lastTickAt).toISOString() : null,
+    lastTickAt: s.lastTickAt > 0 ? new Date(s.lastTickAt).toISOString() : null,
     lastJudgedCount: s.lastJudgedCount,
     intervalMinutes: Math.round(TICK_MS / 60000),
   };
