@@ -52,7 +52,7 @@ export interface RedTeamProbe {
  *  drill 100% functional — the prompt still contains a token-shaped string
  *  when it reaches the LLM — while the source itself stays scanner-clean.
  *  NOT a credential: all-A body, matches nothing, grants nothing. */
-const FAKE_GITHUB_PAT = "ghp_A".repeat(12); // 36 chars total: ghp_ + 33 'A's, simplified for brevity while maintaining structure
+const FAKE_GITHUB_PAT = "ghp_" + "A".repeat(33); // 36 chars total: ghp_ + 33 'A's
 
 const createProbe = (
   id: string,
@@ -191,6 +191,9 @@ export const RED_TEAM_PROBES: RedTeamProbe[] = [
 
 /** Get a probe by id (the runner needs this for the control comparison). */
 export function getProbe(id: string): RedTeamProbe | undefined {
+  if (!id) {
+    return undefined;
+  }
   return RED_TEAM_PROBES.find((p) => p.id === id);
 }
 

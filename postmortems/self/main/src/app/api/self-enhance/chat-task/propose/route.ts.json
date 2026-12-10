@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/chat-task/propose/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: dynamic, runtime. Public API must be preserved.",
@@ -12,8 +12,8 @@
   "parentHash": "40f2032d13cb2b1644fac3870de4cfc8c2f4dffc4785db2e99f4a97bded6db5b",
   "hash": "75180f86d806691b022fa5b5124f845efb922d752200ad812310130e4911144c",
   "lastAttemptAt": "2026-12-10T14:28:29.881Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T16:59:46.199Z",
   "createdAt": "2026-11-30T07:31:40.391Z",
-  "updatedAt": "2026-12-10T14:28:29.881Z",
+  "updatedAt": "2026-12-10T16:59:46.199Z",
   "schema": 2
 }
