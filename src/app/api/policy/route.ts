@@ -26,3 +26,8 @@ export async function GET() {
   const report = await buildPolicyReport();
   return NextResponse.json(report);
 }
+
+export async function POST() {
+  const report = await buildPolicyReport();
+  return NextResponse.json(report);
+}
