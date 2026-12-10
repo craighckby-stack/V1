@@ -133,13 +133,16 @@ function readSeeds(): SeedEntry[] {
       console.error(`[autofork-ingester] Seeds file ${SEEDS_PATH} content is not a JSON array.`);
       return [];
     }
-    return parsed.filter((s): s is SeedEntry => typeof s.repo === "string" && s.enabled !== false && 'repo' in s);
+    return parsed.filter((s): s is SeedEntry => 
+      typeof s.repo === "string" && s.enabled !== false && s.repo !== undefined
+    );
   } catch (error) {
     if (error instanceof SyntaxError) {
       console.error(`[autofork-ingester] Failed to parse JSON from seeds file ${SEEDS_PATH}. Check file syntax: ${error.message}`);
+    } else if (error instanceof Error) {
+      console.error(`[autofork-ingester] Failed to read seeds file ${SEEDS_PATH}. Check file permissions or underlying IO error. Error: ${error.message}`);
     } else {
-      const errorMessage = (error instanceof Error) ? error.message : String(error);
-      console.error(`[autofork-ingester] Failed to read seeds file ${SEEDS_PATH}. Check file permissions or underlying IO error. Error: ${errorMessage}`);
+      console.error(`[autofork-ingester] An unknown error occurred while reading seeds file ${SEEDS_PATH}. Ensure file exists and is readable.`);
     }
     return [];
   }
