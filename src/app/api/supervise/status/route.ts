@@ -22,8 +22,9 @@ export async function GET() {
     const error = err instanceof Error ? err : new Error("An unknown error occurred during supervisor status retrieval.");
     
     // audit 2026-12-10: full detail server-side, sanitized detail field
-    // (the raw err.message used to ride to the client in `detail`).
-    console.error("[api/supervise/status]", error);
+    // Log with context to aid debugging the specific failure point.
+    console.error(`[api/supervise/status] Failed to retrieve supervisor status. Error: ${error.message}`, error);
+    
     return NextResponse.json(
       {
         ok: false,
