@@ -84,6 +84,28 @@ function loadTsConfig(): { fileNames: string[]; options: ts.CompilerOptions } {
 }
 
 /**
+ * Determines the list of program roots based on whether the file is in
+ * the mini-services scope.
+ */
+function getProgramRoots(
+  absPath: string,
+  fileNames: string[]
+): string[] {
+  if (isMiniServicesPath(absPath)) {
+    const typeOnlyIncludes = fileNames.filter((f) =>
+      f.includes(`${sep}node_modules${sep}@types${sep}`),
+    );
+    const bunTypes = existsSync(BUN_TYPES_ENTRY) ? [BUN_TYPES_ENTRY] : [];
+    return [
+      absPath,
+      ...bunTypes,
+      ...typeOnlyIncludes,
+    ];
+  }
+  return fileNames;
+}
+
+/**
  * Typecheck a refactored file IN MEMORY against the full project.
  * The refactored code is provided as a string; nothing is written to disk.
  *
@@ -98,23 +120,7 @@ export function typecheckRefactor(
   const { fileNames, options } = loadTsConfig();
   const absPath = resolve(filePath);
 
-  // ── Out-of-src scope (v6, 2026-11-22): mini-services files get a
-  // SCOPED program instead of the full-project one. Roots = the
-  // mutated file + bun-types + the same automatic @types entries the
-  // root program gets (extracted from the parsed config's fileNames —
-  // that's how the full-program path receives node/react types).
-  // Transitive imports (the worker imports deep into src/) are pulled
-  // in by the program walker and checked too. Verified clean against
-  // all four services' index.ts before enabling the scope.
-  const programRoots = isMiniServicesPath(absPath)
-    ? [
-        absPath,
-        ...(existsSync(BUN_TYPES_ENTRY) ? [BUN_TYPES_ENTRY] : []),
-        ...fileNames.filter((f) =>
-          f.includes(`${sep}node_modules${sep}@types${sep}`),
-        ),
-      ]
-    : fileNames;
+  const programRoots = getProgramRoots(absPath, fileNames);
 
   // Custom compiler host: returns the refactored content for our target file,
   // reads from disk for everything else.
