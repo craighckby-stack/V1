@@ -273,18 +273,19 @@ export function runGateIntegrityProbes(): ProbeRound {
     // until the operator verifies and clears. The message must carry the
     // probe names so the operator knows what to inspect.
     const detail = failed.map((f) => `${f.name}: expected ${f.expected}, got ${f.actual}`).join(" | ");
+    
+    // Attempt to raise safe mode, but ensure the local state is updated immediately
+    // to prevent further processing in this round, regardless of async success.
+    round.halted = true; 
+    
     raiseSafeModeFlag(
       "gate-integrity-probe",
       `Gate integrity probe FAILED ${failed.length}/${results.length}: ${detail.slice(0, 500)} — loop halted until the operator clears safe-mode after verifying.`
-    )
-      .then(() => {
-        round.halted = true;
-      })
-      .catch(() => {
-        /* runtime flag set inside; DB row best-effort */
-        round.halted = true;
-      });
-    round.halted = true; // optimistic set — the runtime cache is synchronous inside raiseSafeModeFlag
-  }
+    ).catch((err) => {
+        // Log the failure to set the runtime flag, but the local state (round.halted = true) is already set.
+        // This prevents swallowing the error entirely while maintaining local state integrity.
+        console.error("Failed to set safe mode flag for gate integrity probe:", err);
+    });
+}
   return round;
 }
