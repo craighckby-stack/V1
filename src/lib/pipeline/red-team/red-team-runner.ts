@@ -410,16 +410,20 @@ export async function getLastRedTeamRun(): Promise<RedTeamRunSummary | null> {
     if (!row || !row.value) {
       return null;
     }
+    if (typeof row.value !== 'string') {
+      console.error("SystemFlag 'red-team:last-run' value is not a string:", row.value);
+      return null;
+    }
     try {
       return JSON.parse(row.value) as RedTeamRunSummary;
     } catch (parseError) {
       // Log specific parsing error instead of swallowing it
-      console.error("Failed to parse last red team run JSON:", parseError, "Raw value:", row.value);
+      console.error("Failed to parse last red team run JSON. Raw value provided:", row.value, "Error:", parseError);
       return null;
     }
   } catch (dbError) {
     // Log specific database error instead of swallowing it
-    console.error("Database error while fetching last red team run:", dbError);
+    console.error("Database error while fetching last red team run for key 'red-team:last-run'.", dbError);
     return null;
   }
 }
