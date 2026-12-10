@@ -38,7 +38,8 @@ type DiffResult = { diff: DiffRow[] | null; isTooLarge: boolean };
 /** Line-level LCS diff. Returns a result object indicating success or size overflow. */
 function lineDiff(a: string, b: string): DiffResult {
   if (typeof a !== 'string' || typeof b !== 'string') {
-    return { diff: null, isTooLarge: true }; // Treat invalid input as unprocessable/too large for this function's scope
+    // Treat invalid input as unprocessable/too large for this function's scope
+    return { diff: null, isTooLarge: true };
   }
 
   const al = a.length === 0 ? [] : a.split("\n");
@@ -89,7 +90,7 @@ function lineDiff(a: string, b: string): DiffResult {
           if (currentMatch) {
             dp[i * (m + 1) + j] = dp[(i - 1) * (m + 1) + (j - 1)] + 1;
           } else {
-            // FIX: Use Math.max of neighbors, not the potentially incorrect calculation from the original code
+            // Use Math.max of neighbors
             const up = dp[(i - 1) * (m + 1) + j];
             const left = dp[i * (m + 1) + (j - 1)];
             dp[i * (m + 1) + j] = Math.max(up, left);
@@ -106,8 +107,8 @@ function lineDiff(a: string, b: string): DiffResult {
           // Match
           tracebackRows.push({ kind: "same", text: midA[i - 1] });
           i--; j--;
-        } else if (i > 0 && (j === 0 || dp[i - 1] * (m + 1) + j >= dp[i * (m + 1) + j - 1])) {
-          // Deletion (move up in midA)
+        } else if (i > 0 && (j === 0 || dp[i - 1] * (m + 1) + j >= dp[i * (m + 1) + (j - 1)])) {
+          // Deletion (move up in midA) - Check if moving up yields a score >= moving left
           tracebackRows.push({ kind: "del", text: midA[i - 1] });
           i--;
         } else if (j > 0) {
