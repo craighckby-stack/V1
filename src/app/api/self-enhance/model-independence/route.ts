@@ -76,7 +76,7 @@ export async function GET() {
     });
   } else {
     return NextResponse.json(
-      { ok: false, error: "Failed to retrieve experiment status due to internal service error." },
+      { ok: false, error: "Internal service error while fetching experiment status. Check server logs for details." },
       { status: 500 }
     );
   }
