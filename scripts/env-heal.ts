@@ -24,9 +24,13 @@ function readKeyed(filePath: string): Map<string, string> {
   try {
     const content = readFileSync(filePath, "utf8");
     for (const line of content.split("\n")) {
-      const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      const m = /^([A-Z0-9_]+)=(.*)$/.exec(trimmed);
       // Check m and key existence before using them
-      if (m && MANAGED_KEYS_SET.has(m[1])) map.set(m[1], m[2]);
+      if (m && MANAGED_KEYS_SET.has(m[1])) {
+        map.set(m[1], m[2]);
+      }
     }
   } catch (e) {
     // Provide actionable error context instead of just logging the message
@@ -66,12 +70,25 @@ try {
     }
   } else {
     // If ENV_FILE doesn't exist, we must still append missing keys if tierKeys exist
-    for (const [key, value] of tierKeys) {
+    if (tierKeys.size > 0) {
       try {
-        appendFileSync(ENV_FILE, `${key}=${value}\n`);
-        missing.push(key);
+        // Create file and write all missing keys, ensuring trailing newline
+        const content = [...tierKeys.entries()]
+          .filter(([key]) => !envKeys.has(key))
+          .map(([key, value]) => `${key}=${value}\n`)
+          .join('');
+        writeFileSync(ENV_FILE, content);
+        
+        // Ensure permissions are set if created
+        chmodSync(ENV_FILE, 0o600);
+        
+        for (const [key] of tierKeys) {
+            if (!envKeys.has(key)) {
+                missing.push(key);
+            }
+        }
       } catch (e) {
-        console.error(`[ENV-HEAL] Failed to create and append missing key ${key} to ${ENV_FILE}. Error: ${(e as Error).message}`);
+        console.error(`[ENV-HEAL] Failed to create and write missing keys to ${ENV_FILE}. Error: ${(e as Error).message}`);
         // append failed — stay fail-closed, don't block boot
       }
     }
@@ -102,8 +119,12 @@ try {
     const managedLines = MANAGED_KEYS.filter((k) => envKeys.has(k))
       .map((k) => `${k}=${envKeys.get(k)}`);
     const fresh = [...managedLines, ...preservedLines].join("\n");
-    if (currentTierRaw.trim() !== fresh) {
-      writeFileSync(TIER_FILE, `${fresh}\n`);
+    
+    // Ensure fresh content ends with a newline if it's not empty, matching writeFileSync behavior
+    const finalFresh = fresh.length > 0 ? `${fresh}\n` : "";
+
+    if (currentTierRaw.trim() !== finalFresh.trim()) {
+      writeFileSync(TIER_FILE, finalFresh);
       try {
         chmodSync(TIER_FILE, 0o600);
       } catch (e) {
