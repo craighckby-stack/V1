@@ -103,6 +103,11 @@ export function isSchedulerIdle(): boolean {
     return s.booted && !s.running;
 }
 
+/** Checks if the scheduler has successfully completed at least one tick since boot. */
+export function isSchedulerActiveSinceBoot(): boolean {
+    return isSchedulerActive();
+}
+
 /** One scheduler tick. Exported for manual testing via the terminal
  *  (oracle tick). Idempotent per tick — if a previous tick is still
  *  running (shouldn't happen; evaluation is bounded), this one exits. */
