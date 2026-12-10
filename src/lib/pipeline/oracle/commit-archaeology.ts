@@ -64,6 +64,8 @@ export interface ArchaeologyPair {
   overlappingFiles: string[];
   /** How the pair was detected. */
   method: "revert" | "fix-overlap";
+  /** Optional context explaining why this pair was flagged. */
+  reason?: string;
 }
 
 const REVERT_HASH_PATTERN = /This reverts commit ([0-9a-f]{7,40})/i;
