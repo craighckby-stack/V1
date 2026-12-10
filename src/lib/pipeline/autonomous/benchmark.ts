@@ -78,6 +78,9 @@ const MIN_N_FOR_DELTA = 20;
 /** Maximum number of rows to fetch from mutation corpus for analysis. */
 const CORPUS_FETCH_LIMIT = 5000;
 
+/** Threshold for considering trend delta as "FLAT". */
+const FLAT_TREND_THRESHOLD = 10;
+
 /** A single arm of an A/B comparison. */
 interface BenchmarkArm {
   /** How many attempts in this arm. */
@@ -234,7 +237,7 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
       const trendDelta = secondArm.passRatePct - firstArm.passRatePct;
       
       trend =
-        Math.abs(trendDelta) < 10 ? "FLAT"
+        Math.abs(trendDelta) < FLAT_TREND_THRESHOLD ? "FLAT"
         : trendDelta > 0 ? "IMPROVING"
         : "DECLINING";
     }
