@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/code-analysis.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/autonomous/code-analysis.ts(257,12): error TS2339: Property 'parseDiagnostics' does not exist on type 'SourceFile'.; src/lib/pipeline/autonomous/code-analysis.ts(258,24): error TS2339: Property 'parseDiagnostics' does not exist on type 'SourceFile'.",
@@ -12,8 +12,8 @@
   "parentHash": "5dd31bda9ffc14ba1fdc7029b42c76fbba85b3a047b2f9ceff6f6341f4bb7341",
   "hash": "1aa73c26034737303fa6a1755fc7efe1b4b8ec1eba3d9c91f7b632de4cd3e918",
   "lastAttemptAt": "2026-12-10T04:00:35.703Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T05:09:57.977Z",
   "createdAt": "2026-12-01T04:36:35.700Z",
-  "updatedAt": "2026-12-10T04:00:35.703Z",
+  "updatedAt": "2026-12-10T05:09:57.977Z",
   "schema": 2
 }
