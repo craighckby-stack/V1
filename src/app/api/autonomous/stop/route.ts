@@ -13,8 +13,11 @@ export async function POST() {
     const state: LoopState = autonomousLoopRuntime.stop();
     return NextResponse.json(state);
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/autonomous/stop]", err);
+    if (err instanceof Error) {
+      console.error("[api/autonomous/stop]", err.message, err.stack);
+    } else {
+      console.error("[api/autonomous/stop] Unknown error occurred:", err);
+    }
     return NextResponse.json(
       { error: "internal error — see server log" },
       { status: 500 }
