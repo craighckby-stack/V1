@@ -18,9 +18,12 @@ export async function GET() {
     const status = await getSupervisorStatus();
     return NextResponse.json(status);
   } catch (err) {
+    // Ensure err is an Error object before accessing properties
+    const error = err instanceof Error ? err : new Error("An unknown error occurred during supervisor status retrieval.");
+    
     // audit 2026-12-10: full detail server-side, sanitized detail field
     // (the raw err.message used to ride to the client in `detail`).
-    console.error("[api/supervise/status]", err);
+    console.error("[api/supervise/status]", error);
     return NextResponse.json(
       {
         ok: false,
