@@ -60,15 +60,15 @@ export async function GET() {
     // this flag, "loop stopped" and "worker process dead/respawning"
     // were indistinguishable to the UI — both rendered the same idle
     // panel while the actual cause was invisible.
-    return NextResponse.json({ 
-      ...r.data, 
-      mutationFrozen, 
-      freezeState, 
-      workerReachable: true, 
-      lessonOutcomes, 
-      healthTrend, 
-      filesUnrestricted, 
-      unrestrictedState 
+    return NextResponse.json({
+      ...r.data,
+      mutationFrozen,
+      freezeState,
+      workerReachable: true,
+      lessonOutcomes,
+      healthTrend,
+      filesUnrestricted,
+      unrestrictedState,
     });
   }
 
@@ -78,6 +78,8 @@ export async function GET() {
   // worker is unreachable. llmGate falls back to THIS process's gate —
   // still accurate for the autonomous loop's LLM calls.
   healWorkerInBackground();
+
+  // Shape parity with the worker's /status payload when unreachable.
   return NextResponse.json({
     running: false,
     workerReachable: false,
