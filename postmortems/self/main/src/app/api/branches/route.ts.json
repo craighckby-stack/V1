@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/branches/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/branches/route.ts:118:17 'POOL' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars); /home/z/my-project/src/app/api/branches/route.ts:155:22 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "01e33b250de9d4a5edb0094cf9bf6affd088952eac096ad70be73e4dab466120",
   "hash": "dc8240aafa9d4be8756a58aafc8c0ae77dbc82fcb3e973616616d63d9bc41c84",
   "lastAttemptAt": "2026-12-01T05:25:19.415Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T00:18:43.981Z",
   "createdAt": "2026-11-30T06:55:08.220Z",
-  "updatedAt": "2026-12-01T05:25:19.415Z",
+  "updatedAt": "2026-12-10T00:18:43.981Z",
   "schema": 2
 }
