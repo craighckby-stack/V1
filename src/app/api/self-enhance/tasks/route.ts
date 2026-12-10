@@ -10,7 +10,7 @@ export async function GET(req: Request) {
     const statusRaw = url.searchParams.get("status");
     const status = statusRaw?.trim();
 
-    if (status !== undefined && status === "") {
+    if (status === "") {
       return NextResponse.json(
         { tasks: [], queue: null, error: "status parameter cannot be empty" },
         { status: 400 }
