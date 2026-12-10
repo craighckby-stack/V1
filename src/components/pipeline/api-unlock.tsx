@@ -124,6 +124,15 @@ export function ApiUnlock() {
   // Stable handle used by both the mount effect and the 401 listener.
   const ensureKey = useCallback(() => fetchAndStoreSessionKey(), []);
 
+  // Diagnostic helper to check local storage status without triggering state updates
+  const isKeyPresentLocally = () => {
+    try {
+      return window.localStorage.getItem(STORAGE_KEY) !== null;
+    } catch {
+      return false;
+    }
+  };
+
   // Listen for 401s from the patched fetch; also detect whether a key is
   // already stored (drives the subtle "not set" hint). The hint only shows
   // when BOTH (a) no key is in localStorage AND (b) the server confirms
@@ -133,12 +142,7 @@ export function ApiUnlock() {
 
     // 1. Check localStorage synchronously in microtask
     queueMicrotask(() => {
-      try {
-        setHasKey(window.localStorage.getItem(STORAGE_KEY) !== null);
-      } catch {
-        // Handle potential localStorage access errors (e.g., private browsing mode)
-        setHasKey(false);
-      }
+      setHasKey(isKeyPresentLocally());
     });
 
     let cancelled = false;
