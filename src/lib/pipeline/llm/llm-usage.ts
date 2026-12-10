@@ -33,6 +33,7 @@ const USD_PER_M_INPUT = 0.6;
 const USD_PER_M_OUTPUT = 2.2;
 const USD_PER_M_CACHED = 0.11;
 const M_TO_USD_CONVERSION_FACTOR = 1e6;
+const TOP_MODELS_TO_SHOW = 10;
 
 /** List-price cost estimate for one call, in USD. */
 function computeCostUsd(inputTokens: number, cachedTokens: number, outputTokens: number): number {
@@ -188,7 +189,7 @@ export async function getLlmUsageSummary(): Promise<LlmUsageSummary> {
       _count: true,
       _sum: { inputTokens: true, outputTokens: true, costUsd: true },
       orderBy: { _count: { model: "desc" } },
-      take: 10,
+      take: TOP_MODELS_TO_SHOW,
     }),
     db.$queryRaw<{ day: string; calls: bigint; input: bigint; output: bigint; cost: number | null }[]>`
       -- Prisma v6 stores SQLite DateTime as INTEGER epoch-MILLISECONDS
