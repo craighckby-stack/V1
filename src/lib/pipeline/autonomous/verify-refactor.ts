@@ -45,7 +45,7 @@ import { runGateChain, SELF_PATH_POLICY } from "../core/gate-runner";
 
 async function main() {
   const filePath = process.argv[2];
-  if (!filePath || filePath.trim().length === 0) {
+  if (typeof filePath !== 'string' || filePath.trim().length === 0) {
     console.log(JSON.stringify({ ok: false, errors: ["No valid file path provided"] }));
     process.exit(1);
   }
