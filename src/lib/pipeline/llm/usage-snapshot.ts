@@ -103,5 +103,6 @@ export function isValidUsageSnapshot(snapshot: LlmUsageSnapshot): boolean {
 /** chars/4 fallback. The meter flags rows built from this as `estimated` —
  *  an estimate must never masquerade as provider-measured usage. */
 export function estimateTokens(text: string): number {
-  return Math.ceil(text.length / 4);
+  const CHARS_PER_TOKEN_ESTIMATE = 4;
+  return Math.ceil(text.length / CHARS_PER_TOKEN_ESTIMATE);
 }
