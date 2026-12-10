@@ -34,16 +34,20 @@ export const runtime = "nodejs";
 export async function GET() {
   try {
     const trend = await getPassRateTrend();
-    if (!trend) {
+    
+    // Input validation: Ensure trend is not null/undefined AND has expected structure keys
+    if (!trend || typeof trend.overallPassRate === 'undefined') {
       return NextResponse.json(
-        { ok: false, reason: "Mutation corpus unreadable — pass rate unknown." },
+        { ok: false, reason: "Mutation corpus unreadable or incomplete — pass rate unknown." },
         { status: 200 }
       );
     }
+    
     return NextResponse.json({ ok: true, ...trend });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/self-enhance/pass-rate-trend]", err);
+    const error = err instanceof Error ? err.message : "Unknown error";
+    console.error("[api/self-enhance/pass-rate-trend] Failed to fetch pass rate trend:", error, err);
     return NextResponse.json(
       { ok: false, error: "internal error — see server log" },
       { status: 500 }
