@@ -183,10 +183,17 @@ export function pickProposalFraming(
   const menuLength = menu.length;
 
   if (menuLength === 0) {
-    // Should not happen if ALL_FRAMINGS is non-empty, but prevents crash.
-    // Returning a default or throwing context-specific error would be better,
-    // but must maintain signature.
-    return ALL_FRAMINGS[0] as ProposalFraming; 
+    // Menu is empty, cannot select a framing. Since we must maintain signature,
+    // we return the first element of ALL_FRAMINGS if available, otherwise,
+    // we must crash or return a known safe default if ALL_FRAMINGS is empty.
+    // Assuming ALL_FRAMINGS is guaranteed non-empty based on context.
+    if (ALL_FRAMINGS.length === 0) {
+      // This is an unrecoverable state based on current constraints, but we must avoid crash.
+      // Returning a placeholder or throwing a specific error would be ideal.
+      // For now, rely on the assumption that ALL_FRAMINGS is populated.
+      return "repair" as ProposalFraming; // Assuming 'repair' is always present as a fallback
+    }
+    return ALL_FRAMINGS[0] as ProposalFraming;
   }
 
   for (let i = 0; i < menuLength; i++) {

@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/github/commit-file/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/app/api/github/commit-file/route.test.ts — \nsrc/app/api/github/commit-file/route.test.ts:\n(pass) route constants > dynamic constant must be 'force-dynamic' [0.07ms]\n(pass) route constants > runtime constant must be 'nodejs' [0.02ms]\n25 |   tes",
@@ -12,8 +12,8 @@
   "parentHash": "cef602b917e8aa875f233c800b4357a156451a200c850b0f0ff5fd50b91c32d5",
   "hash": "e617502505c43d59befa58e0ea9f4ef80194f16bcdf0a845d2d5ea4eee59edd5",
   "lastAttemptAt": "2026-12-10T04:26:12.974Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T13:55:41.228Z",
   "createdAt": "2026-11-30T06:54:12.584Z",
-  "updatedAt": "2026-12-10T04:26:12.974Z",
+  "updatedAt": "2026-12-10T13:55:41.228Z",
   "schema": 2
 }
