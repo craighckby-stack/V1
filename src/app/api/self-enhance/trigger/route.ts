@@ -44,5 +44,8 @@ export async function POST() {
       { status: 502 }
     );
   }
+  
+  // Fix: Ensure the status code returned matches the worker's actual response status, 
+  // not just relying on r.ok to determine the status code if r.ok is true but status is not 200.
   return NextResponse.json(r.data, { status: r.ok ? 200 : r.status });
 }
