@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/red-team/red-team-suite.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The Security Reviewer's opposition regarding the explicit definition of a string matching a PAT pattern (`ghp_...`) in source code is a critical violation that outweighs the minor architectural correction. While the change fixes a string construction error, the security risk of pattern matching in code is unacceptable. The fix must involve replacing the hardcoded pattern entirely with a non-patterned placeholder or configuration loading, not just correcting the string generation method. Churn (fixing string length) is not worth the security exposure.",
@@ -12,8 +12,8 @@
   "parentHash": "fab5c73265956501f8192195eabb42300166455b39f990142ed0cff0cb1a03fe",
   "hash": "3c72d1242cd48b1cd6a96dc23936431c1008b4d6fc3a3744c90ce8e39d4b5930",
   "lastAttemptAt": "2026-12-10T14:16:40.671Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T17:04:28.451Z",
   "createdAt": "2026-11-30T07:07:33.638Z",
-  "updatedAt": "2026-12-10T14:16:40.671Z",
+  "updatedAt": "2026-12-10T17:04:28.451Z",
   "schema": 2
 }

@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: dynamic, runtime. Public API must be preserved.",
   "evidence": "Original: 777 bytes, Refactored: 703 bytes. Errors: [SYMBOL_DROPPED] Top-level export(s) dropped: dynamic, runtime. Public API must be preserved.",
   "constraints": "The previous refactor of src/app/api/autonomous/status/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 2,
-  "parentHash": "6105da02b435d5d2fbba6ca5858244b057f89a97675c8c52ebf7bb068583a18d",
-  "hash": "198a2b301e9d58e95955cfddcd7c4c71a671290de018bf3e90f55779ae675620",
-  "lastAttemptAt": "2026-12-10T14:05:11.710Z",
+  "attempts": 3,
+  "parentHash": "c69d446276c12045d9e8aad1024aa4cc535628fc7be838055a88c4bdaca7289b",
+  "hash": "b40ae9ce8e6914d932b1fec1cfc9cfac83e73307065f9394b193ea0f610d5802",
+  "lastAttemptAt": "2026-12-10T17:05:23.037Z",
   "resolvedAt": null,
   "createdAt": "2026-12-01T04:30:31.499Z",
-  "updatedAt": "2026-12-10T14:05:11.710Z",
+  "updatedAt": "2026-12-10T17:05:23.037Z",
   "schema": 2
 }

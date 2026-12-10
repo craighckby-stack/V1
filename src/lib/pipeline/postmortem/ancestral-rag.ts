@@ -29,7 +29,7 @@
  */
 
 import { db } from "@/lib/db";
-import type { Postmortem as PostmortemRow } from "@prisma/client";
+import type { Postmortem } from "@prisma/client";
 import type { PostmortemFailureType, PostmortemRecord } from "./postmortem-store";
 import { scrubSectionMarkers } from "../core/prompt-scrub";
 
@@ -81,7 +81,7 @@ const FIELD_WEIGHTS = { constraints: 3, symptom: 2, evidence: 1 } as const;
 /** Map a raw Prisma row to the public PostmortemRecord shape. Mirrors the
  *  private mapper in postmortem-store so the caller doesn't need to know
  *  the DB column names. */
-function mapRow(r: PostmortemRow): PostmortemRecord {
+function mapRow(r: Postmortem): PostmortemRecord {
   return {
     id: r.id,
     targetRepo: r.targetRepo,
@@ -138,7 +138,7 @@ export async function queryRelevantPostmortems(opts: {
     return { hits: [], corpusSize: 0, query: { keywords, failureType: opts.failureType, limit } };
   }
 
-  let corpus: PostmortemRow[] = [];
+  let corpus: Postmortem[] = [];
   try {
     corpus = await db.postmortem.findMany({
       where: {
