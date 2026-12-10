@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/target-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/components/pipeline/target-panel.tsx(136,13): error TS2488: Type 'void | Response' must have a '[Symbol.iterator]()' method that returns an iterator.",
@@ -12,8 +12,8 @@
   "parentHash": "cb2aeb335decb4dcbc69f179c06df459f8efe8adf00602b668e56272401d8b59",
   "hash": "bd91af28296ebf91b0bc678b26026ef9ad9cfed248f150c19f717552d555a75f",
   "lastAttemptAt": "2026-12-10T00:59:15.259Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T03:45:34.508Z",
   "createdAt": "2026-11-23T03:29:46.441Z",
-  "updatedAt": "2026-12-10T00:59:15.259Z",
+  "updatedAt": "2026-12-10T03:45:34.508Z",
   "schema": 2
 }
