@@ -309,6 +309,7 @@ export function reconcileDualVerdicts(
     };
   }
 
+  // Handle single LLM verdicts
   if (geminiVerdict) {
     return {
       classified: {

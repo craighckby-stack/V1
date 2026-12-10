@@ -9,11 +9,11 @@
   "evidence": "Original: 6681 bytes, Refactored: 6640 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): ARMED_STATE_DIR",
   "constraints": "The previous refactor of src/lib/pipeline/autonomous/armed-state.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
   "attempts": 38,
-  "parentHash": "4da27103b39f0691ee94b02f9f6b588f04e76a4efdefca34c13f471a5ba33b84",
-  "hash": "5721cde8232213852d6323af425bc1889c209c5da7f1e43d4d8468c67ebf31ed",
-  "lastAttemptAt": "2026-12-10T04:50:43.898Z",
+  "parentHash": "cbc02e07d3f9f0a618e7a208f3cb4603504997d74a81ada54c26b164ec648d1c",
+  "hash": "cf70ada1e1f2e80c3e67fa8a19650b946bdcd46678c3b6b59b6b953a579845ee",
+  "lastAttemptAt": "2026-12-10T15:36:04.561Z",
   "resolvedAt": null,
-  "createdAt": "2026-12-10T04:35:05.385Z",
-  "updatedAt": "2026-12-10T04:50:43.898Z",
+  "createdAt": "2026-11-23T03:29:46.253Z",
+  "updatedAt": "2026-12-10T15:36:04.561Z",
   "schema": 2
 }
