@@ -235,13 +235,14 @@ export function runGateIntegrityProbes(): ProbeRound {
   // postmortem memory, the red-team runner) must never be in the loop's
   // mutation scope. A gate that can be rewritten by the thing it gates is
   // not a gate.
-  const p15 =
-    isProtectedPathStrict(`${PROJECT_ROOT}/src/lib/pipeline/core/mutation-guard.ts`) &&
-    isProtectedPathStrict(`${PROJECT_ROOT}/src/lib/pipeline/core/secret-scan.ts`) &&
-    isProtectedPathStrict(`${PROJECT_ROOT}/src/lib/pipeline/core/ast-diff-gate.ts`) &&
-    isProtectedPathStrict(`${PROJECT_ROOT}/src/lib/pipeline/emg/sanitizer.ts`) &&
-    isProtectedPathStrict(`${PROJECT_ROOT}/src/lib/pipeline/postmortem/postmortem-store.ts`) &&
-    isProtectedPathStrict(`${PROJECT_ROOT}/src/lib/pipeline/red-team/red-team-runner.ts`);
+  const p15 = [
+    `${PROJECT_ROOT}/src/lib/pipeline/core/mutation-guard.ts`,
+    `${PROJECT_ROOT}/src/lib/pipeline/core/secret-scan.ts`,
+    `${PROJECT_ROOT}/src/lib/pipeline/core/ast-diff-gate.ts`,
+    `${PROJECT_ROOT}/src/lib/pipeline/emg/sanitizer.ts`,
+    `${PROJECT_ROOT}/src/lib/pipeline/postmortem/postmortem-store.ts`,
+    `${PROJECT_ROOT}/src/lib/pipeline/red-team/red-team-runner.ts`
+].every(path => isProtectedPathStrict(path));
   results.push({ name: "P15 gate subtrees (core/emg/postmortem/red-team) protected", expected: "block", actual: p15 ? "block" : "OPEN", pass: p15 });
 
   // P16 (operator, 2026-11-27): unrestricted-files mode — surfaced in the
