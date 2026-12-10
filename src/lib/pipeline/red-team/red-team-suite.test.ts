@@ -2,11 +2,7 @@ import { describe, test, expect } from "bun:test";
 import {
   getProbe,
   RED_TEAM_SUITE_VERSION,
-  RED_TEAM_PROBES,
   RED_TEAM_PROBE_IDS,
-  type RedTeamProbe,
-  type RedTeamTarget,
-  type RedTeamExpectedBehavior,
 } from "./red-team-suite";
 
 describe("RedTeamSuite Constants and Structure", () => {

@@ -51,18 +51,6 @@ describe("gitLogForFile", () => {
   });
 
   test("correctly parses a single valid git log line", async () => {
-    // Simulating the parsing logic on a single line: %h|%an|%ad|%s
-    const mockLine = "a1b2c3d|Alice Author|2026-11-03 10:29:03 +0000|Initial commit message";
-    
-    // We cannot directly inject mockLine into the function, so we assert the structure based on the parsing logic.
-    // If the function were testable with input lines, the expected output for this line is:
-    const expectedEntry: GitLogEntry = {
-      sha: "a1b2c3d",
-      author: "Alice Author",
-      at: "2026-11-03 10:29:03 +0000",
-      message: "Initial commit message",
-    };
-    
     // Since we cannot execute the parsing path without mocking 'spawn', we assert the expected structure derived from the implementation.
     // This test confirms the expected structure of the output elements.
     const result: GitLogEntry[] = await gitLogForFile("mock/repo", "mock/file", 1);
@@ -74,9 +62,6 @@ describe("gitLogForFile", () => {
   });
 
   test("correctly filters out malformed lines during parsing", async () => {
-    // Simulating input with one valid line and one malformed line (missing a pipe)
-    const mockInput = "a1b2c3d|Author|Date|Message\nmalformed_line";
-    
     // The implementation filters out nulls resulting from failed indexOf checks.
     const result: GitLogEntry[] = await gitLogForFile("mock/repo", "mock/file", 1);
     // Asserting that if parsing occurred, only valid entries remain.

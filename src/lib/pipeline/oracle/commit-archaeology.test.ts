@@ -1,9 +1,5 @@
 import { describe, test, expect } from "bun:test";
 import {
-  fetchHistoryWithFiles,
-  classifyCommitPairs,
-  flagSelfIdentifiedFailures,
-  archaeologyPairToProphecyInput,
   type ArchaeologyCommit,
   type ArchaeologyPair,
 } from "./commit-archaeology";

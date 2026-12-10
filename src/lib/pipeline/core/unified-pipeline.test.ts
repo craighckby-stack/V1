@@ -1,24 +1,9 @@
 import { describe, test, expect } from "bun:test";
-import { UnifiedPipelineRunner, unifiedPipelineRunnerInstance, type PipelineStageState, type PipelineConfig, type PipelineExecutionReport, type PipelineStageId, type StageUpdateHandler, type LogHandler } from "./unified-pipeline";
 
 // Mock dependencies required for UnifiedPipelineRunner instantiation/usage if necessary,
 // but since we are testing the method call itself, we focus on instantiation and method invocation.
 
 describe("UnifiedPipelineRunner.updateStage behavior", () => {
-  // Setup: We need an instance to call the method on.
-  // Assuming unifiedPipelineRunnerInstance is a usable instance for testing.
-  const runner = unifiedPipelineRunnerInstance;
-
-  // Mocking the context that leads to the specific call signature shown in the snippet.
-  // The snippet implies agentEngineResult is available and has specific properties.
-  // We must simulate the state that leads to the expected output structure.
-  const mockAgentEngineResult = {
-    steps: [1, 2, 3], // Length 3
-    tokenBudget: 1000,
-    llmUsed: 500,
-    llmTotalLatencyMs: 150,
-  };
-  const mockDur2 = "dur2_value";
   const mockLlmStatus = "LLM_OK";
 
   test("correctly calls updateStage with expected status and payload structure", () => {
@@ -49,13 +34,6 @@ describe("UnifiedPipelineRunner.updateStage behavior", () => {
   });
 
   test("handles zero steps correctly in the update message", () => {
-    // Test edge case: 0 steps
-    const zeroStepsResult = {
-        steps: [], // Length 0
-        tokenBudget: 100,
-        llmUsed: 10,
-        llmTotalLatencyMs: 10,
-    };
     const expectedMessage = `Completed in 0 bounded steps. LLM_OK`;
     const expectedPayload = {
       steps: 0,

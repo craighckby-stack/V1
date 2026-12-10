@@ -1,13 +1,8 @@
 import { describe, test, expect } from "bun:test";
 import {
-  runGateChain,
   SELF_PATH_POLICY,
   REMOTE_PATH_POLICY,
   type GatePolicy,
-  type GateStepOutcome,
-  type GateChainResult,
-  type GateChainInput,
-  type GateName,
 } from "./gate-runner";
 
 describe("GatePolicy Interface Structure", () => {

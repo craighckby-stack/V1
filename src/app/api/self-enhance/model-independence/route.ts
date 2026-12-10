@@ -65,25 +65,28 @@ export async function POST(request: Request) {
       { status: 409 }
     );
   }
-  let taskLimit: number | undefined;
   
   const url = new URL(request.url);
   const raw = url.searchParams.get("taskLimit");
   
-  if (raw !== null && raw !== "") {
-    const n = Number.parseInt(raw, 10);
-    // Input validation: taskLimit must be a finite, positive integer.
-    if (Number.isFinite(n) && n > 0) {
-      taskLimit = n;
-    }
-  }
-  
-  if (taskLimit === undefined) {
+  if (!raw) {
     return NextResponse.json(
-      { ok: false, error: "Missing or invalid 'taskLimit'. Please provide a positive integer query parameter (e.g., ?taskLimit=3)." },
+      { ok: false, error: "Missing 'taskLimit'. Please provide a positive integer query parameter (e.g., ?taskLimit=3)." },
       { status: 400 }
     );
   }
+
+  const n = Number.parseInt(raw, 10);
+  
+  // Input validation: taskLimit must be a finite, positive integer.
+  if (!Number.isFinite(n) || n <= 0) {
+    return NextResponse.json(
+      { ok: false, error: "Invalid 'taskLimit'. Must be a positive integer." },
+      { status: 400 }
+    );
+  }
+  
+  const taskLimit = n;
   
   try {
     const run = await runModelIndependenceExperiment({ taskLimit });
