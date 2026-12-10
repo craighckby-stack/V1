@@ -119,8 +119,8 @@ export function parseSources(input: string | null | undefined): ParsedSource[] {
         seen.add(key);
         results.push({ type: 'repo', owner: owner, repo: repo, raw: `${owner}/${repo}` });
       }
-    } else if (!repo) {
-      // Owner only
+    } else if (!repo && isOwnerSlug(owner)) {
+      // Owner only, ensure it matches owner slug criteria
       const key = owner.toLowerCase();
       if (!seen.has(key)) {
         seen.add(key);
@@ -142,9 +142,10 @@ export function appendPresetToSources(existing: string | null | undefined, addit
   
   const existingString = existing === null || existing === undefined ? '' : existing;
   
+  // Parse existing sources once for efficiency and correctness
   const current = parseSources(existingString);
   const existingKeys = new Set(current.map((c) => c.raw.toLowerCase()));
-  const merged: string[] = [...current.map((c) => c.raw)];
+  const merged: string[] = current.map((c) => c.raw);
   
   // Parse all additions once
   const parsedAdditions = parseSources(additions.join(', '));
