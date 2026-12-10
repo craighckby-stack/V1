@@ -22,7 +22,7 @@ export const runtime = "nodejs";
 export async function POST() {
   try {
     const target = await getPushTargetPublic();
-    if (!target.configured) {
+    if (!target?.configured) {
       return NextResponse.json({
         pushed: false,
         needsConfig: true,
@@ -44,7 +44,11 @@ export async function POST() {
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/self-enhance/push]", err);
+    if (err instanceof Error) {
+      console.error("[api/self-enhance/push]", err.message, err);
+    } else {
+      console.error("[api/self-enhance/push]", err);
+    }
     return NextResponse.json({ pushed: false, error: "internal error — see server log" }, { status: 500 });
   }
 }
