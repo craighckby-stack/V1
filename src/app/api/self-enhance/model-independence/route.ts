@@ -14,11 +14,12 @@ export const maxDuration = 800;
  * @returns {Promise<{ ok: boolean; running: boolean; run?: any }>} Status object.
  */
 async function getExperimentStatus() {
+  const running = isExperimentRunning();
   try {
     const run = await getLastExperimentRun();
     return {
       ok: true,
-      running: isExperimentRunning(),
+      running: running,
       run,
     };
   } catch (err) {
@@ -27,7 +28,7 @@ async function getExperimentStatus() {
     // Return { ok: false } as per documentation when no run exists or on internal failure.
     return {
       ok: false,
-      running: isExperimentRunning(), // Still check running state even on read error
+      running: running,
       run: undefined,
     };
   }
