@@ -42,7 +42,7 @@ export async function POST() {
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
     const errorMessage = err instanceof Error ? err.message : String(err);
-    console.error("[api/oracle/evaluate] Evaluation failed:", errorMessage);
+    console.error("[api/oracle/evaluate] Evaluation failed:", errorMessage, err);
     return NextResponse.json(
       { ok: false, error: "Failed to execute prophecy evaluation. Check server logs for details.", judged: [], skipped: [] },
       { status: 500 },
