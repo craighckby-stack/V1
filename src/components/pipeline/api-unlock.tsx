@@ -53,7 +53,7 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
     });
 
     if (!res.ok) {
-      console.error(`Failed to fetch session key. HTTP status: ${res.status} ${res.statusText}`);
+      console.error(`Failed to fetch session key. HTTP status: ${res.status} ${res.statusText} from /api/self-enhance/session-key`);
       return false;
     }
 
@@ -61,19 +61,22 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
     try {
       data = await res.json();
     } catch (e) {
-      console.error("Failed to parse session key response JSON. Response body was not valid JSON.", e);
+      // Provide context about the failed JSON parsing attempt
+      console.error("Failed to parse session key response JSON. Response body was not valid JSON. Error:", e);
       return false;
     }
 
     if (!data || data.configured !== true || typeof data.key !== "string" || !data.key) {
-      console.error("Session key response missing required fields: configured=true and non-empty string key.");
+      console.error("Session key response validation failed: expected { configured: true, key: string } but received:", data);
       return false;
     }
     key = data.key;
 
   } catch (e) {
-    // network error or abort. Only log if it's a genuine error, not the expected abort.
-    if (e instanceof Error && e.name !== "AbortError") {
+    // Handle network errors or aborts specifically
+    if (e instanceof Error && e.name === "AbortError") {
+      console.warn("Session key fetch aborted due to timeout (3000ms).");
+    } else {
       console.error("Error fetching session key due to network or request failure:", e);
     }
     return false;
@@ -82,13 +85,12 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
   }
 
   if (!key) {
-    // Should be unreachable if logic above is correct, but kept for absolute safety.
+    // This path should theoretically be unreachable if validation above is correct, but serves as a final safeguard.
     return false;
   }
 
   try {
-    // Skip the write when the stored key already matches (avoids churning
-    // storage on every mount).
+    // Skip the write when the stored key already matches (avoids churning storage).
     const existing = window.localStorage.getItem(STORAGE_KEY);
     if (existing !== key) {
       window.localStorage.setItem(STORAGE_KEY, key);
