@@ -85,6 +85,12 @@ export function isSchedulerBooted(): boolean {
   return sched().booted;
 }
 
+/** Checks if the scheduler is running but has not yet been successfully booted. */
+export function isSchedulerRunningButNotBooted(): boolean {
+    const s = sched();
+    return s.running && !s.booted;
+}
+
 /** Checks if the scheduler has successfully completed at least one tick since boot. */
 export function isSchedulerActive(): boolean {
     const s = sched();
