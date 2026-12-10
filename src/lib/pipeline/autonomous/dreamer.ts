@@ -87,6 +87,10 @@ export function getNamedPatterns(): string | null {
   return state.namedPatterns.text;
 }
 
+export function getState(): DreamState {
+  return { ...state };
+}
+
 // ── helpers ──────────────────────────────────────────────────────────
 
 /** Most-attempted active postmortem whose file has no test pin yet and
@@ -115,8 +119,11 @@ async function pickDraftTarget(): Promise<{ absPath: string; relPath: string; at
         continue;
       }
     }
-  } catch {
-    /* db unavailable */
+  } catch (e) {
+    if (e instanceof Error) {
+      console.error("Database error while picking draft target:", e.message);
+    }
+    /* db unavailable or query failed */
   }
   return null;
 }
@@ -195,7 +202,10 @@ export async function maybeDream(): Promise<string | null> {
     state.lastResult = result;
     if (result.startsWith("skipped")) return null;
     return `💤 dreamer: ${task.name} — ${result}`;
-  } catch {
+  } catch (e) {
+    if (e instanceof Error) {
+      console.error("Error during maybeDream execution:", e.message);
+    }
     return null;
   }
 }
