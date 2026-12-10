@@ -44,11 +44,12 @@ export async function POST() {
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    if (err instanceof Error) {
-      console.error("[api/self-enhance/push]", err.message, err);
-    } else {
-      console.error("[api/self-enhance/push]", err);
-    }
-    return NextResponse.json({ pushed: false, error: "internal error — see server log" }, { status: 500 });
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    console.error("[api/self-enhance/push] Failed to push state:", errorMessage, err);
+    
+    return NextResponse.json(
+      { pushed: false, error: `Internal pipeline error during push: ${errorMessage}. See server logs for details.` }, 
+      { status: 500 }
+    );
   }
 }
