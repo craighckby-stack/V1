@@ -15,10 +15,8 @@ export const runtime = "nodejs";
  */
 export async function GET() {
   try {
-    // Run async operation in parallel with synchronous probe mapping setup
-    const [lastRun] = await Promise.all([
-      getLastRedTeamRun(),
-    ]);
+    // Run async operation
+    const lastRun = await getLastRedTeamRun();
 
     const probes = RED_TEAM_PROBES.map((p) => ({
       id: p.id,

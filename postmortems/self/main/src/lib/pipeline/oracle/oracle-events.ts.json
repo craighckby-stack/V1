@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/oracle/oracle-events.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): bridgeTokenWarnedOnce, bridgeDropWarnedOnce",
@@ -12,8 +12,8 @@
   "parentHash": "91dd8442e9e96c69d1e6ebbad6a0e9754efd88a2e608421bdd3d78c14aec3f2b",
   "hash": "3c44f6eea691f878e28ba6e88810423da5cb3e94bcaa9a8fc59b35e4c50366d1",
   "lastAttemptAt": "2026-12-10T08:47:55.151Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T16:07:55.385Z",
   "createdAt": "2026-11-23T03:29:46.220Z",
-  "updatedAt": "2026-12-10T08:47:55.151Z",
+  "updatedAt": "2026-12-10T16:07:55.385Z",
   "schema": 2
 }
