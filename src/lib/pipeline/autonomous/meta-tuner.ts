@@ -200,6 +200,9 @@ export interface TuneOutcome {
  * running reader picks up a trial value on its NEXT read.
  */
 export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcome> {
+  if (cyclesCompleted < 0) {
+    return { action: "none", detail: "Input error: cyclesCompleted cannot be negative" };
+  }
   const m = metaParams();
   if (!m) return { action: "none", detail: "metaParam table missing" };
 
@@ -318,6 +321,6 @@ export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcom
       detail: `META-TUNER: ${proposal.key} ${proposal.from}→${proposal.to} trial starting (${t.purpose}); baseline pass-rate ${baselineRate.toFixed(2)} over last ${TRIAL_WINDOW} cycles — the value is live for the next ${TRIAL_WINDOW} cycles, accepted only if it beats baseline by +${ACCEPT_MARGIN}`,
     };
   } catch (e) {
-    return { action: "none", detail: `error: ${(e as Error).message.slice(0, 80)}` };
+    return { action: "none", detail: `error during meta-tuning at cycle ${cyclesCompleted}: ${(e as Error).message.slice(0, 100)}` };
   }
 }
