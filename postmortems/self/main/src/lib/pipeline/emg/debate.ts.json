@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/emg/debate.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 35 to 21 lines (40% deletion). Refactoring must preserve the full file.",
@@ -12,8 +12,8 @@
   "parentHash": "99476a9835775d3eb0473bbc8ed46d9978d7750132e5a9dbdf22289debf1952d",
   "hash": "75f221540d58c0c2edeb0d0e40825c79c9b093bfbe53a8a33624633db3d4a560",
   "lastAttemptAt": "2026-12-01T10:55:23.987Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T00:22:52.135Z",
   "createdAt": "2026-12-01T10:55:23.988Z",
-  "updatedAt": "2026-12-01T10:55:23.988Z",
+  "updatedAt": "2026-12-10T00:22:52.135Z",
   "schema": 2
 }

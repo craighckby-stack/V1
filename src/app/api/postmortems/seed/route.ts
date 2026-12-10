@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     // for traversal / absolute-path shapes BEFORE the store is called.
     const seededPaths = extractSeededFilePaths(body.markdown);
     if (typeof body.filePath === "string" && body.filePath.trim() !== "") {
-      seededPaths.push(body.filePath);
+      seededPaths.push(body.filePath.trim());
     }
     const badPaths = seededPaths.filter(
       (p) => p.includes("..") || p.startsWith("/") || p.startsWith("\\")
@@ -83,7 +83,11 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/postmortems/seed]", err);
+    if (err instanceof Error) {
+      console.error("[api/postmortems/seed]", err.message);
+    } else {
+      console.error("[api/postmortems/seed]", "Unknown error during request processing.");
+    }
     return NextResponse.json(
       { error: "internal error — see server log" },
       { status: 500 }
