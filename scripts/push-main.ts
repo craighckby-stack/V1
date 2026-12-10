@@ -10,7 +10,7 @@ import { getStoredTarget } from "../src/lib/pipeline/autonomous/push-target";
 import { execSync } from "node:child_process";
 import { PROJECT_ROOT } from "../src/lib/pipeline/core/paths";
 
-function getGitCommandOutput(err: unknown | undefined): { stdout: string; stderr: string } {
+function getGitCommandOutput(err: unknown | undefined | null): { stdout: string; stderr: string } {
   if (err === undefined || err === null) {
     return { stdout: "", stderr: "" };
   }
