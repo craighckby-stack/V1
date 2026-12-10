@@ -66,11 +66,13 @@ async function main() {
 
 main()
   .catch((error) => {
-    console.error("[provenance-seed] failed:", error instanceof Error ? error.message : String(error));
+    console.error("[provenance-seed] Seed process failed during execution:", error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
   })
   .finally(async () => {
     if (db) {
-      await db.$disconnect().catch(() => undefined);
+      await db.$disconnect().catch(() => {
+        // Suppress errors during disconnection cleanup
+      });
     }
   });
