@@ -53,6 +53,7 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
     });
 
     if (!res.ok) {
+      console.error(`Failed to fetch session key. HTTP status: ${res.status} ${res.statusText}`);
       return false;
     }
 
@@ -60,26 +61,30 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
     try {
       data = await res.json();
     } catch (e) {
-      console.error("Failed to parse session key response JSON: Response body was not valid JSON.", e);
+      console.error("Failed to parse session key response JSON. Response body was not valid JSON.", e);
       return false;
     }
 
     if (!data || data.configured !== true || typeof data.key !== "string" || !data.key) {
+      console.error("Session key response missing required fields: configured=true and non-empty string key.");
       return false;
     }
     key = data.key;
 
   } catch (e) {
-    // network error / abort — treat as "no key available"
+    // network error or abort. Only log if it's a genuine error, not the expected abort.
     if (e instanceof Error && e.name !== "AbortError") {
-      console.error("Error fetching session key:", e);
+      console.error("Error fetching session key due to network or request failure:", e);
     }
     return false;
   } finally {
     clearTimeout(timer);
   }
 
-  if (!key) return false;
+  if (!key) {
+    // Should be unreachable if logic above is correct, but kept for absolute safety.
+    return false;
+  }
 
   try {
     // Skip the write when the stored key already matches (avoids churning
@@ -90,9 +95,8 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
     }
     return true;
   } catch (e) {
-    // private-browsing / storage-denied — the patched fetch also can't
-    // read localStorage in that mode, so nothing more we can do here.
-    console.error("Failed to store API key in localStorage:", e);
+    // private-browsing / storage-denied
+    console.error("Failed to store API key in localStorage due to storage access error:", e);
     return false;
   }
 }
