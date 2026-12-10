@@ -136,10 +136,14 @@ function currentHeadSha(): string | null {
       timeout: 3000,
       stdio: "pipe",
     });
-    return result.trim() || null;
+    const sha = result.trim();
+    return sha || null;
   } catch (error) {
-    // Provide actionable context when git command fails
-    console.error(`Failed to execute git rev-parse HEAD in ${PROJECT_ROOT}:`, error);
+    if (error instanceof Error) {
+      console.error(`Git command execution failed for 'git rev-parse HEAD' in ${PROJECT_ROOT}. Error: ${error.message}`);
+    } else {
+      console.error(`Git command execution failed for 'git rev-parse HEAD' in ${PROJECT_ROOT}. Unknown error object received.`);
+    }
     return null;
   }
 }
