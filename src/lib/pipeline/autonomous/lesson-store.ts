@@ -74,34 +74,25 @@ export const MIN_OBSERVATIONS = 4;
  *  memory/lessons.md — bounded prompt cost, unbounded memory file. */
 export const LESSONS_PROMPT_BUDGET = 4096;
 /**
- * OPERATOR SUSPENSION SWITCH (audit round 2, operator directive 2026-12-10:
- * "audit whether lessons change LATER decisions ... if lessons are harmful
- * or repeatedly ignored, stop injecting them until you can measure their
- * effect").
+ * LESSON INJECTION SWITCH — ENABLED BY DEFAULT (operator directive
+ * 2026-12-10: "make sure the ordinary lesson injection mechanism is
+ * currently enabled by default").
  *
- * WHY SUSPENDED — the measurement rule is confounded, proven from code +
- * records:
- *   - recordLessonOutcome attributes each mutation's all-or-nothing verdict
- *     to EVERY lesson injected into that prompt, so a lesson's score
- *     measures the loop's baseline pass rate, not its own effect.
- *   - Measured aggregate: 1952 helped / 4838 hindered = 0.287 — exactly
- *     the loop's baseline pass rate (~28%).
- *   - The judgment prune floor is 0.35 > baseline 0.287, so even a
- *     PERFECT judgment is sentenced to death by baseline alone. Records:
- *     25/27 lessons pruned; the 2 surviving procedures score 0.29 —
- *     statistically identical to baseline (zero demonstrated effect),
- *     while riding ~10-12k prompts each.
- *   - The only per-lesson signal (the lapse detector) recorded 0-3 lapses
- *     per lesson across the whole history — effectively unused.
+ * Gates lesson INJECTION (prompt-context) and DISTILLATION (maybeDistill).
+ * Default ON (seed 1): the loop injects its top active lessons into every
+ * enhance prompt and distills new lessons from aggregate postmortem
+ * history every DISTILL_INTERVAL cycles. To suspend, set the
+ * LESSONS_ENABLED meta-param to 0 — all rows and counters are preserved.
  *
- * This switch gates lesson INJECTION (prompt-context) and DISTILLATION
- * (maybeDistill). Default OFF (seed 0) — no prompt cost, no distill LLM
- * calls, all rows and counters preserved. Re-enable by setting the
- * LESSONS_ENABLED meta-param to 1 AFTER the attribution rule is per-lesson
- * (e.g. only the lesson(s) whose exact subject failed/lapsed get the bump).
+ * KNOWN MEASUREMENT CAVEAT (audit round 2, kept for the record):
+ * recordLessonOutcome attributes each mutation's all-or-nothing verdict
+ * to EVERY lesson injected into that prompt, so per-lesson helped/hindered
+ * scores track the loop's baseline pass rate rather than each lesson's own
+ * effect. Treat those scores as investigation prompts, not proof of harm
+ * or help, until the attribution rule is made per-lesson.
  */
 export async function lessonsEnabled(): Promise<boolean> {
-  return (await getMetaInt("LESSONS_ENABLED", 0)) !== 0;
+  return (await getMetaInt("LESSONS_ENABLED", 1)) !== 0;
 }
 
 /** Lapse count at which a HIGH-LAPSE warning prefix appears (D1). */
@@ -665,8 +656,9 @@ async function countPostmortems(): Promise<number> {
 
 /** The maybe-hook runCycle calls after each cycle. Counts are cheap. */
 export async function maybeDistill(cyclesCompleted: number): Promise<number> {
-  // SUSPENDED via LESSONS_ENABLED (see lessonsEnabled above): distilling
-  // lessons that will never be injected is a pure LLM-quota burn.
+  // Gated by LESSONS_ENABLED (see lessonsEnabled above): when injection
+  // is suspended, distilling lessons that will never be injected is a
+  // pure LLM-quota burn.
   if (!(await lessonsEnabled())) return 0;
   const interval = await getMetaInt("DISTILL_INTERVAL", DISTILL_INTERVAL);
   if (cyclesCompleted <= 0 || cyclesCompleted % interval !== 0) return 0;

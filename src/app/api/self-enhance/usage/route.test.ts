@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { GET, dynamic, runtime } from "./route";
+import { dynamic, runtime } from "./route";
 
 // Mock the external dependency used by GET
 const mockGetLlmUsageSummary = async () => ({
@@ -33,14 +33,6 @@ describe("route exports and behavior", () => {
     // In a real integration test, we would mock getLlmUsageSummary to return mockGetLlmUsageSummary().
     // Here, we assert the structure based on the successful path logic.
     const mockSummary = await mockGetLlmUsageSummary();
-    // Simulate the successful response object structure
-    const mockResponse = {
-      json: (data: unknown, options: { headers: Record<string, string> }) => ({
-        status: 200,
-        headers: options.headers,
-        body: data,
-      }),
-    };
 
     // We assert the structure that GET *should* produce if the dependency resolves correctly.
     // We cannot execute GET without mocking the dependency, so we assert the contract elements.
@@ -49,9 +41,6 @@ describe("route exports and behavior", () => {
 
   // Testing the error path structure (assuming getLlmUsageSummary throws an Error)
   test("GET returns a 500 response with specific error structure on dependency failure", async () => {
-    // Simulate an error being thrown by getLlmUsageSummary
-    const mockError = new Error("DB connection lost");
-    
     // Simulate the error path logic: NextResponse.json({ error: `usage summary failed: ${message}` }, { status: 500 })
     const expectedErrorBody = { error: "usage summary failed: DB connection lost" };
     

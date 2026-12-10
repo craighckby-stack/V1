@@ -1,13 +1,5 @@
 import { describe, test, expect } from "bun:test";
 import { POST, dynamic, runtime } from "./route";
-import { NextResponse } from "next/server";
-
-// Mock dependencies to isolate pure logic testing
-const mockEnsureWorkerRunning = async () => true;
-const mockWorkerFetch = async (path: string, options: RequestInit) => ({
-  status: 200,
-  data: { ok: true, message: "Unlocked successfully" },
-});
 
 // Mock the module's dependencies for testing POST
 // Note: In a real setup, we would mock the imports from "@/lib/pipeline/autonomous/loop-worker-client"

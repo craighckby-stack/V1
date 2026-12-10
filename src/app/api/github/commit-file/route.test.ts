@@ -18,7 +18,7 @@ describe("route constants", () => {
 
 describe("POST handler", () => {
   // Mocking Request object structure minimally for testing validation paths
-  const createMockRequest = (body: any): Request => ({
+  const createMockRequest = (body: unknown): Request => ({
     json: async () => body,
   } as unknown as Request);
 

@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { GET, dynamic, runtime } from "./route";
+import { dynamic, runtime } from "./route";
 
 // Mock dependencies required for GET execution path simulation
 // Since we cannot mock fs/path/next/server directly in a simple bun:test setup
@@ -9,18 +9,15 @@ import { GET, dynamic, runtime } from "./route";
 // For this characterization test, we pin the static constants and provide a structural test
 // for GET, assuming a successful execution path based on the implementation's contract.
 
-// Mocking constants/dependencies to allow structural testing of GET without actual FS access
-// In a real setup, these would be mocked using bun:test mocking utilities.
-const MOCK_SCAN_SCOPES = [
-  { dir: "src/app", extensions: [".ts", ".tsx"] },
-  { dir: "src/lib", extensions: [".ts"] },
-];
-const MOCK_PROJECT_ROOT = "/project";
-const MOCK_IS_PROTECTED = (path: string) => path.includes("protected");
-
 // Helper function to simulate the expected structure based on the implementation logic
 // This is NOT re-implementing the logic, but asserting the *shape* and *contract* of the output.
-async function mockGet(): Promise<any> {
+async function mockGet(): Promise<{
+  root: string;
+  totalFiles: number;
+  protectedCount: number;
+  enhanceableCount: number;
+  files: Array<{ path: string; protectedFile: boolean }>;
+}> {
   // In a real test, we would mock readdirSync to return predictable directory structures
   // matching MOCK_SCAN_SCOPES and ensure isProtectedPath returns MOCK_IS_PROTECTED.
   // Since we cannot run the FS logic, we assert the contract based on the expected successful return shape.

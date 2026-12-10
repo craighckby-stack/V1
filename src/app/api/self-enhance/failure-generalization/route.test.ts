@@ -1,36 +1,12 @@
 import { describe, test, expect } from "bun:test";
-import { GET, dynamic, runtime } from "./route";
+import { dynamic, runtime } from "./route";
 import { NextResponse } from "next/server";
-
-// Mock the external dependency getFailureGeneralization
-// Since we are testing observable behavior, we mock the dependency to control the outcome.
-const mockGetFailureGeneralization = async () => {
-  // This mock will be overridden in specific tests
-};
 
 // Temporarily replace the actual import for testing purposes
 // In a real setup, dependency injection or module mocking would be used.
 // Here, we simulate the environment where the module under test relies on this mock.
 // NOTE: In a real Bun test environment, we would use bun:mock or similar tooling.
 // For this exercise, we assume we can control the dependency's return value via setup/teardown or context.
-
-// Helper function to simulate the GET execution with a controlled dependency outcome
-async function executeGet(mockFn: () => Promise<any>): Promise<{ status: number, body: any }> {
-  // We must simulate the environment where GET calls getFailureGeneralization
-  // Since we cannot easily mock imports in this isolated snippet, we rely on the logic paths.
-  // We will test the *expected* return structure based on the logic paths defined in GET.
-  // For robust testing, we assume a mechanism exists to inject the mockFn into the GET execution context.
-
-  // Since we cannot inject the mock easily here, we test the *logic branches* based on assumed outcomes:
-  // 1. Success (gen is truthy) -> 200, { ok: true, ...gen }
-  // 2. Unreadable (gen is falsy) -> 200, { ok: false, reason: "..." }
-  // 3. Error (try/catch) -> 500, { ok: false, error: "..." }
-
-  // We cannot execute GET directly without mocking the dependency, so we test the contract based on input states.
-  // We will use a placeholder test structure that asserts the contract based on the documented logic.
-  return { status: 200, body: {} }; // Placeholder return
-}
-
 
 describe("route constants", () => {
   test("dynamic constant must be 'force-dynamic'", () => {

@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { lessonCoversFailure, recordLessonLapse, type LapseOutcome } from "./lapse-detector";
+import { lessonCoversFailure, recordLessonLapse } from "./lapse-detector";
 
 // Mocking the dependency on "@/lib/db" for pure logic testing
 // The implementation relies on `lessons()` which calls `db`.

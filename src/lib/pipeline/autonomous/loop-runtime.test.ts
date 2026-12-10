@@ -7,7 +7,6 @@ import {
   type LoopState,
   type AutonomousCycleState,
   type AutonomousCycleSummary,
-  type LoopMode,
   type LoopStatus,
   type LivePhase,
 } from "./loop-runtime";

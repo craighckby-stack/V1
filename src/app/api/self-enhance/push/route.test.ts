@@ -1,5 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { POST, dynamic, runtime } from "./route";
+import { dynamic, runtime } from "./route";
 
 // Mock dependencies to isolate the pure logic of POST
 // Since we cannot mock imports directly in this setup, we must infer behavior

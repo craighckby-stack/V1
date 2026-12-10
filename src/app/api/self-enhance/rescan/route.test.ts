@@ -1,12 +1,5 @@
 import { describe, test, expect } from "bun:test";
-import { POST, dynamic, runtime } from "./route";
-
-// Mock dependencies to isolate pure logic testing
-const mockEnsureWorkerRunning = async () => true;
-const mockWorkerFetch = async (path: string, options: { method: string, timeoutMs: number }) => ({
-  ok: true,
-  data: { status: "rescan_complete", version: 1.2 }
-});
+import { dynamic, runtime } from "./route";
 
 // Temporarily override imports for testing purposes (simulating dependency injection/mocking)
 // In a real setup, we'd mock the module imports, but here we test the observable contract based on logic flow.

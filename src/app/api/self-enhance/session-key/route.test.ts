@@ -1,6 +1,5 @@
 import { describe, test, expect } from "bun:test";
 import { GET, dynamic, runtime } from "./route";
-import { NextResponse } from "next/server";
 
 // Mocking environment and request objects for testing pure logic paths
 // Since we cannot actually set process.env in a clean test environment,

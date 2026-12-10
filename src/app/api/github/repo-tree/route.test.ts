@@ -22,7 +22,7 @@ describe("route constants", () => {
 
 describe("POST handler input validation", () => {
   // Helper to create a mock request that resolves with a specific body
-  const createMockRequest = (body: any) => ({
+  const createMockRequest = (body: unknown) => ({
     json: async () => body,
   } as unknown as Request);
 

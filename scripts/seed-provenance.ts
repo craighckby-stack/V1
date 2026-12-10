@@ -47,16 +47,17 @@ async function main() {
     if (await recordProvenanceEvent(event)) saved++;
   }
 
-  const d = (db as unknown as { provenanceEvent?: { count?: () => Promise<number> } }).provenanceEvent;
   let count: number = 0;
 
-  if (d?.count) {
-    try {
-      count = await d.count();
-    } catch (e) {
-      // Log error with context, ensuring we don't crash the seed process
-      console.error("[provenance-seed] Error counting existing provenance events: Failed to execute count query on provenanceEvent. Context: Check DB connection or schema.", e);
+  // Attempt to count existing provenance events if db supports it (assuming standard Prisma/DB access)
+  try {
+    // Accessing count via db.provenanceEvent if it exists, avoiding unsafe casting
+    if (db.provenanceEvent && typeof db.provenanceEvent.count === 'function') {
+      count = await db.provenanceEvent.count();
     }
+  } catch (e) {
+    // Log error with context, ensuring we don't crash the seed process
+    console.error("[provenance-seed] Error counting existing provenance events: Failed to execute count query on provenanceEvent. Context: Check DB connection or schema.", e);
   }
   
   process.stdout.write(JSON.stringify({ inserted: saved, totalEvents: count, note: "Duplicate bootstrap events are left unchanged." }) + "\n");

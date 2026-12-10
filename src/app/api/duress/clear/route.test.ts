@@ -1,8 +1,6 @@
 import { describe, test, expect } from "bun:test";
 import { POST, dynamic, runtime } from "./route";
 
-// Mock dependencies to isolate pure logic testing
-const mockClearSafeMode = async (by: string) => ({ cleared: true });
 // We must mock the external dependency clearSafeMode used inside POST
 // Since we cannot directly mock imports in this isolated test structure without mocking the whole module,
 // we rely on testing the observable behavior based on assumed successful/failed outcomes of clearSafeMode.

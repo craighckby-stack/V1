@@ -1,5 +1,4 @@
 import { describe, test, expect } from "bun:test";
-import { getHealthTrendDigest } from "./health-metrics"; // Assuming relative path
 
 // Mocking dependencies required by getHealthTrendDigest, specifically getHealthTrend()
 // Since we cannot see the implementation of getHealthTrend(), we must mock its return value
@@ -10,16 +9,6 @@ import { getHealthTrendDigest } from "./health-metrics"; // Assuming relative pa
 // --- Mock Setup ---
 // We need to simulate the return value of getHealthTrend() which is { trend: HealthTrend | null }
 // The logic inside getHealthTrendDigest depends on trend.previous and trend.current having specific structures.
-
-// Helper function to simulate getHealthTrend returning a specific trend object
-const mockGetHealthTrend = async (trend: { previous: { cycleNumber: number } | undefined; current: { tscErrors: number; lintErrors: number; testFail: number } | undefined; delta: { testCount: number; testFail: number; tscErrors: number; lintErrors: number } } | null): Promise<{ trend: { previous: { cycleNumber: number } | undefined; current: { tscErrors: number; lintErrors: number; testFail: number } | undefined; delta: { testCount: number; testFail: number; tscErrors: number; lintErrors: number } } | null }> => {
-    // In a real test environment, we would replace the actual getHealthTrend implementation.
-    // Since we cannot modify the module structure here, we rely on the test structure
-    // to assert behavior based on *expected* inputs to the logic.
-    // For this characterization test, we must assume the environment allows us to control the input to the logic.
-    // We will write tests assuming we can control the state that getHealthTrend returns.
-    return { trend: trend };
-};
 
 // Since we cannot actually mock the internal dependency `getHealthTrend()` without seeing the module structure,
 // we must write tests that cover the branching logic based on the *expected* return values of `getHealthTrend()`.

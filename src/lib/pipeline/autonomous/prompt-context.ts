@@ -181,15 +181,14 @@ export async function buildEnhanceContext(
   let operatingBlock = "";
   let lessonsBlock = "";
   try {
-    // SUSPENDED (audit round 2, operator directive 2026-12-10): the
-    // outcome attribution is all-or-nothing per mutation, so lesson
-    // scores track the baseline pass rate (0.287 measured) rather than
-    // per-lesson effect — see lessonsEnabled() in lesson-store.ts for
-    // the full evidence. Injection costs ~4 KiB prompt bytes per call
-    // with zero demonstrated above-baseline effect; suspended until the
-    // attribution rule is per-lesson. markInjected is skipped with it,
-    // so the injected counter also freezes honestly instead of
-    // counting injections the system no longer makes.
+    // ENABLED BY DEFAULT (operator directive 2026-12-10: the ordinary
+    // lesson injection mechanism stays on). The switch lives in
+    // lessonsEnabled() (lesson-store.ts) — set the LESSONS_ENABLED
+    // meta-param to 0 to suspend. The outcome-attribution caveat still
+    // applies: verdicts are all-or-nothing per mutation, so per-lesson
+    // scores track the baseline pass rate rather than each lesson's own
+    // effect; treat them as investigation prompts until attribution is
+    // per-lesson.
     if (await lessonsEnabled()) {
       const promoted: LessonRow[] = await getPromotedProcedures();
       const ls = await getLessonsForPrompt();
