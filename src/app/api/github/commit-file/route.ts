@@ -26,6 +26,27 @@ interface GitHubCommitResponse {
 }
 
 /**
+ * Helper to fetch SHA from a specific ref (branch/tag).
+ */
+async function fetchShaFromRef(
+  repo: string,
+  refName: string,
+  headers: { Authorization: string; Accept: string; "User-Agent": string }
+): Promise<string | null> {
+  const res = await fetch(
+    `https://api.github.com/repos/${repo}/git/ref/heads/${encodeURIComponent(refName)}`,
+    { headers }
+  );
+  if (!res.ok) {
+    if (res.status === 404) return null; // Not found, which is expected sometimes
+    // Return null on other errors but log contextually if needed elsewhere
+    return null;
+  }
+  const data = (await res.json()) as { object?: { sha?: string } };
+  return data.object?.sha ?? null;
+}
+
+/**
  * Ensure `branch` exists on the repo; if missing, create it from
  * `baseBranch`'s HEAD (falling back to the repo's default branch).
  * Returns true when the branch exists (or was created); false when it
@@ -50,36 +71,46 @@ async function ensureBranch(
     { headers }
   );
   if (refRes.ok) return true;
-  if (refRes.status !== 404) return false; // unexpected — let the PUT surface it
+  if (refRes.status !== 404) {
+    // Unexpected error when checking existence
+    console.error(`Failed to check branch existence for ${repo}/${branch}: Status ${refRes.status}`);
+    return false;
+  }
 
-  // Resolve the base SHA: explicit baseBranch first, else the default branch.
   let baseSha: string | null = null;
-  if (baseBranch) {
-    const baseRes = await fetch(
-      `https://api.github.com/repos/${repo}/git/ref/heads/${encodeURIComponent(baseBranch)}`,
-      { headers }
-    );
-    if (baseRes.ok) {
-      const baseData = (await baseRes.json()) as { object?: { sha?: string } };
-      baseSha = baseData.object?.sha ?? null;
-    }
-  }
-  if (!baseSha) {
-    const repoRes = await fetch(`https://api.github.com/repos/${repo}`, { headers });
-    if (!repoRes.ok) return false;
-    const repoData = (await repoRes.json()) as { default_branch?: string };
-    const def = repoData.default_branch;
-    if (!def) return false;
-    const defRes = await fetch(
-      `https://api.github.com/repos/${repo}/git/ref/heads/${encodeURIComponent(def)}`,
-      { headers }
-    );
-    if (!defRes.ok) return false;
-    const defData = (await defRes.json()) as { object?: { sha?: string } };
-    baseSha = defData.object?.sha ?? null;
-  }
-  if (!baseSha) return false;
 
+  // 1. Try explicit baseBranch if provided
+  if (baseBranch) {
+    baseSha = await fetchShaFromRef(repo, baseBranch, headers);
+    if (baseSha) return await createBranchRef(repo, branch, baseSha, headers);
+  }
+
+  // 2. If baseBranch failed or wasn't provided, fetch repo details to find default branch
+  const repoRes = await fetch(`https://api.github.com/repos/${repo}`, { headers });
+  if (!repoRes.ok) {
+    console.error(`Failed to fetch repo details for ${repo}: Status ${repoRes.status}`);
+    return false;
+  }
+  const repoData = (await repoRes.json()) as { default_branch?: string };
+  const def = repoData.default_branch;
+
+  if (def) {
+    // 3. Try default branch SHA
+    baseSha = await fetchShaFromRef(repo, def, headers);
+    if (baseSha) return await createBranchRef(repo, branch, baseSha, headers);
+  }
+
+  // If we reached here, no valid base SHA could be determined
+  console.error(`Could not determine a valid base SHA for branch creation in ${repo}.`);
+  return false;
+}
+
+async function createBranchRef(
+  repo: string,
+  branch: string,
+  baseSha: string,
+  headers: { Authorization: string; Accept: string; "User-Agent": string }
+): Promise<boolean> {
   const createRes = await fetch(`https://api.github.com/repos/${repo}/git/refs`, {
     method: "POST",
     headers: { ...headers, "Content-Type": "application/json" },
@@ -90,24 +121,15 @@ async function ensureBranch(
 
 export async function POST(req: Request) {
   try {
-    // audit 2026-12-10: malformed JSON body previously threw a raw
-    // SyntaxError → 500 with internal text. Catch the parse failure and
-    // answer the route's normal 400 envelope instead.
     const body = (await req.json().catch(() => null)) as CommitFileRequest | null;
-    // Audit 2, item 17: `!body.content` rejected the legitimate empty-string
-    // file (a valid thing to commit). Type-check instead of truthiness.
+    
     if (!body || !body.repo || !body.path || !body.branch || typeof body.content !== "string" || !body.message) {
       return NextResponse.json(
         { error: "repo, path, branch, content (string, may be empty), and message are required" },
         { status: 400 }
       );
     }
-    // audit 2026-12-09: repo format + path/branch encoding. These routes were
-    // documented users of REPO_REGEX (validate.ts's own comment) but never
-    // validated — `repo = "../../x"` re-normalizes inside the GitHub URL and
-    // reshapes the request to a different API endpoint. (Path segments are
-    // encoded below; GitHub's contents API expects slash-separated paths,
-    // so ONLY the segments are encoded, never the separators.)
+    
     if (!REPO_REGEX.test(body.repo)) {
       return NextResponse.json(
         { error: "repo must be owner/repo (alphanumeric, ., _, - only)" },
@@ -125,8 +147,6 @@ export async function POST(req: Request) {
 
     // Evolution-branch support: if the target branch doesn't exist yet,
     // create it from baseBranch (or the default branch) before committing.
-    // Fail-open by design: on an unexpected GitHub error we still attempt
-    // the PUT below so the real failure reaches the client.
     await ensureBranch(body.repo, body.branch, body.baseBranch, token);
 
     const encodedPath = body.path.split("/").map(encodeURIComponent).join("/");
@@ -154,8 +174,6 @@ export async function POST(req: Request) {
     const data = (await res.json().catch(() => ({}))) as GitHubCommitResponse;
     return NextResponse.json(data, { status: res.status });
   } catch (err) {
-    // audit 2026-12-10: the raw error text (internal paths, GitHub SDK
-    // details) used to ride to the client. Full detail stays server-side.
     console.error("[api/github/commit-file]", err);
     return NextResponse.json(
       { error: "internal error — see server log" },
