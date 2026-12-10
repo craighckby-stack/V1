@@ -37,9 +37,7 @@ export async function GET(req: Request) {
 
   if (sinceParam !== null) {
     const parsed = parseInt(sinceParam, 10);
-    if (Number.isFinite(parsed) && parsed >= 0) {
-      since = parsed;
-    } else {
+    if (!Number.isFinite(parsed) || parsed < 0) {
       return NextResponse.json(
         { 
           ok: false, 
@@ -50,6 +48,7 @@ export async function GET(req: Request) {
         { status: 400 }
       );
     }
+    since = parsed;
   }
 
   try {
@@ -70,14 +69,18 @@ export async function GET(req: Request) {
     }
 
     // Cursor poll. The caller has seen `since` appends. Fresh appends
-    // are (since+1 .. seq). The buffer holds only the LAST min(seq, 200) appends.
-    const newEventsCount = Math.max(0, seq - since);
-    const freshCount = Math.min(newEventsCount, events.length);
+    // are (since+1 .. seq).
+    
+    const requestedCount = seq - since;
+    
+    // We can only return up to the number of events currently in the buffer.
+    const freshCount = Math.min(requestedCount, events.length);
     
     if (freshCount > 0) {
-        // Slice from the correct starting index to get the last 'freshCount' elements
+        // Slice the last 'freshCount' elements, as the buffer holds the most recent items.
         const startIndex = events.length - freshCount;
         const fresh = events.slice(startIndex);
+        
         return NextResponse.json({ ok: true, events: fresh, seq });
     }
     

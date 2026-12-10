@@ -231,16 +231,22 @@ export function readOracleEvents(afterSeq?: number): {
   // The oldest sequence in the buffer is currentSeq - bufferLength + 1
   const oldestSeq = currentSeq - bufferLength + 1;
   
-  // We want the first event whose sequence is > afterSeq.
+  // We want the first event whose sequence is > afterSeq, i.e., sequence >= afterSeq + 1.
   // Index = (Target Sequence - Oldest Sequence)
   // Target Sequence is afterSeq + 1.
-  // Index = (afterSeq + 1) - oldestSeq
-  let startIndex = afterSeq - oldestSeq + 1;
+  let startIndex = (afterSeq + 1) - oldestSeq;
   
   // Clamp startIndex to buffer bounds [0, bufferLength]
   startIndex = Math.max(0, startIndex);
   startIndex = Math.min(startIndex, bufferLength);
   
+  // If startIndex equals bufferLength, it means afterSeq was >= currentSeq - 1,
+  // but we already checked afterSeq >= currentSeq above. If startIndex is bufferLength,
+  // it implies no events match the criteria (e.g., afterSeq was just before the oldest event).
+  if (startIndex >= bufferLength) {
+      return { events: [], seq: currentSeq };
+  }
+
   const events = s.buffer.slice(startIndex);
 
   // Update lastReadAt only when events are successfully retrieved based on sequence

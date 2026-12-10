@@ -29,7 +29,6 @@ import {
   fetchHistoryWithFiles,
   classifyCommitPairs,
   archaeologyPairToProphecyInput,
-  flagSelfIdentifiedFailures,
 } from "@/lib/pipeline/oracle/commit-archaeology";
 import { createProphecy } from "@/lib/pipeline/oracle/prophecy-store";
 import { emitOracleEvent } from "@/lib/pipeline/oracle/oracle-events";
@@ -125,18 +124,17 @@ export async function GET(req: NextRequest) {
     const commits = await fetchHistoryWithFiles({ repo, branch, token, maxCommits });
     
     // Performance improvement: run classification and flagging in parallel
-    const [classified, enriched] = await Promise.all([
+    const [classified] = await Promise.all([
       classifyCommitPairs(commits),
-      flagSelfIdentifiedFailures(commits),
     ]);
     
     const { pairs } = classified;
     
     const counts = {
-      total: enriched.length,
-      withFiles: enriched.filter((c) => c.files.length > 0).length,
-      correct: enriched.filter((c) => c.verdict === "CORRECT").length,
-      wrong: enriched.filter((c) => c.verdict === "WRONG").length,
+      total: commits.length,
+      withFiles: commits.filter((c) => c.files.length > 0).length,
+      correct: commits.filter((c) => c.verdict === "CORRECT").length,
+      wrong: commits.filter((c) => c.verdict === "WRONG").length,
       pairs: pairs.length,
     };
     // Diagnostic sample: first 15 commits with their verdicts + file
@@ -145,7 +143,7 @@ export async function GET(req: NextRequest) {
     // "the preceding commit had no overlapping files"). Add &debug=full
     // for all of them.
     const debugFull = sp.get("debug") === "full";
-    const sample = enriched.slice(0, debugFull ? enriched.length : 15).map((c) => ({
+    const sample = commits.slice(0, debugFull ? commits.length : 15).map((c) => ({
       short: c.shortHash,
       subject: c.subject.slice(0, 60),
       verdict: c.verdict,

@@ -32,12 +32,16 @@ import {
 const USD_PER_M_INPUT = 0.6;
 const USD_PER_M_OUTPUT = 2.2;
 const USD_PER_M_CACHED = 0.11;
+const M_TO_USD_CONVERSION_FACTOR = 1e6;
+const TOP_MODELS_TO_SHOW = 10;
+const RECENT_USAGE_LIMIT = 20;
+const COST_ROUNDING_FACTOR = 1e6;
 
 /** List-price cost estimate for one call, in USD. */
 function computeCostUsd(inputTokens: number, cachedTokens: number, outputTokens: number): number {
   const billableInput = Math.max(0, inputTokens - cachedTokens);
   return (
-    (billableInput * USD_PER_M_INPUT + cachedTokens * USD_PER_M_CACHED + outputTokens * USD_PER_M_OUTPUT) / 1e6
+    (billableInput * USD_PER_M_INPUT + cachedTokens * USD_PER_M_CACHED + outputTokens * USD_PER_M_OUTPUT) / M_TO_USD_CONVERSION_FACTOR
   );
 }
 
@@ -187,7 +191,7 @@ export async function getLlmUsageSummary(): Promise<LlmUsageSummary> {
       _count: true,
       _sum: { inputTokens: true, outputTokens: true, costUsd: true },
       orderBy: { _count: { model: "desc" } },
-      take: 10,
+      take: TOP_MODELS_TO_SHOW,
     }),
     db.$queryRaw<{ day: string; calls: bigint; input: bigint; output: bigint; cost: number | null }[]>`
       -- Prisma v6 stores SQLite DateTime as INTEGER epoch-MILLISECONDS
@@ -199,7 +203,7 @@ export async function getLlmUsageSummary(): Promise<LlmUsageSummary> {
              COALESCE(sum("outputTokens"), 0) AS output,
              COALESCE(sum("costUsd"), 0) AS cost
       FROM "LlmUsage" GROUP BY day ORDER BY day DESC LIMIT 14`,
-    db.llmUsage.findMany({ orderBy: { at: "desc" }, take: 20 }),
+    db.llmUsage.findMany({ orderBy: { at: "desc" }, take: RECENT_USAGE_LIMIT }),
     db.llmUsage.count({ where: { ok: true } }),
     db.llmUsage.count({ where: { estimated: true } }),
   ]);
@@ -208,35 +212,35 @@ export async function getLlmUsageSummary(): Promise<LlmUsageSummary> {
 
   return {
     totals: {
-      calls: Number(totalsAgg._count),
+      calls: Number(totalsAgg._count ?? 0),
       ok: okCount,
-      failed: Number(totalsAgg._count) - okCount,
-      inputTokens: totalsAgg._sum.inputTokens ?? 0,
-      cachedTokens: totalsAgg._sum.cachedTokens ?? 0,
-      outputTokens: totalsAgg._sum.outputTokens ?? 0,
-      costUsd: Math.round((totalsAgg._sum.costUsd ?? 0) * 1e6) / 1e6,
+      failed: Number(totalsAgg._count ?? 0) - okCount,
+      inputTokens: totalsAgg._sum?.inputTokens ?? 0,
+      cachedTokens: totalsAgg._sum?.cachedTokens ?? 0,
+      outputTokens: totalsAgg._sum?.outputTokens ?? 0,
+      costUsd: Math.round((totalsAgg._sum?.costUsd ?? 0) * COST_ROUNDING_FACTOR) / COST_ROUNDING_FACTOR,
       estimatedCalls: estimatedCount,
     },
     byProvider: byProvider.map((r) => ({
       provider: r.provider,
       calls: Number(r._count),
-      inputTokens: r._sum.inputTokens ?? 0,
-      outputTokens: r._sum.outputTokens ?? 0,
-      costUsd: Math.round((r._sum.costUsd ?? 0) * 1e6) / 1e6,
+      inputTokens: r._sum?.inputTokens ?? 0,
+      outputTokens: r._sum?.outputTokens ?? 0,
+      costUsd: Math.round((r._sum?.costUsd ?? 0) * COST_ROUNDING_FACTOR) / COST_ROUNDING_FACTOR,
     })),
     byModel: byModel.map((r) => ({
       model: r.model ?? "(null)",
       calls: Number(r._count),
-      inputTokens: r._sum.inputTokens ?? 0,
-      outputTokens: r._sum.outputTokens ?? 0,
-      costUsd: Math.round((r._sum.costUsd ?? 0) * 1e6) / 1e6,
+      inputTokens: r._sum?.inputTokens ?? 0,
+      outputTokens: r._sum?.outputTokens ?? 0,
+      costUsd: Math.round((r._sum?.costUsd ?? 0) * COST_ROUNDING_FACTOR) / COST_ROUNDING_FACTOR,
     })),
     byDay: byDayRaw.map((r) => ({
       day: String(r.day),
       calls: num(r.calls),
       inputTokens: num(r.input),
       outputTokens: num(r.output),
-      costUsd: Math.round(num(r.cost) * 1e6) / 1e6,
+      costUsd: Math.round(num(r.cost) * COST_ROUNDING_FACTOR) / COST_ROUNDING_FACTOR,
     })),
     recent: recent.map((r) => ({
       at: r.at.toISOString(),
@@ -245,7 +249,7 @@ export async function getLlmUsageSummary(): Promise<LlmUsageSummary> {
       ok: r.ok,
       inputTokens: r.inputTokens,
       outputTokens: r.outputTokens,
-      costUsd: Math.round(r.costUsd * 1e6) / 1e6,
+      costUsd: Math.round(r.costUsd * COST_ROUNDING_FACTOR) / COST_ROUNDING_FACTOR,
       estimated: r.estimated,
       taskId: r.taskId,
       purpose: r.purpose,

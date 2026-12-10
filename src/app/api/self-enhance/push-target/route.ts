@@ -24,6 +24,25 @@ export async function GET() {
 }
 
 /**
+ * HEAD /api/self-enhance/push-target
+ * Returns status 200 if a target is configured, 404/500 otherwise, without body.
+ */
+export async function HEAD() {
+  try {
+    await getPushTargetPublic();
+    return new NextResponse(null, { status: 200 });
+  } catch (err) {
+    console.error("[api/self-enhance/push-target:HEAD]", err);
+    // Return 404 if not found, 500 if internal error during check
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.includes("not found")) { // Assuming getPushTargetPublic throws specific error on absence
+        return new NextResponse(null, { status: 404 });
+    }
+    return new NextResponse(null, { status: 500 });
+  }
+}
+
+/**
  * POST /api/self-enhance/push-target
  * Body: { repo: string, token: string, isPublic?: boolean, createIfMissing?: boolean }
  *

@@ -84,10 +84,11 @@ export async function POST(req: Request) {
         { status: 400 },
       );
     }
+    const validStrategies = ["theirs-for-source", "dry-run"];
     const strategy =
-      body.strategy === "theirs-for-source" || body.strategy === "dry-run"
-        ? body.strategy
-        : "dry-run";
+      validStrategies.includes(body.strategy as string)
+        ? body.strategy as "theirs-for-source" | "dry-run"
+        : "dry-run"; // Default to dry-run if strategy is missing or invalid, but only after validation logic is clear.
     const push = body.push === true;
 
     const result = await executeMergeBack(branch, { strategy, push });

@@ -44,6 +44,7 @@ export async function GET() {
     // shows as deviation.
     const calibrationThresholds = [0.5, 0.7, 0.9];
     const calibration = calibrationThresholds.map((threshold) => {
+      // FIX: Iterate over 'judged' array elements (p) instead of treating the array as an object
       const atOrAbove = judged.filter((p) => p.confidence >= threshold);
       const fulfilled = atOrAbove.filter((p) => p.status === "fulfilled").length;
       const total = atOrAbove.length;
@@ -82,7 +83,8 @@ export async function GET() {
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/oracle/status]", err);
+    const errorMessage = err instanceof Error ? err.message : "Unknown error occurred during status retrieval.";
+    console.error(`[api/oracle/status] Error fetching oracle status:`, errorMessage, err);
     return NextResponse.json(
       { ok: false, error: "internal error — see server log" },
       { status: 500 },

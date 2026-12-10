@@ -85,8 +85,8 @@ export async function recordGrafts(candidates: GraftCandidate[]): Promise<number
     }
   });
 
-  const results = await Promise.all(writePromises);
-  const storedCount = results.filter((r): r is boolean => r === true).length;
+  const results = await Promise.allSettled(writePromises);
+  const storedCount = results.filter((r): r is PromiseFulfilledResult<true> => r.status === 'fulfilled' && r.value === true).length;
   return storedCount;
 }
 
@@ -207,16 +207,20 @@ export function pickNextSystemToStudy(
     const s = menu[i];
     const ts = lastStudied.get(s.id) ?? null;
 
-    // ts === null sorts before any real date (never-studied first).
+    // Priority: 1. Never studied (ts === null) over studied (bestTs !== null)
+    // Priority: 2. Oldest studied (ts < bestTs) over newer studied
+    // Priority: 3. Menu order (implicit, if both are null, best remains unchanged)
+    
     if (ts === null && bestTs !== null) {
+      // Current system 's' is never studied, while 'best' has a timestamp. 's' wins.
       best = s;
       bestTs = null;
     } else if (ts !== null && bestTs !== null && ts < bestTs) {
+      // Both studied, but 's' is older. 's' wins.
       best = s;
       bestTs = ts;
     } 
-    // If both are null, keep current 'best' (menu order tie-break).
-    // If bestTs is null and ts is null, keep current 'best' (menu order tie-break).
+    // If both are null, or if ts is newer than bestTs, we keep 'best' (menu order tie-break).
   }
   return best;
 }

@@ -10,7 +10,7 @@ export async function GET(req: Request) {
     const statusRaw = url.searchParams.get("status");
     const status = statusRaw?.trim();
 
-    if (status !== undefined && status === "") {
+    if (status === "") {
       return NextResponse.json(
         { tasks: [], queue: null, error: "status parameter cannot be empty" },
         { status: 400 }
@@ -32,13 +32,17 @@ export async function GET(req: Request) {
     return NextResponse.json({ tasks, queue });
   } catch (err) {
     if (err instanceof Error) {
-      console.error("[api/self-enhance/tasks] Error retrieving tasks: ", err.message);
+      console.error("[api/self-enhance/tasks] Error retrieving tasks:", err.message);
+      return NextResponse.json(
+        { tasks: [], queue: null, error: "Internal server error during task retrieval. Check server logs for details." },
+        { status: 500 }
+      );
     } else {
-      console.error("[api/self-enhance/tasks] An unknown error occurred during task retrieval.");
+      console.error("[api/self-enhance/tasks] An unknown non-Error object occurred during task retrieval.");
+      return NextResponse.json(
+        { tasks: [], queue: null, error: "Internal server error during task retrieval due to unexpected input." },
+        { status: 500 }
+      );
     }
-    return NextResponse.json(
-      { tasks: [], queue: null, error: "Internal server error during task retrieval. Check server logs for details." },
-      { status: 500 }
-    );
   }
 }

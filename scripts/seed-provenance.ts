@@ -16,10 +16,6 @@ async function main() {
   const operatorId = process.env.LOOP_OPERATOR_ID || "craighckby-stack";
   const operatorDisplay = process.env.LOOP_OPERATOR_DISPLAY || "Project originator (craighckby-stack)";
 
-  if (!process.env.LOOP_OPERATOR_ID && !process.env.LOOP_OPERATOR_DISPLAY) {
-    console.warn("[provenance-seed] Warning: Neither LOOP_OPERATOR_ID nor LOOP_OPERATOR_DISPLAY environment variables were set. Using hardcoded defaults. Consider setting these for accurate attribution.");
-  }
-
   const events = [
     {
       actorType: "human" as const,
@@ -73,8 +69,6 @@ main()
   })
   .finally(async () => {
     if (db) {
-      await db.$disconnect().catch(() => {
-        // Suppress errors during disconnection cleanup
-      });
+      await db.$disconnect();
     }
   });

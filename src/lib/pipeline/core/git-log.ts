@@ -36,6 +36,22 @@ export function classifyCommitActor(message: string): "loop" | "operator" {
   return "operator";
 }
 
+/** Parses a raw git log line into a GitLogEntry. */
+function parseGitLogLine(line: string): GitLogEntry | null {
+  const i1 = line.indexOf("|");
+  const i2 = line.indexOf("|", i1 + 1);
+  const i3 = line.indexOf("|", i2 + 1);
+
+  if (i1 < 0 || i2 < 0 || i3 < 0) return null;
+
+  return {
+    sha: line.slice(0, i1),
+    author: line.slice(i1 + 1, i2),
+    at: line.slice(i2 + 1, i3),
+    message: line.slice(i3 + 1),
+  };
+}
+
 /** Run `git log --follow` for a path and parse the %h|%an|%ad|%s lines.
  *  Returns [] on any error (git not available, file not tracked, etc.)
  *  — the rest of the caller's flow still proceeds.
@@ -57,36 +73,31 @@ export function gitLogForFile(
       "--follow",
       `--pretty=format:%h|%an|%ad|%s`,
       "--date=iso",
-      ...(take > 0 ? [`-n`, String(take)] : []),
-      "--",
-      filePath,
     ];
+    if (take > 0) {
+      args.push("-n", String(take));
+    }
+    args.push("--", filePath);
+
     const git = spawn("git", args, { cwd: repoPath });
     let out = "";
     let err = "";
+
     git.stdout.on("data", (d) => (out += d.toString()));
     git.stderr.on("data", (d) => (err += d.toString()));
+
     git.on("error", () => resolve([]));
+
     git.on("close", () => {
       if (!out.trim()) return resolve([]);
-      resolve(
-        out
-          .trim()
-          .split("\n")
-          .map((line) => {
-            const i1 = line.indexOf("|");
-            const i2 = line.indexOf("|", i1 + 1);
-            const i3 = line.indexOf("|", i2 + 1);
-            if (i1 < 0 || i2 < 0 || i3 < 0) return null;
-            return {
-              sha: line.slice(0, i1),
-              author: line.slice(i1 + 1, i2),
-              at: line.slice(i2 + 1, i3),
-              message: line.slice(i3 + 1),
-            };
-          })
-          .filter((v): v is GitLogEntry => v !== null),
-      );
+
+      const entries = out
+        .trim()
+        .split("\n")
+        .map(parseGitLogLine)
+        .filter((v): v is GitLogEntry => v !== null);
+
+      resolve(entries);
     });
   });
 }

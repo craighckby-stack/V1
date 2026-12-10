@@ -202,7 +202,7 @@ export function BranchesPanel({ open, onClose }: Props) {
                   setData(j);
                   setLastFetchAt(Date.now());
                 } catch (e) {
-                  const error = e as Error;
+                  const error = e instanceof Error ? e : new Error("An unknown error occurred during API fetch.");
                   setError(`Failed to load branches from API: ${error.message}`);
                 } finally {
                   setLoading(false);

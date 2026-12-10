@@ -24,13 +24,15 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    if (body && typeof body.reason === "string" && body.reason.trim()) {
-      reason = body.reason.trim().slice(0, 200);
+    if (body) {
+      if (typeof body.reason === "string" && body.reason.trim()) {
+        reason = body.reason.trim().slice(0, 200);
+      }
+      if (typeof body.dryRun === "boolean") dryRun = body.dryRun;
     }
-    if (body && typeof body.dryRun === "boolean") dryRun = body.dryRun;
   } catch (e) {
-    // Log specific JSON parsing error but proceed with defaults if parsing fails
-    console.error("[api/hot-swap/trigger] Failed to parse request body:", e);
+    // Log specific JSON parsing error with request context but proceed with defaults if parsing fails
+    console.error(`[api/hot-swap/trigger] Failed to parse request body for manual trigger. Request details unavailable. Error: ${e instanceof Error ? e.message : String(e)}`);
     // Use defaults if body is missing or invalid JSON
   }
 

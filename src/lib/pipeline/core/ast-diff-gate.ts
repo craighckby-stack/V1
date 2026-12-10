@@ -73,10 +73,15 @@ function isExported(node: ts.Node): boolean {
 }
 
 function declarationName(node: ts.Node): string | null {
-  if ("name" in node && node.name) {
-    const name = (node as { name: ts.Identifier | ts.PrivateIdentifier | ts.StringLiteralLike }).name;
-    if (ts.isIdentifier(name) || ts.isPrivateIdentifier(name) || ts.isStringLiteral(name)) {
-      return name.text;
+  if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node) || ts.isStringLiteral(node)) {
+    if (ts.isIdentifier(node)) {
+      return node.text;
+    }
+    if (ts.isPrivateIdentifier(node)) {
+      return node.text;
+    }
+    if (ts.isStringLiteral(node)) {
+      return node.text;
     }
   }
   return null;
@@ -331,8 +336,13 @@ function calculateAstScore(
   brandingInjections: string[],
   violations: AstDiffViolation[]
 ): number {
+  if (originalCount < 0 || retainedCount < 0 || !Array.isArray(brandingInjections) || !Array.isArray(violations)) {
+    // Input validation failure: return 0 score with clear context implied by the function's purpose.
+    return 0;
+  }
+
   const retentionScore =
-    originalCount === 0 ? 100 : (retainedCount / originalCount) * BASE_RETENTION_WEIGHT;
+    originalCount === 0 ? BASE_RETENTION_WEIGHT : (retainedCount / originalCount) * BASE_RETENTION_WEIGHT;
   const penalty =
     brandingInjections.length * BRANDING_PENALTY +
     violations.filter((v) => v.severity === "high").length * HIGH_VIOLATION_PENALTY;

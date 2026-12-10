@@ -417,12 +417,10 @@ export async function getLastRedTeamRun(): Promise<RedTeamRunSummary | null> {
     try {
       return JSON.parse(row.value) as RedTeamRunSummary;
     } catch (parseError) {
-      // Log specific parsing error instead of swallowing it
       console.error("Failed to parse last red team run JSON. Raw value provided:", row.value, "Error:", parseError);
       return null;
     }
   } catch (dbError) {
-    // Log specific database error instead of swallowing it
     console.error("Database error while fetching last red team run for key 'red-team:last-run'.", dbError);
     return null;
   }

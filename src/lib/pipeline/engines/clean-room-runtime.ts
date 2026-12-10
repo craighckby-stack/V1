@@ -29,8 +29,9 @@ export class LifecycleKernel {
     for (const l of this.listeners) {
       try {
         l(next);
-      } catch {
-        /* ignore */
+      } catch (e) {
+        // Log listener error with context instead of silently ignoring
+        console.error(`LifecycleKernel listener failed during transition to ${next}:`, e);
       }
     }
   }

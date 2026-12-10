@@ -29,7 +29,9 @@ export async function GET() {
       {
         ok: false,
         error: "Failed to retrieve supervisor status",
-        detail: "internal error — see server log",
+        detail: error.message.includes("Supervisor module did not export a callable getSupervisorStatus function.") 
+          ? "Configuration error in supervisor module" 
+          : "internal error — see server log",
       },
       { status: 503 }
     );

@@ -45,10 +45,12 @@ export async function POST() {
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
     const errorMessage = err instanceof Error ? err.message : String(err);
-    console.error("[api/self-enhance/push] Failed to push state:", errorMessage, err);
+    const errorDetails = err instanceof Error ? err : { message: errorMessage };
+    
+    console.error("[api/self-enhance/push] Failed to push state:", errorMessage, errorDetails);
     
     return NextResponse.json(
-      { pushed: false, error: `Internal pipeline error during push. Details: ${errorMessage}. Please check server logs for full context.` }, 
+      { pushed: false, error: `Internal pipeline error during push. Please check server logs for full context.` }, 
       { status: 500 }
     );
   }

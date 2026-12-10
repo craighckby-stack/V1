@@ -40,6 +40,7 @@ async function fetchShaFromRef(
   if (!res.ok) {
     if (res.status === 404) return null; // Not found, which is expected sometimes
     // Return null on other errors but log contextually if needed elsewhere
+    console.error(`GitHub API error fetching ref ${refName} for ${repo}: Status ${res.status}`);
     return null;
   }
   const data = (await res.json()) as { object?: { sha?: string } };
@@ -120,64 +121,65 @@ async function createBranchRef(
 }
 
 export async function POST(req: Request) {
+  let body: CommitFileRequest | null = null;
   try {
-    const body = (await req.json().catch(() => null)) as CommitFileRequest | null;
-    
-    if (!body || !body.repo || !body.path || !body.branch || typeof body.content !== "string" || !body.message) {
-      return NextResponse.json(
-        { error: "repo, path, branch, content (string, may be empty), and message are required" },
-        { status: 400 }
-      );
-    }
-    
-    if (!REPO_REGEX.test(body.repo)) {
-      return NextResponse.json(
-        { error: "repo must be owner/repo (alphanumeric, ., _, - only)" },
-        { status: 400 }
-      );
-    }
-
-    const token = getUsableToken(body.token);
-    if (!token) {
-      return NextResponse.json(
-        { error: "A valid GitHub token is required to commit files" },
-        { status: 401 }
-      );
-    }
-
-    // Evolution-branch support: if the target branch doesn't exist yet,
-    // create it from baseBranch (or the default branch) before committing.
-    await ensureBranch(body.repo, body.branch, body.baseBranch, token);
-
-    const encodedPath = body.path.split("/").map(encodeURIComponent).join("/");
-    const url = `https://api.github.com/repos/${encodeURIComponent(body.repo)}/contents/${encodedPath}`;
-    const payload: Record<string, unknown> = {
-      message: body.message,
-      content: Buffer.from(body.content).toString("base64"),
-      branch: body.branch,
-    };
-    if (body.sha) {
-      payload.sha = body.sha;
-    }
-
-    const res = await fetch(url, {
-      method: "PUT",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/vnd.github.v3+json",
-        "User-Agent": "Architecture-Helper-Pipeline",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-
-    const data = (await res.json().catch(() => ({}))) as GitHubCommitResponse;
-    return NextResponse.json(data, { status: res.status });
-  } catch (err) {
-    console.error("[api/github/commit-file]", err);
+    body = (await req.json()) as CommitFileRequest;
+  } catch (e) {
+    console.error("[api/github/commit-file] Failed to parse request body:", e);
     return NextResponse.json(
-      { error: "internal error — see server log" },
-      { status: 500 }
+      { error: "Invalid JSON format in request body" },
+      { status: 400 }
     );
   }
+    
+  if (!body || !body.repo || !body.path || !body.branch || typeof body.content !== "string" || !body.message) {
+    return NextResponse.json(
+      { error: "repo, path, branch, content (string, may be empty), and message are required" },
+      { status: 400 }
+    );
+  }
+    
+  if (!REPO_REGEX.test(body.repo)) {
+    return NextResponse.json(
+      { error: "repo must be owner/repo (alphanumeric, ., _, - only)" },
+      { status: 400 }
+    );
+  }
+
+  const token = getUsableToken(body.token);
+  if (!token) {
+    return NextResponse.json(
+      { error: "A valid GitHub token is required to commit files" },
+      { status: 401 }
+    );
+  }
+
+  // Evolution-branch support: if the target branch doesn't exist yet,
+  // create it from baseBranch (or the default branch) before committing.
+  await ensureBranch(body.repo, body.branch, body.baseBranch, token);
+
+  const encodedPath = body.path.split("/").map(encodeURIComponent).join("/");
+  const url = `https://api.github.com/repos/${encodeURIComponent(body.repo)}/contents/${encodedPath}`;
+  const payload: Record<string, unknown> = {
+    message: body.message,
+    content: Buffer.from(body.content).toString("base64"),
+    branch: body.branch,
+  };
+  if (body.sha) {
+    payload.sha = body.sha;
+  }
+
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github.v3+json",
+      "User-Agent": "Architecture-Helper-Pipeline",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = (await res.json().catch(() => ({}))) as GitHubCommitResponse;
+  return NextResponse.json(data, { status: res.status });
 }

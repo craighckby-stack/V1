@@ -11,6 +11,12 @@ export const runtime = "nodejs";
 export async function GET() {
   try {
     const state = autonomousLoopRuntime.getState();
+    if (!state || !state.recentCycles) {
+      return NextResponse.json(
+        { error: "state or recent cycles data is unavailable" },
+        { status: 503 } // Service Unavailable if data source is incomplete
+      );
+    }
     const cycles: AutonomousCycleSummary[] = state.recentCycles;
     return NextResponse.json({ cycles });
   } catch (err) {

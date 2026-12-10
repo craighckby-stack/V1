@@ -55,11 +55,11 @@ export function scoreEngineFilePath(filePath: string, size?: number): number {
 
   const numericSize = (typeof size === 'number' && size >= 0) ? size : undefined;
 
-  if (numericSize !== undefined && numericSize > MAX_ENGINE_FILE_BYTES) {
+  if (EXCLUDED_PATH_PATTERN.test(clean) || EXCLUDED_FILE_PATTERN.test(clean)) {
     return 0;
   }
 
-  if (EXCLUDED_PATH_PATTERN.test(clean) || EXCLUDED_FILE_PATTERN.test(clean)) {
+  if (numericSize !== undefined && numericSize > MAX_ENGINE_FILE_BYTES) {
     return 0;
   }
 

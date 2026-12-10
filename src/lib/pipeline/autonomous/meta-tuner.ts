@@ -162,7 +162,10 @@ function nextProposal(): { key: string; from: number; to: number; dir: 1 | -1 } 
     const t = TUNABLES[(tunerMemory.tunableCursor + i) % TUNABLES.length];
     if (t.tuneBy && t.tuneBy !== "ab") continue; // stagnation-tuned: not ours to A/B
     const from = valueMirror.get(t.key) ?? t.seed;
-    for (const dir of [tunerMemory.nextDirection, (-tunerMemory.nextDirection as 1 | -1)]) {
+    
+    const directions = [tunerMemory.nextDirection, -tunerMemory.nextDirection as 1 | -1];
+
+    for (const dir of directions) {
       const to = round(t.valueType, from + dir * t.step);
       if (to >= t.min && to <= t.max && to !== from) {
         tunerMemory.tunableCursor = (tunerMemory.tunableCursor + i + 1) % TUNABLES.length;
@@ -200,6 +203,9 @@ export interface TuneOutcome {
  * running reader picks up a trial value on its NEXT read.
  */
 export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcome> {
+  if (cyclesCompleted < 0) {
+    return { action: "none", detail: "Input error: cyclesCompleted cannot be negative" };
+  }
   const m = metaParams();
   if (!m) return { action: "none", detail: "metaParam table missing" };
 
@@ -318,6 +324,6 @@ export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcom
       detail: `META-TUNER: ${proposal.key} ${proposal.from}→${proposal.to} trial starting (${t.purpose}); baseline pass-rate ${baselineRate.toFixed(2)} over last ${TRIAL_WINDOW} cycles — the value is live for the next ${TRIAL_WINDOW} cycles, accepted only if it beats baseline by +${ACCEPT_MARGIN}`,
     };
   } catch (e) {
-    return { action: "none", detail: `error: ${(e as Error).message.slice(0, 80)}` };
+    return { action: "none", detail: `error during meta-tuning at cycle ${cyclesCompleted}: ${(e as Error).message.slice(0, 100)}` };
   }
 }

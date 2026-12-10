@@ -84,10 +84,11 @@ async function commitFile(
         sha: data.content?.sha,
       };
     } else {
+      // Use specific error message from GitHub response if available, otherwise use status
       return {
         path: file.path,
         success: false,
-        error: data.message ?? `HTTP ${res.status}`,
+        error: data.message ?? `HTTP ${res.status}: Failed to commit file`,
       };
     }
   } catch (err) {
@@ -134,9 +135,10 @@ export async function POST(req: Request) {
 
     const finalResults: BatchResultEntry[] = results.map(result => {
       if (result.status === 'fulfilled') {
-        return result.value as BatchResultEntry;
+        // commitFile is guaranteed to return BatchResultEntry
+        return result.value;
       }
-      // Should not happen if commitFile always returns a BatchResultEntry, but for safety:
+      // This branch handles unexpected promise rejections from commitFile itself
       return {
         path: 'unknown',
         success: false,

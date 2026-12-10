@@ -19,13 +19,12 @@ function getEventDate(event: Event): Date {
   if (event.occurredAt instanceof Date && !isNaN(event.occurredAt.getTime())) {
     return event.occurredAt;
   }
-  // Fallback to createdAt, which is guaranteed by type to be a Date object.
-  // We still check for NaN defensively, although type system implies validity.
-  if (event.createdAt instanceof Date && !isNaN(event.createdAt.getTime())) {
-    return event.createdAt;
+  // Fallback to createdAt. Type guarantees it is a Date, so we only check for NaN time.
+  if (isNaN(event.createdAt.getTime())) {
+    // This path indicates severe runtime type corruption, as createdAt is typed as Date.
+    throw new Error(`Event ${event.summary} has invalid createdAt time.`);
   }
-  // This path indicates severe runtime type corruption.
-  throw new Error(`Event ${event.summary} has no valid date: occurredAt is invalid and createdAt is invalid.`);
+  return event.createdAt;
 }
 
 async function main() {

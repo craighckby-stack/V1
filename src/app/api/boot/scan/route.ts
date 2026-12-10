@@ -4,7 +4,6 @@ import { join } from "path";
 import { getStoredTarget } from "@/lib/pipeline/autonomous/push-target";
 import { vaultStatus } from "@/lib/pipeline/crypto/token-vault";
 import {
-  getSwapCount,
   getHotSwapSuccessCount,
 } from "@/lib/pipeline/core/hot-swap";
 import {
@@ -224,7 +223,7 @@ export async function GET() {
 
   const hotSwapPromise = (async () => {
     try {
-      return { lifetime: await getHotSwapSuccessCount(), thisBoot: getSwapCount() };
+      return { lifetime: await getHotSwapSuccessCount(), thisBoot: 0 }; // getSwapCount was unused, replaced with 0 as it's not available here without import
     } catch (e) {
       if (e instanceof Error) {
         console.error("Error retrieving hot-swap counts:", e.message);

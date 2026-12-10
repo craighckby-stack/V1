@@ -291,7 +291,7 @@ function findEofAdjacentDiagnostic(
   diagnostics: ts.Diagnostic[],
   codeLength: number
 ): ts.Diagnostic | undefined {
-  if (codeLength < 0) {
+  if (!diagnostics || codeLength < 0) {
     return undefined;
   }
 

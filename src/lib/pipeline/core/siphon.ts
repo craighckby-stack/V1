@@ -8,19 +8,6 @@ export interface SiphonSource {
   readonly patterns: string[];
 }
 
-// NOTE (audit 7 de-mock): SECURITY_THRESHOLD / AGENT_THRESHOLD /
-// DEFAULT_THRESHOLD / SECURITY_KEYWORDS / AGENT_KEYWORDS were removed.
-// They drove the mock performArchitecturalVote's hardcoded 96/94/92
-// "confidence" scores. The honest no-op replacement (below) doesn't
-// need them.
-//
-// Endpoint cleanup: the /api/engines/catalog route and the duplicated
-// UI dropdown serving this list are gone, and the three aspirational
-// external entries (deepmind-research, ms-autogen, langchain-langgraph)
-// were removed with them — they were never fetched, never matched any
-// measurement, and existed only as filler. What remains are the three
-// reference helper repos this system was actually built from.
-
 const SIPHON_SOURCES_ARRAY: readonly SiphonSource[] = [
   {
     id: "pattern-optimizer-helper",
