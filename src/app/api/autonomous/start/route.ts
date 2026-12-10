@@ -11,6 +11,13 @@ export const runtime = "nodejs";
 export async function POST() {
   try {
     const state: LoopState = autonomousLoopRuntime.start();
+    if (!state) {
+      // Handle case where start() returns null/undefined without throwing
+      return NextResponse.json(
+        { error: "autonomous loop failed to initialize state" },
+        { status: 500 }
+      );
+    }
     return NextResponse.json(state);
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
