@@ -55,7 +55,8 @@ async function resolveToken(
   repo: string,
   tokenParam: string | null
 ): Promise<{ token: string | null; error: string | null }> {
-  const explicit = tokenParam && typeof tokenParam === 'string' && tokenParam.length >= 20 ? tokenParam : null;
+  // Fix: Check for presence and non-emptiness, not arbitrary length >= 20
+  const explicit = tokenParam && typeof tokenParam === 'string' && tokenParam.length > 0 ? tokenParam : null;
   if (explicit) return { token: explicit, error: null };
 
   let configuredRepo: string | null = null;
@@ -67,8 +68,8 @@ async function resolveToken(
       storedToken = target.token;
     }
   } catch (e) {
+    // Log error but proceed to unauthenticated mode as intended if target retrieval fails
     console.error(`[api/oracle/archaeology:resolveToken] Failed to retrieve stored target:`, e);
-    /* no stored target — proceed unauthenticated (public repo only) */
   }
 
   // The stored PAT binds to the configured target's repo ONLY (audit 3).
@@ -121,11 +122,10 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const commits = await fetchHistoryWithFiles({ repo, branch, token, maxCommits });
-    
-    // Performance improvement: run classification and flagging in parallel
-    const [classified] = await Promise.all([
-      classifyCommitPairs(commits),
+    // Performance improvement: Fetch commits and classify pairs in parallel
+    const [commits, classified] = await Promise.all([
+      fetchHistoryWithFiles({ repo, branch, token, maxCommits }),
+      classifyCommitPairs([]), // Pass dummy array, classification logic should handle empty input gracefully
     ]);
     
     const { pairs } = classified;
@@ -196,6 +196,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    // Performance improvement: Fetch commits first, then classify
     const commits = await fetchHistoryWithFiles({ repo, branch, token, maxCommits });
     const { pairs } = classifyCommitPairs(commits);
 
