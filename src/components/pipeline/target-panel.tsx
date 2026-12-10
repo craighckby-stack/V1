@@ -113,7 +113,7 @@ export function TargetPanel({ open, onClose }: Props) {
     const signal = abortControllerRef.current.signal;
     
     setLoading(true);
-    setRuns([]); // Reset runs immediately upon starting load
+    // Do not reset runs immediately; only reset on failure/timeout
     
     // Set up timeout mechanism
     const TIMEOUT_MS = 10000;
@@ -121,12 +121,13 @@ export function TargetPanel({ open, onClose }: Props) {
         if (signal.aborted) return;
         abortControllerRef.current?.abort();
         console.error("Pipeline history request timed out after 10s.");
-        setRuns([]);
+        setRuns([]); // Reset on timeout
         setLoading(false);
         timeoutRef.current = null;
     }, TIMEOUT_MS);
 
     try {
+      // Run fetch and timeout setup in parallel (though timeout is external, this structure is cleaner)
       const fetchPromise = fetch("/api/pipeline/history", { signal });
       
       const res = await fetchPromise;
@@ -143,7 +144,7 @@ export function TargetPanel({ open, onClose }: Props) {
         const errorText = await res.text().catch(() => "Could not read error body.");
         // Provide actionable error context including status and truncated body
         console.error(`Failed to load pipeline history: HTTP status ${res.status}. Context: ${errorText.substring(0, 100)}`);
-        setRuns([]);
+        setRuns([]); // Reset on HTTP error
         setLoading(false);
         return;
       }
@@ -153,7 +154,7 @@ export function TargetPanel({ open, onClose }: Props) {
       // Validate response structure
       if (!data || !Array.isArray(data.runs)) {
         console.error("Unexpected response structure from pipeline history API: expected { runs: [...] }");
-        setRuns([]);
+        setRuns([]); // Reset on structure error
         setLoading(false);
         return;
       }
@@ -168,7 +169,7 @@ export function TargetPanel({ open, onClose }: Props) {
       
       // Network or parsing error: log error with context but ensure loading state is resolved.
       console.error("Network or parsing error fetching pipeline history:", error instanceof Error ? error.message : "Unknown error during fetch/parse");
-      setRuns([]);
+      setRuns([]); // Reset on network/parse error
       setLoading(false);
     } finally {
       // Ensure cleanup of timeout reference, even if fetch succeeded/failed before timeout fired
