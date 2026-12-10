@@ -71,7 +71,8 @@ export async function GET(req: Request) {
 
     // Cursor poll. The caller has seen `since` appends. Fresh appends
     // are (since+1 .. seq). The buffer holds only the LAST min(seq, 200) appends.
-    const freshCount = Math.min(seq - since, events.length);
+    const newEventsCount = Math.max(0, seq - since);
+    const freshCount = Math.min(newEventsCount, events.length);
     
     if (freshCount > 0) {
         // Slice from the correct starting index to get the last 'freshCount' elements
