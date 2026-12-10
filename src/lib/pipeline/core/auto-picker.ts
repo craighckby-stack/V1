@@ -326,8 +326,7 @@ export function pickBestFileToRefactor(
 
   const eligible = cooldown ? scans.filter((s) => !excluded(s)) : scans;
 
-  // Everything on the shortlist is scarred out — deliver the least-burned
-  // candidate with an honest fallback reason rather than refusing.
+  // If everything is scarred out, deliver the least-burned candidate as a fallback.
   if (cooldown && eligible.length === 0) {
     const least = [...scans].sort((a, b) => burned(a) - burned(b))[0];
     return {
@@ -361,14 +360,19 @@ export function pickBestFileToRefactor(
     };
   }
 
-  // A scarred-out candidate would have won on score — say so, so the UI
-  // explains the rotation instead of silently picking the runner-up.
-  const scarredWinner = cooldown
-    ? scans
-        .filter((s) => excluded(s))
-        .map((s) => ({ s, score: scoreFindings(s.findings) }))
-        .sort((a, b) => b.score - a.score)[0]
-    : undefined;
+  // Check for a scarred winner that scored higher than the best eligible candidate.
+  let scarredWinner: { s: FileScan; score: number } | undefined = undefined;
+  if (cooldown) {
+    const winners = scans
+      .filter((s) => excluded(s))
+      .map((s) => ({ s, score: scoreFindings(s.findings) }))
+      .sort((a, b) => b.score - a.score);
+    
+    if (winners.length > 0) {
+        scarredWinner = winners[0];
+    }
+  }
+  
   const rotatedAway =
     scarredWinner && scarredWinner.score > bestScore
       ? ` (rotated away ${scarredWinner.s.path}: ${scarredWinner.score} pts, ${burned(scarredWinner.s)} unresolved attempts)`

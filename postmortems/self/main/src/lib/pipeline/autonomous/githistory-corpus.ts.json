@@ -8,12 +8,12 @@
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/autonomous/githistory-corpus.test.ts — \nsrc/lib/pipeline/autonomous/githistory-corpus.test.ts:\n28 | describe(\"githistory-corpus\", () => {\n29 |   test(\"getCorpusStatus loads the real corpus with a coherent shape\", () => {\n30 |     const s =",
   "evidence": "1 test file(s) checked. The refactor broke existing behavior.",
   "constraints": "The previous refactor of src/lib/pipeline/autonomous/githistory-corpus.ts broke existing tests. Do not change observable behavior.",
-  "attempts": 6,
-  "parentHash": "093e94ab838216b3eabf5ec2c9caab176c16ecf001cee93b74f266f1df1bc95a",
-  "hash": "8e40c8d58fd35b3815d8c8c16f55bbad898ac318f7299156e5e367af010cddf0",
-  "lastAttemptAt": "2026-12-10T04:32:13.618Z",
+  "attempts": 7,
+  "parentHash": "f79b1dcd40132ae8967b6c42f8c2e114a4c2c0c8717f4ab359de2bcd1f29582b",
+  "hash": "029befade5c3ca8e753219e5da5481f09ebeeb97d0f2bc3b3121ed67fba221ce",
+  "lastAttemptAt": "2026-12-10T05:14:19.510Z",
   "resolvedAt": null,
   "createdAt": "2026-11-28T03:43:27.253Z",
-  "updatedAt": "2026-12-10T04:32:13.618Z",
+  "updatedAt": "2026-12-10T05:14:19.510Z",
   "schema": 2
 }
