@@ -22,12 +22,16 @@ export const runtime = "nodejs";
  * prompts (or "silent" when both are empty). Constants are included so
  * the operator can audit every tunable in one read.
  */
+async function getPolicyReport() {
+  return buildPolicyReport();
+}
+
 export async function GET() {
-  const report = await buildPolicyReport();
+  const report = await getPolicyReport();
   return NextResponse.json(report);
 }
 
 export async function POST() {
-  const report = await buildPolicyReport();
+  const report = await getPolicyReport();
   return NextResponse.json(report);
 }

@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/net-status.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: isProbeDueAndOffline. Public API must be preserved.",
@@ -12,8 +12,8 @@
   "parentHash": "610fe6a8eae2c0a3eb2cb523d532dcf75df9faf7833ac9ce1f81d1eb68fc58bc",
   "hash": "897a04aa0c88d730256adb79709b251dfdf8307000b31b836d2114d30bdc5d78",
   "lastAttemptAt": "2026-12-10T04:49:02.848Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T18:22:31.810Z",
   "createdAt": "2026-12-10T04:35:05.358Z",
-  "updatedAt": "2026-12-10T04:49:02.848Z",
+  "updatedAt": "2026-12-10T18:22:31.810Z",
   "schema": 2
 }
