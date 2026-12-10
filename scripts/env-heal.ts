@@ -24,8 +24,8 @@ function readKeyed(filePath: string): Map<string, string> {
   try {
     for (const line of readFileSync(filePath, "utf8").split("\n")) {
       const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
-      // Check m, m[1], m[2] existence before using them
-      if (m && MANAGED_KEYS_SET.has(m[1]) && m[2] !== undefined) map.set(m[1], m[2]);
+      // Check m and key existence before using them
+      if (m && MANAGED_KEYS_SET.has(m[1])) map.set(m[1], m[2]);
     }
   } catch (e) {
     console.error(`[ENV-HEAL] Error reading file ${filePath}: ${(e as Error).message}`);
@@ -47,13 +47,13 @@ try {
 
     for (const [key, value] of tierKeys) {
       if (!envKeys.has(key)) {
+        // audit: append used to assume the file ends with a newline. The
+        // platform-regenerated .env can come back WITHOUT a trailing \n —
+        // appending then fuses the last line with this key
+        // (DATABASE_URL=…LOOP_API_KEY=xxx), corrupting both. Check the
+        // tail and prepend a newline when missing.
+        const prefix = endsWithNewline ? "" : "\n";
         try {
-          // audit: append used to assume the file ends with a newline. The
-          // platform-regenerated .env can come back WITHOUT a trailing \n —
-          // appending then fuses the last line with this key
-          // (DATABASE_URL=…LOOP_API_KEY=xxx), corrupting both. Check the
-          // tail and prepend a newline when missing.
-          const prefix = endsWithNewline ? "" : "\n";
           appendFileSync(ENV_FILE, `${prefix}${key}=${value}\n`);
           missing.push(key);
         } catch (e) {
