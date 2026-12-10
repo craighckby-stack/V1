@@ -16,7 +16,7 @@ async function main() {
   const operatorDisplay = process.env.LOOP_OPERATOR_DISPLAY || "Project originator (craighckby-stack)";
 
   if (!process.env.LOOP_OPERATOR_ID && !process.env.LOOP_OPERATOR_DISPLAY) {
-    console.warn("[provenance-seed] Warning: Neither LOOP_OPERATOR_ID nor LOOP_OPERATOR_DISPLAY environment variables were set. Using hardcoded defaults.");
+    console.warn("[provenance-seed] Warning: Neither LOOP_OPERATOR_ID nor LOOP_OPERATOR_DISPLAY environment variables were set. Using hardcoded defaults. Consider setting these for accurate attribution.");
   }
 
   const events = [
@@ -42,10 +42,10 @@ async function main() {
     },
   ];
 
-  let saved = 0;
-  for (const event of events) {
-    if (await recordProvenanceEvent(event)) saved++;
-  }
+  // Run event recording in parallel to reduce latency
+  const insertionPromises = events.map(event => recordProvenanceEvent(event));
+  const results = await Promise.all(insertionPromises);
+  const saved = results.filter(Boolean).length;
 
   let count: number = 0;
 
@@ -57,7 +57,7 @@ async function main() {
     }
   } catch (e) {
     // Log error with context, ensuring we don't crash the seed process
-    console.error("[provenance-seed] Error counting existing provenance events: Failed to execute count query on provenanceEvent. Context: Check DB connection or schema.", e);
+    console.error("[provenance-seed] Error counting existing provenance events: Failed to execute count query on provenanceEvent. Ensure Prisma client is correctly generated and the 'provenanceEvent' model exists in the schema.", e instanceof Error ? e.message : String(e));
   }
   
   process.stdout.write(JSON.stringify({ inserted: saved, totalEvents: count, note: "Duplicate bootstrap events are left unchanged." }) + "\n");

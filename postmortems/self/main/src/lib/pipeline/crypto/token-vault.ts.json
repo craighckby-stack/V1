@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): ENVELOPE_PARTS_COUNT, warnedKeyMissing",
   "evidence": "Original: 8979 bytes, Refactored: 8394 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): ENVELOPE_PARTS_COUNT, warnedKeyMissing",
   "constraints": "The previous refactor of src/lib/pipeline/crypto/token-vault.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 24,
-  "parentHash": "42a76a67d0ad3e937e7bebdd5e00621fb47ab4cd64fca9adeaf141c2b4faec61",
-  "hash": "8bda23c1ff868cec57e05f304bf1d355802c71377b1c6a8f6b57a35196e8b099",
-  "lastAttemptAt": "2026-12-09T16:09:19.162Z",
+  "attempts": 25,
+  "parentHash": "cf98c10eaaa8e1d3458ce22534a5ed974465d3f71e3464ecf8cdd3edb8a80294",
+  "hash": "22ed4650febcd5e8056d2e5aa696c926991720de277fde628d17c8c89bea4390",
+  "lastAttemptAt": "2026-12-10T03:23:51.682Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.336Z",
-  "updatedAt": "2026-12-09T16:09:19.162Z",
+  "updatedAt": "2026-12-10T03:23:51.682Z",
   "schema": 2
 }
