@@ -10,7 +10,7 @@ export const runtime = "nodejs";
  */
 export async function POST() {
   try {
-    const state: LoopState = autonomousLoopRuntime.start();
+    const state: LoopState | undefined = autonomousLoopRuntime.start();
     if (!state) {
       // Handle case where start() returns null/undefined without throwing
       return NextResponse.json(
@@ -21,7 +21,8 @@ export async function POST() {
     return NextResponse.json(state);
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/autonomous/start]", err);
+    const error = err instanceof Error ? err : new Error("Unknown error during autonomous loop start");
+    console.error("[api/autonomous/start]", error);
     return NextResponse.json(
       { error: "internal error — see server log" },
       { status: 500 }
