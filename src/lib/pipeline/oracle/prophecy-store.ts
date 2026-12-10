@@ -115,15 +115,8 @@ export async function listDueProphecies(asOf: Date = new Date()): Promise<Prophe
  *  shows the system's latest predictions and their outcomes. Limited
  *  because the full history could grow large; the UI paginates further. */
 export async function listRecentProphecies(limit: number = 50): Promise<ProphecyRow[]> {
-  // Validate limit parameter
   if (typeof limit !== 'number' || !Number.isInteger(limit) || limit <= 0) {
-    console.warn(`listRecentProphecies received invalid limit: ${limit}. Defaulting to 50.`);
-    limit = 50;
-  }
-
-  if (!db) {
-    console.error("Database connection (db) is not initialized in listRecentProphecies.");
-    return [];
+    throw new Error(`listRecentProphecies received invalid limit: ${limit}. Limit must be a positive integer.`);
   }
 
   try {
@@ -133,8 +126,7 @@ export async function listRecentProphecies(limit: number = 50): Promise<Prophecy
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`Failed to list recent prophecies in listRecentProphecies: DB query failed. Error: ${errorMessage}`);
-    return [];
+    throw new Error(`Failed to list recent prophecies in listRecentProphecies: DB query failed. Context: Limit=${limit}. Error: ${errorMessage}`);
   }
 }
 
