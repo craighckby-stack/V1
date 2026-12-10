@@ -112,6 +112,11 @@ function createMutationTimelineEntry(mutation: {
   lessonIdsInjected: string | null;
   createdAt: Date;
 }): TimelineEntry {
+  if (typeof mutation.cycleNumber !== 'number' || mutation.cycleNumber < 0) {
+    // Fail fast if cycle number is invalid, as it's critical for timeline context
+    throw new Error(`Invalid cycleNumber provided for mutation entry: ${mutation.cycleNumber}`);
+  }
+
   return {
     at: mutation.createdAt.toISOString(),
     atMs: mutation.createdAt.getTime(),
@@ -125,12 +130,14 @@ function createMutationTimelineEntry(mutation: {
       failureType: mutation.failureType,
       transform: mutation.transformSummary?.slice(0, 120) ?? null,
       lessonsInjected: (() => {
-        try {
-          if (mutation.lessonIdsInjected) {
-            return JSON.parse(mutation.lessonIdsInjected) as string[];
-          }
+        if (!mutation.lessonIdsInjected) {
           return [];
-        } catch {
+        }
+        try {
+          return JSON.parse(mutation.lessonIdsInjected) as string[];
+        } catch (e) {
+          // Provide context on parsing failure instead of swallowing silently
+          console.error(`Failed to parse lessonIdsInjected for cycle ${mutation.cycleNumber}:`, e);
           return [];
         }
       })(),
