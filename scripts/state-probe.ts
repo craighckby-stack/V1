@@ -15,6 +15,26 @@ const CURRENT = path.join(PROJECT_ROOT, "db", "custom.db");
 const TIER_A = path.join(PROJECT_ROOT, ".git", "info", "loop-db-backup", "custom.db");
 const TIER_B = path.join(PROJECT_ROOT, ".git", "info", "loop-db-backup", "custom.prev.db");
 
+function getNewestTimestampInfo(db: Database, tableName: string): string {
+  try {
+    const cols = db
+      .query(`PRAGMA table_info("${tableName}")`)
+      .all() as { name: string }[];
+    const timeCol = cols.find(
+      (c) => ["createdAt", "created_at", "at", "timestamp", "ts"].includes(c.name)
+    )?.name;
+    if (!timeCol) return "";
+
+    const row = db
+      .query(`SELECT "${timeCol}" AS v FROM "${tableName}" ORDER BY "${timeCol}" DESC LIMIT 1`)
+      .get() as { v: unknown } | null;
+    
+    return row ? ` | newest ${timeCol}=${String(row.v).slice(0, 30)}` : "";
+  } catch {
+    return "";
+  }
+}
+
 function probe(dbPath: string, label: string) {
   try {
     const db = new Database(dbPath, { readonly: true });
@@ -22,34 +42,20 @@ function probe(dbPath: string, label: string) {
       .query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
       .all() as { name: string }[];
     console.log(`\n=== ${label} (${dbPath}) ===`);
+
     for (const t of tables.map((x) => x.name)) {
       try {
-        const n = (db.query(`SELECT COUNT(*) AS n FROM "${t}"`).get() as { n: number }).n;
-        const newest = (() => {
-          try {
-            const cols = db
-              .query(`PRAGMA table_info("${t}")`)
-              .all() as { name: string }[];
-            const timeCol = cols.find(
-              (c) => ["createdAt", "created_at", "at", "timestamp", "ts"].includes(c.name)
-            )?.name;
-            if (!timeCol) return "";
-            const row = db
-              .query(`SELECT "${timeCol}" AS v FROM "${t}" ORDER BY "${timeCol}" DESC LIMIT 1`)
-              .get() as { v: unknown } | null;
-            return row ? ` | newest ${timeCol}=${String(row.v).slice(0, 30)}` : "";
-          } catch {
-            return "";
-          }
-        })();
+        const countResult = db.query(`SELECT COUNT(*) AS n FROM "${t}"`).get() as { n: number };
+        const n = countResult.n;
+        
+        const newest = getNewestTimestampInfo(db, t);
+        
         console.log(`  ${t}: ${n} rows${newest}`);
       } catch (e) {
         console.log(`  ${t}: ERR ${e instanceof Error ? e.message : e}`);
       }
     }
-    // audit 2026-12-09: bun:sqlite shapes the row as { integrity_check: "ok" };
-    // the old `integrity?.ok` read a field that never exists, so a corrupt DB
-    // printed "n/a" and looked healthy.
+    
     const integrity = db.query("PRAGMA integrity_check").get() as { integrity_check?: string } | null;
     console.log(`  integrity: ${integrity?.integrity_check ?? "n/a"}`);
     db.close();
