@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/core/binaryShield.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/core/binaryShield.test.ts — \nsrc/lib/pipeline/core/binaryShield.test.ts:\n(pass) BinaryShield > binaryShieldInstance is an instance of BinaryShield [0.08ms]\n(pass) BinaryShield > computeHash returns the correct SHA256 hex digest ",
@@ -12,8 +12,8 @@
   "parentHash": "307980304f909cdb7ea36fad13b4be219b641024429825087ff1d283481c9ab0",
   "hash": "8df6c5b844694945805d765a128ebe9251fd171ee3e5c3f5efac7c9b27fb84e4",
   "lastAttemptAt": "2026-12-10T00:33:50.020Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T14:57:09.994Z",
   "createdAt": "2026-11-30T07:29:26.311Z",
-  "updatedAt": "2026-12-10T00:33:50.020Z",
+  "updatedAt": "2026-12-10T14:57:09.994Z",
   "schema": 2
 }

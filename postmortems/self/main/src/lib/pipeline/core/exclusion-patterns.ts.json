@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/core/exclusion-patterns.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 76 to 42 lines (45% deletion). Refactoring must preserve the full file.",
@@ -12,8 +12,8 @@
   "parentHash": "c0065cc5ff01e80336877c4823bfdec6ab7796daafb2de6640ec55379d4eb8fa",
   "hash": "ef76a52d54a2c8926295bd4a456d86778d3142d112780ad9212d1f2372c9986f",
   "lastAttemptAt": "2026-12-01T20:26:59.234Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T14:58:19.446Z",
   "createdAt": "2026-12-01T20:26:59.235Z",
-  "updatedAt": "2026-12-01T20:26:59.235Z",
+  "updatedAt": "2026-12-10T14:58:19.446Z",
   "schema": 2
 }

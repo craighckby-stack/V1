@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/pass-rate-trend/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: dynamic, runtime. Public API must be preserved.",
@@ -12,8 +12,8 @@
   "parentHash": "d8c619c06fb16e93711a5cc7af6b136e8411923bea0dcfbf42d92051792ec730",
   "hash": "fda0dddaecb9bc337e8eb949304235a5abebd7ef678e1e033b1f0c23d3775b95",
   "lastAttemptAt": "2026-12-02T04:28:24.013Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T15:03:21.433Z",
   "createdAt": "2026-11-30T07:37:06.126Z",
-  "updatedAt": "2026-12-02T04:28:24.013Z",
+  "updatedAt": "2026-12-10T15:03:21.433Z",
   "schema": 2
 }

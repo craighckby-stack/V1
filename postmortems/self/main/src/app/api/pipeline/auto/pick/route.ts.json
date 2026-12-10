@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/pipeline/auto/pick/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/pipeline/auto/pick/route.ts:129:29 'scarCooldown' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "ac28f7200096bcde8aabc0e5e11f478288218084129753ad42678d1922812b83",
   "hash": "e4404421f795740b0cfd577fbcb05b61df26b9353c44aed4661529f3743f6364",
   "lastAttemptAt": "2026-12-09T23:49:22.583Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-10T14:25:15.427Z",
   "createdAt": "2026-11-30T06:52:32.634Z",
-  "updatedAt": "2026-12-09T23:49:22.583Z",
+  "updatedAt": "2026-12-10T14:25:15.427Z",
   "schema": 2
 }

@@ -30,10 +30,9 @@ export async function GET() {
 
   // Fetch independent metrics concurrently to reduce latency.
   const [
-    lessonOutcomesPromise,
-    healthTrendPromise,
-    freezeStatePromise,
-    // readUnrestrictedFilesState removed as it is unused in final logic paths
+    lessonOutcomes,
+    healthTrend,
+    freezeState,
   ] = await Promise.all([
     getLessonOutcomes().catch(() => ({
       helped: 0,
@@ -44,10 +43,6 @@ export async function GET() {
     getHealthTrend().catch(() => null),
     readMutationFreezeState(),
   ]);
-
-  const _lessonOutcomes = lessonOutcomesPromise;
-  const _healthTrend = healthTrendPromise;
-  const freezeState = freezeStatePromise;
 
   const mutationFrozen = freezeState?.frozen === true;
 
@@ -61,8 +56,8 @@ export async function GET() {
       mutationFrozen,
       freezeState,
       workerReachable: true,
-      lessonOutcomes: _lessonOutcomes,
-      healthTrend: _healthTrend,
+      lessonOutcomes: lessonOutcomes,
+      healthTrend: healthTrend,
       filesUnrestricted: false, // Cannot determine from worker response alone if state is read from file
       unrestrictedState: null, // Cannot determine from worker response alone if state is read from file
     });
@@ -98,8 +93,8 @@ export async function GET() {
     branchRetention: null,
     // Lesson outcomes are independent of the worker (queried above from
     // the DB), so they're honest even when the worker is down.
-    lessonOutcomes: _lessonOutcomes,
+    lessonOutcomes: lessonOutcomes,
     // Health trend is also independent of the worker.
-    healthTrend: _healthTrend,
+    healthTrend: healthTrend,
   });
 }
