@@ -45,8 +45,4 @@ async function main() {
   }
 }
 
-main().catch((e) => {
-  const errorMessage = e instanceof Error ? e.message : String(e);
-  console.error("ERR during initialization or final execution: Could not complete token sealing process. Error: " + errorMessage);
-  process.exit(3);
-});
+main();
