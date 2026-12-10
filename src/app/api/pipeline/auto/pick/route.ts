@@ -167,17 +167,28 @@ export async function POST(req: Request) {
     );
     const shortlist = ranked.slice(0, fetchCount);
 
-    // Fetch + scan the shortlist. A single failed fetch is skipped
-    // (honestly counted); only ALL-failed is fatal.
+    // Fetch + scan the shortlist. Parallelize fetches for performance.
+    const fetchPromises = shortlist.map(cand =>
+      fetchTargetFile(repo, cand.path, branch, token).then(fres => ({ cand, fres }))
+    );
+
+    const results = await Promise.allSettled(fetchPromises);
+
     const scans: FileScan[] = [];
     let firstFetchError: string | null = null;
-    for (const cand of shortlist) {
-      const fres = await fetchTargetFile(repo, cand.path, branch, token);
-      if (!fres.ok) {
-        if (!firstFetchError) firstFetchError = `${cand.path}: ${fres.error}`;
-        continue;
+
+    for (const result of results) {
+      if (result.status === 'fulfilled') {
+        const { cand, fres } = result.value;
+        if (!fres.ok) {
+          if (!firstFetchError) firstFetchError = `${cand.path}: ${fres.error}`;
+          continue;
+        }
+        scans.push({ path: cand.path, findings: scanTargetContent(cand.path, fres.file.content) });
+      } else {
+        // Handle promise rejection (e.g., network failure before HTTP response)
+        if (!firstFetchError) firstFetchError = `Fetch promise rejected for ${result.reason instanceof Error ? result.reason.message : 'unknown error'}`;
       }
-      scans.push({ path: cand.path, findings: scanTargetContent(cand.path, fres.file.content) });
     }
 
     if (scans.length === 0) {
