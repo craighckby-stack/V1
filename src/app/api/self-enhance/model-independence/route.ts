@@ -51,6 +51,7 @@ export async function GET() {
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/self-enhance/model-independence:GET]", err);
+    // Return { ok: false } as per documentation when no run exists or on internal failure.
     return NextResponse.json(
       { ok: false, error: "Failed to retrieve experiment status due to internal service error." },
       { status: 500 }
