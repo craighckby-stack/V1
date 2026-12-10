@@ -51,15 +51,16 @@ export async function POST(req: Request) {
   const branch = body.branch || "main";
   const token = getUsableToken(body.token);
 
-  // Construct URL safely. encodeURIComponent is necessary for path segments and query parameters.
-  const url = `https://api.github.com/repos/${body.repo}/contents/${encodeURIComponent(body.path)}?ref=${encodeURIComponent(branch)}`;
+  // Construct URL safely. Path needs encoding, but ref parameter is generally safe or handled by API.
+  const url = `https://api.github.com/repos/${body.repo}/contents/${encodeURIComponent(body.path)}?ref=${branch}`;
   
   const res = await fetch(url, { headers: githubHeaders(token) });
   
   if (!res.ok) {
     // Provide more context in the error response
+    const errorText = await res.text();
     return NextResponse.json(
-      { error: `GitHub fetch failed (HTTP ${res.status}): ${await res.text()}` },
+      { error: `GitHub fetch failed (HTTP ${res.status}): ${errorText}` },
       { status: res.status }
     );
   }
@@ -83,8 +84,10 @@ export async function POST(req: Request) {
   }
   
   const rawContent = githubData.content;
+  const encoding = githubData.encoding || "text"; // Default to text if encoding is missing
+  
   const content =
-    githubData.encoding === "base64"
+    encoding === "base64"
       ? Buffer.from(rawContent.replace(/\n/g, ""), "base64").toString("utf-8")
       : rawContent;
 
