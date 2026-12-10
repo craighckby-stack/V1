@@ -18,7 +18,7 @@ export const runtime = "nodejs";
  */
 export async function POST(req: Request) {
   let by = "operator";
-  let body: { by?: string } | null = null;
+  let body: { by?: string } | undefined;
 
   try {
     body = await req.json();
@@ -26,9 +26,13 @@ export async function POST(req: Request) {
       by = body.by.trim().slice(0, 60);
     }
   } catch (e) {
-    // If JSON parsing fails, we proceed with default 'operator' and log the input error.
+    // If JSON parsing fails, return a 400 error as input is invalid.
     const errorMessage = e instanceof Error ? e.message : String(e);
-    console.warn("[api/duress/clear] Failed to parse request body:", errorMessage);
+    console.error("[api/duress/clear] Failed to parse request body. Returning 400.", errorMessage);
+    return NextResponse.json(
+      { ok: false, error: "Invalid JSON format in request body." },
+      { status: 400 }
+    );
   }
 
   try {
