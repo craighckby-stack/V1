@@ -16,63 +16,41 @@ interface InvalidSource {
   reason: string;
 }
 
-interface ValidationResult {
-  index: number;
-  entry?: CatalogEntry;
-  invalid?: InvalidSource;
-}
+type ValidationResult = CatalogEntry | InvalidSource;
 
 function validateSource(source: unknown, index: number): ValidationResult {
   if (!source) {
-    return { 
-      index, 
-      invalid: { index, reason: "Source element is null or undefined." } 
-    };
+    return { index, reason: "Source element is null or undefined." } as InvalidSource;
   }
 
   // Safely check if source conforms to SiphonSource structure before accessing properties
   if (typeof source !== 'object' || source === null) {
-    return { 
-      index, 
-      invalid: { index, reason: "Source element is not an object." } 
-    };
+    return { index, reason: "Source element is not an object." } as InvalidSource;
   }
 
   const patterns = (source as SiphonSource).patterns;
 
   if (!patterns || !Array.isArray(patterns)) {
-    return { 
-      index, 
-      invalid: { index, reason: "Source is missing 'patterns' array or 'patterns' is not an array." } 
-    };
+    return { index, reason: "Source is missing 'patterns' array or 'patterns' is not an array." } as InvalidSource;
   }
 
   if (patterns.length === 0) {
-    return { 
-      index, 
-      invalid: { index, reason: "Source patterns array is empty." } 
-    };
+    return { index, reason: "Source patterns array is empty." } as InvalidSource;
   }
 
   // Check all patterns for validity
   const hasInvalidPattern = patterns.some(p => typeof p !== 'string');
   if (hasInvalidPattern) {
-    return { 
-      index, 
-      invalid: { index, reason: "One or more patterns in the source array are not strings." } 
-    };
+    return { index, reason: "One or more patterns in the source array are not strings." } as InvalidSource;
   }
 
   // Source is valid, construct CatalogEntry
   return {
-    index,
-    entry: {
-      source: source as SiphonSource,
-      count: patterns.length,
-      complianceStandard: "AST Diff Gate + Shannon Entropy Sanitizer",
-      status: "configured",
-    },
-  };
+    source: source as SiphonSource,
+    count: patterns.length,
+    complianceStandard: "AST Diff Gate + Shannon Entropy Sanitizer",
+    status: "configured",
+  } as CatalogEntry;
 }
 
 function getValidCatalogEntries(sources: unknown[]): { validSources: CatalogEntry[], invalidSources: InvalidSource[] } {
@@ -82,10 +60,10 @@ function getValidCatalogEntries(sources: unknown[]): { validSources: CatalogEntr
   const invalidSources: InvalidSource[] = [];
 
   results.forEach(result => {
-    if (result.entry) {
-      validSources.push(result.entry);
-    } else if (result.invalid) {
-      invalidSources.push(result.invalid);
+    if ('source' in result && 'count' in result) { // Type guard for CatalogEntry
+      validSources.push(result as CatalogEntry);
+    } else if ('index' in result && 'reason' in result) { // Type guard for InvalidSource
+      invalidSources.push(result as InvalidSource);
     }
   });
   
