@@ -13,8 +13,8 @@ async function main() {
     resolveTargetToken(),
   ]);
 
-  if (!cfg) {
-    console.error("No target configured.");
+  if (!cfg || !cfg.repo) {
+    console.error("No target configured or repository name is missing.");
     process.exitCode = 1;
     return;
   }
@@ -49,12 +49,16 @@ async function main() {
       ext = f.path.substring(lastDotIndex + 1);
     } else if (lastDotIndex === 0 && f.path.length > 1) {
       // Dotfile case (e.g., .gitignore, .config/file)
-      // Extract segment after the leading dot, handling potential internal dots.
       const nameWithoutDot = f.path.substring(1);
       const parts = nameWithoutDot.split(".");
-      // If there are no more dots (e.g., .gitignore), use the whole name.
-      // Otherwise, use the last segment (consistent with original intent for complex dotfiles).
-      ext = parts.length === 1 ? parts[0] : parts.pop()!;
+      
+      // If there are no more dots (e.g., .gitignore), the extension is the whole name (parts[0]).
+      // If there are more dots (e.g., .config/file), use the last segment.
+      if (parts.length === 1) {
+        ext = parts[0]; // e.g., .gitignore -> gitignore
+      } else {
+        ext = parts.pop()!; // e.g., .config/file -> file
+      }
     } else {
       // No dot, or path is just "." or "" (shouldn't happen in file list)
       ext = "(no-ext)";
