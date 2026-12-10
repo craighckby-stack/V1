@@ -48,7 +48,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "repo must be owner/repo (alphanumeric, ., _, - only)" }, { status: 400 });
   }
   
-  const branch = body.branch || "main";
+  // Ensure branch is a non-empty string, defaulting to "main" if undefined or empty
+  const branch = body.branch && body.branch.length > 0 ? body.branch : "main";
   const token = getUsableToken(body.token);
 
   // Construct URL safely. Path needs encoding, but ref parameter is generally safe or handled by API.
@@ -84,6 +85,16 @@ export async function POST(req: Request) {
   }
   
   const rawContent = githubData.content;
+  
+  // Guard against empty content string which might pass truthiness checks if it were just null/undefined, 
+  // but ensures we don't process an empty string unnecessarily if the API returned it.
+  if (!rawContent) {
+    return NextResponse.json(
+      { error: `GitHub content field is empty (HTTP ${res.status})` },
+      { status: 404 }
+    );
+  }
+
   const encoding = githubData.encoding || "text"; // Default to text if encoding is missing
   
   const content =
