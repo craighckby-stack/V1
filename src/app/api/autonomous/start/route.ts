@@ -21,10 +21,15 @@ export async function POST() {
     return NextResponse.json(state);
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    const error = err instanceof Error ? err : new Error("Unknown error during autonomous loop start");
-    console.error("[api/autonomous/start]", error);
+    let error: Error;
+    if (err instanceof Error) {
+      error = err;
+    } else {
+      error = new Error("Unknown error during autonomous loop start");
+    }
+    console.error("[api/autonomous/start] Failed to start autonomous loop:", error);
     return NextResponse.json(
-      { error: "internal error — see server log" },
+      { error: "internal error: failed to start autonomous loop. Check server logs for details." },
       { status: 500 }
     );
   }
