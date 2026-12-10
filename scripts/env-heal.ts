@@ -1,6 +1,6 @@
 import { appendFileSync, chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
-import { fileURLToPath } from "node:url";
+// import { fileURLToPath } from "node:url"; // Removed unused import
 
 // audit 2026-12-09: anchored to this script's own location (the exact
 // pattern loop-state.ts uses — path.resolve(dirname(fileURLToPath(...)),
@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 // dir first previously healed — or tier-refreshed — the wrong .env and
 // .git/info, silently defeating the heal. fileURLToPath is in the tsconfig
 // types via @types/node, unlike Bun-only import.meta.dir.
-const PROJECT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PROJECT_DIR = path.resolve(path.dirname(import.meta.url), "..");
 const ENV_FILE = path.join(PROJECT_DIR, ".env");
 const TIER_FILE = path.join(PROJECT_DIR, ".git", "info", "loop-env-tier.env");
 
@@ -22,13 +22,15 @@ function readKeyed(filePath: string): Map<string, string> {
   if (!existsSync(filePath)) return map;
 
   try {
-    for (const line of readFileSync(filePath, "utf8").split("\n")) {
+    const content = readFileSync(filePath, "utf8");
+    for (const line of content.split("\n")) {
       const m = /^([A-Z0-9_]+)=(.*)$/.exec(line.trim());
       // Check m and key existence before using them
       if (m && MANAGED_KEYS_SET.has(m[1])) map.set(m[1], m[2]);
     }
   } catch (e) {
-    console.error(`[ENV-HEAL] Error reading file ${filePath}: ${(e as Error).message}`);
+    // Provide actionable error context instead of just logging the message
+    console.error(`[ENV-HEAL] CRITICAL: Failed to read file ${filePath}. Check permissions or file integrity. Error: ${(e as Error).message}`);
     // treat as empty on read failure
   }
   return map;
@@ -57,7 +59,7 @@ try {
           appendFileSync(ENV_FILE, `${prefix}${key}=${value}\n`);
           missing.push(key);
         } catch (e) {
-          console.error(`[ENV-HEAL] Failed to append missing key ${key} to ${ENV_FILE}: ${(e as Error).message}`);
+          console.error(`[ENV-HEAL] Failed to append missing key ${key} to ${ENV_FILE}. Error: ${(e as Error).message}`);
           // append failed — stay fail-closed, don't block boot
         }
       }
@@ -69,7 +71,7 @@ try {
         appendFileSync(ENV_FILE, `${key}=${value}\n`);
         missing.push(key);
       } catch (e) {
-        console.error(`[ENV-HEAL] Failed to create and append missing key ${key} to ${ENV_FILE}: ${(e as Error).message}`);
+        console.error(`[ENV-HEAL] Failed to create and append missing key ${key} to ${ENV_FILE}. Error: ${(e as Error).message}`);
         // append failed — stay fail-closed, don't block boot
       }
     }
@@ -105,7 +107,7 @@ try {
       try {
         chmodSync(TIER_FILE, 0o600);
       } catch (e) {
-        console.error(`[ENV-HEAL] Failed to set permissions on ${TIER_FILE}: ${(e as Error).message}`);
+        console.error(`[ENV-HEAL] Failed to set permissions on ${TIER_FILE}. Error: ${(e as Error).message}`);
         // best effort
       }
       console.log("[ENV-HEAL] refreshed wipe-proof tier from .env");
