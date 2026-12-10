@@ -29,7 +29,10 @@ import * as ts from "typescript";
 
 /** Pick the parser's ScriptKind from a file path (extension-sensitive). */
 export function scriptKindForPath(filePath?: string): ts.ScriptKind {
-  const p = (filePath ?? "").toLowerCase();
+  if (!filePath) {
+    return ts.ScriptKind.TS;
+  }
+  const p = filePath.toLowerCase();
   if (p.endsWith(".tsx")) return ts.ScriptKind.TSX;
   if (p.endsWith(".jsx")) return ts.ScriptKind.JSX;
   if (p.endsWith(".js") || p.endsWith(".mjs") || p.endsWith(".cjs")) return ts.ScriptKind.JS;
