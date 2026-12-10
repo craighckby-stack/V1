@@ -87,7 +87,7 @@ async function checkLLMConfig() {
   } else if (isConfigInvalid(row)) {
     console.warn("LLM configuration record found, but essential fields are invalid (e.g., wrong type) for 'singleton'.");
   } else {
-    // Should theoretically not be reached if logic is exhaustive, but serves as a final safeguard.
+    // This branch is now unreachable if isConfigValid, isConfigMissing, and isConfigInvalid are mutually exclusive and exhaustive for the defined types.
     console.warn("LLM configuration record found, but status could not be determined (neither missing, valid, nor invalid by type check) for 'singleton'.");
   }
 }
@@ -107,9 +107,7 @@ async function main() {
 
     // Improved error context for database operation failure
     console.error("CRITICAL: Error during LLM configuration check (DB access failed). Ensure database connection is active and schema is correct. Details:", errorMessage);
-    // The script must FAIL when the check could not run — exiting 0 here
-    // made a dead DB connection indistinguishable from a healthy check
-    // for every caller (CI steps, shell guards, cron).
+    // Ensure the script fails when the check could not run
     process.exitCode = 1;
   }
 }
