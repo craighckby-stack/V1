@@ -169,7 +169,7 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
     healthTrend = healthTrendResult.value;
   }
 
-  // Handle missing Brier score first, as it's required for Condition 1.
+  // Handle missing Brier score (Condition 1 prerequisite).
   if (brierScore === null) {
     return {
       enabled: true,
@@ -180,7 +180,7 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
     };
   }
 
-  // Condition 1: too confident (Brier ≤ threshold).
+  // Condition 1 check: too confident (Brier ≤ threshold).
   if (brierScore > BORED_THRESHOLD) {
     return {
       enabled: true,
@@ -191,7 +191,7 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
     };
   }
 
-  // Handle missing health trend, as it's required for Condition 2.
+  // Handle missing health trend (Condition 2 prerequisite).
   if (healthTrend === null) {
     return {
       enabled: true,
@@ -202,7 +202,7 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
     };
   }
 
-  // Condition 2: health trend flat or worsening.
+  // Condition 2 check: health trend flat or worsening.
   const flatOrWorsening = isHealthTrendFlatOrWorsening(healthTrend);
 
   if (!flatOrWorsening) {
