@@ -26,6 +26,21 @@ export const runtime = "nodejs";
  * feeds its own long-term memory.
  */
 
+/**
+ * Safely extracts the 'force' boolean from the request body.
+ * Defaults to false if parsing fails or 'force' is missing/not strictly true.
+ */
+async function getForceFromRequest(req: Request): Promise<boolean> {
+  try {
+    const body = await req.json();
+    // Only accept explicit true for force
+    return body.force === true;
+  } catch {
+    // Empty body or parsing error is treated as default (force=false)
+    return false;
+  }
+}
+
 export async function GET() {
   try {
     return NextResponse.json({ report: readArchaeologyReport() });
@@ -38,13 +53,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    let force = false;
-    try {
-      const body = (await req.json()) as { force?: boolean };
-      force = body.force === true;
-    } catch {
-      /* empty body is fine — force defaults to false */
-    }
+    const force = await getForceFromRequest(req);
     const report = await runArchaeology(force);
     return NextResponse.json({ ok: true, report });
   } catch (err) {
