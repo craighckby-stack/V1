@@ -61,7 +61,7 @@ interface FinishReport {
   astDiffResult: AstDiffResult;
   sanitizerResult: SecuritySanitizerResult;
   reviewVerdict: DebateVerdict;
-  haltState?: { reason: string; shouldHalt: boolean };
+  haltState: { reason: string; shouldHalt: boolean };
 }
 
 /**
