@@ -78,6 +78,13 @@ export async function POST(request: Request) {
     }
   }
   
+  if (taskLimit === undefined) {
+    return NextResponse.json(
+      { ok: false, error: "Missing or invalid 'taskLimit'. Please provide a positive integer query parameter (e.g., ?taskLimit=3)." },
+      { status: 400 }
+    );
+  }
+  
   try {
     const run = await runModelIndependenceExperiment({ taskLimit });
     return NextResponse.json({ ok: true, run });
@@ -85,7 +92,7 @@ export async function POST(request: Request) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/self-enhance/model-independence:POST]", err);
     return NextResponse.json(
-      { ok: false, error: "Failed to execute model independence experiment. Ensure taskLimit is a positive integer or omit it. Check server logs for details." },
+      { ok: false, error: "Failed to execute model independence experiment. Check server logs for details." },
       { status: 500 }
     );
   }
