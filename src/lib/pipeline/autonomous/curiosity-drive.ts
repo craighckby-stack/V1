@@ -162,7 +162,7 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
     healthTrend = healthTrendResult.value;
   }
 
-  // Condition 1: too confident (Brier ≤ threshold).
+  // Handle missing Brier score first, as it's required for Condition 1.
   if (brierScore === null) {
     return {
       enabled: true,
@@ -172,6 +172,8 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
       reason: "curiosity drive enabled but Brier score unavailable — drive dormant until self-model has resolved predictions",
     };
   }
+
+  // Condition 1: too confident (Brier ≤ threshold).
   if (brierScore > BORED_THRESHOLD) {
     return {
       enabled: true,
@@ -182,19 +184,22 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
     };
   }
 
-  // Condition 2: health trend flat or worsening.
+  // Handle missing health trend, as it's required for Condition 2.
   if (healthTrend === null) {
     return {
       enabled: true,
       firing: false,
       brierScore,
       healthTrend: null,
-      reason: `curiosity drive enabled, Brier ${brierScore.toFixed(3)} ≤ ${BORED_THRESHOLD}, but no health trend yet — drive dormant until first snapshot`,
+      reason: "curiosity drive enabled, Brier ≤ threshold, but no health trend yet — drive dormant until first snapshot",
     };
   }
+
+  // Condition 2: health trend flat or worsening.
   const d = healthTrend.delta;
   const flatOrWorsening =
     d.testCount <= 0 || d.tscErrors >= 0 || d.lintErrors >= 0;
+
   if (!flatOrWorsening) {
     return {
       enabled: true,
