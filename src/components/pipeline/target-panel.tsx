@@ -125,7 +125,9 @@ export function TargetPanel({ open, onClose }: Props) {
     const TIMEOUT_MS = 10000;
     timeoutRef.current = setTimeout(() => {
         if (signal.aborted) return;
-        abortControllerRef.current?.abort();
+        if (abortControllerRef.current) {
+            abortControllerRef.current.abort();
+        }
         console.error("Pipeline history request timed out after 10s.");
         setRuns([]); // Reset on timeout
         setLoading(false);
