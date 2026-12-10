@@ -94,12 +94,15 @@ export async function POST(req: Request) {
     if (!validationResult.success) {
       // audit 2026-12-09: branch on the real status — GitHub-rejected tokens
       // (401/403) are client-credential problems, not server faults.
-      const status =
-        validationResult.status === 401 || validationResult.status === 403
-          ? 401
-          : validationResult.status && validationResult.status >= 400 && validationResult.status < 500
-            ? 400
-            : 502;
+      let status: number;
+      if (validationResult.status === 401 || validationResult.status === 403) {
+        status = 401; // Prefer 401 for credential issues
+      } else if (validationResult.status && validationResult.status >= 400 && validationResult.status < 500) {
+        status = 400; // General client error
+      } else {
+        status = 502; // Gateway/Server error if status is outside 4xx range
+      }
+      
       return NextResponse.json(
         { valid: false, error: validationResult.error || "Token validation failed." },
         { status }
