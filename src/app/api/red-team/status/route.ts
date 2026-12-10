@@ -29,7 +29,7 @@ export async function GET() {
       suiteVersion: RED_TEAM_SUITE_VERSION,
       probeCount: RED_TEAM_PROBES.length,
       probes,
-      lastRun,
+      lastRun: lastRun || null, // Explicitly set to null if undefined/null from runner
     });
   } catch (err) {
     if (err instanceof Error) {
