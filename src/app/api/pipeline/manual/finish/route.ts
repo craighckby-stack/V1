@@ -78,10 +78,6 @@ function validateRepoAndBranch(body: {
   repo?: string;
   branch?: string;
 }): { ok: true; repo: string; branch: string } | { ok: false; message: string } {
-  if (!body || typeof body !== 'object') {
-    return { ok: false, message: "Input body must be a non-null object." };
-  }
-
   const rawRepo = body.repo;
   const rawBranch = body.branch;
 
