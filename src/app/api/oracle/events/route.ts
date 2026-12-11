@@ -78,6 +78,7 @@ export async function GET(req: Request) {
     
     if (freshCount > 0) {
         // Slice the last 'freshCount' elements, as the buffer holds the most recent items.
+        // If events.length is N, and we need K=freshCount, we start at N-K.
         const startIndex = events.length - freshCount;
         const fresh = events.slice(startIndex);
         
