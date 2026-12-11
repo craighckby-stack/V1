@@ -41,6 +41,17 @@ async function provenanceLedgerStatus(): Promise<"ready" | "unavailable"> {
   }
 }
 
+export async function getHealthStatus(): Promise<{ ok: boolean; ts: string; service: string; mutationGate: { configured: boolean }; provenanceLedger: "ready" | "unavailable" }> {
+    const ledgerStatus = await provenanceLedgerStatus();
+    return {
+        ok: true,
+        ts: new Date().toISOString(),
+        service: "loop",
+        mutationGate: { configured: !!process.env.LOOP_API_KEY },
+        provenanceLedger: ledgerStatus,
+    };
+}
+
 export async function GET() {
   const ledgerStatusPromise = provenanceLedgerStatus();
   
