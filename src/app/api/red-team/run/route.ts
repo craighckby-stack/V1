@@ -39,7 +39,7 @@ export async function POST(req: Request) {
   } catch (e) {
     // If JSON parsing fails (e.g., invalid body format), return 400 Bad Request
     // instead of silently running the full suite, providing actionable feedback.
-    console.error("[api/red-team/run] Failed to parse request body:", e);
+    console.error("[api/red-team/run] Failed to parse request body:", e instanceof Error ? e.message : String(e));
     return NextResponse.json(
       { ok: false, error: "Invalid JSON format in request body." },
       { status: 400 }
