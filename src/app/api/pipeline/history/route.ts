@@ -46,3 +46,21 @@ export async function GET() {
     );
   }
 }
+
+/**
+ * GET /api/pipeline/history/count
+ *
+ * Returns the total number of pipeline runs recorded.
+ */
+export async function GET_COUNT() {
+  try {
+    const count = await db.pipelineRun.count();
+    return NextResponse.json({ totalRuns: count });
+  } catch (err) {
+    console.error("[api/pipeline/history/count] Database count query failed:", err);
+    return NextResponse.json(
+      { error: "Failed to retrieve pipeline history count due to an internal service error. Please check server logs for details." },
+      { status: 500 }
+    );
+  }
+}
