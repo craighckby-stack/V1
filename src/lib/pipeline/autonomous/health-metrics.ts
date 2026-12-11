@@ -351,20 +351,22 @@ export async function getRecentHealthSnapshots(limit = 2): Promise<HealthSnapsho
  *  there are fewer than 1 snapshot. */
 export async function getHealthTrend(): Promise<HealthTrend | null> {
   const snapshots = await getRecentHealthSnapshots(2);
-  if (snapshots.length === 0) return null;
+  if (snapshots.length < 2) {
+    // If 0 or 1 snapshot, a meaningful trend (delta) cannot be calculated against a previous state.
+    return snapshots.length === 1 ? { current: snapshots[0], previous: null, delta: { testCount: 0, testFail: 0, tscErrors: 0, lintErrors: 0 } } : null;
+  }
 
   const current = snapshots[0];
-  // If only one snapshot, previous is effectively null/zero change from a baseline
-  const previous = snapshots.length > 1 ? snapshots[1] : null;
+  const previous = snapshots[1];
 
   return {
     current,
     previous,
     delta: {
-      testCount: current.testCount - (previous?.testCount ?? 0),
-      testFail: current.testFail - (previous?.testFail ?? 0),
-      tscErrors: current.tscErrors - (previous?.tscErrors ?? 0),
-      lintErrors: current.lintErrors - (previous?.lintErrors ?? 0),
+      testCount: current.testCount - previous.testCount,
+      testFail: current.testFail - previous.testFail,
+      tscErrors: current.tscErrors - previous.tscErrors,
+      lintErrors: current.lintErrors - previous.lintErrors,
     },
   };
 }

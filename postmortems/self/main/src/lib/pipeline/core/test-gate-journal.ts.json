@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/core/test-gate-journal.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/lib/pipeline/core/test-gate-journal.ts:60:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars); /home/z/my-project/src/lib/pipeline/core/test-gate-journal.ts:104:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars); /home/z/my-project/src/lib/pipeline/core/test-gate-journal.ts:113:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "0b1718d15c04bb1af8618bd5d97ce7c4fb314d9387d99bc6197f6481bee3f5b9",
   "hash": "0e7e7a3b9638ea0161071fb7e849564b6ea62126cc1f2a6f1eee3240f05b4e6c",
   "lastAttemptAt": "2026-12-10T13:41:04.053Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T00:32:14.290Z",
   "createdAt": "2026-11-30T06:50:29.737Z",
-  "updatedAt": "2026-12-10T13:41:04.053Z",
+  "updatedAt": "2026-12-11T00:32:14.290Z",
   "schema": 2
 }
