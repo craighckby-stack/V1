@@ -47,6 +47,11 @@ async function main() {
     throw new Error(`Failed to fetch provenance events from database: ${dbError instanceof Error ? dbError.message : String(dbError)}`);
   }
   
+  // Validate that events is an array and not null/undefined
+  if (!Array.isArray(events)) {
+    throw new Error(`Expected events to be an array, but received ${typeof events}. Check the database query result.`);
+  }
+  
   if (events.length === 10000) {
     console.warn(
       "[provenance-export] cap reached: report covers only the 10,000 OLDEST events" +
