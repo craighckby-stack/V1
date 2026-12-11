@@ -40,6 +40,7 @@ import { llmIsCoolingDown } from "../llm/agent-llm";
 import { listDueProphecies, type ProphecyRow } from "./prophecy-store";
 
 const TICK_MS = 5 * 60 * 1000; // 5 minutes
+const INTERVAL_MINUTES = TICK_MS / 60000;
 
 interface SchedulerState {
   timer: ReturnType<typeof setInterval> | null;
@@ -274,7 +275,7 @@ function bootOracleScheduler(): void {
   g.__oracleSchedulerTimer = timer;
 
   emitOracleEvent(
-    `Oracle scheduler booted — auto-evaluating due prophecies every ${Math.round(TICK_MS / 60000)} min`,
+    `Oracle scheduler booted — auto-evaluating due prophecies every ${INTERVAL_MINUTES} min`,
     "info",
     "scheduler",
   );
@@ -294,7 +295,7 @@ export function oracleSchedulerStatus(): {
     ticks: s.ticks,
     lastTickAt: s.lastTickAt > 0 ? new Date(s.lastTickAt).toISOString() : null,
     lastJudgedCount: s.lastJudgedCount,
-    intervalMinutes: TICK_MS / 60000,
+    intervalMinutes: INTERVAL_MINUTES,
   };
 }
 
