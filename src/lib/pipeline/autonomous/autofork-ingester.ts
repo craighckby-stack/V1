@@ -193,7 +193,11 @@ export async function ingestAutoFork(
     errors: [],
   };
 
-  const allSeeds = readSeeds();
+  const [allSeeds, manifest] = await Promise.all([
+    readSeeds(),
+    Promise.resolve(readManifest()),
+  ]);
+
   if (allSeeds.length === 0) {
     result.skipped.push("no enabled seeds (edit autofork-seeds.json to add reference repos)");
     return result;
@@ -206,7 +210,6 @@ export async function ingestAutoFork(
     return result;
   }
 
-  const manifest = readManifest();
   result.scanned = allSeeds.length;
 
   // Pick the seed: explicit repo override → first enabled seed.
@@ -291,7 +294,7 @@ export async function ingestAutoFork(
       const fileKey = `${seed.repo}/${candidate.path}`;
       
       if (!fileRes.ok) {
-        result.skipped.push(`${fileKey}: fetch failed (${fileRes.status})`);
+        result.skipped.push(`${fileKey}: fetch failed (Status: ${fileRes.status})`);
         continue;
       }
 
