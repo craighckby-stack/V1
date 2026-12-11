@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/duress/clear/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/app/api/duress/clear/route.test.ts — \nsrc/app/api/duress/clear/route.test.ts:\n(pass) route constants > dynamic constant must be 'force-dynamic' [0.03ms]\n(pass) route constants > runtime constant must be 'nodejs'\n33 |   test(\"should defau",
@@ -12,8 +12,8 @@
   "parentHash": "8f474ea3f4bec18fb717b87a09b2230374d5752d87fa96c604c83b5d63e42a5a",
   "hash": "6f1eab23f2fef8ac3163fa5ea55b021800fa67c46ea708716a3378ebb6d94c32",
   "lastAttemptAt": "2026-12-10T10:09:03.994Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T04:25:20.557Z",
   "createdAt": "2026-11-30T07:27:19.277Z",
-  "updatedAt": "2026-12-10T10:09:03.994Z",
+  "updatedAt": "2026-12-11T04:25:20.557Z",
   "schema": 2
 }

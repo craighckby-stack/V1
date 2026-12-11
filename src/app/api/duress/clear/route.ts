@@ -18,10 +18,9 @@ export const runtime = "nodejs";
  */
 export async function POST(req: Request) {
   let by = "operator";
-  let body: { by?: string } | undefined;
 
   try {
-    body = await req.json();
+    const body = await req.json();
     if (body?.by && typeof body.by === "string" && body.by.trim().length > 0) {
       by = body.by.trim().slice(0, 60);
     }
