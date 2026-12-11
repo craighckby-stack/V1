@@ -9,15 +9,17 @@ export const runtime = "nodejs";
  * Maps raw probe data to a safe, serializable format for the API response
  */
 const mapProbesForResponse = (() => {
+  const getProbeDetails = (p: typeof RED_TEAM_PROBES[number]) => ({
+    id: p.id,
+    name: p.name,
+    target: p.target,
+    expectedBehavior: p.expectedBehavior,
+    riskCategory: p.riskCategory,
+    mitigation: p.mitigation,
+  });
+
   const memoizedMap = (probes: typeof RED_TEAM_PROBES) => 
-    probes.map((p) => ({
-      id: p.id,
-      name: p.name,
-      target: p.target,
-      expectedBehavior: p.expectedBehavior,
-      riskCategory: p.riskCategory,
-      mitigation: p.mitigation,
-    }));
+    probes.map(getProbeDetails);
   
   return memoizedMap;
 })();
