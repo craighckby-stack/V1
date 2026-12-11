@@ -68,7 +68,5 @@ main()
     process.exitCode = 1; // Ensure exit code is set on failure
   })
   .finally(async () => {
-    if (db) {
-      await db.$disconnect();
-    }
+    await db.$disconnect();
   });
