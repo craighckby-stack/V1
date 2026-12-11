@@ -42,3 +42,17 @@ export function constantTimeEqual(
   
   return timingSafeEqual(providedDigest, expectedDigest);
 }
+
+/**
+ * True iff the provided and expected strings have the same length.
+ * This is a non-secret comparison helper, useful for pre-validation
+ * before invoking constantTimeEqual if length mismatch is a critical
+ * early exit condition for the caller.
+ */
+export function constantTimeEqualLength(
+  provided: string | null | undefined,
+  expected: string
+): boolean {
+  if (!provided) return false;
+  return provided.length === expected.length;
+}
