@@ -47,7 +47,7 @@ async function main() {
   let totalEvents: number = saved; // Default total to inserted count
 
   // Attempt to count existing provenance events if db supports it
-  if (db.provenanceEvent && typeof db.provenanceEvent.count === 'function') {
+  if (db.provenanceEvent && typeof db.provenanceEvent === 'object' && typeof db.provenanceEvent.count === 'function') {
     try {
       const existingCount = await db.provenanceEvent.count();
       totalEvents = existingCount;
