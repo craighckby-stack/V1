@@ -108,35 +108,31 @@ export function recordLlmUsage(input: LlmUsageRecordInput): void {
     return;
   }
 
-  try {
-    const { inputTokens, outputTokens, cachedTokens, estimated } = determineTokens(input);
-    const costUsd = computeCostUsd(inputTokens, cachedTokens, outputTokens);
+  const { inputTokens, outputTokens, cachedTokens, estimated } = determineTokens(input);
+  const costUsd = computeCostUsd(inputTokens, cachedTokens, outputTokens);
 
-    void db.llmUsage
-      .create({
-        data: {
-          provider: input.provider,
-          model: input.model,
-          ok: input.ok,
-          inputTokens,
-          cachedTokens,
-          outputTokens,
-          estimated,
-          costUsd,
-          taskId: input.taskId ?? null,
-          mutationId: input.mutationId ?? null,
-          artifactPath: input.artifactPath ?? null,
-          purpose: input.purpose ?? null,
-          attempts: input.attempts ?? 0,
-          latencyMs: Math.round(input.latencyMs ?? 0),
-          errorKind: input.errorKind ?? null,
-          fallbackFrom: input.fallbackFrom ?? null,
-        },
-      })
-      .catch(() => undefined);
-  } catch {
-    // Metering must never throw into the caller — see contract above.
-  }
+  void db.llmUsage
+    .create({
+      data: {
+        provider: input.provider,
+        model: input.model,
+        ok: input.ok,
+        inputTokens,
+        cachedTokens,
+        outputTokens,
+        estimated,
+        costUsd,
+        taskId: input.taskId ?? null,
+        mutationId: input.mutationId ?? null,
+        artifactPath: input.artifactPath ?? null,
+        purpose: input.purpose ?? null,
+        attempts: input.attempts ?? 0,
+        latencyMs: Math.round(input.latencyMs ?? 0),
+        errorKind: input.errorKind ?? null,
+        fallbackFrom: input.fallbackFrom ?? null,
+      },
+    })
+    .catch(() => undefined);
 }
 
 export interface LlmUsageSummary {
