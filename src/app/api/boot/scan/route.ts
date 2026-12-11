@@ -29,40 +29,6 @@ function getProjectRootSafely(): string | null {
   return PROJECT_ROOT;
 }
 
-/**
- * GET /api/boot/scan — the extra vitals for the boot splash's POST lines.
- *
- * Called by boot-splash.tsx on every COLD boot, in parallel with the
- * existing five vital endpoints (which are untouched — this is additive).
- * One round trip returns everything the new POST lines need:
- *
- *   GITHUB AUTH     — auto-connect check: the server opens the SEALED PAT
- *                     from the vault (zero operator input) and asks GitHub
- *                     GET /user who it authenticates as. Budget 3.5s so it
- *                     fits inside the splash's 4s fetch window.
- *   TOKEN VAULT     — is the key present / what cipher rests on disk.
- *   MUTATION CORPUS — attempts / failed / enhanced from the DB table.
- *   SCARS           — postmortem JSON files on DISK — the wipe-proof
- *                     failure record. (The DB layer can be rolled back by
- *                     the sandbox; the postmortems/ tree survives, same as
- *                     .git/. A scar on disk is a failure that really
- *                     happened, regardless of what the DB currently says.)
- *   HOT-SWAP        — lifetime (persistent SystemFlag counter) + this boot.
- *   AUTONOMY        — the live loop's status word.
- *   Z.AI CORTEX     — the auto-injected provider connection: SDK
- *                     handshake + one-shot ping, warmed at SERVER BOOT
- *                     (instrumentation.ts) BEFORE the splash fetches
- *                     this endpoint. The lazy kick below covers a
- *                     process that booted before the injection existed.
- *   API QUOTA       — the shared 429 gate snapshot (llmGateInfo: the
- *                     escalation level + the epoch the gate opens).
- *                     Same source the terminal polls every 2s; one
- *                     definition of the quota, every consumer.
- *
- * Honesty rules (same as the rest of the splash): any unreadable vital is
- * returned as null/0, never faked — the POST line stamps ?? for it.
- */
-
 /** Count *.json scar files under postmortems/ (recursive DFS, async). */
 async function diskScarCount(): Promise<number> {
   const projectRoot = getProjectRootSafely();
@@ -104,7 +70,15 @@ async function diskScarCount(): Promise<number> {
   return count;
 }
 
-/** GET /user with the vault-opened PAT. The auto-connect moment. */
+/** Exported helper to retrieve scar count cleanly. */
+export async function getScarCount(): Promise<number> {
+    return diskScarCount();
+}
+
+
+/**
+ * GET /user with the vault-opened PAT. The auto-connect moment.
+ */
 async function checkGitHubAuth(
   token: string
 ): Promise<{ ok: true; login: string } | { ok: false; error: string }> {
