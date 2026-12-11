@@ -18,6 +18,20 @@ function formatScopes(scopesHeader: string | undefined | null): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Checks if the token's scopes cover all required scopes.
+ * @param tokenScopes Scopes returned from GitHub API.
+ * @param requiredScopes Scopes the caller requires.
+ * @returns True if all required scopes are present in tokenScopes, false otherwise.
+ */
+function isTokenValidForScopes(tokenScopes: string[], requiredScopes: string[]): boolean {
+  if (requiredScopes.length === 0) {
+    return true;
+  }
+  const tokenScopeSet = new Set(tokenScopes);
+  return requiredScopes.every((requiredScope) => tokenScopeSet.has(requiredScope));
+}
+
 async function validateTokenWithGithub(token: string): Promise<{ success: boolean; status?: number; data?: { username: string; avatarUrl: string | null; name: string | null; scopes: string[] }; error?: string }> {
   try {
     const res = await fetch("https://api.github.com/user", {
@@ -59,14 +73,14 @@ export async function POST(req: Request) {
   try {
     // audit 2026-12-10: malformed JSON body → the route's normal 400
     // envelope ({ valid:false, error }) instead of a raw SyntaxError 500.
-    const body = (await req.json().catch(() => null)) as { token?: unknown } | null;
+    const body = (await req.json().catch(() => null)) as { token?: unknown; requiredScopes?: string[] } | null;
     if (!body || typeof body !== 'object' || !('token' in body)) {
       return NextResponse.json(
         { valid: false, error: "Request body must be a JSON object containing a 'token' field." },
         { status: 400 }
       );
     }
-    const rawToken = (body as { token?: unknown }).token;
+    const rawToken = (body as { token?: unknown; requiredScopes?: string[] }).token;
     
     if (typeof rawToken !== 'string') {
         return NextResponse.json(
@@ -101,6 +115,14 @@ export async function POST(req: Request) {
     }
 
     const { username, avatarUrl, name, scopes } = validationResult.data!;
+
+    // Check scope requirements if provided in the request body
+    if (body.requiredScopes && !isTokenValidForScopes(scopes, body.requiredScopes)) {
+      return NextResponse.json(
+        { valid: false, error: "Token does not possess all required scopes." },
+        { status: 403 } // Forbidden due to insufficient permissions
+      );
+    }
 
     return NextResponse.json({
       valid: true,
