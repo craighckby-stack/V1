@@ -37,28 +37,34 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  let force = false;
+  let body: { force?: boolean } | null = null;
+
   try {
-    let force = false;
-    let body: { force?: boolean } | null = null;
+    body = await req.json();
+  } catch (e) {
+    // If JSON parsing fails (e.g., empty body or invalid JSON), treat as no force specified.
+    console.warn("[api/self-enhance/archaeology:POST] Failed to parse request body, defaulting force=false.", e);
+    // body remains null or undefined if parsing failed, force remains false.
+  }
 
-    try {
-      body = (await req.json()) as { force?: boolean };
-      
-      // Validate the parsed body
-      if (body !== null && typeof body !== 'object') {
-        throw new Error('Request body must be an object or null');
+  if (body && typeof body === 'object' && body !== null) {
+    const forceProvided = 'force' in body;
+    const forceValue = body.force;
+
+    if (forceProvided) {
+      if (typeof forceValue === 'boolean') {
+        force = forceValue;
+      } else {
+        // If 'force' is present but not a boolean, treat as invalid input for this endpoint's contract.
+        // Since we cannot change the public API signature, we default to safe behavior (force=false)
+        // but log the issue instead of throwing a client-facing error that might be swallowed.
+        console.warn("[api/self-enhance/archaeology:POST] 'force' property provided but is not a boolean. Defaulting to force=false.");
       }
-      
-      if (body && typeof body.force === 'boolean') {
-        force = body.force;
-      } else if (body && 'force' in body && typeof body.force !== 'boolean') {
-        throw new Error('force property must be a boolean if provided');
-      }
-    } catch (e) {
-      // If JSON parsing fails (e.g., empty body or invalid JSON), treat as no force specified.
-      console.warn("[api/self-enhance/archaeology:POST] Failed to parse request body, defaulting force=false.", e);
     }
+  }
 
+  try {
     const report = await runArchaeology(force);
     return NextResponse.json({ ok: true, report });
   } catch (err) {

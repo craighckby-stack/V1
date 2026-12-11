@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/postmortems/chain/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/postmortems/chain/route.ts:24:71 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
@@ -12,8 +12,8 @@
   "parentHash": "6a9b7306c64f2f9ff565b4d5d3960f86b7cbb4a08528dd0deea5c5491873f235",
   "hash": "2c0df3ae054ac788028c40086278a72ce3ae900bcb23717c89ab635409113d44",
   "lastAttemptAt": "2026-12-11T14:04:43.670Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T23:49:27.635Z",
   "createdAt": "2026-11-30T07:30:59.831Z",
-  "updatedAt": "2026-12-11T14:04:43.670Z",
+  "updatedAt": "2026-12-11T23:49:27.635Z",
   "schema": 2
 }
