@@ -71,18 +71,13 @@ async function safeDbQuery<T extends { length: number }>(query: Promise<T>, erro
 }
 
 function getActorFromSource(source: string): "operator" | "loop" | "system" | "manual" | "auto" {
-  switch (source) {
-    case "manual":
-      return "manual";
-    case "auto":
-      return "auto";
-    case "system":
-      return "system";
-    case "autonomous":
-      return "loop";
-    default:
-      return "operator";
-  }
+  const sourceMap: Record<string, "operator" | "loop" | "system" | "manual" | "auto"> = {
+    "manual": "manual",
+    "auto": "auto",
+    "system": "system",
+    "autonomous": "loop",
+  };
+  return sourceMap[source] || "operator";
 }
 
 function createGitTimelineEntry(commit: { at: string; sha: string; author: string; message: string }): TimelineEntry {
