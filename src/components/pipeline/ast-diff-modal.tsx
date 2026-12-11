@@ -157,6 +157,12 @@ export function AstDiffModal() {
     if (!inspectorFile) {
       return { diff: null, delCount: 0, addCount: 0, identical: false, isTooLarge: false };
     }
+    
+    // Input validation guard for lineDiff
+    if (typeof inspectorFile.original !== 'string' || typeof inspectorFile.evolved !== 'string') {
+        return { diff: null, delCount: 0, addCount: 0, identical: false, isTooLarge: true };
+    }
+
     const result = lineDiff(inspectorFile.original, inspectorFile.evolved);
     const isIdentical = inspectorFile.original === inspectorFile.evolved;
     
@@ -336,6 +342,6 @@ export function AstDiffModal() {
           − removed (original) · + added (proposed) · ESC or [ CLOSE ] to dismiss
         </div>
       </div>
-    </div>
+    </div >
   );
 }
