@@ -132,6 +132,7 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
+
     // Validate every field the route later dereferences — a malformed
     // report should get a 400 naming the missing field, not a generic 500
     // from a null deref deep in the feedback path.
@@ -144,12 +145,14 @@ export async function POST(req: Request) {
     if (!report.reviewVerdict || typeof report.reviewVerdict.consensus !== "string") missing.push("report.reviewVerdict.consensus");
     if (typeof report.proofCommitHash !== "string") missing.push("report.proofCommitHash");
     if (typeof report.config?.userPrompt !== "string") missing.push("report.config.userPrompt");
+
     if (missing.length > 0) {
       return NextResponse.json(
         { error: `report missing required fields: ${missing.join(", ")}` },
         { status: 400 }
       );
     }
+
     const filePath = report.config.filePath;
     // Defense in depth: never record feedback on a path the mutation
     // scope refuses (protected control-surface names, test files,
