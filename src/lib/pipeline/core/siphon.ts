@@ -126,15 +126,13 @@ export function isSourceCategoryValid(source: SiphonSource): boolean {
  */
 export function performArchitecturalVote(fileName: string, codeSnippet: string): ArchitecturalVote {
   if (typeof fileName !== "string" || fileName.trim() === "") {
-    throw new Error("Invalid input: fileName must be a non-empty string");
+    throw new Error(`Invalid input: fileName must be a non-empty string. Received: ${fileName}`);
   }
   if (typeof codeSnippet !== "string" || codeSnippet.trim() === "") {
     throw new Error("Invalid input: codeSnippet must be a non-empty string");
   }
   
-  // Optimized lookup: iterate over map entries to find the default orchestration source in O(N) where N=3,
-  // which is faster than array iteration if the array were large, but we must ensure we find it efficiently.
-  // Since we know the structure, we can iterate the map values once to find the required source.
+  // Optimized lookup: iterate over map entries to find the default orchestration source in O(N) where N=3.
   const defaultSource = Array.from(SIPHON_SOURCE_MAP.values()).find(
     (source) => source.category === "orchestration"
   );
