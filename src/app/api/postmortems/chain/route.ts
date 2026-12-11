@@ -26,10 +26,9 @@ export async function GET() {
     const result = await verifyPostmortemChain();
     return NextResponse.json(result);
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/postmortems/chain:GET]", err);
+    console.error("[api/postmortems/chain:GET] Failed to verify postmortem chain:", err);
     return NextResponse.json(
-      { ok: false, error: "internal error — see server log" },
+      { ok: false, error: "Failed to verify postmortem chain due to internal service error." },
       { status: 500 }
     );
   }
@@ -45,10 +44,9 @@ export async function POST() {
     const result = await backfillPostmortemChain();
     return NextResponse.json(result);
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/postmortems/chain:POST]", err);
+    console.error("[api/postmortems/chain:POST] Failed to backfill postmortem chain:", err);
     return NextResponse.json(
-      { ok: false, error: "internal error — see server log" },
+      { ok: false, error: "Failed to backfill postmortem chain due to internal service error." },
       { status: 500 }
     );
   }
