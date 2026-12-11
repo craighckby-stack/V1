@@ -294,7 +294,7 @@ export function oracleSchedulerStatus(): {
     ticks: s.ticks,
     lastTickAt: s.lastTickAt > 0 ? new Date(s.lastTickAt).toISOString() : null,
     lastJudgedCount: s.lastJudgedCount,
-    intervalMinutes: Math.round(TICK_MS / 60000),
+    intervalMinutes: TICK_MS / 60000, // Use direct calculation from constant
   };
 }
 
