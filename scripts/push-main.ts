@@ -14,24 +14,27 @@ function getGitCommandOutput(err: unknown | undefined | null): { stdout: string;
   if (err === undefined || err === null) {
     return { stdout: "", stderr: "" };
   }
+  
+  let stdout = "";
+  let stderr = "";
+
   if (err instanceof Error) {
     // Check if the error object itself carries stdout/stderr (common with stdio: 'pipe')
     const errorObj = err as { stderr?: string; stdout?: string };
-    return {
-      stdout: errorObj.stdout || err.message || "",
-      stderr: errorObj.stderr || err.message || "",
-    };
-  }
-  if (typeof err === 'object' && err !== null) {
+    stdout = errorObj.stdout || err.message || "";
+    stderr = errorObj.stderr || err.message || "";
+  } else if (typeof err === 'object' && err !== null) {
     // Fallback for non-Error objects that might contain stdout/stderr properties
     const errorObj = err as { stderr?: string; stdout?: string };
-    return {
-      stdout: errorObj.stdout || "",
-      stderr: errorObj.stderr || "",
-    };
+    stdout = errorObj.stdout || "";
+    stderr = errorObj.stderr || "";
+  } else {
+    // Fallback for primitives or unexpected types
+    stdout = "";
+    stderr = String(err);
   }
-  // Fallback for primitives or unexpected types
-  return { stdout: "", stderr: String(err) };
+  
+  return { stdout, stderr };
 }
 
 async function validateGitRepoState() {
@@ -64,10 +67,6 @@ async function checkRemoteDivergence(): Promise<boolean> {
         });
 
         // First, check if origin/main exists to avoid errors on fresh repos.
-        // audit 2026-12-09: the ls-remote output was previously discarded, so
-        // this check asserted nothing. Capture it — empty output means
-        // origin/main is missing: nothing to diverge from, so the push may
-        // proceed (it will create the branch).
         const lsRemoteOut = String(execSync("git ls-remote origin main", {
             cwd: PROJECT_ROOT,
             stdio: "pipe",
@@ -85,8 +84,6 @@ async function checkRemoteDivergence(): Promise<boolean> {
         const statusStr = String(status);
 
         // Check for divergence or being behind (e.g., "Your branch is behind 'origin/main' by X commits, and can be fast-forwarded.")
-        // audit 2026-12-09: git prints lowercase "have diverged" — the old
-        // includes("Diverged") never matched, so divergence never aborted.
         if (statusStr.includes("Your branch is behind") || /diverged/i.test(statusStr)) {
             console.error("[push-main] Error: Local main branch is behind or diverged from origin/main. Please pull/rebase first.");
             return false;
