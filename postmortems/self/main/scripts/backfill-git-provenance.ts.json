@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/backfill-git-provenance.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 3 net new guard-lexicon line(s) (original 6 → evolved 9), no behavioral signal, 24 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "cc647b3045ac619b8f8042ae49b137caa192ec151c7599403ec8c4662f70a164",
   "hash": "25d756e67542de0674d5831072a0321f4d49382eeb0e25f2171e3c99788e16b5",
   "lastAttemptAt": "2026-12-10T14:25:41.209Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T01:15:17.081Z",
   "createdAt": "2026-12-09T08:19:19.088Z",
-  "updatedAt": "2026-12-10T14:25:41.209Z",
+  "updatedAt": "2026-12-11T01:15:17.081Z",
   "schema": 2
 }

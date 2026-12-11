@@ -19,10 +19,9 @@ export const runtime = "nodejs";
  */
 export async function POST(req: Request) {
   let reason = "manual operator trigger";
-  let body: { reason?: string } | null = null;
 
   try {
-    body = await req.json();
+    const body = await req.json();
     if (body && typeof body.reason === "string" && body.reason.trim()) {
       reason = body.reason.trim().slice(0, 300);
     }
