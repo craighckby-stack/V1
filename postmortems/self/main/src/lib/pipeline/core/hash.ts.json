@@ -9,11 +9,11 @@
   "evidence": "Original: 843 bytes, Refactored: 349 bytes. Errors: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 19 to 9 lines (53% deletion). Refactoring must preserve the full file.",
   "constraints": "The previous refactor of src/lib/pipeline/core/hash.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
   "attempts": 5,
-  "parentHash": "e1df432fa620d9c72485c43956ad26339e03081fc0dac0916a73d8fe3d0474fd",
-  "hash": "2fc43399ea853d1db4203495f336b3448ac60990091db895ee2ef083b26c7477",
-  "lastAttemptAt": "2026-12-10T14:37:53.902Z",
+  "parentHash": "75587d762e6efe7c247596b19bb519e2389e41bdc752761cc2a4e9d4518c45f0",
+  "hash": "8179e3c2aaf6938b43fcca74ad350ed9a7b03b681cb6309b1dd0327fa626291c",
+  "lastAttemptAt": "2026-12-11T01:29:28.298Z",
   "resolvedAt": null,
   "createdAt": "2026-11-30T07:34:29.253Z",
-  "updatedAt": "2026-12-10T14:37:53.902Z",
+  "updatedAt": "2026-12-11T01:29:28.298Z",
   "schema": 2
 }

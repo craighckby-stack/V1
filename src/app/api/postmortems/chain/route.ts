@@ -48,7 +48,7 @@ export async function POST() {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/postmortems/chain:POST]", err);
     return NextResponse.json(
-      { backfilled: 0, total: 0, error: "internal error — see server log" },
+      { ok: false, error: "internal error — see server log" },
       { status: 500 }
     );
   }
