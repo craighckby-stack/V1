@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/state-probe.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/scripts/state-probe.ts:33:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "c84ea400e51ec730c17f840bcf8d04a18d3b52c7abe87ce889efdb6dd22483fe",
   "hash": "ad870a5c65e12e70a5560a4ff70c938bb17028878c0ff9eb598a93602ddc161d",
   "lastAttemptAt": "2026-12-11T02:07:46.163Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T14:15:40.759Z",
   "createdAt": "2026-11-30T07:23:17.081Z",
-  "updatedAt": "2026-12-11T02:07:46.163Z",
+  "updatedAt": "2026-12-11T14:15:40.759Z",
   "schema": 2
 }

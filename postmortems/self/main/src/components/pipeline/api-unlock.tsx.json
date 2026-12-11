@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/api-unlock.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 17 → evolved 19), no behavioral signal, 4 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "2a372b59cf38de115703784883c24a8510c5402121ece827179f95d93d22f903",
   "hash": "c6c478916493e1421b8d838c7d0a594c737af96f06337b15d924247b701598aa",
   "lastAttemptAt": "2026-12-11T05:56:02.979Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T13:15:02.482Z",
   "createdAt": "2026-11-23T03:29:46.419Z",
-  "updatedAt": "2026-12-11T05:56:02.979Z",
+  "updatedAt": "2026-12-11T13:15:02.482Z",
   "schema": 2
 }

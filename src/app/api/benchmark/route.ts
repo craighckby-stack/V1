@@ -18,6 +18,7 @@ export const runtime = "nodejs";
  * `benchmark` console command renders this for the operator.
  */
 export async function GET() {
+  const INTERNAL_SERVER_ERROR_STATUS = 500;
   try {
     const report = await buildBenchmarkReport();
     if (!report) { // Handles both null and undefined more idiomatically
@@ -34,7 +35,7 @@ export async function GET() {
     console.error("Error generating benchmark report:", errorMessage);
     return NextResponse.json(
       { error: "internal server error while generating benchmark report. Check server logs for details." },
-      { status: 500 },
+      { status: INTERNAL_SERVER_ERROR_STATUS },
     );
   }
 }

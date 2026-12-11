@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/offline-status/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/self-enhance/offline-status/route.ts(102,5): error TS2322: Type '{ loopRunning: false; mutationFrozen: false; net: undefined; status?: \"online\" | \"offline-alive\" | \"stalled\" | undefined; serverAlive?: boolean | undefined; workerAlive?: boolean | undefined; detail?: string | undefined; lastEnhancementAt?: string | null | undefined; checkedAt?: string | undefined; }' is not assignable to type 'StatusResponse'.\n  Types of property 'status' are incompatible.\n    Type '\"online\" | \"offline-alive\" | \"stalled\" | undefined' is not assignable to type '\"online\" | \"offline-alive\" | \"stalled\"'.\n      Type 'undefined' is not assignable to type '\"online\" | \"offline-alive\" | \"stalled\"'.; src/app/api/self-enhance/offline-status/route.ts(125,9): error TS2322: Type 'number | null' is not assignable to type 'number | undefined'.\n  Type 'null' is not assignable to type 'number | undefined'.; src/app/api/self-enhance/offline-status/route.ts(132,3): error TS2322: Type '{ loopRunning: boolean; mutationFrozen: boolean; net: { lastSuccessAt: string | null; }; status?: \"online\" | \"offline-alive\" | \"stalled\" | undefined; serverAlive?: boolean | undefined; workerAlive?: boolean | undefined; detail?: string | undefined; lastEnhancementAt?: string | null | undefined; checkedAt?: string | ...' is not assignable to type 'StatusResponse'.\n  Types of property 'status' are incompatible.\n    Type '\"online\" | \"offline-alive\" | \"stalled\" | undefined' is not assignable to type '\"online\" | \"offline-alive\" | \"stalled\"'.\n      Type 'undefined' is not assignable to type '\"online\" | \"offline-alive\" | \"stalled\"'.",
@@ -12,8 +12,8 @@
   "parentHash": "64f9d9d5754a09a6a11da9b8cef857811ddc7bf4b131acf1bbbe1fb47b468b70",
   "hash": "59466515cd0dcbdb80d9bb9b30eaaace2a68e58f9dfecaac378881ad5cedb22a",
   "lastAttemptAt": "2026-12-10T14:13:57.334Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T13:53:35.087Z",
   "createdAt": "2026-11-30T07:21:30.530Z",
-  "updatedAt": "2026-12-10T14:13:57.334Z",
+  "updatedAt": "2026-12-11T13:53:35.087Z",
   "schema": 2
 }

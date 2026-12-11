@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/merge-back/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 3 net new guard-lexicon line(s) (original 5 → evolved 8), no behavioral signal, 21 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "e0ccac6ebf3b54139d457e18b5c2e464d58fbfc46495f38c9617c8b4cba973af",
   "hash": "58542cbef94fd885375f6452fcb3356ffcd4d1fa545a2b072553fca716746a26",
   "lastAttemptAt": "2026-12-11T07:24:10.689Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T13:47:05.058Z",
   "createdAt": "2026-11-30T07:04:36.030Z",
-  "updatedAt": "2026-12-11T07:24:10.689Z",
+  "updatedAt": "2026-12-11T13:47:05.058Z",
   "schema": 2
 }

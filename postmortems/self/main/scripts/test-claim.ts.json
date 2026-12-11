@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/test-claim.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: scripts/test-claim.ts(24,7): error TS2322: Type '{ id: string; filePath: string; status: string; createdAt: Date; evidence: string; attempts: number; updatedAt: Date; kind: string; line: number; priority: number; deferred: number; lastError: string | null; fixSummary: string | null; commitSha: string | null; doneAt: Date | null; } | null' is not assignable to type 'null'.\n  Type '{ id: string; filePath: string; status: string; createdAt: Date; evidence: string; attempts: number; updatedAt: Date; kind: string; line: number; priority: number; deferred: number; lastError: string | null; fixSummary: string | null; commitSha: string | null; doneAt: Date | null; }' is not assignable to type 'null'.; scripts/test-claim.ts(39,17): error TS2339: Property 'kind' does not exist on type 'never'.; scripts/test-claim.ts(39,30): error TS2339: Property 'filePath' does not exist on type 'never'.",
@@ -12,8 +12,8 @@
   "parentHash": "dfaeba39607926a1882d679479fad6ed1507f65e70cfe873e4a8bb51f9eb1f3e",
   "hash": "3fd0a87173e9fa9c9ca5260444b07f292b20168ff550d49800983eb53ddfcc00",
   "lastAttemptAt": "2026-12-10T15:40:43.607Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T13:06:10.371Z",
   "createdAt": "2026-11-23T03:29:46.530Z",
-  "updatedAt": "2026-12-10T15:40:43.607Z",
+  "updatedAt": "2026-12-11T13:06:10.371Z",
   "schema": 2
 }

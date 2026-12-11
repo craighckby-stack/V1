@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/core/constant-time.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 39 to 19 lines (51% deletion). Refactoring must preserve the full file.",
@@ -12,8 +12,8 @@
   "parentHash": "42761be829a6dc41a0e1ab49c6afd038c95609d88db2fd3b860b13721d5b68b1",
   "hash": "239d3a0bbf7568318e3094b54cb53c5c24a9a89ab4041a9298d735a1b7101ce4",
   "lastAttemptAt": "2026-12-11T02:05:54.547Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T14:05:27.697Z",
   "createdAt": "2026-11-30T07:29:55.094Z",
-  "updatedAt": "2026-12-11T02:05:54.547Z",
+  "updatedAt": "2026-12-11T14:05:27.697Z",
   "schema": 2
 }

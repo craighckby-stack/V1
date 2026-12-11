@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/generate/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/oracle/generate/route.ts:34:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "c70824759fbe1c84ed3a93af60ca8e452cfee062d6bc704d3dc7cbd89c97d000",
   "hash": "086120c39a7878e7239f149e3aea21b2354d7713b44e62c2d4175a59c091dcd7",
   "lastAttemptAt": "2026-12-11T01:25:00.166Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T14:28:57.158Z",
   "createdAt": "2026-11-30T07:15:21.726Z",
-  "updatedAt": "2026-12-11T01:25:00.166Z",
+  "updatedAt": "2026-12-11T14:28:57.158Z",
   "schema": 2
 }
