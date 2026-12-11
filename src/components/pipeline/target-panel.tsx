@@ -92,17 +92,17 @@ export function TargetPanel({ open, onClose }: Props) {
     fetch("/api/target/config")
       .then((r) => {
         if (!r.ok) {
-          throw new Error(`Failed to fetch target config: HTTP status ${r.status}`);
+          throw new Error(`Failed to fetch target config from /api/target/config: HTTP status ${r.status}`);
         }
         return r.json();
       })
       .then((d: { ok?: boolean; config?: { repo?: string; branch?: string | null } } | null) => {
-        if (cancelled || !d?.config?.repo) return;
+        if (cancelled || !d || !d.config?.repo) return;
         setPreset({ repo: d.config.repo, branch: d.config.branch ?? null });
       })
       .catch((error) => {
         // Log the error with context instead of silently ignoring it
-        console.error("Error loading target configuration:", error instanceof Error ? error.message : "Unknown error");
+        console.error("Error loading target configuration from /api/target/config:", error instanceof Error ? error.message : "Unknown error");
       });
     return () => {
       cancelled = true;
