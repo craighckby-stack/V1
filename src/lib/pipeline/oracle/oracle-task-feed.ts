@@ -155,8 +155,7 @@ export type TaskFeedResult =
         | "kind-unregistered"
         | "protected-path"
         | "prophecy-not-found";
-      prophecyId?: string;
-      prophecy?: Prophecy;
+      // Removed prophecyId and prophecy as reason implies context
     }
   | { status: "db-error"; error: string };
 
