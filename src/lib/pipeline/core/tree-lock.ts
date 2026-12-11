@@ -231,6 +231,10 @@ export async function withTreeLock<T>(fn: () => Promise<T> | T): Promise<T> {
   try {
     // ── Cross-process acquire (poll + stale-break) ────────────────────
     const deadline = Date.now() + LOCK_WAIT_TIMEOUT_MS;
+    
+    // Read initial state outside loop for better error context on timeout
+    lastContent = readLockFile();
+
     for (;;) {
       fileToken = tryAcquireFileLock();
       if (fileToken) break;
