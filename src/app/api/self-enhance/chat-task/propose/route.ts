@@ -27,6 +27,13 @@ export async function POST(req: Request) {
     const plan = await proposeTaskPlan(goal);
     return NextResponse.json(plan);
   } catch (err) {
+    if (err instanceof SyntaxError) {
+      // Handle JSON parsing errors specifically
+      return NextResponse.json(
+        { ok: false, error: "Invalid JSON format in request body" },
+        { status: 400 }
+      );
+    }
     // audit 2026-12-10: full detail server-side, fixed message to the client
     // (the raw text used to leak LLM-provider and internal stack details).
     const error = err instanceof Error ? err : new Error("An unknown error occurred during task proposal.");
@@ -36,4 +43,8 @@ export async function POST(req: Request) {
       { status: 500 }
     );
   }
+}
+
+export async function GET() {
+  return NextResponse.json({ ok: true, message: "Task proposal endpoint is operational." }, { status: 200 });
 }
