@@ -202,18 +202,6 @@ export async function buildBenchmarkReport(): Promise<BenchmarkReport | null> {
       })()
     ]);
 
-    if (rows.length === 0) {
-      return {
-        overall: {
-          lifetime: { enhanced: 0, failed: 0, passRatePct: 0 },
-          recent: { enhanced: 0, failed: 0, passRatePct: 0, trend: "FLAT" },
-          cyclesCompleted: 0,
-        },
-        experiments: [],
-        generatedAt: new Date().toISOString(),
-      };
-    }
-
     // ── 2. OVERALL LIFETIME + RECENT TREND ───────────────────────
     const lifetimeOutcomes = rows.map((r) => r.gateOutcome);
     const lifetimeArm = armFromOutcomes(lifetimeOutcomes);
