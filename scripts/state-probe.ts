@@ -22,7 +22,7 @@ function probe(dbPath: string, label: string) {
       .query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
       .all() as { name: string }[];
     console.log(`\n=== ${label} (${dbPath}) ===`);
-    for (const t of tables.map((x) => x.name)) {
+    for (const t of tables) {
       try {
         const n = (db.query(`SELECT COUNT(*) AS n FROM "${t}"`).get() as { n: number }).n;
         const newest = (() => {
@@ -38,13 +38,20 @@ function probe(dbPath: string, label: string) {
               .query(`SELECT "${timeCol}" AS v FROM "${t}" ORDER BY "${timeCol}" DESC LIMIT 1`)
               .get() as { v: unknown } | null;
             return row ? ` | newest ${timeCol}=${String(row.v).slice(0, 30)}` : "";
-          } catch {
+          } catch (e) {
+            if (e instanceof Error) {
+                // Log specific error context if possible, otherwise suppress as per original logic
+            }
             return "";
           }
         })();
         console.log(`  ${t}: ${n} rows${newest}`);
       } catch (e) {
-        console.log(`  ${t}: ERR ${e instanceof Error ? e.message : e}`);
+        if (e instanceof Error) {
+            console.log(`  ${t}: ERR ${e.message}`);
+        } else {
+            console.log(`  ${t}: ERR ${e}`);
+        }
       }
     }
     // audit 2026-12-09: bun:sqlite shapes the row as { integrity_check: "ok" };
@@ -54,7 +61,11 @@ function probe(dbPath: string, label: string) {
     console.log(`  integrity: ${integrity?.integrity_check ?? "n/a"}`);
     db.close();
   } catch (e) {
-    console.log(`\n=== ${label} === FAILED: ${e instanceof Error ? e.message : e}`);
+    if (e instanceof Error) {
+        console.log(`\n=== ${label} === FAILED: ${e.message}`);
+    } else {
+        console.log(`\n=== ${label} === FAILED: ${e}`);
+    }
   }
 }
 
@@ -76,5 +87,9 @@ try {
   console.log(`  newest prophecy createdAt: ${newest?.createdAt ?? "none"}`);
   db.close();
 } catch (e) {
-  console.log(`Prophecy breakdown failed: ${e instanceof Error ? e.message : e}`);
+  if (e instanceof Error) {
+    console.log(`Prophecy breakdown failed: ${e.message}`);
+  } else {
+    console.log(`Prophecy breakdown failed: ${e}`);
+  }
 }

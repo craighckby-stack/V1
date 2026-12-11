@@ -9,11 +9,11 @@
   "evidence": "Original: 18916 bytes, Refactored: 18769 bytes. Errors: [FILE_TOO_LARGE] Refactored code exceeds the maximum allowed size of 18000 bytes. Current size: 18840 bytes.",
   "constraints": "The previous refactor of src/lib/pipeline/autonomous/self-task-generator.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
   "attempts": 6,
-  "parentHash": "5283da8ad501c310c049f6f2d955b69dffc1d5057bd0a8163e08d3dee9b88f34",
-  "hash": "25f50ed906305f6ce1a75fbcf2fbae11d135c96963d11f8562917cd0ed30ef25",
-  "lastAttemptAt": "2026-12-10T14:34:56.466Z",
+  "parentHash": "d8043a9b767e7e68fdd7840c830b619990c67d3edbaa330cce9b317c410ab143",
+  "hash": "a01defdd14c09931daa3260f015768afc1372f6dd1e2f13f030959a77e27e150",
+  "lastAttemptAt": "2026-12-11T01:26:01.481Z",
   "resolvedAt": null,
   "createdAt": "2026-12-01T04:35:26.868Z",
-  "updatedAt": "2026-12-10T14:34:56.466Z",
+  "updatedAt": "2026-12-11T01:26:01.481Z",
   "schema": 2
 }
