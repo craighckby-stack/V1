@@ -165,7 +165,8 @@ export async function queryRelevantPostmortems(opts: {
     // block, not the ancestral block.
     if (opts.excludeFilePath && row.filePath === opts.excludeFilePath) continue;
 
-    if (!isVerifiedPostmortem(row)) continue; // Redundant check due to DB query, but safe guard against potential DB schema drift
+    // Redundant check due to DB query, but safe guard against potential DB schema drift
+    if (!isVerifiedPostmortem(row)) continue;
 
     const symptomLower = row.symptom.toLowerCase();
     const evidenceLower = row.evidence.toLowerCase();
@@ -178,6 +179,9 @@ export async function queryRelevantPostmortems(opts: {
 
     for (const kw of keywords) {
       let termScore = 0;
+      let currentStrongestFieldScore = 0;
+      let currentStrongestField: AncestralHit["strongestField"] = "symptom";
+
       const checks = [
         { field: "constraints", lower: constraintsLower, weight: FIELD_WEIGHTS.constraints },
         { field: "symptom", lower: symptomLower, weight: FIELD_WEIGHTS.symptom },
@@ -187,9 +191,9 @@ export async function queryRelevantPostmortems(opts: {
       for (const check of checks) {
         if (check.lower.includes(kw)) {
           termScore += check.weight;
-          if (check.weight > strongestFieldScore) {
-            strongestFieldScore = check.weight;
-            strongestField = check.field as AncestralHit["strongestField"];
+          if (check.weight > currentStrongestFieldScore) {
+            currentStrongestFieldScore = check.weight;
+            currentStrongestField = check.field as AncestralHit["strongestField"];
           }
         }
       }
@@ -197,6 +201,11 @@ export async function queryRelevantPostmortems(opts: {
       if (termScore > 0) {
         score += termScore;
         matchedTerms.push(kw);
+        // Update overall strongest field if this keyword contributed to a higher weight
+        if (currentStrongestFieldScore > strongestFieldScore) {
+            strongestFieldScore = currentStrongestFieldScore;
+            strongestField = currentStrongestField;
+        }
       }
     }
     if (score === 0) continue;
@@ -211,8 +220,7 @@ export async function queryRelevantPostmortems(opts: {
 
   // Deterministic ranking: score desc, then attempts desc (a postmortem
   // the system has hit multiple times is more authoritative), then
-  // createdAt asc (older = more ancestral). This mirrors the DARLEK_CAAN
-  // "generational lineage + recency" ordering, adapted to LOOP's schema.
+  // createdAt asc (older = more ancestral).
   hits.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
     if (b.record.attempts !== a.record.attempts) return b.record.attempts - a.record.attempts;
