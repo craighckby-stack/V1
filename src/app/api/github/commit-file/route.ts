@@ -41,6 +41,7 @@ async function fetchShaFromRef(
     if (res.status === 404) return null; // Not found, which is expected sometimes
     // Return null on other errors but log contextually if needed elsewhere
     console.error(`GitHub API error fetching ref ${refName} for ${repo}: Status ${res.status}`);
+    // Return null for non-404 errors to signal failure in subsequent logic
     return null;
   }
   const data = (await res.json()) as { object?: { sha?: string } };
@@ -83,7 +84,10 @@ async function ensureBranch(
   // 1. Try explicit baseBranch if provided
   if (baseBranch) {
     baseSha = await fetchShaFromRef(repo, baseBranch, headers);
-    if (baseSha) return await createBranchRef(repo, branch, baseSha, headers);
+    if (baseSha) {
+      const created = await createBranchRef(repo, branch, baseSha, headers);
+      if (created) return true;
+    }
   }
 
   // 2. If baseBranch failed or wasn't provided, fetch repo details to find default branch
@@ -98,11 +102,14 @@ async function ensureBranch(
   if (def) {
     // 3. Try default branch SHA
     baseSha = await fetchShaFromRef(repo, def, headers);
-    if (baseSha) return await createBranchRef(repo, branch, baseSha, headers);
+    if (baseSha) {
+      const created = await createBranchRef(repo, branch, baseSha, headers);
+      if (created) return true;
+    }
   }
 
-  // If we reached here, no valid base SHA could be determined
-  console.error(`Could not determine a valid base SHA for branch creation in ${repo}.`);
+  // If we reached here, no valid base SHA could be determined or branch creation failed
+  console.error(`Could not determine a valid base SHA for branch creation in ${repo} or branch creation failed.`);
   return false;
 }
 
