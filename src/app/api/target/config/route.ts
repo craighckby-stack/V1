@@ -25,6 +25,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const BAD_REQUEST_STATUS = 400;
+const BRANCH_MUST_BE_STRING_ERROR = "branch must be a string if provided";
 
 function validateRepoFormat(repo: string): boolean {
   // audit 2026-12-10 (defense in depth): `repo.includes("/")` accepted
@@ -74,7 +75,7 @@ export async function POST(req: Request) {
     
     // Validate optional branch
     if (body.branch !== undefined && typeof body.branch !== "string") {
-      return NextResponse.json({ ok: false, error: "branch must be a string if provided" }, { status: BAD_REQUEST_STATUS });
+      return NextResponse.json({ ok: false, error: BRANCH_MUST_BE_STRING_ERROR }, { status: BAD_REQUEST_STATUS });
     }
 
     // Resolve token
