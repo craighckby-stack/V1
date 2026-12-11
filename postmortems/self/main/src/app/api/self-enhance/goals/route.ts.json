@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/goals/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_STRUCTURAL_DRIFT] Structural drift exceeds safe threshold (66%)",
@@ -12,8 +12,8 @@
   "parentHash": "60dc4babe780ae5e8129acd5dedd74f4d5464a680309fd976072527e2fea3f1b",
   "hash": "a3f25839869662b43db2096196830594a3ea716a5d3f8a52eb80a99e8c8dd47e",
   "lastAttemptAt": "2026-12-11T02:05:31.498Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T05:26:54.475Z",
   "createdAt": "2026-12-01T10:55:18.747Z",
-  "updatedAt": "2026-12-11T02:05:31.498Z",
+  "updatedAt": "2026-12-11T05:26:54.475Z",
   "schema": 2
 }

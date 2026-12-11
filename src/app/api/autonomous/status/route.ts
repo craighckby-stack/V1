@@ -13,7 +13,6 @@ export async function GET() {
     const state: LoopState = autonomousLoopRuntime.getState();
     return NextResponse.json(state);
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/autonomous/status] Failed to retrieve loop state:", err);
     return NextResponse.json(
       { error: "internal error: failed to retrieve autonomous loop state" },
