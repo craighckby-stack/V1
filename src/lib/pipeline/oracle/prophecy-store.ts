@@ -24,24 +24,19 @@ export async function createProphecy(input: {
 }): Promise<ProphecyRow | null> {
   // Input validation - check required fields and confidence range
   if (!input.claim?.trim()) {
-    console.warn("createProphecy failed validation: Missing or empty claim.");
-    return null;
+    throw new Error("createProphecy validation failed: Missing or empty claim.");
   }
   if (!input.rationale?.trim()) {
-    console.warn("createProphecy failed validation: Missing or empty rationale.");
-    return null;
+    throw new Error("createProphecy validation failed: Missing or empty rationale.");
   }
   if (!input.falsifiabilityCriterion?.trim()) {
-    console.warn("createProphecy failed validation: Missing or empty falsifiabilityCriterion.");
-    return null;
+    throw new Error("createProphecy validation failed: Missing or empty falsifiabilityCriterion.");
   }
   if (typeof input.confidence !== 'number' || input.confidence < 0 || input.confidence > 1) {
-    console.warn(`createProphecy failed validation: Invalid confidence value (${input.confidence}). Must be in [0, 1].`);
-    return null;
+    throw new Error(`createProphecy validation failed: Invalid confidence value (${input.confidence}). Must be in [0, 1].`);
   }
   if (!(input.evaluateBy instanceof Date) || isNaN(input.evaluateBy.getTime())) {
-    console.warn("createProphecy failed validation: Invalid evaluateBy date provided.");
-    return null;
+    throw new Error("createProphecy validation failed: Invalid evaluateBy date provided.");
   }
 
   if (!db) {
