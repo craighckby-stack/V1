@@ -31,7 +31,7 @@ export async function GET() {
     return NextResponse.json({ report: readArchaeologyReport() });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/self-enhance/archaeology:GET]", err);
+    console.error("[api/self-enhance/archaeology:GET] Error reading report:", err);
     return NextResponse.json({ report: null, error: "internal error — see server log" }, { status: 500 });
   }
 }
@@ -39,17 +39,23 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     let force = false;
+    let body: { force?: boolean } | null = null;
+
     try {
-      const body = (await req.json()) as { force?: boolean };
-      force = body.force === true;
-    } catch {
-      /* empty body is fine — force defaults to false */
+      body = (await req.json()) as { force?: boolean };
+      if (body && body.force === true) {
+        force = true;
+      }
+    } catch (e) {
+      // If JSON parsing fails (e.g., empty body or invalid JSON), treat as no force specified.
+      console.warn("[api/self-enhance/archaeology:POST] Failed to parse request body, defaulting force=false.", e);
     }
+
     const report = await runArchaeology(force);
     return NextResponse.json({ ok: true, report });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/self-enhance/archaeology:POST]", err);
+    console.error("[api/self-enhance/archaeology:POST] Error running archaeology:", err);
     return NextResponse.json({ ok: false, error: "internal error — see server log" }, { status: 500 });
   }
 }
