@@ -22,8 +22,13 @@ const REPO = providedRepo ? providedRepo.trim() : DEFAULT_REPO;
 
 async function main() {
   // Input validation: Check if providedRepo was present but resulted in an empty string after trimming, or if REPO is empty.
-  if ((providedRepo !== undefined && providedRepo.trim() === "") || REPO === "") {
+  if (providedRepo !== undefined && providedRepo.trim() === "") {
     console.error("Error: Repository argument provided is empty or whitespace. Please provide a valid owner/repo string.");
+    process.exitCode = 1;
+    return;
+  }
+  if (REPO === "") {
+    console.error("Error: Repository name is empty after processing arguments.");
     process.exitCode = 1;
     return;
   }
@@ -143,7 +148,8 @@ async function main() {
             await setTargetConfig(previousConfig.repo, previousConfig.branch)
                 .catch(e => console.error(`Warning: Failed to restore previous target config after error: ${String(e)}`));
         } else {
-            await clearTargetConfig().catch(e => console.error(`Warning: Failed to clear target config after error: ${String(e)}`));
+            await clearTargetConfig()
+                .catch(e => console.error(`Warning: Failed to clear target config after error: ${String(e)}`));
         }
     }
     process.exitCode = 2;
