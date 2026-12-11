@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/archaeology/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/app/api/oracle/archaeology/route.test.ts — \nsrc/app/api/oracle/archaeology/route.test.ts:\n(pass) route constants > dynamic constant must be 'force-dynamic' [0.03ms]\n(pass) route constants > maxDuration constant must be 60 [0.01ms]\n(pass) GET e",
@@ -12,8 +12,8 @@
   "parentHash": "e35554981b47fd830d01b0ffb173bafc0d830083d1da5eb16670d79320ad4806",
   "hash": "cebcf450495f00c6e9f69f3bdc7343c7e3ec84f68cd2c5668627afcc4a6022c6",
   "lastAttemptAt": "2026-12-11T13:32:45.000Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T23:13:40.630Z",
   "createdAt": "2026-11-30T06:38:14.725Z",
-  "updatedAt": "2026-12-11T13:32:45.000Z",
+  "updatedAt": "2026-12-11T23:13:40.630Z",
   "schema": 2
 }

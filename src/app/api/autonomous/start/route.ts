@@ -21,15 +21,20 @@ export async function POST() {
     return NextResponse.json(state);
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
+    let errorMessage = "internal error — see server log";
     let error: Error;
     if (err instanceof Error) {
       error = err;
+      // Provide more context in the client response if the error message is descriptive
+      if (error.message && !error.message.includes("Unknown error")) {
+        errorMessage = `operation failed: ${error.message}`;
+      }
     } else {
       error = new Error("Unknown error during autonomous loop start");
     }
     console.error("[api/autonomous/start]", error);
     return NextResponse.json(
-      { error: "internal error — see server log" },
+      { error: errorMessage },
       { status: 500 }
     );
   }
