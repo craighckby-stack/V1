@@ -20,8 +20,13 @@ async function main() {
     process.exit(2);
   }
 
-  // Determine repo: use envRepo if present, otherwise use default.
+  // Determine repo: use envRepo if present and non-empty, otherwise use default.
   const repo = envRepo || "craighckby-stack/V1";
+  
+  if (!repo) {
+    console.error("LOOP_PUSH_REPO must be provided or default must be valid. Received empty or undefined repo.");
+    process.exit(2);
+  }
 
   try {
     // Fetch initial state once before attempting to set the target.
