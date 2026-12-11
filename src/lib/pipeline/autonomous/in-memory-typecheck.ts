@@ -64,23 +64,28 @@ function loadTsConfig(): { fileNames: string[]; options: ts.CompilerOptions } {
     return { fileNames: cachedFileNames, options: cachedCompilerOptions };
   }
 
-  const configText = readFileSync(TSCONFIG_PATH, "utf-8");
-  const parsed = ts.parseConfigFileTextToJson(TSCONFIG_PATH, configText);
-  if (parsed.error) {
-    throw new Error(`Failed to parse tsconfig.json at ${TSCONFIG_PATH}: ${parsed.error.messageText}`);
+  try {
+    const configText = readFileSync(TSCONFIG_PATH, "utf-8");
+    const parsed = ts.parseConfigFileTextToJson(TSCONFIG_PATH, configText);
+    if (parsed.error) {
+      throw new Error(`Failed to parse tsconfig.json at ${TSCONFIG_PATH}: ${parsed.error.messageText}`);
+    }
+
+    const parsedConfig = ts.parseJsonConfigFileContent(
+      parsed.config,
+      ts.sys,
+      PROJECT_ROOT,
+      { noEmit: true },
+      TSCONFIG_PATH
+    );
+
+    cachedFileNames = parsedConfig.fileNames;
+    cachedCompilerOptions = { ...parsedConfig.options, noEmit: true };
+    return { fileNames: cachedFileNames, options: cachedCompilerOptions };
+  } catch (e) {
+    // Re-throw with context if file reading or parsing fails
+    throw new Error(`Critical error loading tsconfig.json at ${TSCONFIG_PATH}. Ensure the file exists and is valid JSON/TSConfig. Error: ${e instanceof Error ? e.message : String(e)}`);
   }
-
-  const parsedConfig = ts.parseJsonConfigFileContent(
-    parsed.config,
-    ts.sys,
-    PROJECT_ROOT,
-    { noEmit: true },
-    TSCONFIG_PATH
-  );
-
-  cachedFileNames = parsedConfig.fileNames;
-  cachedCompilerOptions = { ...parsedConfig.options, noEmit: true };
-  return { fileNames: cachedFileNames, options: cachedCompilerOptions };
 }
 
 /**
@@ -190,6 +195,9 @@ export function typecheckRefactor(
 export function syntaxCheck(code: string, filePath?: string): { ok: boolean; error?: string } {
   if (!filePath) {
     return { ok: false, error: "filePath must be provided to determine correct scriptKind for syntax check." };
+  }
+  if (!code || code.trim().length === 0) {
+    return { ok: false, error: "Code content cannot be empty for syntax checking." };
   }
   const kind = scriptKindForPath(filePath);
   const sourceFile = ts.createSourceFile(
