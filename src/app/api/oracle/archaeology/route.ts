@@ -66,8 +66,12 @@ async function resolveToken(
       configuredRepo = target.repo;
       storedToken = target.token;
     }
-  } catch (e) {
-    console.error(`[api/oracle/archaeology:resolveToken] Failed to retrieve stored target:`, e);
+  } catch (err) {
+    if (err instanceof Error) {
+      console.error(`[api/oracle/archaeology:resolveToken] Failed to retrieve stored target:`, err.message);
+    } else {
+      console.error(`[api/oracle/archaeology:resolveToken] Failed to retrieve stored target:`, err);
+    }
     /* no stored target — proceed unauthenticated (public repo only) */
   }
 

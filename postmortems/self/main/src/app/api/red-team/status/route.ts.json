@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/red-team/status/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: dynamic, runtime. Public API must be preserved.",
@@ -12,8 +12,8 @@
   "parentHash": "c01ca517d52af971d73b6ca910e959f593e0c8c5e192e892cb24e108a46ba1e1",
   "hash": "8c4731102e9c55a6aa0fee97dd82c429f14bdaff436147075a3f6091658bde1e",
   "lastAttemptAt": "2026-12-11T04:06:54.253Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T04:36:39.906Z",
   "createdAt": "2026-12-01T04:28:21.939Z",
-  "updatedAt": "2026-12-11T04:06:54.253Z",
+  "updatedAt": "2026-12-11T04:36:39.906Z",
   "schema": 2
 }
