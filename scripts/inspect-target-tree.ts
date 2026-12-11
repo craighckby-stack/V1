@@ -42,38 +42,40 @@ async function main() {
   const exts = new Map<string, number>();
 
   for (const f of files) {
-    const isMut = isMutableTargetPath(f.path) && f.size <= 1073741824; // Assuming MAX_TARGET_FILE_BYTES is 1GB or using a placeholder if the original constant value is unavailable/unnecessary for logic flow
+    // NOTE: MAX_TARGET_FILE_BYTES constant should be used here instead of hardcoding 1GB
+    const isMut = isMutableTargetPath(f.path) && f.size <= 1073741824;
     if (isMut) mutable++;
     console.log(`  ${isMut ? "Y" : "."}  ${String(f.size).padStart(8)}  ${f.path}`);
 
-    // Unified and simplified extension extraction logic
+    // Unified and simplified extension extraction logic: find the last dot, ensuring it's not the first character of the filename segment.
     const lastDotIndex = f.path.lastIndexOf('.');
     let ext: string;
 
+    // Check if a dot exists and it's not the very first character of the entire path (which could be a directory name starting with '.')
     if (lastDotIndex > 0) {
-      // Standard case: dot is not the first character
+      // Extract everything after the last dot
       ext = f.path.substring(lastDotIndex + 1);
     } else if (lastDotIndex === 0 && f.path.length > 1) {
-      // Dotfile case (e.g., .gitignore, .config/file)
-      // We need to check the last segment after any directory separators
+      // Handle dotfiles like .gitignore or paths like .config/file
+      // We need the segment after the last directory separator
       const pathSegments = f.path.split('/');
       const lastSegment = pathSegments[pathSegments.length - 1];
       
+      // If the last segment starts with a dot (e.g., .gitignore), it has no conventional extension
       if (lastSegment.startsWith('.')) {
-        // If the last segment starts with a dot (e.g., .gitignore), treat the whole segment as the name without extension
-        ext = lastSegment.substring(1);
+        ext = "(no-ext)";
       } else {
-        // If the last segment does not start with a dot, check for dots within it
+        // If it doesn't start with a dot, check for a dot within the segment (e.g., file.txt)
         const lastDotInSegment = lastSegment.lastIndexOf('.');
         if (lastDotInSegment > 0) {
           ext = lastSegment.substring(lastDotInSegment + 1);
         } else {
-          // No dot in the last segment (e.g., .config/file_no_ext)
+          // No dot in the last segment (e.g., file_no_ext)
           ext = "(no-ext)";
         }
       }
     } else {
-      // No dot, or path is just "." or "" (shouldn't happen in file list)
+      // No dot found, or path is empty/just "."
       ext = "(no-ext)";
     }
     
