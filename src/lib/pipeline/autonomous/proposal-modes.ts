@@ -183,16 +183,12 @@ export function pickProposalFraming(
   const menuLength = menu.length;
 
   if (menuLength === 0) {
-    // Menu is empty, cannot select a framing. Since we must maintain signature,
-    // we return the first element of ALL_FRAMINGS if available, otherwise,
-    // we must crash or return a known safe default if ALL_FRAMINGS is empty.
-    // Assuming ALL_FRAMINGS is guaranteed non-empty based on context.
     if (ALL_FRAMINGS.length === 0) {
-      // This is an unrecoverable state based on current constraints, but we must avoid crash.
-      // Returning a placeholder or throwing a specific error would be ideal.
-      // For now, rely on the assumption that ALL_FRAMINGS is populated.
-      return "repair" as ProposalFraming; // Assuming 'repair' is always present as a fallback
+      // Unrecoverable state: no framings defined anywhere.
+      throw new Error("ProposalFraming set (ALL_FRAMINGS) is empty, cannot select a mode.");
     }
+    // Menu is empty due to filtering (e.g., graftAvailable=false and "graft" was the only element).
+    // Fallback to the first available framing in the universal set.
     return ALL_FRAMINGS[0] as ProposalFraming;
   }
 
