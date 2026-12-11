@@ -243,6 +243,7 @@ export async function probeConnectivity(): Promise<boolean> {
         return false;
     }
     // If it's neither DOMException nor Error, treat as failure conservatively.
+    // This handles cases where 'e' might be a string or other non-standard throw.
     return false;
   }
 }
