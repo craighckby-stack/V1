@@ -13,12 +13,15 @@ export async function POST() {
       { status: 503 }
     );
   }
+
   const r = await workerFetch("/skip", { method: "POST", timeoutMs: 15000 });
+
   if (!r || r.data === null) {
     return NextResponse.json(
       { ok: false, error: "Worker skip failed." },
       { status: 502 }
     );
   }
+
   return NextResponse.json(r.data, { status: r.ok ? 200 : r.status });
 }
