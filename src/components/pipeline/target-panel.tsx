@@ -123,22 +123,21 @@ export function TargetPanel({ open, onClose }: Props) {
     
     // Set up timeout mechanism
     const TIMEOUT_MS = 10000;
-    timeoutRef.current = setTimeout(() => {
-        if (signal.aborted) return;
-        if (abortControllerRef.current) {
-            abortControllerRef.current.abort();
-        }
-        console.error("Pipeline history request timed out after 10s.");
-        setRuns([]); // Reset on timeout
-        setLoading(false);
-        timeoutRef.current = null;
-    }, TIMEOUT_MS);
+    const timeoutPromise = new Promise<Response>((_, reject) => {
+        const timeoutId = setTimeout(() => {
+            if (!signal.aborted) {
+                // Abort the actual fetch if timeout hits first
+                abortControllerRef.current?.abort();
+                reject(new Error("Pipeline history request timed out"));
+            }
+        }, TIMEOUT_MS);
+        timeoutRef.current = timeoutId;
+    });
 
     try {
-      // Run fetch and timeout setup in parallel (though timeout is external, this structure is cleaner)
+      // Run fetch and timeout in parallel using Promise.race to reduce latency
       const fetchPromise = fetch("/api/pipeline/history", { signal });
-      
-      const res = await fetchPromise;
+      const res = await Promise.race([fetchPromise, timeoutPromise]);
       
       // Clear external timeout if request completes successfully or with HTTP error
       if (timeoutRef.current) {
@@ -170,8 +169,14 @@ export function TargetPanel({ open, onClose }: Props) {
       setRuns(data.runs);
       setLoading(false);
     } catch (error) {
-      // Ignore abort errors
-      if (error instanceof Error && error.name === 'AbortError') {
+      // Ignore abort errors (which can come from signal or timeout)
+      if (error instanceof Error && (error.name === 'AbortError' || error.message === "Pipeline history request timed out")) {
+        // If it was an abort due to timeout, we already handled the state reset in the timeoutPromise rejection path, 
+        // but we ensure loading is false here if the race resolved via timeout rejection.
+        if (error.message === "Pipeline history request timed out") {
+            setRuns([]);
+            setLoading(false);
+        }
         return;
       }
       
