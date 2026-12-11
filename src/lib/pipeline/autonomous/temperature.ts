@@ -62,6 +62,12 @@ export function getTemperatureRange(): [number, number] {
   return [IDEA_TEMPERATURE_SEED, IDEA_TEMPERATURE_MAX];
 }
 
+/** Checks if a given temperature value falls within the defined operational range. */
+export function isTemperatureInRange(temperature: number): boolean {
+  const [min, max] = getTemperatureRange();
+  return temperature >= min && temperature <= max;
+}
+
 /** Read the loop's current idea-stage temperature. Resolves through the
  *  meta-params cache → DB row → seed. Never throws — a temperature read
  *  failure must never fail a cycle (the call site gets the seed and the
