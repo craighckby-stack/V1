@@ -70,6 +70,11 @@ function isUsageRecordValid(input: LlmUsageRecordInput): boolean {
   return !!input.provider;
 }
 
+/** Checks if the essential fields for a meaningful metering record are present. */
+function isUsageRecordComplete(input: LlmUsageRecordInput): boolean {
+  return !!input.provider && (!!input.taskId || !!input.mutationId || !!input.artifactPath || !!input.purpose);
+}
+
 /** Helper to determine tokens and estimation status from input. */
 function determineTokens(input: LlmUsageRecordInput): { inputTokens: number; outputTokens: number; cachedTokens: number; estimated: boolean } {
   if (input.usage) {
@@ -98,8 +103,8 @@ function determineTokens(input: LlmUsageRecordInput): { inputTokens: number; out
 
 /** Persist one metering row. Never throws, never awaits — fire-and-forget. */
 export function recordLlmUsage(input: LlmUsageRecordInput): void {
-  if (!isUsageRecordValid(input)) {
-    // Cannot meter without a provider identifier. Silently drop as per contract.
+  if (!isUsageRecordValid(input) || !isUsageRecordComplete(input)) {
+    // Cannot meter without a provider identifier or correlation context. Silently drop as per contract.
     return;
   }
 
