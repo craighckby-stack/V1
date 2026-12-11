@@ -20,7 +20,7 @@ export async function GET(req: Request) {
     const limitRaw = url.searchParams.get("limit");
     let limit = 30; // Default limit
 
-    if (limitRaw !== null) {
+    if (limitRaw !== null && limitRaw !== undefined) {
       const parsedLimit = Number(limitRaw);
       // Enforce bounds [1, 100] only if parsing resulted in a valid number >= 1
       if (!isNaN(parsedLimit) && parsedLimit >= 1) {
