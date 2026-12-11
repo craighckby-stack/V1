@@ -73,19 +73,25 @@ export async function GET(req: Request) {
     
     const requestedCount = seq - since;
     
-    // We can only return up to the number of events currently in the buffer.
+    if (requestedCount <= 0) {
+        // No new events since the last poll
+        return NextResponse.json({ ok: true, events: [], seq });
+    }
+    
+    // We only need the last 'requestedCount' elements, capped by buffer size.
     const freshCount = Math.min(requestedCount, events.length);
     
     if (freshCount > 0) {
-        // Slice the last 'freshCount' elements, as the buffer holds the most recent items.
-        // If events.length is N, and we need K=freshCount, we start at N-K.
+        // Slice the last 'freshCount' elements.
         const startIndex = events.length - freshCount;
         const fresh = events.slice(startIndex);
         
         return NextResponse.json({ ok: true, events: fresh, seq });
     }
     
-    // No new events since the last poll
+    // Should only be reached if requestedCount > 0 but freshCount ended up 0 
+    // (e.g., events.length was 0 but seq > since, which implies inconsistency, 
+    // but we handle it gracefully by returning no events).
     return NextResponse.json({ ok: true, events: [], seq });
 
   } catch (err) {
