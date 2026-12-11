@@ -373,6 +373,7 @@ function calculateDriftRatio(
 export function evaluateAstDiff(originalCode: string, proposedCode: string, filePath?: string): AstDiffResult {
   const originalSymbols = extractSymbols(originalCode, filePath);
   const proposedSymbols = extractSymbols(proposedCode, filePath);
+  
   const ext = filePath ? (filePath.toLowerCase().split(".").pop() as string) : undefined;
   const parserUsed: AstDiffResult["parserUsed"] = ext && TS_LIKE_EXTENSIONS.includes(ext as TsLikeExtension)
     ? "typescript"
