@@ -226,10 +226,11 @@ export async function withTreeLock<T>(fn: () => Promise<T> | T): Promise<T> {
   }
   busy = true;
   let fileToken: string | null = null;
+  let lastContent: LockFileContent | null = null;
+
   try {
     // ── Cross-process acquire (poll + stale-break) ────────────────────
     const deadline = Date.now() + LOCK_WAIT_TIMEOUT_MS;
-    let lastContent: LockFileContent | null = null;
     for (;;) {
       fileToken = tryAcquireFileLock();
       if (fileToken) break;
