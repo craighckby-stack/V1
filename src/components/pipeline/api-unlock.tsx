@@ -61,7 +61,6 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
     try {
       data = await res.json();
     } catch (e) {
-      // Provide context about the failed JSON parsing attempt
       console.error("Failed to parse session key response JSON. Response body was not valid JSON. Error:", e);
       return false;
     }
@@ -73,7 +72,6 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
     key = data.key;
 
   } catch (e) {
-    // Handle network errors or aborts specifically
     if (e instanceof Error && e.name === "AbortError") {
       console.warn("Session key fetch aborted due to timeout (3000ms).");
     } else {
@@ -84,11 +82,7 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
     clearTimeout(timer);
   }
 
-  if (!key) {
-    // This path should theoretically be unreachable if validation above is correct, but serves as a final safeguard.
-    return false;
-  }
-
+  // Key is guaranteed to be a non-null string here due to validation above.
   try {
     // Skip the write when the stored key already matches (avoids churning storage).
     const existing = window.localStorage.getItem(STORAGE_KEY);
