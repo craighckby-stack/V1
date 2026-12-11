@@ -10,9 +10,9 @@ export async function GET(req: Request) {
     const statusRaw = url.searchParams.get("status");
     const status = statusRaw?.trim();
 
-    if (status === "") {
+    if (!status) {
       return NextResponse.json(
-        { tasks: [], queue: null, error: "status parameter cannot be empty" },
+        { tasks: [], queue: null, error: "status parameter is required and cannot be empty" },
         { status: 400 }
       );
     }
@@ -38,7 +38,7 @@ export async function GET(req: Request) {
         { status: 500 }
       );
     } else {
-      console.error("[api/self-enhance/tasks] An unknown non-Error object occurred during task retrieval.");
+      console.error("[api/self-enhance/tasks] An unknown non-Error object occurred during task retrieval.", err);
       return NextResponse.json(
         { tasks: [], queue: null, error: "Internal server error during task retrieval due to unexpected input." },
         { status: 500 }
