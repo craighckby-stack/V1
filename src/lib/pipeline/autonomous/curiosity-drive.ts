@@ -118,6 +118,11 @@ function isHealthTrendFlatOrWorsening(healthTrend: HealthTrend | null): boolean 
   return d.testCount <= 0 || d.tscErrors >= 0 || d.lintErrors >= 0;
 }
 
+/** Checks if the Brier score indicates the loop is "too confident" (bored). */
+function isBored(brierScore: number | null): boolean {
+  return brierScore !== null && brierScore <= BORED_THRESHOLD;
+}
+
 /** Compute the per-file curiosity bonus.
  *  - empiricalConfidence: the Laplace-smoothed pass rate (0..1). 0.5
  *    for files with no history (neutral — the bandit's exploration term
@@ -163,7 +168,9 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
 
   if (summaryResult.status === 'fulfilled') {
     const summary = summaryResult.value;
-    brierScore = summary.calibration.brierScore;
+    if (summary?.calibration) {
+      brierScore = summary.calibration.brierScore;
+    }
   }
   if (healthTrendResult.status === 'fulfilled') {
     healthTrend = healthTrendResult.value;
@@ -181,7 +188,7 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
   }
 
   // Condition 1 check: too confident (Brier ≤ threshold).
-  if (brierScore > BORED_THRESHOLD) {
+  if (!isBored(brierScore)) {
     return {
       enabled: true,
       firing: false,
