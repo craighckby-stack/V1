@@ -217,118 +217,120 @@ export async function applySchemaMutation(proposed: string): Promise<{ ok: boole
   // holds no lock, so this cannot nest. Long hold is expected: validate +
   // push + canary ≈ up to ~5 min, inside the lock's 10-min wait budget.
   return withTreeLock(async () => {
-  const original = readFileSync(SCHEMA_PATH, "utf-8");
-  const originalSha = sha16(original);
+    const original = readFileSync(SCHEMA_PATH, "utf-8");
+    const originalSha = sha16(original);
 
-  // Step 1: structural additive-only check.
-  const check = checkAdditiveSchema(original, proposed);
-  if (!check.ok) return { ok: false, reason: check.reason };
+    // Step 1: structural additive-only check.
+    const check = checkAdditiveSchema(original, proposed);
+    if (!check.ok) return { ok: false, reason: check.reason };
 
-  const restore = async (why: string): Promise<{ ok: boolean; reason: string }> => {
-    // ── Restore-path concurrent guard (2026-11-17) ──────────────────
-    // The restore writes the ORIGINAL back after a validate/push failure.
-    // If a concurrent writer changed schema.prisma AFTER our proposed
-    // write landed, restoring the original would CLOBBER their edit.
-    // Re-read and compare against what WE wrote: if the disk still holds
-    // our proposed content, the crash-recovery restore is safe; if it
-    // holds anything else, the concurrent edit is the new truth — skip
-    // the file write-back (their content survives) and just best-effort
-    // db:push so the DB re-syncs to the file truth (the system's
-    // file-first invariant).
-    let diskNow = "";
-    try {
-      diskNow = readFileSync(SCHEMA_PATH, "utf-8");
-    } catch {
-      /* file gone — fall through to the normal restore (it recreates it) */
-    }
-    const concurrentEdit = diskNow.length > 0 && diskNow !== proposed;
-    if (!concurrentEdit) {
+    const restore = async (why: string): Promise<{ ok: boolean; reason: string }> => {
+      // ── Restore-path concurrent guard (2026-11-17) ──────────────────
+      // The restore writes the ORIGINAL back after a validate/push failure.
+      // If a concurrent writer changed schema.prisma AFTER our proposed
+      // write landed, restoring the original would CLOBBER their edit.
+      // Re-read and compare against what WE wrote: if the disk still holds
+      // our proposed content, the crash-recovery restore is safe; if it
+      // holds anything else, the concurrent edit is the new truth — skip
+      // the file write-back (their content survives) and just best-effort
+      // db:push so the DB re-syncs to the file truth (the system's
+      // file-first invariant).
+      let diskNow = "";
       try {
-        // Atomic (audit 2026-12-02): the restore has the same torn-write
-        // exposure as the proposal write — a half-restored schema is
-        // worse than the failed proposal it's undoing.
-        atomicWriteFileSync(SCHEMA_PATH, original);
+        diskNow = readFileSync(SCHEMA_PATH, "utf-8");
       } catch {
-        /* original file restore is the critical part; push below is best-effort */
+        /* file gone — fall through to the normal restore (it recreates it) */
       }
-    } else {
-      console.error(
-        "[schema-gate] restore skipped: schema.prisma changed on disk after our write (concurrent edit) — leaving the concurrent content in place and re-syncing the DB to it"
-      );
+      const concurrentEdit = diskNow.length > 0 && diskNow !== proposed;
+      if (!concurrentEdit) {
+        try {
+          // Atomic (audit 2026-12-02): the restore has the same torn-write
+          // exposure as the proposal write — a half-restored schema is
+          // worse than the failed proposal it's undoing.
+          atomicWriteFileSync(SCHEMA_PATH, original);
+        } catch {
+          /* original file restore is the critical part; push below is best-effort */
+        }
+      } else {
+        console.error(
+          "[schema-gate] restore skipped: schema.prisma changed on disk after our write (concurrent edit) — leaving the concurrent content in place and re-syncing the DB to it"
+        );
+      }
+      // Re-push (original, or the concurrent content when it superseded
+      // ours). --accept-data-loss covers dropping the just-added (empty)
+      // columns/tables; nothing of value existed in them for the seconds
+      // they lived.
+      try {
+        await runChildAsync("bun", ["run", "db:push"], { cwd: PROJECT_ROOT, timeoutMs: 120000 });
+      } catch {
+        /* best-effort — a failed re-push leaves a file/DB desync that the
+           next db:push resolves; the operator-facing reason below says so */
+      }
+      return {
+        ok: false,
+        reason: concurrentEdit
+          ? `REVERTED after failure: ${why} (file restore skipped — a concurrent edit superseded our write; DB re-synced to the concurrent content)`
+          : `REVERTED after failure: ${why}`,
+      };
+    };
+
+    // ── TOCTOU recheck (2026-11-17) ─────────────────────────────────────
+    // The `original` was captured above, but the gate chain
+    // (checkAdditiveSchema) ran since. An operator manual edit to
+    // prisma/schema.prisma between the read and the write would be silently
+    // clobbered by writeFileSync(proposed) below — and schema.prisma is the
+    // memory substrate (protected file). Re-read and SHA-compare; if the
+    // disk changed, abort cleanly (don't clobber the concurrent edit, don't
+    // restore — the concurrent edit is the new truth, our proposal is stale).
+    const diskNow = readFileSync(SCHEMA_PATH, "utf-8");
+    if (sha16(diskNow) !== originalSha) {
+      return {
+        ok: false,
+        reason: `TOCTOU: prisma/schema.prisma changed on disk between the structural check and the write — a concurrent writer (operator edit or host restore) landed. Aborting to avoid clobbering it; the proposal is stale against the new baseline.`,
+      };
     }
-    // Re-push (original, or the concurrent content when it superseded
-    // ours). --accept-data-loss covers dropping the just-added (empty)
-    // columns/tables; nothing of value existed in them for the seconds
-    // they lived.
+
+    // Step 2: write the proposal (atomic — see the import note above).
     try {
-      await runChildAsync("bun", ["run", "db:push"], { cwd: PROJECT_ROOT, timeoutMs: 120000 });
-    } catch {
-      /* best-effort — a failed re-push leaves a file/DB desync that the
-         next db:push resolves; the operator-facing reason below says so */
+      atomicWriteFileSync(SCHEMA_PATH, proposed);
+    } catch (e) {
+      return await restore(`could not write schema file: ${(e as Error).message}`);
     }
-    return {
-      ok: false,
-      reason: concurrentEdit
-        ? `REVERTED after failure: ${why} (file restore skipped — a concurrent edit superseded our write; DB re-synced to the concurrent content)`
-        : `REVERTED after failure: ${why}`,
-    };
-  };
 
-  // ── TOCTOU recheck (2026-11-17) ─────────────────────────────────────
-  // The `original` was captured above, but the gate chain
-  // (checkAdditiveSchema) ran since. An operator manual edit to
-  // prisma/schema.prisma between the read and the write would be silently
-  // clobbered by writeFileSync(proposed) below — and schema.prisma is the
-  // memory substrate (protected file). Re-read and SHA-compare; if the
-  // disk changed, abort cleanly (don't clobber the concurrent edit, don't
-  // restore — the concurrent edit is the new truth, our proposal is stale).
-  const diskNow = readFileSync(SCHEMA_PATH, "utf-8");
-  if (sha16(diskNow) !== originalSha) {
-    return {
-      ok: false,
-      reason: `TOCTOU: prisma/schema.prisma changed on disk between the structural check and the write — a concurrent writer (operator edit or host restore) landed. Aborting to avoid clobbering it; the proposal is stale against the new baseline.`,
-    };
-  }
+    // Step 3 & 4: Run validation and DB push in parallel for latency reduction.
+    const [validateResult, pushResult] = await Promise.all([
+      runChildAsync("bunx", ["prisma", "validate"], { cwd: PROJECT_ROOT, timeoutMs: 90000 }),
+      runChildAsync("bun", ["run", "db:push"], { cwd: PROJECT_ROOT, timeoutMs: 120000 }),
+    ]);
 
-  // Step 2: write the proposal (atomic — see the import note above).
-  try {
-    atomicWriteFileSync(SCHEMA_PATH, proposed);
-  } catch (e) {
-    return await restore(`could not write schema file: ${(e as Error).message}`);
-  }
+    if (validateResult.status !== 0) {
+      return await restore(`prisma validate failed: ${(validateResult.stderr || validateResult.stdout || "").slice(-300)}`);
+    }
 
-  // Step 3: prisma validate (grammar + datasource sanity).
-  const validate = await runChildAsync("bunx", ["prisma", "validate"], { cwd: PROJECT_ROOT, timeoutMs: 90000 });
-  if (validate.status !== 0) {
-    return await restore(`prisma validate failed: ${(validate.stderr || validate.stdout || "").slice(-300)}`);
-  }
+    if (pushResult.status !== 0) {
+      return await restore(`prisma db push failed: ${(pushResult.stderr || pushResult.stdout || "").slice(-300)}`);
+    }
 
-  // Step 4: db push (applies to SQLite + regenerates the client).
-  const push = await runChildAsync("bun", ["run", "db:push"], { cwd: PROJECT_ROOT, timeoutMs: 120000 });
-  if (push.status !== 0) {
-    return await restore(`prisma db push failed: ${(push.stderr || push.stdout || "").slice(-300)}`);
-  }
+    // Step 5: canary — a FRESH child process imports the regenerated
+    //  client and round-trips the memory tables. The running process's
+    //  client instance predates the change; the child proves the new
+    //  client + new schema actually work together.
+    const canary = await runChildAsync(
+      "bun",
+      [
+        "-e",
+        `const {db}=require('${PROJECT_ROOT}/src/lib/db.ts'); Promise.all([db.postmortem.count(), db.lesson.count(), db.gitPushTarget.findUnique({where:{id:'singleton'}})]).then(([p,l,g])=>{ if(p<0||l<0||!g) process.exit(2); console.log('canary-ok',p,l); process.exit(0); }).catch(e=>{ console.error(e.message); process.exit(3); });`,
+      ],
+      { cwd: PROJECT_ROOT, timeoutMs: 60000 }
+    );
+    if (canary.status !== 0) {
+      return await restore(`canary round-trip failed: ${(canary.stderr || canary.stdout || "").slice(-300)}`);
+    }
 
-  // Step 5: canary — a FRESH child process imports the regenerated
-  //  client and round-trips the memory tables. The running process's
-  //  client instance predates the change; the child proves the new
-  //  client + new schema actually work together.
-  const canary = await runChildAsync(
-    "bun",
-    [
-      "-e",
-      `const {db}=require('${PROJECT_ROOT}/src/lib/db.ts'); Promise.all([db.postmortem.count(), db.lesson.count(), db.gitPushTarget.findUnique({where:{id:'singleton'}})]).then(([p,l,g])=>{ if(p<0||l<0||!g) process.exit(2); console.log('canary-ok',p,l); process.exit(0); }).catch(e=>{ console.error(e.message); process.exit(3); });`,
-    ],
-    { cwd: PROJECT_ROOT, timeoutMs: 60000 }
-  );
-  if (canary.status !== 0) {
-    return await restore(`canary round-trip failed: ${(canary.stderr || canary.stdout || "").slice(-300)}`);
-  }
-
-  const summary =
-    check.addedModels.length > 0
-      ? `added model(s): ${check.addedModels.join(", ")}`
-      : `added field(s): ${check.addedFields.join(", ")}`;
-  return { ok: true, reason: `schema mutation applied and canary-verified (${summary})` };
+    const summary =
+      check.addedModels.length > 0
+        ? `added model(s): ${check.addedModels.join(", ")}`
+        : `added field(s): ${check.addedFields.join(", ")}`;
+    return { ok: true, reason: `schema mutation applied and canary-verified (${summary})` };
   });
 }
