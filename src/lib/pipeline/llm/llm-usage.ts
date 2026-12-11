@@ -210,15 +210,18 @@ export async function getLlmUsageSummary(): Promise<LlmUsageSummary> {
 
   const num = (v: unknown): number => (typeof v === "bigint" ? Number(v) : Number(v ?? 0));
 
+  const totalsAggCount = Number(totalsAgg._count ?? 0);
+  const totalsAggSum = totalsAgg._sum ?? {};
+
   return {
     totals: {
-      calls: Number(totalsAgg._count ?? 0),
+      calls: totalsAggCount,
       ok: okCount,
-      failed: Number(totalsAgg._count ?? 0) - okCount,
-      inputTokens: totalsAgg._sum?.inputTokens ?? 0,
-      cachedTokens: totalsAgg._sum?.cachedTokens ?? 0,
-      outputTokens: totalsAgg._sum?.outputTokens ?? 0,
-      costUsd: Math.round((totalsAgg._sum?.costUsd ?? 0) * COST_ROUNDING_FACTOR) / COST_ROUNDING_FACTOR,
+      failed: totalsAggCount - okCount,
+      inputTokens: totalsAggSum.inputTokens ?? 0,
+      cachedTokens: totalsAggSum.cachedTokens ?? 0,
+      outputTokens: totalsAggSum.outputTokens ?? 0,
+      costUsd: Math.round((totalsAggSum.costUsd ?? 0) * COST_ROUNDING_FACTOR) / COST_ROUNDING_FACTOR,
       estimatedCalls: estimatedCount,
     },
     byProvider: byProvider.map((r) => ({
