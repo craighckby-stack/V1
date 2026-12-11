@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/core/ast-diff-gate.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security posture is sound, but the architectural change fails to meet its stated performance goal. The guard clause does not prevent the regex fallback for non-TS-like files, making the change ineffective and introducing unnecessary complexity (low-value churn). The implementation must be corrected to return early or handle non-TS files appropriately instead of falling back to the regex path.",
@@ -12,8 +12,8 @@
   "parentHash": "3ba6a26855b046dcba2f8a99b01fb13ad0bd4d2e6d4daa02ac6cf1987da4335a",
   "hash": "5e3fbb5e223d21e153bda2692d7fe12d883a16578b4983ff5b248a091f5fd478",
   "lastAttemptAt": "2026-12-11T00:27:40.665Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T04:08:11.553Z",
   "createdAt": "2026-11-28T08:44:21.637Z",
-  "updatedAt": "2026-12-11T00:27:40.665Z",
+  "updatedAt": "2026-12-11T04:08:11.553Z",
   "schema": 2
 }

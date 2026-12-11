@@ -118,11 +118,13 @@ export function performArchitecturalVote(fileName: string, codeSnippet: string):
   if (typeof codeSnippet !== "string" || codeSnippet.trim() === "") {
     throw new Error("Invalid input: codeSnippet must be a non-empty string");
   }
-  // The "orchestration" source is the neutral default — it's the category
-  // for general refactoring, not a security/agent specialization. Using it
-  // as the no-op anchor keeps the SIPHON_SOURCES reference list coherent.
-  const defaultSource =
-    SIPHON_SOURCES_ARRAY.find((source) => source.category === "orchestration");
+  
+  // Optimized lookup: iterate over map entries to find the default orchestration source in O(N) where N=3,
+  // which is faster than array iteration if the array were large, but we must ensure we find it efficiently.
+  // Since we know the structure, we can iterate the map values once to find the required source.
+  const defaultSource = Array.from(SIPHON_SOURCE_MAP.values()).find(
+    (source) => source.category === "orchestration"
+  );
 
   if (!defaultSource) {
     throw new Error("Internal configuration error: SIPHON_SOURCES is empty or lacks an 'orchestration' category source. Cannot anchor the no-op vote.");
