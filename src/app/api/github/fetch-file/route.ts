@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     }
     // Handle other request reading errors with context
     return NextResponse.json(
-      { error: "Failed to parse request body due to an unexpected error during stream reading" },
+      { error: "Failed to parse request body due to an unexpected stream reading error" },
       { status: 500 }
     );
   }
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
   const branch = body.branch && body.branch.length > 0 ? body.branch : "main";
   const token = getUsableToken(body.token);
 
-  // Construct URL safely. Path needs encoding, but ref parameter is generally safe or handled by API.
+  // Construct URL safely. Path needs encoding.
   const url = `https://api.github.com/repos/${body.repo}/contents/${encodeURIComponent(body.path)}?ref=${branch}`;
   
   const res = await fetch(url, { headers: githubHeaders(token) });
@@ -70,7 +70,7 @@ export async function POST(req: Request) {
   
   if (!data || typeof data !== 'object') {
     return NextResponse.json(
-      { error: `GitHub returned a non-object payload (HTTP ${res.status})` },
+      { error: `GitHub returned an unexpected non-object payload (HTTP ${res.status})` },
       { status: 502 }
     );
   }
@@ -78,19 +78,19 @@ export async function POST(req: Request) {
   const githubData = data as GitHubContentsResponse;
   
   if (!githubData.content) {
+    // If content is missing, it usually means the file doesn't exist at this path/branch.
     return NextResponse.json(
-      { error: `GitHub response missing 'content' field (HTTP ${res.status})` },
-      { status: 404 } // 404 is more appropriate if the file doesn't exist
+      { error: `File not found or 'content' field is missing in GitHub response (HTTP ${res.status})` },
+      { status: 404 }
     );
   }
   
   const rawContent = githubData.content;
   
-  // Guard against empty content string which might pass truthiness checks if it were just null/undefined, 
-  // but ensures we don't process an empty string unnecessarily if the API returned it.
-  if (!rawContent) {
+  // Check for empty content string explicitly
+  if (typeof rawContent !== 'string' || rawContent.length === 0) {
     return NextResponse.json(
-      { error: `GitHub content field is empty (HTTP ${res.status})` },
+      { error: `GitHub content field is empty or not a string (HTTP ${res.status})` },
       { status: 404 }
     );
   }
