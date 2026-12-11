@@ -103,7 +103,7 @@ export async function POST(request: Request) {
   const n = Number.parseInt(raw, 10);
   
   // Input validation: taskLimit must be a finite, positive integer.
-  if (!Number.isFinite(n) || n <= 0) {
+  if (!Number.isFinite(n) || n <= 0 || !Number.isInteger(n)) {
     return NextResponse.json(
       { ok: false, error: "Invalid 'taskLimit'. Must be a positive integer." },
       { status: 400 }
