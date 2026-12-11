@@ -57,11 +57,11 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
     }
 
     // Attempt to parse JSON concurrently with validation setup
-    let data: { key?: string; configured?: boolean } | null;
+    let data: { key?: string; configured?: boolean } | null = null;
     try {
       data = await res.json();
     } catch (e) {
-      console.error("Failed to parse session key response JSON. Response body was not valid JSON. Error:", e);
+      console.error("Failed to parse session key response JSON. Response body was not valid JSON. Error:", e, "Response text:", await res.text());
       return false;
     }
 
