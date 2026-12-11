@@ -25,11 +25,13 @@ export async function GET() {
     // Log with context to aid debugging the specific failure point.
     console.error(`[api/supervise/status] Failed to retrieve supervisor status. Error: ${error.message}`, error);
     
+    const isConfigError = error.message.includes("Supervisor module did not export a callable getSupervisorStatus function.");
+
     return NextResponse.json(
       {
         ok: false,
         error: "Failed to retrieve supervisor status",
-        detail: error.message.includes("Supervisor module did not export a callable getSupervisorStatus function.") 
+        detail: isConfigError 
           ? "Configuration error in supervisor module" 
           : "internal error — see server log",
       },
