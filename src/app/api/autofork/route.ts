@@ -18,23 +18,35 @@ const isRepoString = (input: unknown): boolean => {
 };
 
 /**
+ * Safely retrieves the auto-fork status, providing a structured error response if retrieval fails.
+ * @returns {object | NextResponse} The status object or an error response.
+ */
+const getAutoForkStatusSafe = async (): Promise<object | NextResponse> => {
+  try {
+    const status = await getAutoForkStatus();
+    return status;
+  } catch (err) {
+    // Log full error server-side, return a specific, actionable error to the client.
+    console.error("[api/autofork:GET] Failed to retrieve status:", err);
+    return NextResponse.json(
+      { error: "Could not retrieve autofork status due to an internal service error." },
+      { status: INTERNAL_SERVER_ERROR_STATUS },
+    );
+  }
+};
+
+/**
  * GET /api/autofork — the auto-fork ingester status.
  *   { configured, seedsCount, enabledSeeds, seeds: [{repo, enabled, reason}],
  *     ingestedFiles, candidateLessons, bySystem: [{system, lessons}] }
  * Read-only.
  */
 export async function GET() {
-  try {
-    const status = await getAutoForkStatus();
-    return NextResponse.json(status);
-  } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/autofork:GET]", err);
-    return NextResponse.json(
-      { error: "internal error — see server log" },
-      { status: INTERNAL_SERVER_ERROR_STATUS },
-    );
+  const statusOrResponse = await getAutoForkStatusSafe();
+  if (statusOrResponse instanceof NextResponse) {
+    return statusOrResponse;
   }
+  return NextResponse.json(statusOrResponse);
 }
 
 /**
