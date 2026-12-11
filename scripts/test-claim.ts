@@ -12,6 +12,24 @@
  */
 import { peekNextTask } from "../src/lib/pipeline/autonomous/self-task-generator";
 
+interface TaskDisplay {
+  kind: string;
+  filePath: string;
+  line: number;
+  deferred: number;
+  priority: number;
+}
+
+function logTaskDetails(prefix: string, task: TaskDisplay | undefined) {
+  if (task) {
+    console.log(
+      `${prefix}: [${task.kind}] ${task.filePath}:${task.line} deferred=${task.deferred} priority=${task.priority}`
+    );
+  } else {
+    console.log(`${prefix}: NONE`);
+  }
+}
+
 async function main() {
   try {
     // Run independent reads in parallel to reduce latency
@@ -20,25 +38,19 @@ async function main() {
       peekNextTask(true),
     ]);
 
-    if (next) {
-      console.log(
-        "peekNextTask (full queue):",
-        `[${next.kind}] ${next.filePath}:${next.line} deferred=${next.deferred} priority=${next.priority}`
-      );
-    } else {
-      console.log("peekNextTask (full queue): NONE");
-    }
-
-    if (det) {
-      console.log(
-        "peekNextTask (deterministic-only, LLM-rate-limited mode):",
-        `[${det.kind}] ${det.filePath}:${det.line} deferred=${det.deferred} priority=${det.priority}`
-      );
-    } else {
-      console.log("peekNextTask (deterministic-only, LLM-rate-limited mode): NONE");
-    }
+    logTaskDetails("peekNextTask (full queue)", next as TaskDisplay | undefined);
+    logTaskDetails("peekNextTask (deterministic-only, LLM-rate-limited mode)", det as TaskDisplay | undefined);
   } catch (e) {
-    const errorInfo = e instanceof Error ? e : new Error(`Non-Error object caught during task claim peek: ${String(e)}`);
+    let errorInfo: { name: string; message: string; stack?: string };
+    if (e instanceof Error) {
+      errorInfo = e;
+    } else if (e !== null && typeof e === 'object') {
+      // Handle non-Error objects gracefully, preserving context from String(e)
+      errorInfo = { name: 'UnknownError', message: `Non-Error object caught during task claim peek: ${String(e)}` };
+    } else {
+      // Handle null/undefined explicitly
+      errorInfo = { name: 'NullOrUndefinedError', message: 'Received null or undefined during task claim peek.' };
+    }
 
     console.error(
       `Error during task claim peek: Failed to retrieve next task state. Type: ${errorInfo.name}. Context: ${errorInfo.message}`
