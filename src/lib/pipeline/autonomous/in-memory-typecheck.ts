@@ -67,7 +67,7 @@ function loadTsConfig(): { fileNames: string[]; options: ts.CompilerOptions } {
   const configText = readFileSync(TSCONFIG_PATH, "utf-8");
   const parsed = ts.parseConfigFileTextToJson(TSCONFIG_PATH, configText);
   if (parsed.error) {
-    throw new Error(`Failed to parse tsconfig.json: ${parsed.error.messageText}`);
+    throw new Error(`Failed to parse tsconfig.json at ${TSCONFIG_PATH}: ${parsed.error.messageText}`);
   }
 
   const parsedConfig = ts.parseJsonConfigFileContent(
@@ -153,6 +153,10 @@ export function typecheckRefactor(
   // Create a fresh program with the custom host
   const program = ts.createProgram(programRoots, options, host);
 
+  if (!program) {
+    return { ok: false, errors: ["Failed to create TypeScript program. Check tsconfig configuration."] };
+  }
+
   // Collect all diagnostics (syntax + semantic)
   const allDiagnostics = [
     ...program.getSyntacticDiagnostics(),
@@ -178,10 +182,15 @@ export function typecheckRefactor(
 /**
  * Quick syntax-only check (much faster than full typecheck).
  * Used as a pre-filter to catch obvious syntax errors before the full check.
+ * @param code Code content to check.
  * @param filePath Real path of the target file — .tsx sources are parsed
  * with ScriptKind.TSX so JSX isn't reported as syntax errors.
+ * @returns { ok: boolean; error?: string }
  */
 export function syntaxCheck(code: string, filePath?: string): { ok: boolean; error?: string } {
+  if (!filePath) {
+    return { ok: false, error: "filePath must be provided to determine correct scriptKind for syntax check." };
+  }
   const kind = scriptKindForPath(filePath);
   const sourceFile = ts.createSourceFile(
     kind === ts.ScriptKind.TSX ? "refactored.tsx" : "refactored.ts",
