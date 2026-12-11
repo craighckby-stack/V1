@@ -169,7 +169,7 @@ function nextProposal(): { key: string; from: number; to: number; dir: 1 | -1 } 
       const to = round(t.valueType, from + dir * t.step);
       if (to >= t.min && to <= t.max && to !== from) {
         tunerMemory.tunableCursor = (tunerMemory.tunableCursor + i + 1) % TUNABLES.length;
-        tunerMemory.nextDirection = dir === 1 ? -1 : 1; // alternate for the NEXT proposal anywhere
+        tunerMemory.nextDirection = dir === 1 ? -1 : 1; // Alternate direction for the next proposal
         return { key: t.key, from, to, dir };
       }
     }

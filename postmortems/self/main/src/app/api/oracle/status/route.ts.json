@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/status/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/oracle/status/route.ts:73:39 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
@@ -12,8 +12,8 @@
   "parentHash": "c76ec78dc771960d644198c6554b48a0ca2ead302ae30d362cb46d2e2f4d6061",
   "hash": "d380e15844ea72d85718fd97275da441d288659fc977210818bfb1bf71031385",
   "lastAttemptAt": "2026-12-11T04:23:10.717Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T05:20:31.409Z",
   "createdAt": "2026-11-30T07:19:34.303Z",
-  "updatedAt": "2026-12-11T04:23:10.717Z",
+  "updatedAt": "2026-12-11T05:20:31.409Z",
   "schema": 2
 }
