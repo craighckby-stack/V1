@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: isZeroUsage. Public API must be preserved.",
   "evidence": "Original: 3716 bytes, Refactored: 3361 bytes. Errors: [SYMBOL_DROPPED] Top-level export(s) dropped: isZeroUsage. Public API must be preserved.",
   "constraints": "The previous refactor of src/lib/pipeline/llm/usage-snapshot.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 4,
-  "parentHash": "e7ad4fcc7cfc9a3f3195a6b7fc41a7c86b02fe38271371d5052b5cba761cad35",
-  "hash": "de427865061d5439c6a5d0786b1aa20e9df616172188129782efaf3bdc2577d1",
-  "lastAttemptAt": "2026-12-11T08:42:38.100Z",
+  "attempts": 5,
+  "parentHash": "894b9a174dd3e5f947720dc8d83413b9fbc18923b7246ede1471c2f2f798709d",
+  "hash": "7d49411743d62afa9275c48d86302d3f923e1d9f9525f38796c3a199d4c3331f",
+  "lastAttemptAt": "2026-12-11T09:57:22.833Z",
   "resolvedAt": null,
   "createdAt": "2026-12-10T04:35:05.467Z",
-  "updatedAt": "2026-12-11T08:42:38.100Z",
+  "updatedAt": "2026-12-11T09:57:22.833Z",
   "schema": 2
 }

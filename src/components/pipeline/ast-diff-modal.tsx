@@ -336,7 +336,7 @@ export function AstDiffModal() {
         <div style={{ color: DIM_COLOR, fontSize: "11px" }}>
           − removed (original) · + added (proposed) · ESC or [ CLOSE ] to dismiss
         </div>
-      </div>
+      </div >
     </div>
   );
 }
