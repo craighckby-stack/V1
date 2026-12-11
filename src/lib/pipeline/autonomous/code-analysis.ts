@@ -33,10 +33,20 @@ export function scriptKindForPath(filePath?: string): ts.ScriptKind {
     return ts.ScriptKind.TS;
   }
   const p = filePath.toLowerCase();
-  if (p.endsWith(".tsx")) return ts.ScriptKind.TSX;
-  if (p.endsWith(".jsx")) return ts.ScriptKind.JSX;
-  if (p.endsWith(".js") || p.endsWith(".mjs") || p.endsWith(".cjs")) return ts.ScriptKind.JS;
-  return ts.ScriptKind.TS;
+  const ext = p.substring(p.lastIndexOf('.'));
+
+  switch (ext) {
+    case '.tsx':
+      return ts.ScriptKind.TSX;
+    case '.jsx':
+      return ts.ScriptKind.JSX;
+    case '.js':
+    case '.mjs':
+    case '.cjs':
+      return ts.ScriptKind.JS;
+    default:
+      return ts.ScriptKind.TS;
+  }
 }
 
 interface MaskMode {
