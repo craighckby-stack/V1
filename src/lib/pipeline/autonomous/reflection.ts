@@ -89,7 +89,7 @@ This was attempt #${attempts} for this file. In 2 sentences: what about your rea
     // Strip a markdown fence if present
     const fence = res.content.match(/```(?:\w*)\s*([\s\S]*?)```/);
     const content = fence ? fence[1] : res.content;
-    const text = content.trim() || null;
+    const text = (content || "").trim();
 
     if (!text) {
       return { reflected: false, reason: "reflection content was empty or could not be parsed" };
