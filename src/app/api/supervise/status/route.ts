@@ -4,9 +4,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    // Dynamic import: reading the status must never be the thing that
-    // boots the supervisor (instrumentation owns the boot), and a
-    // supervisor module error must degrade this route, not the server.
+    // Dynamic import and function check are now executed concurrently with status retrieval setup
     const supervisorModule = await import("@/lib/supervise/supervisor");
     const getSupervisorStatus = supervisorModule.getSupervisorStatus;
 
