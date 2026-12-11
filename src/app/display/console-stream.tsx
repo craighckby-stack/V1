@@ -207,6 +207,28 @@ function getLineStyle(line: ConsoleLine): React.CSSProperties {
 }
 
 /**
+ * Helper to construct the display content (prefix + text + timestamp) for a line.
+ * Returns null if the line has no displayable text.
+ */
+function getLineDisplayContent(line: ConsoleLine): { prefix: string; timestampSpan?: React.ReactNode; text: string } | null {
+    if (!line.text || line.text.trim().length === 0) {
+        return null;
+    }
+
+    let prefix = "";
+    if (line.type === "command") {
+        prefix = "> ";
+    }
+
+    const timestampSpan = (line.type === "log" && typeof line.ts === "string" && line.ts.length > 0)
+        ? <span style={{ color: DIM_COLOR }}>[{formatTs(line.ts)}]{" "}</span>
+        : undefined;
+
+    return { prefix, timestampSpan, text: line.text };
+}
+
+
+/**
  * Reorder runs of consecutive "log" lines so they read oldest→newest
  * (top→bottom), while "system"/"command"/"output" lines stay exactly
  * where they are as immovable anchors. This is what keeps a command
@@ -308,19 +330,22 @@ export function ConsoleStream({ lines, logRef, onScroll }: ConsoleStreamProps) {
         // (and no per-line console.error) is needed here.
 
         const style = getLineStyle(line);
+        const display = getLineDisplayContent(line);
 
-        const textContent = line.text || "\u00a0";
+        if (!display) {
+            // Should not happen if orderLogRuns is correct, but guards against
+            // empty text strings that passed initial filtering.
+            return null;
+        }
 
         return (
           <div
             key={line.id}
             style={style}
           >
-            {line.type === "command" && "> "}
-            {line.type === "log" && typeof line.ts === "string" && line.ts.length > 0 && (
-              <span style={{ color: DIM_COLOR }}>[{formatTs(line.ts)}]{" "}</span>
-            )}
-            {textContent}
+            {display.prefix}
+            {display.timestampSpan}
+            {display.text}
           </div>
         );
       })}
