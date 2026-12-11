@@ -62,7 +62,7 @@ export function assertRouteCooldown(
     if (elapsed < minIntervalMs) {
       const remainingMs = minIntervalMs - elapsed;
       // Calculate retryAfterMs in seconds, ensuring at least 1 if remainingMs > 0
-      return { ok: false, retryAfterMs: Math.ceil(remainingMs / 1000) };
+      return { ok: false, retryAfterMs: Math.ceil(Math.max(1, remainingMs / 1000)) };
     }
     // Cooldown expired, update time and allow proceed
     entry.lastFired = now;
