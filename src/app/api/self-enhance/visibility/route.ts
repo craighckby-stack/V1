@@ -27,12 +27,16 @@ function encodeRepoPath(repo: string): string {
 }
 
 async function ghFetch(path: string, token: string, init?: RequestInit): Promise<Response> {
+  const defaultHeaders = {
+    Authorization: `Bearer ${token}`,
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
   return fetch(`https://api.github.com${path}`, {
     ...init,
     headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
+      ...defaultHeaders,
+      ...(init?.headers || {}),
     },
   });
 }
@@ -77,8 +81,6 @@ export async function GET() {
  *  scope grants this — no admin:org needed for user-owned repos. */
 export async function POST(req: Request) {
   try {
-    // audit 2026-12-10: malformed JSON body → the route's normal 400
-    // envelope ({ ok:false, error }) instead of a raw SyntaxError 500.
     const body = (await req.json().catch(() => null)) as { private?: boolean } | null;
     if (!body || typeof body.private !== "boolean") {
       return NextResponse.json({ ok: false, error: "body.private (boolean) required" }, { status: 400 });
