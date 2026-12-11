@@ -30,9 +30,10 @@ export const maxDuration = 300;
 
 const SUCCESS_STATUS = 200;
 const CLIENT_ERROR_STATUS = 422;
+const TARGET_RUN_COOLDOWN_MS = 15_000;
 
 export async function POST(req: Request) {
-  const cd = assertRouteCooldown("/api/target/run", 15_000);
+  const cd = assertRouteCooldown("/api/target/run", TARGET_RUN_COOLDOWN_MS);
   if (!cd.ok) {
     return NextResponse.json(
       { ok: false, error: `target run is cooling down — retry in ${cd.retryAfterMs}s` },
