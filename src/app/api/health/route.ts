@@ -17,7 +17,9 @@ function packageVersion(): string {
     const raw = readFileSync(join(process.cwd(), "package.json"), "utf-8");
     const parsed = JSON.parse(raw) as { version?: string };
     return parsed.version ?? "unknown";
-  } catch {
+  } catch (error) {
+    // Provide context on failure instead of silently swallowing all errors
+    console.error("Failed to read or parse package.json:", error);
     return "unknown";
   }
 }
@@ -28,17 +30,23 @@ function packageVersion(): string {
  * otherwise. Never a hardcoded claim.
  */
 async function probeWebSocketService(): Promise<string> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 800);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 800);
     const res = await fetch("http://localhost:3003/health", {
       signal: controller.signal,
       cache: "no-store",
     });
     clearTimeout(timer);
     return res.ok ? "live" : `degraded (HTTP ${res.status})`;
-  } catch {
-    return "down";
+  } catch (error) {
+    clearTimeout(timer);
+    // Catch network errors or timeouts specifically
+    if (error instanceof DOMException && error.name === 'AbortError') {
+        return "down (timeout)";
+    }
+    console.error("WebSocket health probe failed:", error);
+    return "down (network error)";
   }
 }
 
@@ -60,13 +68,16 @@ async function probeWebSocketService(): Promise<string> {
  */
 export async function GET() {
   const loopState = autonomousLoopRuntime.getState();
-  // Self-enhance loop lives in the worker — probe it over HTTP. On any
-  // failure the loop is reported honestly idle (a down worker means no
-  // observably-running loop; the instrumentation respawns it).
-  const workerStatus = await workerFetch<{ running: boolean; stats: Record<string, unknown> }>(
-    "/status",
-    { timeoutMs: 2500 }
-  );
+  
+  // Run independent fetches in parallel to reduce latency
+  const [workerStatus, websocketStatus] = await Promise.all([
+    workerFetch<{ running: boolean; stats: Record<string, unknown> }>(
+      "/status",
+      { timeoutMs: 2500 }
+    ),
+    probeWebSocketService(),
+  ]);
+
   const selfStats = workerStatus?.data?.stats ?? {
     totalScanned: 0,
     totalEnhanced: 0,
@@ -80,8 +91,7 @@ export async function GET() {
   // Cripple-check F8: distinguish "loop stopped" from "worker process
   // unreachable" — same honesty contract as /api/self-enhance/status.
   const workerReachable = workerStatus?.ok === true;
-  const websocketStatus = await probeWebSocketService();
-
+  
   const gov = unifiedPipelineRunnerInstance.getGovernorStats();
   const governorStatus =
     gov.consecutiveFailures >= gov.maxConsecutiveFailures
