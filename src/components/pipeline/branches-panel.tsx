@@ -148,7 +148,6 @@ export function BranchesPanel({ open, onClose }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label="Branches panel — the loop's mutation history on GitHub"
-      onClick={onClose}
       style={{
         position: "fixed",
         inset: 0,
@@ -190,7 +189,6 @@ export function BranchesPanel({ open, onClose }: Props) {
             <button
               type="button"
               onClick={async () => {
-                if (loading) return; // Prevent concurrent fetches
                 setLoading(true);
                 try {
                   const r = await fetch("/api/branches?details=1", { cache: "no-store" });
