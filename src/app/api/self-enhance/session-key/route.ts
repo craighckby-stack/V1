@@ -9,6 +9,7 @@ export const runtime = "nodejs";
  * in .env" → the UI must never prompt for it).
  *
  *   GET → { key: string | null, configured: boolean }
+ *   HEAD → 200 if configured, 404 if not
  *
  * Why this exists: the middleware gate (src/middleware.ts) requires the
  * "x-loop-key" header on every MUTATING request, but the browser only had
@@ -71,4 +72,21 @@ export async function GET(req: Request) {
     { key: configured ? key : null, configured },
     { headers: { "Cache-Control": "no-store" } },
   );
+}
+
+export async function HEAD(req: Request) {
+  if (!isSameOrigin(req)) {
+    return NextResponse.json(
+      { error: "cross-origin requests are not allowed" },
+      { status: 403 },
+    );
+  }
+
+  const key = process.env.LOOP_API_KEY;
+  const configured = typeof key === "string" && key.length > 0;
+
+  return NextResponse.json(null, {
+    status: configured ? 200 : 404,
+    headers: { "Cache-Control": "no-store" },
+  });
 }
