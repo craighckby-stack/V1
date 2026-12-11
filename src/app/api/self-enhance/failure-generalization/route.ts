@@ -37,11 +37,21 @@ export const runtime = "nodejs";
 export async function GET() {
   try {
     const gen = await getFailureGeneralization();
+    
+    // Input validation: Ensure the result is a valid object before spreading
+    if (typeof gen !== 'object' || gen === null) {
+        console.error("[api/self-enhance/failure-generalization] getFailureGeneralization returned non-object or null.");
+        return NextResponse.json(
+          { ok: false, error: "Internal system error: Mutation corpus data is malformed." },
+          { status: 500 }
+        );
+    }
+
     return NextResponse.json({ ok: true, ...gen });
   } catch (err) {
     // Handle unexpected runtime errors during retrieval.
     const error = err instanceof Error ? err : new Error("Unknown error during failure generalization retrieval");
-    console.error("[api/self-enhance/failure-generalization] Failed to retrieve failure generalization:", error);
+    console.error(`[api/self-enhance/failure-generalization] Failed to retrieve failure generalization: ${error.message}`);
     
     // Return 500 for internal system errors, providing a safe message to the client.
     return NextResponse.json(
