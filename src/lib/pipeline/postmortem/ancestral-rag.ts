@@ -103,6 +103,11 @@ function mapRow(r: PostmortemRow): PostmortemRecord {
   };
 }
 
+/** Checks if a row represents a fully verified postmortem. */
+function isVerifiedPostmortem(row: PostmortemRow): boolean {
+  return row.verificationStatus === "verified";
+}
+
 /**
  * Query the ancestral postmortem ledger for records relevant to a
  * keyword (typically the current failure symptom or the file's dominant
@@ -159,6 +164,8 @@ export async function queryRelevantPostmortems(opts: {
     // Skip the current file's own postmortem — it goes in the per-file
     // block, not the ancestral block.
     if (opts.excludeFilePath && row.filePath === opts.excludeFilePath) continue;
+
+    if (!isVerifiedPostmortem(row)) continue; // Redundant check due to DB query, but safe guard against potential DB schema drift
 
     const symptomLower = row.symptom.toLowerCase();
     const evidenceLower = row.evidence.toLowerCase();
