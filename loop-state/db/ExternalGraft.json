@@ -1,5 +1,44 @@
 [
   {
+    "id": "cmxiqicez00040j0ri936kno4",
+    "studyId": "siphon-20261211083858-f511",
+    "systemId": "evoskill",
+    "repoUrl": "https://github.com/sentient-agi/EvoSkill",
+    "licence": "Apache-2.0",
+    "lesson": "Worktree isolation is enforced by utilizing containerized execution environments for benchmarking. This sandbox prevents external system state or task dependencies from interfering with the agent's execution or scoring.",
+    "evidence": "[{\"path\":\"README.md\",\"why\":\"The system supports 'Harbor' mode, which runs tasks within sandboxed containers.\"},{\"path\":\"Dockerfile\",\"why\":\"The Dockerfile defines a self-contained environment with specific system dependencies and a non-root user for execution.\"}]",
+    "targetHints": "[\"worktree or sandbox isolation\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-11T09:12:23.832Z",
+    "createdAt": "2026-12-11T08:39:04.283Z"
+  },
+  {
+    "id": "cmxiqicey00010j0rz7wed595",
+    "studyId": "siphon-20261211083858-f511",
+    "systemId": "evoskill",
+    "repoUrl": "https://github.com/sentient-agi/EvoSkill",
+    "licence": "Apache-2.0",
+    "lesson": "Skill retention is achieved by packaging learned capabilities into self-contained, portable modules. These modules include metadata, instructions, and optional deterministic resources like scripts and references. The packaging process requires validation against strict structural rules.",
+    "evidence": "[{\"path\":\".claude/skills/skill-creator/scripts/package_skill.py\",\"why\":\"This script enforces validation before creating the distributable .skill zip file.\"},{\"path\":\".claude/skills/skill-creator/scripts/quick_validate.py\",\"why\":\"This script defines the strict structural and naming conventions required for a skill to be considered valid.\"}]",
+    "targetHints": "[\"lesson/skill retention\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-11T09:12:23.832Z",
+    "createdAt": "2026-12-11T08:39:04.282Z"
+  },
+  {
+    "id": "cmxiqicey00030j0rwf0ze4l5",
+    "studyId": "siphon-20261211083858-f511",
+    "systemId": "evoskill",
+    "repoUrl": "https://github.com/sentient-agi/EvoSkill",
+    "licence": "Apache-2.0",
+    "lesson": "State persistence across runs is managed by isolating run artifacts within a dedicated project configuration directory. This separation allows the core loop to run iteratively without polluting the source code or requiring global state.",
+    "evidence": "[{\"path\":\"README.md\",\"why\":\"The documentation mentions initialization creates a configuration file in the .evoskill/ directory.\"},{\"path\":\".gitignore\",\"why\":\"The exclusion of the .evoskill/ directory suggests it holds run-specific state that should not be committed globally, yet its existence implies state tracking.\"}]",
+    "targetHints": "[\"state persistence across runs\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-11T09:12:23.832Z",
+    "createdAt": "2026-12-11T08:39:04.282Z"
+  },
+  {
     "id": "cmxhxfnf40004orz3kt2vb84p",
     "studyId": "siphon-20261210190504-8a5b",
     "systemId": "dgm",
@@ -9,7 +48,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The choose_selfimproves function implements 'score_child_prop' which weights score by children count for parent selection.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:37:19.142Z",
+    "injectedAt": "2026-12-11T09:09:43.464Z",
     "createdAt": "2026-12-10T19:05:09.712Z"
   },
   {
@@ -22,7 +61,7 @@
     "evidence": "[{\"path\":\"coding_agent.py\",\"why\":\"The AgenticSystem constructor accepts a git_tempdir, ensuring modifications are isolated from the main repository state.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:37:19.142Z",
+    "injectedAt": "2026-12-11T09:09:43.464Z",
     "createdAt": "2026-12-10T19:05:09.711Z"
   },
   {
@@ -35,7 +74,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The initialize_run function loads metadata from a previous run directory to set the starting generation number and archive.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:37:19.142Z",
+    "injectedAt": "2026-12-11T09:09:43.464Z",
     "createdAt": "2026-12-10T19:05:09.711Z"
   },
   {
@@ -48,7 +87,7 @@
     "evidence": "[{\"path\":\".changes/fix-a2a-and-acp-e2e-ci-flakes.md\",\"why\":\"SIGTERM/SIGINT handlers are installed before readiness announcement to prevent default signal exits during fast shutdown.\"}]",
     "targetHints": "[\"unattended failure recovery\",\"worktree or sandbox isolation\",\"rate-limit survival\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:37:52.897Z",
+    "injectedAt": "2026-12-11T09:10:52.858Z",
     "createdAt": "2026-12-10T15:43:40.525Z"
   },
   {
@@ -61,7 +100,7 @@
     "evidence": "[{\"path\":\".changes/disc-3783-rebind-superseded-child-active-session-id.md\",\"why\":\"Changes are documented in specific, small fragments tied to PRs, allowing precise tracking of state reconciliation.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:37:52.897Z",
+    "injectedAt": "2026-12-11T09:10:52.858Z",
     "createdAt": "2026-12-10T15:43:40.523Z"
   },
   {
@@ -74,7 +113,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The Continual Harness stores supplemental prompts and memories as durable state local to the session.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:37:52.897Z",
+    "injectedAt": "2026-12-11T09:10:52.858Z",
     "createdAt": "2026-12-10T15:43:40.523Z"
   },
   {
@@ -87,7 +126,7 @@
     "evidence": "[{\"path\":\"packages/core/worktree.ts\",\"why\":\"This file manages the creation, attachment, and teardown of isolated git worktrees for each job.\"},{\"path\":\"README.md\",\"why\":\"The documentation explicitly states each job runs in its own git worktree.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:37:05.919Z",
+    "injectedAt": "2026-12-11T09:08:59.569Z",
     "createdAt": "2026-12-10T04:34:47.738Z"
   },
   {
@@ -100,7 +139,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The system guarantees 'Never silently fail to start' because polling acts as the durable record, not webhooks.\"},{\"path\":\"docs/reliability.md\",\"why\":\"This document details the two sacred invariants, emphasizing the poll-backstop.\"}]",
     "targetHints": "[\"state persistence across runs\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:37:05.919Z",
+    "injectedAt": "2026-12-11T09:08:59.569Z",
     "createdAt": "2026-12-10T04:34:47.738Z"
   },
   {
@@ -113,7 +152,7 @@
     "evidence": "[{\"path\":\"packages/core/store.ts\",\"why\":\"This file implements the SQLite layer, including WAL mode and schema definition.\"},{\"path\":\"docs/architecture.md\",\"why\":\"The architecture section confirms SQLite is the source of truth and mentions `recoverOnStartup`.\"}]",
     "targetHints": "[\"state persistence across runs\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:37:05.919Z",
+    "injectedAt": "2026-12-11T09:08:59.569Z",
     "createdAt": "2026-12-10T04:34:47.738Z"
   },
   {
@@ -126,7 +165,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The documentation explicitly states a deploy or restart mid-turn resumes the session without restarting from the beginning.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:38:15.991Z",
+    "injectedAt": "2026-12-11T09:12:07.452Z",
     "createdAt": "2026-12-04T18:15:29.202Z"
   },
   {
@@ -139,7 +178,7 @@
     "evidence": "[{\"path\":\"CONTEXT.md\",\"why\":\"Each session maps to a distinct `CodingAgent` Durable Object, which encapsulates its workspace and state.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:38:15.991Z",
+    "injectedAt": "2026-12-11T09:12:07.452Z",
     "createdAt": "2026-12-04T18:15:29.202Z"
   },
   {
@@ -152,7 +191,7 @@
     "evidence": "[{\"path\":\"CONTEXT.md\",\"why\":\"The system uses fibers with `stashFiber()` checkpoints to ensure long prompts survive Durable Object eviction.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:38:15.991Z",
+    "injectedAt": "2026-12-11T09:12:07.452Z",
     "createdAt": "2026-12-04T18:15:29.202Z"
   },
   {
@@ -165,7 +204,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It defines pre_hooks (failure aborts) and post_hooks (failure retries) in configuration.\"},{\"path\":\".claude/skills/commit-review/SKILL.md\",\"why\":\"The skill uses pre-commit checks and decision rules (Blocker/Warning) to gate commits.\"}]",
     "targetHints": "[\"mutation gating\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:35:53.346Z",
+    "injectedAt": "2026-12-11T09:08:33.327Z",
     "createdAt": "2026-12-01T09:16:54.335Z"
   },
   {
@@ -178,7 +217,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It states code changes happen in isolated git worktrees, never the main working tree.\"},{\"path\":\".sigil/worktrees/\",\"why\":\"This directory is designated for temporary isolated execution sandboxes.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\",\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:35:53.346Z",
+    "injectedAt": "2026-12-11T09:08:33.327Z",
     "createdAt": "2026-12-01T09:16:54.334Z"
   },
   {
@@ -191,7 +230,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It explicitly mentions updating knowledge and saving ideas to .sigil/.\"},{\"path\":\".sigil/ideas/\",\"why\":\"This directory is designated for overflow ideas saved for future runs.\"}]",
     "targetHints": "[\"state persistence across runs\",\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:35:53.346Z",
+    "injectedAt": "2026-12-11T09:08:33.327Z",
     "createdAt": "2026-12-01T09:16:54.332Z"
   },
   {
@@ -204,7 +243,7 @@
     "evidence": "[{\"path\":\"/ README.md\",\"why\":\"It describes Harbor mode which runs tasks in sandboxed containers and reads verifier rewards.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:37:44.478Z",
+    "injectedAt": "2026-12-11T09:10:04.392Z",
     "createdAt": "2026-12-01T06:01:31.349Z"
   },
   {
@@ -217,7 +256,7 @@
     "evidence": "[{\"path\":\"/ README.md\",\"why\":\"It states skills are packaged as reusable folders with instructions and metadata, compatible with many coding agents.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:37:44.478Z",
+    "injectedAt": "2026-12-11T09:10:04.392Z",
     "createdAt": "2026-12-01T06:01:31.340Z"
   },
   {
@@ -230,7 +269,7 @@
     "evidence": "[{\"path\":\"/ .claude/skills/skill-creator/SKILL.md\",\"why\":\"The file details a three-level loading system: Metadata, SKILL.md body, and Bundled resources.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:37:44.478Z",
+    "injectedAt": "2026-12-11T09:10:04.392Z",
     "createdAt": "2026-12-01T06:01:31.330Z"
   },
   {
@@ -243,7 +282,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The `dgm_metadata.jsonl` file is loaded to reconstruct the `archive` and `generation` count for continuation.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:38:05.840Z",
+    "injectedAt": "2026-12-11T09:11:42.374Z",
     "createdAt": "2026-12-01T05:48:10.477Z"
   },
   {
@@ -256,7 +295,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The function `choose_selfimproves` implements methods like 'score_child_prop' which weight score by children count.\"}]",
     "targetHints": "[\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:38:05.840Z",
+    "injectedAt": "2026-12-11T09:11:42.374Z",
     "createdAt": "2026-12-01T05:48:10.475Z"
   },
   {
@@ -269,7 +308,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The initialization logic loads a previous run's archive to determine the starting point for the current generation.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-10T19:38:05.840Z",
+    "injectedAt": "2026-12-11T09:11:42.374Z",
     "createdAt": "2026-12-01T05:48:10.473Z"
   }
 ]
