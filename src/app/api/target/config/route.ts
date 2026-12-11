@@ -24,6 +24,8 @@ import { REPO_REGEX } from "@/lib/api/validate";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+const BAD_REQUEST_STATUS = 400;
+
 function validateRepoFormat(repo: string): boolean {
   // audit 2026-12-10 (defense in depth): `repo.includes("/")` accepted
   // "a/b/c", "/x", "x/" and friends. Use the shared strict owner/name
@@ -51,13 +53,13 @@ export async function POST(req: Request) {
     // Parse body first
     body = await req.json().catch(() => null);
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
-        return NextResponse.json({ ok: false, error: "Request body must be a valid JSON object." }, { status: 400 });
+        return NextResponse.json({ ok: false, error: "Request body must be a valid JSON object." }, { status: BAD_REQUEST_STATUS });
     }
     
     // Validate required fields
     if (!body.repo || typeof body.repo !== "string") {
       repoContext = body.repo || 'missing_repo'; 
-      return NextResponse.json({ ok: false, error: "repo is required (owner/name)" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "repo is required (owner/name)" }, { status: BAD_REQUEST_STATUS });
     }
     
     repoContext = body.repo;
@@ -67,12 +69,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ 
         ok: false, 
         error: "repo must be in 'owner/name' format" 
-      }, { status: 400 });
+      }, { status: BAD_REQUEST_STATUS });
     }
     
     // Validate optional branch
     if (body.branch !== undefined && typeof body.branch !== "string") {
-      return NextResponse.json({ ok: false, error: "branch must be a string if provided" }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "branch must be a string if provided" }, { status: BAD_REQUEST_STATUS });
     }
 
     // Resolve token
