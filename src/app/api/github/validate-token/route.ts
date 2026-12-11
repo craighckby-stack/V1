@@ -4,12 +4,6 @@ import { getUsableToken, githubHeaders } from "@/lib/pipeline/api/github-helpers
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-interface GitHubUserResponse {
-  login: string;
-  avatar_url?: string;
-  name?: string | null;
-}
-
 /**
  * Parses the x-oauth-scopes header into a clean array of scopes.
  * Handles null, undefined, empty strings, and malformed CSVs gracefully.
@@ -39,7 +33,7 @@ async function validateTokenWithGithub(token: string): Promise<{ success: boolea
       return { success: false, status: res.status, error: `GitHub rejected token (HTTP ${res.status}). Details: ${errorBody.substring(0, 100)}` };
     }
 
-    const data = (await res.json().catch(() => null)) as GitHubUserResponse | null;
+    const data = (await res.json().catch(() => null)) as { login: string; avatar_url?: string; name?: string | null } | null;
     if (!data || !data.login) {
       return { success: false, status: res.status, error: `GitHub returned an unparseable or incomplete user payload (HTTP ${res.status})` };
     }
