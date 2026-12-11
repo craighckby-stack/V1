@@ -61,8 +61,8 @@ async function resolveToken(
   const explicit = tokenParam && typeof tokenParam === 'string' && tokenParam.length >= 20 ? tokenParam : null;
   if (explicit) return { token: explicit, error: null };
 
-  let configuredRepo: string | null = null;
   let storedToken: string | null = null;
+  let configuredRepo: string | null = null;
   try {
     const target = await getStoredTarget();
     if (target) {
