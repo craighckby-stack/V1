@@ -14,6 +14,13 @@ export const runtime = "nodejs";
  * last run's verdict / per-probe results. See docs/CONCEPTS-GRAFTED.md GRAFT 4.
  */
 export async function GET() {
+  if (!RED_TEAM_PROBES || RED_TEAM_PROBES.length === 0) {
+    return NextResponse.json(
+      { ok: false, error: "Red Team suite definition is missing or empty." },
+      { status: 500 }
+    );
+  }
+
   try {
     // Run async operation
     const lastRun = await getLastRedTeamRun();
