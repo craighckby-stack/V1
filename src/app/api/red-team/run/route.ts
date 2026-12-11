@@ -27,7 +27,7 @@ export async function POST(req: Request) {
 
   try {
     body = await req.json();
-    if (body?.skipLlm !== undefined) {
+    if (body.skipLlm !== undefined) {
       if (typeof body.skipLlm !== "boolean") {
         return NextResponse.json(
           { ok: false, error: "The 'skipLlm' field must be a boolean." },
@@ -39,7 +39,8 @@ export async function POST(req: Request) {
   } catch (e) {
     // If JSON parsing fails (e.g., invalid body format), return 400 Bad Request
     // instead of silently running the full suite, providing actionable feedback.
-    console.error("[api/red-team/run] Failed to parse request body:", e instanceof Error ? e.message : String(e));
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    console.error("[api/red-team/run] Failed to parse request body:", errorMessage);
     return NextResponse.json(
       { ok: false, error: "Invalid JSON format in request body." },
       { status: 400 }

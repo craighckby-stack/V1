@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/hot-swap/trigger/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/hot-swap/trigger/route.ts(40,12): error TS2552: Cannot find name 'NextResponse'. Did you mean 'Response'?; src/app/api/hot-swap/trigger/route.ts(44,12): error TS2552: Cannot find name 'NextResponse'. Did you mean 'Response'?",
@@ -12,8 +12,8 @@
   "parentHash": "adb308d24b4d4efc69fd7518fc4f290b2e72fa2559e36bc142152b4be82c5565",
   "hash": "bb36d3a57fca63d60695724935001da2ab494dcd64e65d02e9ee566b058444ee",
   "lastAttemptAt": "2026-12-11T13:41:01.832Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T23:22:22.376Z",
   "createdAt": "2026-11-30T07:21:59.317Z",
-  "updatedAt": "2026-12-11T13:41:01.832Z",
+  "updatedAt": "2026-12-11T23:22:22.376Z",
   "schema": 2
 }
