@@ -238,11 +238,8 @@ export async function probeConnectivity(): Promise<boolean> {
     if (e instanceof DOMException && e.name === 'AbortError') {
       return false; // Timeout/Abort counts as failure for probe scheduling
     }
-    // Handle generic Error objects (e.g., Node fetch errors)
-    if (e instanceof Error) {
-        return false;
-    }
-    // If it's neither DOMException nor Error, treat as failure conservatively.
+    // Treat any other rejection (network error, DNS failure, etc.) as a failure.
+    // This covers generic Error objects and other non-DOMException rejections.
     return false;
   }
 }
@@ -263,6 +260,6 @@ export async function ensureOnlineForPush(): Promise<boolean> {
   const up = await probeConnectivity();
   const { recovered } = recordProbeResult(up);
 
-  // Return true only if the probe succeeded and recovered the state.
+  // Return true only if the probe succeeded AND recovered the state.
   return recovered;
 }
