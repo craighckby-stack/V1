@@ -298,5 +298,14 @@ export function oracleSchedulerStatus(): {
   };
 }
 
+/** Checks if the scheduler appears active but may be stalled (no recent ticks). */
+export function isSchedulerStalled(): boolean {
+  const s = sched();
+  if (!s.booted || s.lastTickAt === 0) return false;
+  const now = Date.now();
+  // Consider stalled if last tick was more than 2 intervals ago
+  return (now - s.lastTickAt) > (TICK_MS * 2);
+}
+
 // Boot on first import (any oracle API route bootstraps this).
 bootOracleScheduler();
