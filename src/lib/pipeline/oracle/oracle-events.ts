@@ -22,11 +22,11 @@
  *      dropped. This is a *display* buffer, not a record — the DB
  *      (Prophecy rows) is the record. Nothing is lost that matters.
  *
- *   3. DEDUP-FRIENDLY: each event carries a unique key (timestamp +
+   3. DEDUP-FRIENDLY: each event carries a unique key (timestamp +
  *      sequence). The page.tsx poller uses the same dedup approach it
  *      uses for loop logs: once a key is seen, it's never re-added.
  *
- *   4. NO PERSISTENCE: events survive within a server process's
+   4. NO PERSISTENCE: events survive within a server process's
  *      lifetime only. A restart clears them — acceptable, because the
  *      prophecies themselves live in the DB and re-appear via the
  *      /api/oracle/prophecies poll.
@@ -122,8 +122,8 @@ function sendEventToServer(event: OracleEvent): void {
     }
   })
   .catch((error) => {
-    console.error(`Failed to send oracle event to server (source: ${event.source}, type: ${event.type}, message: "${event.message}"):`, error);
     clearTimeout(timeoutId);
+    console.error(`Failed to send oracle event to server (source: ${event.source}, type: ${event.type}, message: "${event.message}"):`, error);
   });
 }
 
@@ -218,7 +218,7 @@ export function readOracleEvents(afterSeq?: number): {
   }
 
   if (afterSeq !== undefined && afterSeq >= currentSeq) {
-    // No new events since the last check. Do not update lastReadAt here.
+    // No new events since the last check.
     return { events: [], seq: currentSeq };
   }
 
@@ -241,9 +241,7 @@ export function readOracleEvents(afterSeq?: number): {
   startIndex = Math.max(0, startIndex);
   startIndex = Math.min(startIndex, bufferLength);
   
-  // If startIndex equals bufferLength, it means afterSeq was >= currentSeq - 1,
-  // but we already checked afterSeq >= currentSeq above. If startIndex is bufferLength,
-  // it implies no events match the criteria (e.g., afterSeq was just before the oldest event).
+  // If startIndex equals bufferLength, it means no events match the criteria (e.g., afterSeq was just before the oldest event, or afterSeq was too high but < currentSeq).
   if (startIndex >= bufferLength) {
       return { events: [], seq: currentSeq };
   }
