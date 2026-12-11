@@ -24,6 +24,25 @@ export async function GET() {
 }
 
 /**
+ * GET /api/self-enhance/push-target/status
+ * Returns 200 if a target is configured, 404 otherwise, without body.
+ */
+export async function GET_STATUS() {
+    try {
+        await getPushTargetPublic();
+        return new NextResponse(null, { status: 200 });
+    } catch (err) {
+        // Assuming getPushTargetPublic throws specific error on absence, otherwise 500
+        const msg = err instanceof Error ? err.message : String(err);
+        if (msg.includes("not found")) {
+            return new NextResponse(null, { status: 404 });
+        }
+        console.error("[api/self-enhance/push-target:GET_STATUS]", err);
+        return new NextResponse(null, { status: 500 });
+    }
+}
+
+/**
  * HEAD /api/self-enhance/push-target
  * Returns status 200 if a target is configured, 404/500 otherwise, without body.
  */
@@ -32,12 +51,11 @@ export async function HEAD() {
     await getPushTargetPublic();
     return new NextResponse(null, { status: 200 });
   } catch (err) {
-    console.error("[api/self-enhance/push-target:HEAD]", err);
-    // Return 404 if not found, 500 if internal error during check
     const msg = err instanceof Error ? err.message : String(err);
     if (msg.includes("not found")) { // Assuming getPushTargetPublic throws specific error on absence
         return new NextResponse(null, { status: 404 });
     }
+    console.error("[api/self-enhance/push-target:HEAD]", err);
     return new NextResponse(null, { status: 500 });
   }
 }
