@@ -161,6 +161,10 @@ class EmgRagMemory {
   private vectors: Map<string, Map<string, number>> = new Map();
   private seeded = false;
 
+  public get isMemoryEmpty(): boolean {
+    return this.entries.length === 0 && this.idf.size === 0;
+  }
+
   /**
    * Load REAL memory entries from the database. No seeding: if the DB is
    * empty, memory is empty (and query() reports EMPTY_MEMORY honestly). If
@@ -293,7 +297,7 @@ class EmgRagMemory {
       };
     }
     
-    if (this.entries.length === 0 || this.idf.size === 0) {
+    if (this.isMemoryEmpty) {
       return {
         topFailures: [],
         topFixes: [],
