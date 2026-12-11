@@ -49,7 +49,7 @@ export async function GET() {
     const error = err instanceof Error ? err : new Error("Unknown error during failure generalization retrieval");
     console.error("[api/self-enhance/failure-generalization] Failed to retrieve failure generalization:", error);
     return NextResponse.json(
-      { ok: false, error: "Failed to process mutation corpus due to an internal server error. Check server logs for details." },
+      { ok: false, error: "Internal system error: Could not retrieve failure generalization from the mutation corpus. Please check server logs for specific details." },
       { status: 500 }
     );
   }
