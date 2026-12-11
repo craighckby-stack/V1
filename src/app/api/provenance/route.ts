@@ -186,6 +186,9 @@ function createPipelineRunTimelineEntry(run: {
   triggeredBy: string;
   createdAt: Date;
 }): TimelineEntry {
+  if (!run.targetRepo || !run.triggeredBy || !(run.createdAt instanceof Date) || isNaN(run.createdAt.getTime())) {
+    throw new Error("Invalid input provided to createPipelineRunTimelineEntry: targetRepo, triggeredBy, or createdAt is missing/invalid.");
+  }
   const actor = getActorFromSource(run.triggeredBy);
   return {
     at: run.createdAt.toISOString(),
