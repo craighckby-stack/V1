@@ -251,6 +251,10 @@ export function detectTruncation(
   }
 
   const kind = scriptKindForPath(filePath);
+  if (!kind) {
+    return { truncated: true, reason: "could not determine script kind from filePath" };
+  }
+
   const probeName = kind === ts.ScriptKind.TSX ? "probe.tsx" : kind === ts.ScriptKind.JSX ? "probe.jsx" : "probe.ts";
 
   let diagnostics: ts.Diagnostic[] = [];
@@ -261,7 +265,8 @@ export function detectTruncation(
   } catch (e) {
     // Parser itself choked. Log the error context instead of silently ignoring it,
     // as this indicates a fundamental parsing failure, not necessarily truncation.
-    console.error(`TypeScript parsing failed for ${probeName} (Code length: ${code.length}b):`, e instanceof Error ? e.message : String(e));
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    console.error(`TypeScript parsing failed for ${probeName} (Code length: ${code.length}b). This indicates a fundamental parsing error, not necessarily truncation. Error: ${errorMessage}`);
     diagnostics = [];
   }
 
