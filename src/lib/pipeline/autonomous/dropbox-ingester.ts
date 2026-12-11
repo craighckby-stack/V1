@@ -91,13 +91,9 @@ const MIN_LESSON_TEXT_LENGTH = 50;
 
 /** Text extensions we can read as UTF-8. */
 const TEXT_EXTENSIONS = new Set([
-  ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs",
-  ".py", ".go", ".rs", ".java", ".kt", ".swift", ".rb", ".php",
-  ".md", ".txt", ".rst",
-  ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg",
-  ".css", ".scss", ".html", ".xml", ".svg",
-  ".sh", ".bash", ".zsh",
-  ".sql",
+  ".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".rs", ".java", ".kt", ".swift",
+  ".rb", ".php", ".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".ini",
+  ".html", ".xml", ".svg", ".sql",
 ]);
 
 interface ManifestEntry {
