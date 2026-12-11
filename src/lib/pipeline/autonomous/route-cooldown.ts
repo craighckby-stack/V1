@@ -73,3 +73,26 @@ export function assertRouteCooldown(
   routeCooldowns.set(route, { intervalMs: minIntervalMs, lastFired: now });
   return { ok: true, retryAfterMs: 0 };
 }
+
+/** Clear the cooldown state for a specific route. Useful for testing
+ *  or emergency recovery when a route gets stuck in cooldown.
+ */
+export function clearRouteCooldown(route: string): void {
+  routeCooldowns.delete(route);
+}
+
+/** Get the current cooldown status for a route. Returns null if no
+ *  cooldown is active, otherwise returns the remaining cooldown time
+ *  in milliseconds and the configured interval.
+ */
+export function getRouteCooldownStatus(route: string): 
+  { remainingMs: number; intervalMs: number } | null {
+  const entry = routeCooldowns.get(route);
+  if (!entry) return null;
+  
+  const now = Date.now();
+  const elapsed = now - entry.lastFired;
+  const remainingMs = Math.max(0, entry.intervalMs - elapsed);
+  
+  return { remainingMs, intervalMs: entry.intervalMs };
+}

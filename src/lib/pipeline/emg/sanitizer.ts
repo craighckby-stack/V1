@@ -168,8 +168,7 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
   const violations: string[] = [];
   let sanitized = inputCode;
   let highEntropyTokensFound = 0;
-  const MAX_ITERATIONS = 1000; // Prevent potential infinite loops
-
+  
   // Fixture detection: if this file is a test/fixture/experiment file, treat
   // high-entropy strings as deterministic test data, not secrets.
   const isFixtureFile = isLikelyFixtureFile(filePath, inputCode);
@@ -179,7 +178,7 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
     for (const pattern of SECRET_PATTERNS) {
       const matches = sanitized.match(pattern);
       if (matches) {
-        for (const match of matches) {
+        for (const match of matches!) {
           violations.push(
             `Detected known secret signature: ${match.slice(0, 6)}... (length: ${match.length})`
           );
@@ -192,7 +191,7 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
     for (const pii of PII_PATTERNS) {
       const matches = sanitized.match(pii);
       if (matches) {
-        for (const match of matches) {
+        for (const match of matches!) {
           violations.push(`Detected PII leak: ${match.slice(0, 3)}***`);
           sanitized = sanitized.replace(match, "[REDACTED_PII]");
         }
@@ -200,18 +199,11 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
     }
 
     // Check for high entropy strings
-    const stringLiterals = inputCode.match(/["']([A-Za-z0-9_\-+/=]{24,})["']/g);
+    // Use the *current* state of sanitized code to find literals, as secrets/PII might have been redacted.
+    const stringLiterals = sanitized.match(/["']([A-Za-z0-9_\-+/=]{24,})["']/g);
+    
     if (stringLiterals) {
-      let iterations = 0;
-      for (const literal of stringLiterals) {
-        iterations++;
-        if (iterations > MAX_ITERATIONS) {
-          violations.push("High entropy check exceeded maximum iterations - potential infinite loop prevented");
-          break;
-        }
-
-        if (!literal) continue; // Skip null/undefined literals
-
+      for (const literal of stringLiterals!) {
         const inner = literal.slice(1, -1);
         
         // Skip redaction for fixture files — deterministic test data.
@@ -220,7 +212,6 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
         // Check if it's a known secret pattern first, regardless of entropy
         if (isLikelySecretToken(inner)) {
             // Note: Known secrets are already redacted above, but we count them here if they pass the length filter.
-            // We rely on the initial SECRET_PATTERNS loop for the primary violation/redaction.
             continue;
         }
 
@@ -238,6 +229,7 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
           violations.push(
             `Detected high-entropy string (entropy: ${entropy.toFixed(2)}): ${inner.slice(0, 6)}...`
           );
+          // Replace in the currently sanitized string
           sanitized = sanitized.replace(literal, `"[REDACTED_HIGH_ENTROPY_KEY]"`);
         }
       }
@@ -251,7 +243,7 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
       sanitizedCode: inputCode, // Return original code on error
       errorClass: "AST_PARSE",
       violations,
-      highEntropyTokensFound
+      highEntropyTokensFound: 0
     };
   }
 

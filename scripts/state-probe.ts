@@ -48,9 +48,9 @@ function probe(dbPath: string, label: string) {
         console.log(`  ${t}: ${n} rows${newest}`);
       } catch (e) {
         if (e instanceof Error) {
-            console.log(`  ${t}: ERR ${e.message}`);
+            console.log(`  ${t}: ERR during count/timestamp retrieval: ${e.message}`);
         } else {
-            console.log(`  ${t}: ERR ${e}`);
+            console.log(`  ${t}: ERR during count/timestamp retrieval: ${String(e)}`);
         }
       }
     }
@@ -64,7 +64,7 @@ function probe(dbPath: string, label: string) {
     if (e instanceof Error) {
         console.log(`\n=== ${label} === FAILED: ${e.message}`);
     } else {
-        console.log(`\n=== ${label} === FAILED: ${e}`);
+        console.log(`\n=== ${label} === FAILED: ${String(e)}`);
     }
   }
 }
@@ -90,6 +90,6 @@ try {
   if (e instanceof Error) {
     console.log(`Prophecy breakdown failed: ${e.message}`);
   } else {
-    console.log(`Prophecy breakdown failed: ${e}`);
+    console.log(`Prophecy breakdown failed: ${String(e)}`);
   }
 }

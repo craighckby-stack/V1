@@ -37,14 +37,15 @@ function extractSeededFilePaths(markdown: string): string[] {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const typedBody = body as SeedRequest;
-
-    if (!typedBody) {
+    
+    if (!body || typeof body !== 'object') {
       return NextResponse.json(
-        { error: "Request body is missing or malformed" },
+        { error: "Request body is missing or malformed (must be a JSON object)" },
         { status: 400 }
       );
     }
+    
+    const typedBody = body as SeedRequest;
 
     if (!typedBody.markdown || typeof typedBody.markdown !== "string") {
       return NextResponse.json(
@@ -92,11 +93,8 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    if (err instanceof Error) {
-      console.error("[api/postmortems/seed]", err.message);
-    } else {
-      console.error("[api/postmortems/seed]", "Unknown error during request processing.");
-    }
+    const errorMessage = err instanceof Error ? err.message : "Unknown error during request processing.";
+    console.error("[api/postmortems/seed]", errorMessage);
     return NextResponse.json(
       { error: "internal error — see server log" },
       { status: 500 }

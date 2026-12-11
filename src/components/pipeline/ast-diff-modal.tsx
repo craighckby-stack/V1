@@ -131,11 +131,12 @@ function lineDiff(a: string, b: string): DiffResult {
 }
 
 function getDiffSummary(result: DiffResult): { delCount: number; addCount: number; } {
-    if (!result.isTooLarge && result.diff) {
+    if (!result.isTooLarge && result.diff && Array.isArray(result.diff)) {
         const del = result.diff.filter((r) => r.kind === "del").length;
         const add = result.diff.filter((r) => r.kind === "add").length;
         return { delCount: del, addCount: add };
     }
+    // Return zero counts when diff is too large, missing, or not an array
     return { delCount: 0, addCount: 0 };
 }
 

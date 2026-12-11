@@ -253,7 +253,7 @@ export interface EngineExecutionResult {
 
 const PLAN_SYSTEM = `You are the planning step inside a bounded ReAct agent loop. Given a code refactor goal and the current file contents, output a concise refactor plan in 3-5 bullet points. Do NOT output the refactored code — only the plan. Keep it under 200 words.`;
 
-const REFACTOR_SYSTEM = `You are the execution step inside a bounded ReAct agent loop. You receive a refactor plan and the original code. Output ONLY the refactored code in a single fenced code block. Preserve every public symbol name exactly. Apply the plan faithfully without changing public API. Do not include any explanation, preamble, or conversational text outside the code block.`;
+const REFACTOR_SYSTEM = `You are the execution step inside a bounded ReAct agent loop. You receive a refactor plan and the original code. Output ONLY the refactored code in a single fenced code block. Preserve every public symbol name exactly. Apply the plan faithfully without changing public API. Do not include any explanation, preamble, or conversational text outside the code block. Ensure the resulting file size remains under 18000 bytes.`;
 
 const MAX_CODE_LENGTH = 6000;
 const MAX_FALLBACK_PLAN_LENGTH = 240;

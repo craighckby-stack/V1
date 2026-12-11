@@ -127,6 +127,16 @@ export function ApiUnlock() {
     }
   };
 
+  // Diagnostic helper to log current unlock state for debugging
+  const logUnlockState = useCallback(() => {
+    console.log('ApiUnlock state:', {
+      hasKey,
+      mutationGateConfigured,
+      locked,
+      isKeyPresentLocally: isKeyPresentLocally()
+    });
+  }, [hasKey, mutationGateConfigured, locked]);
+
   // Listen for 401s from the patched fetch; also detect whether a key is
   // already stored (drives the subtle "not set" hint). The hint only shows
   // when BOTH (a) no key is in localStorage AND (b) the server confirms
@@ -183,7 +193,8 @@ export function ApiUnlock() {
     });
 
     Promise.allSettled([healthzPromise, keyFetchPromise]).finally(() => {
-      // Cleanup logic remains the same, but we ensure all async setup is complete before relying on state
+      // Log state after async operations complete
+      logUnlockState();
     });
 
 
@@ -195,6 +206,8 @@ export function ApiUnlock() {
       void ensureKey().then((ok) => {
         if (!ok) setLocked(true);
         else setHasKey(true);
+        // Log state after unauthorized event
+        logUnlockState();
       });
     };
     window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
@@ -206,7 +219,7 @@ export function ApiUnlock() {
       }
       window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
     };
-  }, [ensureKey]);
+  }, [ensureKey, logUnlockState]);
 
   // Escape dismisses the panel until the next 401.
   useEffect(() => {
@@ -215,11 +228,13 @@ export function ApiUnlock() {
       if (e.key === "Escape") {
         e.preventDefault();
         setLocked(false);
+        // Log state after escape
+        logUnlockState();
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [locked]);
+  }, [locked, logUnlockState]);
 
   const unlock = useCallback(() => {
     const key = value.trim();

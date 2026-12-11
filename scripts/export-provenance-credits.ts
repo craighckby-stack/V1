@@ -66,9 +66,10 @@ async function main() {
   const groups = new Map<string, Event[]>();
   for (const event of events) {
     const key = event.actorType + " — " + event.actorDisplay;
-    const list = groups.get(key) ?? [];
-    list.push(event);
-    groups.set(key, list);
+    if (!groups.has(key)) {
+      groups.set(key, []);
+    }
+    groups.get(key)!.push(event);
   }
 
   const lines: string[] = [

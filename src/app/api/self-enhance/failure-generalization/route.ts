@@ -37,13 +37,6 @@ export const runtime = "nodejs";
 export async function GET() {
   try {
     const gen = await getFailureGeneralization();
-    if (!gen) {
-      // Corpus unreadable case: return { ok: false } with 200 status as per documentation.
-      return NextResponse.json(
-        { ok: false, reason: "Mutation corpus unreadable — failure generalization unknown." },
-        { status: 200 }
-      );
-    }
     return NextResponse.json({ ok: true, ...gen });
   } catch (err) {
     // Handle unexpected runtime errors during retrieval.

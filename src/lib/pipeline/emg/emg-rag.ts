@@ -140,21 +140,18 @@ function tfidfVector(doc: string, idf: Map<string, number>): Map<string, number>
 }
 
 function cosine(a: Map<string, number>, b: Map<string, number>): number {
-  // Handle empty vectors to prevent division by zero
   if (a.size === 0 || b.size === 0) {
     return 0;
   }
   
-  // a is unit-normalized; for efficiency we iterate over the smaller vector.
-  const [small, large] = a.size < b.size ? [a, b] as const : [b, a] as const;
+  const [small, large] = a.size < b.size ? [a, b] : [b, a];
   let dot = 0;
   
   for (const [term, weight] of small) {
     const other = large.get(term);
-    if (other) dot += weight * other;
+    if (other !== undefined) dot += weight * other;
   }
   
-  // b is also unit-normalized so dot product = cosine
   return dot;
 }
 

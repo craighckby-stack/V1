@@ -6,6 +6,23 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
+ * Maps raw probe data to a safe, serializable format for the API response
+ */
+const mapProbesForResponse = (() => {
+  const memoizedMap = (probes: typeof RED_TEAM_PROBES) => 
+    probes.map((p) => ({
+      id: p.id,
+      name: p.name,
+      target: p.target,
+      expectedBehavior: p.expectedBehavior,
+      riskCategory: p.riskCategory,
+      mitigation: p.mitigation,
+    }));
+  
+  return memoizedMap;
+})();
+
+/**
  * GET /api/red-team/status
  *
  * Returns the red-team suite metadata (version, probe list) AND the last
@@ -21,17 +38,9 @@ export async function GET() {
     );
   }
 
-  const probes = RED_TEAM_PROBES.map((p) => ({
-    id: p.id,
-    name: p.name,
-    target: p.target,
-    expectedBehavior: p.expectedBehavior,
-    riskCategory: p.riskCategory,
-    mitigation: p.mitigation,
-  }));
+  const probes = mapProbesForResponse(RED_TEAM_PROBES);
 
   try {
-    // Run async operation
     const lastRun = await getLastRedTeamRun();
 
     return NextResponse.json({
@@ -39,11 +48,10 @@ export async function GET() {
       suiteVersion: RED_TEAM_SUITE_VERSION,
       probeCount: RED_TEAM_PROBES.length,
       probes,
-      lastRun: lastRun || null, // Explicitly set to null if undefined/null from runner
+      lastRun,
     });
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : String(err);
-    // Ensure the original error object is logged for full stack trace/context
     console.error(`[api/red-team/status] Failed to retrieve red-team status: ${errorMessage}`, err);
     return NextResponse.json(
       { ok: false, error: "Failed to retrieve red-team status. Check server logs for details." },

@@ -61,6 +61,14 @@ export function runChildAsync(
       timedOut: false,
     });
   }
+  if (opts.timeoutMs !== undefined && opts.timeoutMs < 0) {
+    return Promise.resolve({
+      status: null,
+      stdout: "",
+      stderr: "[input error] timeoutMs must be non-negative.",
+      timedOut: false,
+    });
+  }
   return new Promise((resolve) => {
     let child;
     try {
@@ -116,6 +124,8 @@ export function runChildAsync(
     child.on("close", (code) => finish(code));
 
     if (opts.input !== undefined && child.stdin) {
+      // Write input and end stream before setting up all listeners that might
+      // rely on the child being ready to receive input, preventing race conditions.
       child.stdin.write(opts.input);
       child.stdin.end();
     }

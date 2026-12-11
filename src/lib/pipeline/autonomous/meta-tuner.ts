@@ -84,7 +84,6 @@ const slots: Array<Slot | null> = new Array(RING).fill(null);
 /** Fed by runCycle after each file verdict. `llmUsed` filters out
  *  deferred/unavailable calls — only real proposals count as attempts. */
 export function noteAttemptOutcome(cycleNumber: number, llmUsed: boolean, enhanced: boolean): void {
-  if (cycleNumber < 0) return;
   if (!llmUsed) return;
 
   const idx = cycleNumber % RING;

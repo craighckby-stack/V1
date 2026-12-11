@@ -23,7 +23,7 @@ export async function POST() {
   try {
     const target = await getPushTargetPublic();
     if (!target || !target.configured) {
-      return NextResponse.json({
+      return createErrorResponse({
         pushed: false,
         needsConfig: true,
         error: "No push target configured. Run: push <github_token> <owner/repo>",
@@ -43,15 +43,22 @@ export async function POST() {
       error: outcome.error,
     });
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
-    const errorMessage = err instanceof Error ? err.message : String(err);
-    const errorDetails = err instanceof Error ? err : { message: errorMessage };
-    
-    console.error("[api/self-enhance/push] Failed to push state:", errorMessage, errorDetails);
-    
-    return NextResponse.json(
-      { pushed: false, error: `Internal pipeline error during push. Please check server logs for full context.` }, 
-      { status: 500 }
-    );
+    return handlePushError(err);
   }
+}
+
+function createErrorResponse(response: { pushed: boolean; needsConfig?: boolean; error: string }) {
+  return NextResponse.json(response);
+}
+
+function handlePushError(err: unknown) {
+  const errorMessage = err instanceof Error ? err.message : String(err);
+  const errorDetails = err instanceof Error ? err : { message: errorMessage };
+  
+  console.error("[api/self-enhance/push] Failed to push state:", errorMessage, errorDetails);
+  
+  return NextResponse.json(
+    { pushed: false, error: `Internal pipeline error during push. Please check server logs for full context.` }, 
+    { status: 500 }
+  );
 }

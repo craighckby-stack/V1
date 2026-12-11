@@ -288,7 +288,11 @@ export function extractSymbols(code: string, filePath?: string): AstSymbol[] {
     return extractSymbolsRegex(code);
   }
   
-  const ext = filePath.toLowerCase().split(".").pop() as string;
+  const ext = filePath.toLowerCase().split(".").pop();
+  if (!ext) {
+    return extractSymbolsRegex(code, filePath);
+  }
+  
   const isTsLike = TS_LIKE_EXTENSIONS.includes(ext as TsLikeExtension);
   
   if (!isTsLike) {
@@ -306,7 +310,7 @@ export function extractSymbols(code: string, filePath?: string): AstSymbol[] {
 
   try {
     const sourceFile = ts.createSourceFile(
-      "input." + (ext || "ts"),
+      "input." + ext,
       code,
       ts.ScriptTarget.ESNext,
       /* setParentNodes */ true,
@@ -314,9 +318,9 @@ export function extractSymbols(code: string, filePath?: string): AstSymbol[] {
     );
     return extractSymbolsFromTs(sourceFile);
   } catch (error) {
-    // Log error context with actionable path information
-    console.error(`Failed to parse TypeScript source file at path ${filePath}. Check syntax. Error:`, error);
-    return extractSymbolsRegex(code);
+    // Log error context with actionable path information and input size
+    console.error(`Failed to parse TypeScript source file at path ${filePath}. Code length: ${code.length}. Check syntax. Error:`, error);
+    return extractSymbolsRegex(code, filePath);
   }
 }
 

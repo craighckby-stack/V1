@@ -134,3 +134,8 @@ export function isSystemIdValid(id: string): boolean {
 export function getSystemByUrl(url: string): ExternalSystem | undefined {
   return EXTERNAL_SYSTEMS.find((s) => s.url === url);
 }
+
+/** Finds a system entry based on its human-readable label. Returns undefined if not found. */
+export function getSystemByLabel(label: string): ExternalSystem | undefined {
+  return EXTERNAL_SYSTEMS.find((s) => s.label === label);
+}

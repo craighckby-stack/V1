@@ -90,6 +90,19 @@ export function hasSource(id: string): boolean {
 }
 
 /**
+ * Checks if a SiphonSource object has a valid category defined in the union.
+ * @param source The SiphonSource object to validate.
+ * @returns True if the category is valid, false otherwise.
+ */
+export function isSourceCategoryValid(source: SiphonSource): boolean {
+  return (
+    source.category === "orchestration" ||
+    source.category === "verification" ||
+    source.category === "runtime"
+  );
+}
+
+/**
  * performArchitecturalVote — HONEST NO-OP (audit 7 de-mock).
  *
  * The previous implementation was a MOCK SIMULATION: it matched keywords
@@ -153,6 +166,10 @@ export function getSiphonSourceById(id: string): SiphonSource {
   const source = SIPHON_SOURCE_MAP.get(id);
   if (!source) {
     throw new Error(`No SiphonSource found with ID: ${id}`);
+  }
+  if (!isSourceCategoryValid(source)) {
+    // This guards against corrupted data within the static array definition
+    throw new Error(`Internal configuration error: SiphonSource ID ${id} has an invalid category.`);
   }
   return source;
 }

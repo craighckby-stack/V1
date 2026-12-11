@@ -15,16 +15,6 @@ interface MergeBackBody {
 }
 
 /**
- * Extracts the branch parameter from the request URL search parameters.
- * @param req The incoming Request object.
- * @returns The branch string if present, otherwise null.
- */
-function getBranchFromUrl(req: Request): string | null {
-  const url = new URL(req.url);
-  return url.searchParams.get("branch");
-}
-
-/**
  * GET /api/self-enhance/merge-back
  *   Returns the list of retained loop-NN branches with a per-branch
  *   merge-back summary (sha, subject, commits ahead of main, src/ files
@@ -49,7 +39,9 @@ function getBranchFromUrl(req: Request): string | null {
  */
 export async function GET(req: Request) {
   try {
-    const branch = getBranchFromUrl(req);
+    const url = new URL(req.url);
+    const branch = url.searchParams.get("branch");
+
     if (branch) {
       const plan = analyzeMergeBack(branch);
       if (!plan) {

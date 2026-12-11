@@ -28,12 +28,12 @@ export const runtime = "nodejs";
 export async function POST(req: Request) {
   let count = 1;
   try {
-    const body = await req.json().catch(() => ({}));
+    const body = await req.json();
     if (typeof body?.count === "number" && Number.isFinite(body.count)) {
       count = Math.max(1, Math.min(10, Math.round(body.count)));
     }
   } catch {
-    /* body wasn't JSON — use default count of 1 */
+    /* body wasn't JSON or parsing failed — use default count of 1 */
   }
 
   try {

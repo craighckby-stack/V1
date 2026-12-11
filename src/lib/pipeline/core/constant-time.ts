@@ -29,6 +29,11 @@ export function constantTimeEqual(
 ): boolean {
   if (!provided) return false;
   
+  // Validate expected input
+  if (!expected || typeof expected !== 'string') {
+    return false;
+  }
+  
   // Hash the expected value once.
   const expectedDigest = createHash("sha256").update(expected).digest();
   

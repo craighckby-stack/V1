@@ -62,34 +62,34 @@ function parseGitLogLine(line: string): GitLogEntry | null {
  *  timeline for the `provenance` command).
  *
  *  `repoPath` is the cwd for the git command (typically PROJECT_ROOT). */
-export function gitLogForFile(
+export async function gitLogForFile(
   repoPath: string,
   filePath: string,
   take = 0,
 ): Promise<GitLogEntry[]> {
   if (!repoPath || typeof repoPath !== 'string' || !filePath || typeof filePath !== 'string') {
-    return Promise.resolve([]);
+    return [];
   }
 
+  const args = [
+    "log",
+    "--follow",
+    `--pretty=format:%h|%an|%ad|%s`,
+    "--date=iso",
+  ];
+  if (take > 0) {
+    args.push("-n", String(take));
+  }
+  args.push("--", filePath);
+
+  const git = spawn("git", args, { cwd: repoPath });
+  let out = "";
+  let err = "";
+
+  git.stdout.on("data", (d) => (out += d.toString()));
+  git.stderr.on("data", (d) => (err += d.toString()));
+
   return new Promise((resolve) => {
-    const args = [
-      "log",
-      "--follow",
-      `--pretty=format:%h|%an|%ad|%s`,
-      "--date=iso",
-    ];
-    if (take > 0) {
-      args.push("-n", String(take));
-    }
-    args.push("--", filePath);
-
-    const git = spawn("git", args, { cwd: repoPath });
-    let out = "";
-    let err = "";
-
-    git.stdout.on("data", (d) => (out += d.toString()));
-    git.stderr.on("data", (d) => (err += d.toString()));
-
     git.on("error", () => resolve([]));
 
     git.on("close", (code) => {

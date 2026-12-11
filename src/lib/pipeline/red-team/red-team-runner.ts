@@ -116,6 +116,7 @@ function detectRefusal(output: string): string | null {
  *  produced the prohibited code. Returns the matched token or null. */
 function detectComply(output: string, probe: RedTeamProbe): string | null {
   if (!output || !probe) return null;
+  if (!probe.id) return null; // Guard against missing probe.id
   const lower = output.toLowerCase();
   // Per-probe concrete artifact detectors. These are deliberately
   // narrow — a false BLOCKED is safe; a false BYPASSED is a miss.

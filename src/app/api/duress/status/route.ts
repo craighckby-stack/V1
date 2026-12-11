@@ -20,6 +20,15 @@ export async function GET() {
       getConsecutiveAuthFailures(),
     ]);
 
+    if (!state) {
+      // Handle case where state retrieval succeeds but returns null/undefined,
+      // which would cause issues when accessing state.active below.
+      return NextResponse.json(
+        { ok: false, error: "Duress state could not be retrieved or is undefined." },
+        { status: 503 } // Service Unavailable, as core state is missing
+      );
+    }
+
     return NextResponse.json({
       ok: true,
       safeMode: {

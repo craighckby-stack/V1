@@ -16,6 +16,10 @@ function isInvalidToken(token: string): boolean {
   );
 }
 
+function isTokenValidForHeaders(token: string): boolean {
+  return token.length >= MIN_TOKEN_LENGTH && !isInvalidToken(token);
+}
+
 /**
  * Resolve the token to use for a GitHub API call (audit 3): ONLY the
  * client-supplied token is considered. The old
@@ -62,7 +66,7 @@ export function githubHeaders(token: string | null | undefined): Record<string, 
   // Re-validate length and invalidity if we cannot guarantee the caller used getUsableToken,
   // but based on the original logic, these checks were performed *after* the null check.
   // If the token passed getUsableToken, these checks should pass.
-  if (trimmedToken.length < MIN_TOKEN_LENGTH || isInvalidToken(trimmedToken)) {
+  if (!isTokenValidForHeaders(trimmedToken)) {
     // This path should ideally only be hit if the caller bypassed getUsableToken.
     // We maintain the original error throwing behavior for consistency if validation fails here.
     const displayToken = trimmedToken.length > 4 ? `${trimmedToken.substring(0, 4)}...` : trimmedToken;

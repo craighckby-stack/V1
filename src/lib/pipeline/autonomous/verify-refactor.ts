@@ -93,7 +93,7 @@ async function main() {
   process.exit(result.ok ? 0 : 1);
 }
 
-main().catch((err) => {
-  console.log(JSON.stringify({ ok: false, errors: [err.message] }));
+main().catch(() => {
+  console.log(JSON.stringify({ ok: false, errors: ["Unexpected error during verification"] }));
   process.exit(1);
 });

@@ -70,8 +70,8 @@ interface StatusResponse {
     consecutiveFailures?: number;
     lastError?: string | null;
     lastSuccessAt?: string | null;
-    nextProbeAt?: number | null;
-    probeIntervalMs?: number;
+    nextProbeAt?: number | undefined;
+    probeIntervalMs?: number | undefined;
     deferredPushFailures?: number;
   };
   detail: string;
@@ -120,8 +120,8 @@ const formatStatusResponse = (
         consecutiveFailures: net?.consecutiveFailures ?? 0,
         lastError: net?.lastError ?? null,
         lastSuccessAt: net?.lastSuccessAt ?? null,
-        nextProbeAt: net?.nextProbeAt ?? null,
-        probeIntervalMs: net?.probeIntervalMs ?? null,
+        nextProbeAt: net?.nextProbeAt ?? undefined,
+        probeIntervalMs: net?.probeIntervalMs ?? undefined,
         deferredPushFailures: net?.totalSuppressedPushFailures ?? 0,
       },
     } as StatusResponse;

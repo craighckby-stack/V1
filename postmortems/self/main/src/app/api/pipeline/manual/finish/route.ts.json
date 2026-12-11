@@ -9,11 +9,11 @@
   "evidence": "Original: 12633 bytes, Refactored: 12579 bytes. Errors: src/app/api/pipeline/manual/finish/route.ts(201,30): error TS2339: Property 'haltState' does not exist on type 'FinishReport'.\nsrc/app/api/pipeline/manual/finish/route.ts(235,32): error TS2339: Property 'haltState' does not exist on type 'FinishReport'.",
   "constraints": "The previous refactor of src/app/api/pipeline/manual/finish/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
   "attempts": 6,
-  "parentHash": "c0b843236dfe7152d9967033cb981748876e2ab21ea6d67183da76389f123be8",
-  "hash": "4aea9538e31edef37c15532398b1943b20aa6eecb6e824b9655d1bcc468038cc",
-  "lastAttemptAt": "2026-12-11T13:11:44.915Z",
+  "parentHash": "ff42767d47a0d9a61518c8594843f58b0c91a8a7001c1cb603c35980fcf7f2f0",
+  "hash": "cd100a7eed8f7d030eaa5f89d9ffe0ff2389aa5898050bd463cc960b15204dd1",
+  "lastAttemptAt": "2026-12-11T22:05:58.932Z",
   "resolvedAt": null,
   "createdAt": "2026-12-09T23:18:40.605Z",
-  "updatedAt": "2026-12-11T13:11:44.915Z",
+  "updatedAt": "2026-12-11T22:05:58.932Z",
   "schema": 2
 }

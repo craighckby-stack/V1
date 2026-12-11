@@ -402,7 +402,6 @@ export async function getHealthTrendDigest(): Promise<string | null> {
     s.tscErrors < 0 || s.lintErrors < 0 || s.testFail < 0;
 
   if (hasSentinel(trend.current) || hasSentinel(trend.previous)) return null;
-
   if (trend.current.cycleNumber <= 0 || trend.previous.cycleNumber <= 0) return null; // Guard against invalid cycle numbers
 
   const d = trend.delta;

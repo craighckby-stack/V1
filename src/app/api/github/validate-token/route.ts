@@ -32,6 +32,20 @@ function isTokenValidForScopes(tokenScopes: string[], requiredScopes: string[]):
   return requiredScopes.every((requiredScope) => tokenScopeSet.has(requiredScope));
 }
 
+/**
+ * Returns an array of required scopes that are missing from the token's scopes.
+ * @param tokenScopes Scopes returned from GitHub API.
+ * @param requiredScopes Scopes the caller requires.
+ * @returns Array of missing scopes.
+ */
+function getMissingScopes(tokenScopes: string[], requiredScopes: string[]): string[] {
+  if (requiredScopes.length === 0) {
+    return [];
+  }
+  const tokenScopeSet = new Set(tokenScopes);
+  return requiredScopes.filter((requiredScope) => !tokenScopeSet.has(requiredScope));
+}
+
 async function validateTokenWithGithub(token: string): Promise<{ success: boolean; status?: number; data?: { username: string; avatarUrl: string | null; name: string | null; scopes: string[] }; error?: string }> {
   try {
     const res = await fetch("https://api.github.com/user", {
@@ -118,8 +132,13 @@ export async function POST(req: Request) {
 
     // Check scope requirements if provided in the request body
     if (body.requiredScopes && !isTokenValidForScopes(scopes, body.requiredScopes)) {
+      const missingScopes = getMissingScopes(scopes, body.requiredScopes);
       return NextResponse.json(
-        { valid: false, error: "Token does not possess all required scopes." },
+        { 
+          valid: false, 
+          error: "Token does not possess all required scopes.",
+          missingScopes
+        },
         { status: 403 } // Forbidden due to insufficient permissions
       );
     }

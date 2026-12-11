@@ -118,6 +118,10 @@ export async function listRecentProphecies(limit: number = 50): Promise<Prophecy
     throw new Error(`listRecentProphecies received invalid limit: ${limit}. Limit must be a positive integer.`);
   }
 
+  if (!db) {
+    throw new Error("Database connection (db) is not initialized. Cannot list recent prophecies.");
+  }
+
   try {
     return await db.prophecy.findMany({
       orderBy: { createdAt: "desc" },
@@ -158,6 +162,11 @@ export async function getProphecy(id: string): Promise<ProphecyRow | null> {
 
 /** Get all prophecies matching a specific status. */
 export async function getProphecyByStatus(status: "pending" | "fulfilled" | "failed" | "retired"): Promise<ProphecyRow[]> {
+  // Validate status parameter
+  if (!["pending", "fulfilled", "failed", "retired"].includes(status)) {
+    throw new Error(`getProphecyByStatus received invalid status: ${status}. Must be one of: pending, fulfilled, failed, retired.`);
+  }
+
   if (!db) {
     console.error("Database connection (db) is not initialized in getProphecyByStatus.");
     return [];
@@ -239,6 +248,10 @@ export async function getProphecyCounts(): Promise<{
   retired: number;
   total: number;
 }> {
+  if (!db) {
+    throw new Error("Database connection (db) is not initialized. Cannot get prophecy counts. Check initialization logic in @/lib/db.");
+  }
+
   try {
     // Use a single query with groupBy for better performance
     const result = await db.prophecy.groupBy({
@@ -272,6 +285,7 @@ export async function getProphecyCounts(): Promise<{
       };
 
       for (const item of result) {
+        // Robust check: ensure status exists and is mapped before accessing counts
         if (item.status && typeof item._count?.status === 'number' && statusMap[item.status]) {
           const key = statusMap[item.status];
           const count = item._count.status;
@@ -281,14 +295,14 @@ export async function getProphecyCounts(): Promise<{
       }
       counts.total = calculatedTotal;
     } else {
-      throw new Error("Unexpected result type from db.prophecy.groupBy: expected array, got non-array.");
+      throw new Error("Unexpected result type from db.prophecy.groupBy: expected array, got non-array. Check Prisma schema/query.");
     }
 
     return counts;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     // Provide actionable context on failure
-    throw new Error(`Failed to retrieve prophecy counts from database. Check DB connection or schema. Details: ${errorMessage}`);
+    throw new Error(`Failed to retrieve prophecy counts from database. Ensure 'prophecy' table exists and 'status' column is correctly indexed. Details: ${errorMessage}`);
   }
 }
 
@@ -301,6 +315,10 @@ export async function getProphecyCounts(): Promise<{
 export async function getJudgedPropheciesForCalibration(): Promise<
   Array<{ confidence: number; status: string }>
 > {
+  if (!db) {
+    throw new Error("Database connection (db) is not initialized. Cannot get judged prophecies for calibration.");
+  }
+
   try {
     const prophecies = await db.prophecy.findMany({
       where: { status: { in: ["fulfilled", "failed"] } },

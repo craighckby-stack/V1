@@ -279,3 +279,41 @@ export function clearOracleEvents(): void {
   bridgeTokenWarnedOnce = false;
   bridgeDropWarnedOnce = false;
 }
+
+/** Get diagnostic stats about the buffer state without consuming events. */
+export function getOracleEventStats(): {
+  count: number;
+  oldestSeq?: number;
+  newestSeq?: number;
+  lastReadAt?: number;
+} {
+  const s = state();
+  const count = s.buffer.length;
+  
+  if (count === 0) {
+    return {
+      count: 0,
+      lastReadAt: s.lastReadAt,
+    };
+  }
+  
+  return {
+    count,
+    oldestSeq: s.seq - count + 1,
+    newestSeq: s.seq,
+    lastReadAt: s.lastReadAt,
+  };
+}
+
+/** Safely inspect events without consuming them (useful for diagnostics). */
+export function peekOracleEvents(limit?: number): OracleEvent[] {
+  const s = state();
+  const buffer = s.buffer;
+  
+  if (limit === undefined || limit <= 0) {
+    return [...buffer];
+  }
+  
+  const startIdx = Math.max(0, buffer.length - limit);
+  return buffer.slice(startIdx);
+}

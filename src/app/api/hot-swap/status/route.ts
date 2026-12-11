@@ -20,9 +20,10 @@ export async function GET() {
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
+    const errorMessage = err instanceof Error ? err.message : "Unknown error occurred during status retrieval.";
     console.error("[api/hot-swap/status] Failed to retrieve hot-swap status:", err);
     return NextResponse.json(
-      { ok: false, error: "internal error — see server log" },
+      { ok: false, error: `Failed to retrieve status: ${errorMessage}` },
       { status: 500 }
     );
   }

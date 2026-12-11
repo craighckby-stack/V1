@@ -66,9 +66,18 @@ export async function recordGrafts(candidates: GraftCandidate[]): Promise<number
     if (!lesson) return false;
 
     // Input validation for required fields before DB interaction
-    if (typeof c.studyId !== 'string' || typeof c.systemId !== 'string' || typeof c.repoUrl !== 'string' || typeof c.licence !== 'string') {
-        console.error(`[graft-ledger] skipping record due to missing/invalid required string fields for system ${c.systemId || 'unknown'}`);
-        return false;
+    if (
+      typeof c.studyId !== "string" ||
+      typeof c.systemId !== "string" ||
+      typeof c.repoUrl !== "string" ||
+      typeof c.licence !== "string"
+    ) {
+      console.error(
+        `[graft-ledger] skipping record due to missing/invalid required string fields for system ${
+          c.systemId || "unknown"
+        }`
+      );
+      return false;
     }
 
     try {
@@ -79,20 +88,31 @@ export async function recordGrafts(candidates: GraftCandidate[]): Promise<number
           repoUrl: String(c.repoUrl).slice(0, 300),
           licence: String(c.licence).slice(0, 64),
           lesson: lesson.slice(0, 1200),
-          evidence: JSON.stringify(Array.isArray(c.evidence) ? c.evidence.slice(0, 6) : []),
-          targetHints: JSON.stringify(Array.isArray(c.targetHints) ? c.targetHints.slice(0, 6) : []),
+          evidence: JSON.stringify(
+            Array.isArray(c.evidence) ? c.evidence.slice(0, 6) : []
+          ),
+          targetHints: JSON.stringify(
+            Array.isArray(c.targetHints) ? c.targetHints.slice(0, 6) : []
+          ),
           status: "candidate",
         },
       });
       return true;
     } catch (err) {
-      console.error(`[graft-ledger] failed to store lesson for system ${c.systemId} (skipped):`, err instanceof Error ? err.message : String(err));
+      console.error(
+        `[graft-ledger] failed to store lesson for system ${
+          c.systemId
+        } (skipped):`,
+        err instanceof Error ? err.message : String(err)
+      );
       return false;
     }
   });
 
   const results = await Promise.allSettled(writePromises);
-  const storedCount = results.filter((r): r is PromiseFulfilledResult<true> => r.status === 'fulfilled' && r.value === true).length;
+  const storedCount = results.filter(
+    (r): r is PromiseFulfilledResult<true> => r.status === "fulfilled" && r.value === true
+  ).length;
   return storedCount;
 }
 
@@ -100,12 +120,14 @@ export async function recordGrafts(candidates: GraftCandidate[]): Promise<number
  *  first. Empty array on any failure (fail-soft). */
 export async function getGraftHints(limit = 3): Promise<GraftCandidate[]> {
   // Validate limit parameter: must be a non-negative number.
-  if (typeof limit !== 'number' || limit < 0) {
-    console.error(`[graft-ledger] Invalid limit provided to getGraftHints: ${limit}. Defaulting to 3.`);
+  if (typeof limit !== "number" || limit < 0) {
+    console.error(
+      `[graft-ledger] Invalid limit provided to getGraftHints: ${limit}. Defaulting to 3.`
+    );
     limit = 3;
   }
   const validatedLimit = Math.max(1, limit);
-  
+
   try {
     const rows = await db.externalGraft.findMany({
       where: { status: "candidate" },
@@ -123,15 +145,20 @@ export async function getGraftHints(limit = 3): Promise<GraftCandidate[]> {
       targetHints: safeParseArray(r.targetHints).map(String),
     }));
   } catch (err) {
-    console.error(`[graft-ledger] Failed to fetch graft hints:`, err instanceof Error ? err.message : String(err));
+    console.error(
+      `[graft-ledger] Failed to fetch graft hints:`,
+      err instanceof Error ? err.message : String(err)
+    );
     return [];
   }
 }
 
 /** Focused query for candidate lessons belonging to a specific system.
  *  Fail-soft: returns empty array on failure. */
-export async function getGraftCandidatesBySystem(systemId: string): Promise<GraftCandidate[]> {
-  if (typeof systemId !== 'string' || systemId.length === 0) {
+export async function getGraftCandidatesBySystem(
+  systemId: string
+): Promise<GraftCandidate[]> {
+  if (typeof systemId !== "string" || systemId.length === 0) {
     return [];
   }
   try {
@@ -150,7 +177,10 @@ export async function getGraftCandidatesBySystem(systemId: string): Promise<Graf
       targetHints: safeParseArray(r.targetHints).map(String),
     }));
   } catch (err) {
-    console.error(`[graft-ledger] Failed to fetch candidates for system ${systemId}:`, err instanceof Error ? err.message : String(err));
+    console.error(
+      `[graft-ledger] Failed to fetch candidates for system ${systemId}:`,
+      err instanceof Error ? err.message : String(err)
+    );
     return [];
   }
 }
@@ -165,7 +195,10 @@ export async function markInjected(ids: string[]): Promise<void> {
       data: { injectedAt: new Date() },
     });
   } catch (err) {
-    console.error(`[graft-ledger] Failed to mark injected IDs ${ids.slice(0, 5)}...:`, err instanceof Error ? err.message : String(err));
+    console.error(
+      `[graft-ledger] Failed to mark injected IDs ${ids.slice(0, 5)}...:`,
+      err instanceof Error ? err.message : String(err)
+    );
     /* best-effort */
   }
 }
@@ -178,7 +211,10 @@ export async function hasGraftMaterial(): Promise<boolean> {
     const n = await db.externalGraft.count({ where: { status: "candidate" } });
     return n > 0;
   } catch (err) {
-    console.error(`[graft-ledger] Failed to check for graft material:`, err instanceof Error ? err.message : String(err));
+    console.error(
+      `[graft-ledger] Failed to check for graft material:`,
+      err instanceof Error ? err.message : String(err)
+    );
     return false;
   }
 }
@@ -196,7 +232,10 @@ export async function latestStudyPerSystem(): Promise<Map<string, Date>> {
       if (!prev || r.createdAt > prev) out.set(r.systemId, r.createdAt);
     }
   } catch (err) {
-    console.error(`[graft-ledger] Failed to retrieve latest study timestamps:`, err instanceof Error ? err.message : String(err));
+    console.error(
+      `[graft-ledger] Failed to retrieve latest study timestamps:`,
+      err instanceof Error ? err.message : String(err)
+    );
     /* empty map = every system looks unstudied (fair rotation) */
   }
   return out;
@@ -209,47 +248,58 @@ export async function latestStudyPerSystem(): Promise<Map<string, Date>> {
  *  (stable, deterministic). */
 export function pickNextSystemToStudy(
   menu: readonly ExternalSystem[],
-  lastStudied: Map<string, Date>,
+  lastStudied: Map<string, Date>
 ): ExternalSystem {
   if (menu.length === 0) {
     throw new Error("external menu is empty — nothing to study");
   }
-  
-  let best = menu[0];
-  let bestTs: Date | null = lastStudied.get(best.id) ?? null;
-  
-  for (let i = 1; i < menu.length; i++) {
-    const s = menu[i];
-    const ts = lastStudied.get(s.id) ?? null;
 
-    // Priority: 1. Never studied (ts === null) over studied (bestTs !== null)
-    // Priority: 2. Oldest studied (ts < bestTs) over newer studied
-    // Priority: 3. Menu order (implicit, if both are null, best remains unchanged)
+  let bestSystem = menu[0];
+  let bestTimestamp: Date | null = lastStudied.get(bestSystem.id) ?? null;
+
+  for (let i = 1; i < menu.length; i++) {
+    const currentSystem = menu[i];
+    const currentTimestamp = lastStudied.get(currentSystem.id) ?? null;
+
+    // Priority: 1. Never studied (null) over studied (not null)
+    // Priority: 2. Oldest studied (earlier date) over newer studied
+    // Priority: 3. Menu order (tie-break when timestamps are equal or both null)
     
-    if (ts === null && bestTs !== null) {
-      // Current system 's' is never studied, while 'best' has a timestamp. 's' wins.
-      best = s;
-      bestTs = null;
-    } else if (ts !== null && bestTs !== null && ts < bestTs) {
-      // Both studied, but 's' is older. 's' wins.
-      best = s;
-      bestTs = ts;
-    } 
-    // If both are null, or if ts is newer than bestTs, we keep 'best' (menu order tie-break).
+    if (currentTimestamp === null && bestTimestamp !== null) {
+      // Current system is never studied, best system has been studied
+      bestSystem = currentSystem;
+      bestTimestamp = null;
+    } else if (
+      currentTimestamp !== null &&
+      bestTimestamp !== null &&
+      currentTimestamp < bestTimestamp
+    ) {
+      // Both studied, but current system is older
+      bestSystem = currentSystem;
+      bestTimestamp = currentTimestamp;
+    }
+    // If both are null or current is newer, keep the current best (menu order tie-break)
   }
-  return best;
+  return bestSystem;
 }
 
 function safeParseArray(json: string): { path: string; why: string }[] {
   try {
-    const v = JSON.parse(json);
-    if (!Array.isArray(v)) return [];
-    return v.filter(
-      (x): x is { path: string; why: string } =>
-        x && typeof x === "object" && typeof (x as { path?: unknown }).path === "string"
+    const parsed = JSON.parse(json);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is { path: string; why: string } =>
+        item &&
+        typeof item === "object" &&
+        typeof item.path === "string" &&
+        typeof item.why === "string"
     );
   } catch (err) {
-    console.error(`[graft-ledger] Failed to parse JSON array: ${err instanceof Error ? err.message : String(err)}`);
+    console.error(
+      `[graft-ledger] Failed to parse JSON array: ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    );
     return [];
   }
 }

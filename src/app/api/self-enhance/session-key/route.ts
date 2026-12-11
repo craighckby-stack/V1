@@ -36,25 +36,32 @@ export const runtime = "nodejs";
  * constant-time compare) is unchanged.
  */
 
-/** Same-origin check: rejects cross-site browser requests. Direct
- * navigations (Sec-Fetch-Site: none) and same-site requests pass. */
 function isSameOrigin(req: Request): boolean {
   const site = req.headers.get("sec-fetch-site");
   if (site && site !== "same-origin" && site !== "same-site" && site !== "none") {
     return false;
   }
+
   const origin = req.headers.get("origin");
   const host = req.headers.get("host");
 
-  if (origin) {
-    try {
-      const originHost = new URL(origin).host;
-      if (host && originHost && originHost !== host) return false;
-    } catch {
-      return false;
-    }
+  if (!origin || !host) {
+    return true;
   }
-  return true;
+
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+function getConfiguredKey() {
+  const key = process.env.LOOP_API_KEY;
+  return {
+    key: typeof key === "string" && key.length > 0 ? key : null,
+    configured: typeof key === "string" && key.length > 0,
+  };
 }
 
 export async function GET(req: Request) {
@@ -65,11 +72,10 @@ export async function GET(req: Request) {
     );
   }
 
-  const key = process.env.LOOP_API_KEY;
-  const configured = typeof key === "string" && key.length > 0;
+  const { key, configured } = getConfiguredKey();
 
   return NextResponse.json(
-    { key: configured ? key : null, configured },
+    { key, configured },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
@@ -82,8 +88,7 @@ export async function HEAD(req: Request) {
     );
   }
 
-  const key = process.env.LOOP_API_KEY;
-  const configured = typeof key === "string" && key.length > 0;
+  const { configured } = getConfiguredKey();
 
   return NextResponse.json(null, {
     status: configured ? 200 : 404,

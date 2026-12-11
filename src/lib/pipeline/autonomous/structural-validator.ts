@@ -68,10 +68,11 @@ export function validateStructure(
     issues.push(sizeIssue);
   }
 
-  // 1. DESTRUCTIVE TRUNCATION — >30% line drop on files >= 15 lines.
-  // Catches LLM output-token-limit truncation.
   const origLines = originalCode.trim().split("\n").length;
   const candLines = refactoredCode.trim().split("\n").length;
+
+  // 1. DESTRUCTIVE TRUNCATION — >30% line drop on files >= 15 lines.
+  // Catches LLM output-token-limit truncation.
   if (origLines >= 15 && candLines < Math.floor(origLines * 0.7)) {
     issues.push({
       code: "DESTRUCTIVE_TRUNCATION",

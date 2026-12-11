@@ -43,8 +43,16 @@ export async function POST(req: Request) {
 
     try {
       body = (await req.json()) as { force?: boolean };
-      if (body && body.force === true) {
-        force = true;
+      
+      // Validate the parsed body
+      if (body !== null && typeof body !== 'object') {
+        throw new Error('Request body must be an object or null');
+      }
+      
+      if (body && typeof body.force === 'boolean') {
+        force = body.force;
+      } else if (body && 'force' in body && typeof body.force !== 'boolean') {
+        throw new Error('force property must be a boolean if provided');
       }
     } catch (e) {
       // If JSON parsing fails (e.g., empty body or invalid JSON), treat as no force specified.

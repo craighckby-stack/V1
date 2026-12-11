@@ -273,6 +273,12 @@ export function summarizeFindings(findings: TargetFinding[] | null | undefined):
   if (!findings) {
     return [];
   }
+  if (!Array.isArray(findings)) {
+    throw new Error(`summarizeFindings: expected findings to be an array, got ${typeof findings}`);
+  }
+  if (findings.length === 0) {
+    return [];
+  }
   const counts = findings.reduce((acc, f) => {
     acc[f.kind] = (acc[f.kind] || 0) + 1;
     return acc;
