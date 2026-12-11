@@ -20,7 +20,7 @@ interface FetchFileRequest {
 }
 
 export async function POST(req: Request) {
-  let body: FetchFileRequest | null = null;
+  let body: FetchFileRequest;
   try {
     body = await req.json();
   } catch (err) {
@@ -37,9 +37,9 @@ export async function POST(req: Request) {
     );
   }
 
-  if (!body || !body.repo || !body.path) {
+  if (!body || !body.repo || !body.path || body.repo.length === 0 || body.path.length === 0) {
     return NextResponse.json(
-      { error: "repo and path are required" },
+      { error: "repo and path are required and cannot be empty" },
       { status: 400 }
     );
   }
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
 
   const data = await res.json();
   
-  if (!data || typeof data !== 'object') {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
     return NextResponse.json(
       { error: `GitHub returned an unexpected non-object payload (HTTP ${res.status})` },
       { status: 502 }
