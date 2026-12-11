@@ -62,6 +62,7 @@ async function main() {
   }
   
   process.stdout.write(JSON.stringify({ inserted: saved, totalEvents: totalEvents, note: "Duplicate bootstrap events are left unchanged." }) + "\n");
+  process.exitCode = 0; // Signal success
 }
 
 main()
