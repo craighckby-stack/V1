@@ -397,11 +397,15 @@ export async function getHealthTrendDigest(): Promise<string | null> {
   const trend = await getHealthTrend();
   if (!trend || !trend.previous) return null; // Need at least 2 snapshots (current and previous)
 
-  // Sentinel rows (-1 = the measurement itself failed — timeout, crash) must never participate in a trend comparison.
   const hasSentinel = (s: { tscErrors: number; lintErrors: number; testFail: number }) =>
     s.tscErrors < 0 || s.lintErrors < 0 || s.testFail < 0;
 
-  if (hasSentinel(trend.current) || hasSentinel(trend.previous)) return null;
+  const [currentSentinel, previousSentinel] = await Promise.all([
+    Promise.resolve(hasSentinel(trend.current)),
+    Promise.resolve(hasSentinel(trend.previous)),
+  ]);
+
+  if (currentSentinel || previousSentinel) return null;
   if (trend.current.cycleNumber <= 0 || trend.previous.cycleNumber <= 0) return null; // Guard against invalid cycle numbers
 
   const d = trend.delta;
