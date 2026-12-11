@@ -22,6 +22,8 @@ async function main() {
   const records = raw.split(RECORD_SEPARATOR).filter((part) => part.trim());
   let inserted = 0;
   let skipped = 0;
+  const provenancePromises: Promise<boolean>[] = [];
+
   for (const record of records) {
     const lines = record.trim().split(/\r?\n/);
     const fields = (lines.shift() || "").split(FIELD_SEPARATOR);
@@ -34,19 +36,29 @@ async function main() {
     const isConfiguredOperator = !!operatorAuthor && author.toLowerCase() === operatorAuthor;
     const actorType = isLoopCommit ? "loop" as const : isConfiguredOperator ? "human" as const : "unknown" as const;
     const actorId = isLoopCommit ? "loop-git-history" : isConfiguredOperator ? "configured-git-operator" : `git-author:${author}`;
-    const saved = await recordProvenanceEvent({
+    
+    const occurredAt = dateRaw ? (Number.isNaN(Date.parse(dateRaw)) ? null : new Date(dateRaw)) : null;
+
+    const promise = recordProvenanceEvent({
       actorType, actorId, actorDisplay: isLoopCommit ? "LOOP (Git history)" : author,
       role: "operation", activity: "repository_commit_observed",
       repository: "craighckby-stack/V1", commitSha: sha,
       artifactPath: files.length === 1 ? files[0] : null,
-      occurredAt: Number.isNaN(Date.parse(dateRaw || "")) ? null : new Date(dateRaw),
+      occurredAt: occurredAt,
       verificationStatus: "not_applicable",
       summary: `Git history commit observed: ${subject}` ,
       dedupeKey: `git-commit:${sha}`,
       metadata: { author, fileCount: files.length, samplePaths: files.slice(0, 8).join(",") },
-    });
-    if (saved) inserted++; else skipped++;
+    }).then(saved => saved);
+
+    provenancePromises.push(promise);
   }
+
+  const results = await Promise.all(provenancePromises);
+  
+  inserted = results.filter(saved => saved).length;
+  skipped = records.length - inserted;
+
   process.stdout.write(JSON.stringify({ scanned: records.length, inserted, skipped, maxCommits: MAX_COMMITS }) + "\n");
 }
 
