@@ -53,6 +53,14 @@ export function runChildAsync(
   args: string[],
   opts: RunChildOptions = {}
 ): Promise<RunChildResult> {
+  if (!cmd || typeof cmd !== 'string') {
+    return Promise.resolve({
+      status: null,
+      stdout: "",
+      stderr: "[input error] Command (cmd) must be a non-empty string.",
+      timedOut: false,
+    });
+  }
   return new Promise((resolve) => {
     let child;
     try {
