@@ -22,8 +22,8 @@ export async function GET(req: Request) {
 
     if (limitRaw !== null) {
       const parsedLimit = Number(limitRaw);
+      // Enforce bounds [1, 100] only if parsing resulted in a valid number >= 1
       if (!isNaN(parsedLimit) && parsedLimit >= 1) {
-        // Enforce bounds [1, 100]
         limit = Math.min(100, Math.max(1, Math.round(parsedLimit)));
       }
     }
