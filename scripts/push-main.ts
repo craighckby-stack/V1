@@ -107,7 +107,7 @@ async function main() {
   }
 
   // Run checks in parallel to reduce latency, as they are independent operations.
-  const [isClean, isDiverged] = await Promise.all([
+  const [isClean, canPush] = await Promise.all([
     validateGitRepoState(),
     checkRemoteDivergence(),
   ]);
@@ -119,7 +119,7 @@ async function main() {
   }
 
   // Check for remote divergence before pushing
-  if (!isDiverged) {
+  if (!canPush) {
     console.error("[push-main] Aborting push due to remote divergence. Resolve conflicts locally.");
     process.exit(1);
   }
