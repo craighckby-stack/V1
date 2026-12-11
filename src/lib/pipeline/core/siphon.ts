@@ -81,6 +81,15 @@ export function isSourceIdValid(id: unknown): id is string {
 }
 
 /**
+ * Checks if a SiphonSource exists by its ID without throwing an error.
+ * @param id The unique identifier of the source to check.
+ * @returns True if a matching SiphonSource is found, false otherwise.
+ */
+export function hasSource(id: string): boolean {
+  return SIPHON_SOURCE_MAP.has(id);
+}
+
+/**
  * performArchitecturalVote — HONEST NO-OP (audit 7 de-mock).
  *
  * The previous implementation was a MOCK SIMULATION: it matched keywords
