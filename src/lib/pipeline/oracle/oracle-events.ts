@@ -22,11 +22,11 @@
  *      dropped. This is a *display* buffer, not a record — the DB
  *      (Prophecy rows) is the record. Nothing is lost that matters.
  *
-   3. DEDUP-FRIENDLY: each event carries a unique key (timestamp +
+ *   3. DEDUP-FRIENDLY: each event carries a unique key (timestamp +
  *      sequence). The page.tsx poller uses the same dedup approach it
  *      uses for loop logs: once a key is seen, it's never re-added.
  *
-   4. NO PERSISTENCE: events survive within a server process's
+ *   4. NO PERSISTENCE: events survive within a server process's
  *      lifetime only. A restart clears them — acceptable, because the
  *      prophecies themselves live in the DB and re-appear via the
  *      /api/oracle/prophecies poll.
@@ -73,6 +73,60 @@ function state(): OracleEventState {
   return g.__oracleEvents;
 }
 
+function isValidSource(source: string): source is OracleEvent["source"] {
+  const validSources: OracleEvent["source"][] = ["generator", "evaluator", "scheduler", "auto-adjudicator"];
+  return validSources.includes(source as OracleEvent["source"]);
+}
+
+function isValidType(type: string): type is OracleEvent["type"] {
+  const validTypes: OracleEvent["type"][] = ["info", "success", "warn", "error"];
+  return validTypes.includes(type as OracleEvent["type"]);
+}
+
+function sendEventToServer(event: OracleEvent): void {
+  const token = process.env.LOOP_WORKER_TOKEN;
+  if (!token) {
+    if (!bridgeTokenWarnedOnce) {
+      bridgeTokenWarnedOnce = true;
+      console.warn(
+        "[oracle-events] LOOP_WORKER_TOKEN is unset — worker→server event bridge is DISABLED. " +
+        "Set LOOP_WORKER_TOKEN in .env (same value on dev server and worker) to restore."
+      );
+    }
+    return;
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 2000);
+
+  fetch(
+    `${process.env.LOOP_SERVER_URL ?? "http://localhost:3000"}/api/oracle/events/ingest`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-loop-worker-token": token,
+      },
+      body: JSON.stringify(event),
+      signal: controller.signal,
+    }
+  )
+  .then((res) => {
+    clearTimeout(timeoutId);
+    if (!res.ok && !bridgeDropWarnedOnce) {
+      bridgeDropWarnedOnce = true;
+      console.warn(
+        `[oracle-events] worker→server event bridge is DROPPING events: ingest responded HTTP ${res.status} ` +
+        `(source: ${event.source}, type: ${event.type}). Check LOOP_WORKER_TOKEN on both server and worker — a mismatch fails closed at the ingest route.`
+      );
+    }
+  })
+  .catch((error) => {
+    console.error(`Failed to send oracle event to server (source: ${event.source}, type: ${event.type}, message: "${event.message}"):`, error);
+    clearTimeout(timeoutId);
+  });
+}
+
 /** Append an event. Old entries are evicted beyond MAX_EVENTS.
  *  Truncates messages to 300 chars — the console stream is a terminal,
  *  not a document; long claims get clipped with an ellipsis. */
@@ -85,16 +139,12 @@ export function emitOracleEvent(
     throw new TypeError("Oracle event message must be a non-empty string.");
   }
 
-  // Input validation for source type
-  const validSources: OracleEvent["source"][] = ["generator", "evaluator", "scheduler", "auto-adjudicator"];
-  if (!validSources.includes(source)) {
-    throw new TypeError(`Invalid event source: ${source}. Must be one of: ${validSources.join(', ')}`);
+  if (!isValidSource(source)) {
+    throw new TypeError(`Invalid event source: ${source}. Must be one of: generator, evaluator, scheduler, auto-adjudicator`);
   }
 
-  // Validate type parameter
-  const validTypes: OracleEvent["type"][] = ["info", "success", "warn", "error"];
-  if (!validTypes.includes(type)) {
-    throw new TypeError(`Invalid event type: ${type}. Must be one of: ${validTypes.join(', ')}`);
+  if (!isValidType(type)) {
+    throw new TypeError(`Invalid event type: ${type}. Must be one of: info, success, warn, error`);
   }
 
   const s = state();
@@ -107,12 +157,10 @@ export function emitOracleEvent(
     source,
   };
   
-  // Add the event to the buffer
   s.buffer.push(event);
   
   // Evict old events if needed - maintain buffer size
-  if (s.buffer.length > MAX_EVENTS) {
-    // Remove the oldest event (at index 0)
+  while (s.buffer.length > MAX_EVENTS) {
     s.buffer.shift();
   }
   
@@ -138,54 +186,7 @@ export function emitOracleEvent(
   // A correct .env (LOOP_WORKER_TOKEN on both server and worker) restores
   // the bridge.
   if (process.env.LOOP_WORKER === "1") {
-    const token = process.env.LOOP_WORKER_TOKEN;
-    if (!token) {
-      if (!bridgeTokenWarnedOnce) {
-        bridgeTokenWarnedOnce = true;
-        console.warn(
-          "[oracle-events] LOOP_WORKER_TOKEN is unset — worker→server event bridge is DISABLED. " +
-          "Set LOOP_WORKER_TOKEN in .env (same value on dev server and worker) to restore."
-        );
-      }
-    } else {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2000);
-
-      fetch(
-        `${process.env.LOOP_SERVER_URL ?? "http://localhost:3000"}/api/oracle/events/ingest`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-loop-worker-token": token,
-          },
-          body: JSON.stringify(event),
-          signal: controller.signal,
-        }
-      )
-      .then((res) => {
-        clearTimeout(timeoutId);
-        // Audit 2026-12-02: the .then ignored res.ok — with a WRONG token
-        // every event resolved with a 401 and was dropped with zero
-        // logging (the UI oracle stream went silently dead; the one-shot
-        // warn below only covered the UNSET token case). Non-OK responses
-        // now log — rate-limited to once per process so a persistently
-        // broken bridge can't flood the worker log.
-        if (!res.ok && !bridgeDropWarnedOnce) {
-          bridgeDropWarnedOnce = true;
-          console.warn(
-            `[oracle-events] worker→server event bridge is DROPPING events: ingest responded HTTP ${res.status} ` +
-            `(source: ${source}, type: ${type}). Check LOOP_WORKER_TOKEN on both server and worker — a mismatch fails closed at the ingest route.`
-          );
-        }
-      })
-      .catch((error) => {
-        // Log the error for debugging but don't block the main flow
-        console.error(`Failed to send oracle event to server (source: ${source}, type: ${type}, message: "${message}"):`, error);
-        // Ensure timeout is cleared even if request fails
-        clearTimeout(timeoutId);
-      });
-    }
+    sendEventToServer(event);
   }
 
   return event;
