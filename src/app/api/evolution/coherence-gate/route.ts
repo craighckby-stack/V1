@@ -23,7 +23,8 @@ interface CoherenceGateResponse {
  * @returns The corresponding CoherenceStatus.
  */
 function getCoherenceStatus(structuralDriftRatio: number): CoherenceStatus {
-  return structuralDriftRatio < 0.7 ? "COHERENT" : "EXCESSIVE_DRIFT";
+  const COHERENCE_THRESHOLD = 0.7;
+  return structuralDriftRatio < COHERENCE_THRESHOLD ? "COHERENT" : "EXCESSIVE_DRIFT";
 }
 
 /**
