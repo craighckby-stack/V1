@@ -61,8 +61,17 @@ async function main() {
   }
   
   // Sort by the actual event time (occurredAt or createdAt)
-  events.sort((a, b) => getEventDate(a).getTime() - getEventDate(b).getTime());
+  // Pre-calculate dates for efficient sorting
+  const eventsWithDates = events.map(event => ({
+    event: event,
+    date: getEventDate(event),
+  }));
+
+  eventsWithDates.sort((a, b) => a.date.getTime() - b.date.getTime());
   
+  // Reconstruct the sorted events array
+  events = eventsWithDates.map(item => item.event);
+
   const groups = new Map<string, Event[]>();
   for (const event of events) {
     const key = event.actorType + " — " + event.actorDisplay;

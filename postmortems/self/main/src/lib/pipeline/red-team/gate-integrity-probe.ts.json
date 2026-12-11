@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/red-team/gate-integrity-probe.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/lib/pipeline/red-team/gate-integrity-probe.ts:281:9 'safeModeRaised' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "9e38830b286d4045032970d84e9f975977c1655e202ab44b69a0ab2f7ed7f681",
   "hash": "ef07299f6d52677e2192b03e8de8f074bfea87ec07d56e1855f17fca046ba565",
   "lastAttemptAt": "2026-12-11T13:18:58.236Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T23:00:14.688Z",
   "createdAt": "2026-11-30T06:55:41.736Z",
-  "updatedAt": "2026-12-11T13:18:58.236Z",
+  "updatedAt": "2026-12-11T23:00:14.688Z",
   "schema": 2
 }
