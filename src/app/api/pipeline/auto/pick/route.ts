@@ -76,11 +76,12 @@ async function loadScarCooldown(repo: string): Promise<ScarCooldownMap> {
  * @returns The normalized repository string or null if extraction fails.
  */
 function getRepoIdentifier(body: { repo?: string; branch?: string; token?: string; maxFetch?: number }): string | null {
-  if (typeof body.repo === "string" && body.repo.trim().length > 0) {
-    const normalized = normalizeTargetRepo(body.repo.trim());
-    if (validTargetRepoFormat(normalized)) {
-      return normalized;
-    }
+  if (typeof body.repo !== "string" || body.repo.trim().length === 0) {
+    return null;
+  }
+  const normalized = normalizeTargetRepo(body.repo.trim());
+  if (validTargetRepoFormat(normalized)) {
+    return normalized;
   }
   return null;
 }
