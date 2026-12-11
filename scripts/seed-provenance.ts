@@ -54,9 +54,11 @@ async function main() {
     } catch (e) {
       // Log error with context, ensuring we don't crash the seed process
       console.error("[provenance-seed] Error counting existing provenance events: Failed to execute count query on provenanceEvent. Ensure Prisma client is correctly generated and the 'provenanceEvent' model exists in the schema.", e instanceof Error ? e.message : String(e));
+      // totalEvents remains 'saved' if counting fails, which is the correct fallback.
     }
   } else {
     console.warn("[provenance-seed] Warning: db.provenanceEvent or its count method is unavailable. Cannot determine total existing events. Reporting inserted count as total.");
+    // totalEvents remains 'saved'
   }
   
   process.stdout.write(JSON.stringify({ inserted: saved, totalEvents: totalEvents, note: "Duplicate bootstrap events are left unchanged." }) + "\n");
