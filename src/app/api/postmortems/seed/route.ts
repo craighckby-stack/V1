@@ -39,7 +39,14 @@ export async function POST(req: Request) {
     const body = await req.json();
     const typedBody = body as SeedRequest;
 
-    if (!typedBody || !typedBody.markdown || typeof typedBody.markdown !== "string") {
+    if (!typedBody) {
+      return NextResponse.json(
+        { error: "Request body is missing or malformed" },
+        { status: 400 }
+      );
+    }
+
+    if (!typedBody.markdown || typeof typedBody.markdown !== "string") {
       return NextResponse.json(
         { error: "markdown (string) is required" },
         { status: 400 }
