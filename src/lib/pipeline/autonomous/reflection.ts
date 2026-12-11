@@ -46,6 +46,16 @@ export interface ReflectResult {
 }
 
 /**
+ * Checks if the extracted reflection text is non-empty and meets the minimum length requirement.
+ * @param text The raw text content from the LLM.
+ * @returns True if valid, false otherwise.
+ */
+function isReflectionContentValid(text: string): boolean {
+  const trimmedText = text.trim();
+  return trimmedText.length >= 20 && trimmedText.length > 0;
+}
+
+/**
  * Maybe produce and store a reflection. Call from runCycle right after
  * a FAILED gate verdict, with the postmortem that failure just wrote.
  * Returns { reflected, reason } — never throws.
@@ -91,13 +101,8 @@ This was attempt #${attempts} for this file. In 2 sentences: what about your rea
     const content = fence ? fence[1] : res.content;
     const text = (content || "").trim();
 
-    if (!text) {
-      return { reflected: false, reason: "reflection content was empty or could not be parsed" };
-    }
-
-    // Check length requirement before storing
-    if (text.length < 20) {
-      return { reflected: false, reason: "reflection too short to be useful" };
+    if (!isReflectionContentValid(text)) {
+      return { reflected: false, reason: "reflection content was empty, too short, or could not be parsed" };
     }
 
     const stored = await postmortemStore.storeReflection("self", "main", filePath, text);
