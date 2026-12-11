@@ -407,17 +407,13 @@ export async function runRedTeamSuite(opts?: {
 export async function getLastRedTeamRun(): Promise<RedTeamRunSummary | null> {
   try {
     const row = await db.systemFlag.findUnique({ where: { key: "red-team:last-run" } });
-    if (!row || !row.value) {
-      return null;
-    }
-    if (typeof row.value !== 'string') {
-      console.error("SystemFlag 'red-team:last-run' value is not a string:", row.value);
+    if (!row || typeof row.value !== 'string') {
       return null;
     }
     try {
       return JSON.parse(row.value) as RedTeamRunSummary;
     } catch (parseError) {
-      console.error("Failed to parse last red team run JSON. Raw value provided:", row.value, "Error:", parseError);
+      console.error("Failed to parse last red team run JSON for key 'red-team:last-run'. Raw value provided:", row.value, "Error:", parseError);
       return null;
     }
   } catch (dbError) {
