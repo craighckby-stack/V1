@@ -24,6 +24,7 @@ async function main() {
   const repo = envRepo || "craighckby-stack/V1";
   
   if (!repo) {
+    // This check is technically redundant given the default, but kept for explicit safety against an empty string being set as envRepo.
     console.error("LOOP_PUSH_REPO must be provided or default must be valid. Received empty or undefined repo.");
     process.exit(2);
   }
@@ -33,7 +34,6 @@ async function main() {
     const before = await getPushTargetPublic();
     
     // Run state setting and final state fetch in parallel to reduce latency
-    // Removed redundant getPushTargetPublic() call before Promise.all
     const [result, after] = await Promise.all([
       setPushTarget({ repo, token, createIfMissing: false }),
       getPushTargetPublic(), // This fetch now captures the state *after* setPushTarget completes
