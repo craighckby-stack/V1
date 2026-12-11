@@ -32,8 +32,13 @@ export async function GET() {
     // Log the full error context internally for debugging the pipeline worker
     console.error("Error fetching goals snapshot:", err);
 
-    const errorMessage =
-      (err as Error)?.message || "An unknown error occurred while fetching goals.";
+    let errorMessage = "An unknown error occurred while fetching goals.";
+    if (err instanceof Error) {
+      errorMessage = err.message;
+    } else if (typeof err === 'object' && err !== null && 'message' in err) {
+      // Handle cases where err might be a non-Error object with a message property
+      errorMessage = (err as { message: string }).message;
+    }
     
     // Return a safe, structured error response without exposing internal stack traces
     return NextResponse.json(
