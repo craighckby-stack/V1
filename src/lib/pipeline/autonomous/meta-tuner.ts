@@ -162,10 +162,9 @@ function nextProposal(): { key: string; from: number; to: number; dir: 1 | -1 } 
     const t = TUNABLES[(tunerMemory.tunableCursor + i) % TUNABLES.length];
     if (t.tuneBy && t.tuneBy !== "ab") continue; // stagnation-tuned: not ours to A/B
     const from = valueMirror.get(t.key) ?? t.seed;
-    
-    const directions = [tunerMemory.nextDirection, -tunerMemory.nextDirection as 1 | -1];
 
-    for (const dir of directions) {
+    // Try current direction, then the opposite direction
+    for (const dir of [tunerMemory.nextDirection, -tunerMemory.nextDirection as 1 | -1]) {
       const to = round(t.valueType, from + dir * t.step);
       if (to >= t.min && to <= t.max && to !== from) {
         tunerMemory.tunableCursor = (tunerMemory.tunableCursor + i + 1) % TUNABLES.length;
