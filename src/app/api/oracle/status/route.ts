@@ -4,7 +4,6 @@ import { getProphecyCounts, getJudgedPropheciesForCalibration } from "@/lib/pipe
 // (idempotent, globalThis-guarded) — so background evaluation starts as
 // soon as anyone so much as opens the panel or runs 'oracle' in the
 // terminal. No Next.js instrumentation hooks needed.
-import "@/lib/pipeline/oracle/oracle-scheduler";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
