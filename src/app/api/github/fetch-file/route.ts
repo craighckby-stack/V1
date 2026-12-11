@@ -30,7 +30,7 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    // Handle other request reading errors with context
+    // Handle other request reading errors with context, ensuring err is treated safely
     return NextResponse.json(
       { error: "Failed to parse request body due to an unexpected stream reading error" },
       { status: 500 }
