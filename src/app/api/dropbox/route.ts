@@ -32,6 +32,10 @@ function createErrorResponse(error: unknown, context: string, status: number = I
 async function getDropboxStatusSafe() {
   const status = await getDropboxStatus();
   if (typeof status !== 'object' || status === null) {
+    // Explicitly check for undefined as well, though typeof undefined is 'undefined'
+    if (status === undefined) {
+        throw new Error("Dropbox status retrieval failed: returned undefined data.");
+    }
     throw new Error("Dropbox status retrieval failed: returned non-object or null data.");
   }
   return status;
