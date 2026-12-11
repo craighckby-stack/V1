@@ -63,6 +63,15 @@ export async function GET(req: Request) {
         );
     }
 
+    // Added check: If seq > 0 but events is empty, state is inconsistent.
+    if (seq > 0 && events.length === 0) {
+        console.error("[api/oracle/events] State inconsistency: seq > 0 but events array is empty.");
+        return NextResponse.json(
+            { ok: false, events: [], seq: currentOracleSeq(), error: "Internal state inconsistency detected: sequence counter mismatch with event buffer" },
+            { status: 500 },
+        );
+    }
+
     if (since === undefined) {
       // First poll — full snapshot.
       return NextResponse.json({ ok: true, events, seq });
