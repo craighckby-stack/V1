@@ -3,8 +3,13 @@ import { NextResponse } from "next/server";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-function getApiMap() {
-  return {
+/**
+ * GET /api — service index map.
+ *
+ * Returns a map of all available API endpoints for system introspection.
+ */
+export async function GET() {
+  return NextResponse.json({
     service: "LOOP — autonomous self-enhancement system",
     api: {
       selfEnhance: [
@@ -35,14 +40,5 @@ function getApiMap() {
       memory: ["GET /api/memory/entries", "GET /api/memory/query"],
       health: ["GET /api/health"],
     },
-  };
-}
-
-/**
- * GET /api — service index map.
- *
- * Returns a map of all available API endpoints for system introspection.
- */
-export async function GET() {
-  return NextResponse.json(getApiMap());
+  });
 }
