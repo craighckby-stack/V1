@@ -53,7 +53,14 @@ export async function POST() {
     "/start",
     { method: "POST", timeoutMs: 10000 }
   );
-  if (!r?.ok || !r.data?.started) {
+  if (!r?.ok || !r.data) {
+    return NextResponse.json(
+      { started: false, error: "Worker did not accept the start command or returned an invalid response." },
+      { status: r?.ok ? 502 : 503 } // Use 503 if fetch failed before response, 502 otherwise
+    );
+  }
+  
+  if (!r.data.started) {
     return NextResponse.json(
       { started: false, error: "Worker did not accept the start command." },
       { status: 502 }
