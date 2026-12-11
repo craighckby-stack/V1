@@ -55,6 +55,9 @@ async function resolveToken(
   repo: string,
   tokenParam: string | null
 ): Promise<{ token: string | null; error: string | null }> {
+  if (!repo || typeof repo !== 'string') {
+    return { token: null, error: "Repository name (owner/name) must be a non-empty string." };
+  }
   const explicit = tokenParam && typeof tokenParam === 'string' && tokenParam.length >= 20 ? tokenParam : null;
   if (explicit) return { token: explicit, error: null };
 
@@ -63,8 +66,8 @@ async function resolveToken(
   try {
     const target = await getStoredTarget();
     if (target) {
-      configuredRepo = target.repo;
-      storedToken = target.token;
+      configuredRepo = target.repo ?? null;
+      storedToken = target.token ?? null;
     }
   } catch (err) {
     if (err instanceof Error) {
