@@ -308,7 +308,7 @@ function findEofAdjacentDiagnostic(
     const end = start + length;
     const distanceFromEof = codeLength - end;
     
-    // Ensure start/length are non-negative and distance is calculated correctly
+    // Check if the diagnostic ends within the truncation window
     return distanceFromEof >= 0 && distanceFromEof <= TRUNCATION_EOF_WINDOW;
   });
 }
