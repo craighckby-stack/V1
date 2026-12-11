@@ -35,8 +35,6 @@ interface RepoFileEntry {
 
 export async function POST(req: Request) {
   try {
-    // audit 2026-12-10: malformed JSON body → the route's normal 400
-    // envelope instead of a raw SyntaxError 500.
     const body = (await req.json().catch(() => null)) as RepoTreeRequest | null;
     if (!body || !body.repo) {
       return NextResponse.json(
@@ -44,12 +42,10 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    // audit 2026-12-09: repo format + branch encoding (raw interpolation
-    // into the GitHub URL; REPO_REGEX was documented for this route but
-    // never applied).
     if (!REPO_REGEX.test(body.repo)) {
       return NextResponse.json({ error: "repo must be owner/repo (alphanumeric, ., _, - only)" }, { status: 400 });
     }
+    
     const branch = body.branch || "main";
     const token = getUsableToken(body.token);
     const repoEncoded = encodeURIComponent(body.repo);
@@ -57,23 +53,23 @@ export async function POST(req: Request) {
     const mainUrl = `https://api.github.com/repos/${repoEncoded}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
     const masterUrl = `https://api.github.com/repos/${repoEncoded}/git/trees/master?recursive=1`;
 
-    let res = await fetch(mainUrl, { headers: githubHeaders(token) });
+    // Fetch both potentially relevant branches in parallel to reduce latency
+    const [mainRes, masterRes] = await Promise.all([
+      fetch(mainUrl, { headers: githubHeaders(token) }),
+      fetch(masterUrl, { headers: githubHeaders(token) }),
+    ]);
+
+    let res = mainRes;
     let resolvedBranch = branch;
 
-    if (!res.ok && branch === "main") {
-      // If main fails, attempt master in parallel to reduce latency,
-      // but only proceed if main failed.
-      const masterRes = await fetch(masterUrl, { headers: githubHeaders(token) });
-      
-      if (masterRes.ok) {
-        res = masterRes;
-        resolvedBranch = "master";
-      } else {
-        // If both fail, we keep the original 'res' which holds the main failure status
-        // but we must check its status later.
-        // If main failed and master also failed, we proceed with the main failure status.
-      }
+    // If main failed and the requested branch was 'main', check master as fallback
+    if (!mainRes.ok && branch === "main" && masterRes.ok) {
+      res = masterRes;
+      resolvedBranch = "master";
     }
+    // If the requested branch was 'master' and mainRes was not ok, we rely on masterRes status
+    // If the requested branch was something else, we rely solely on mainRes status (which is the requested branch)
+
 
     if (!res.ok) {
       return NextResponse.json(
@@ -100,9 +96,6 @@ export async function POST(req: Request) {
         path: item.path,
         sha: item.sha,
         size: item.size,
-        // Every file in this response already passed CODE_EXT_REGEX —
-        // flag it so consumers (manual-runner's file list) don't have to
-        // re-derive code-file-ness from the extension again.
         isCodeFile: true,
       }));
 
@@ -113,7 +106,6 @@ export async function POST(req: Request) {
       resolvedBranch,
     });
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
     if (err instanceof Error) {
         console.error("[api/github/repo-tree] Error processing request:", err.message);
         return NextResponse.json(
