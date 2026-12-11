@@ -92,8 +92,8 @@ export async function gitLogForFile(
   return new Promise((resolve) => {
     git.on("error", () => resolve([]));
 
-    git.on("close", (code) => {
-      if (code !== 0 && err.length > 0) {
+    git.on("close", () => {
+      if (err.length > 0) {
         // Git command failed (e.g., git not found, path invalid, not a repo)
         // Log error context internally if possible, but fail-soft by resolving []
         return resolve([]);
