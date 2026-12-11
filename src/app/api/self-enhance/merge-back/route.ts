@@ -8,6 +8,12 @@ import {
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+interface MergeBackBody {
+  branch?: string;
+  strategy?: "theirs-for-source" | "dry-run";
+  push?: boolean;
+}
+
 /**
  * Extracts the branch parameter from the request URL search parameters.
  * @param req The incoming Request object.
@@ -68,27 +74,28 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    let body: { branch?: unknown; strategy?: unknown; push?: unknown } = {};
-    try {
-      body = (await req.json()) as { branch?: unknown; strategy?: unknown; push?: unknown };
-    } catch {
+    const body = (await req.json()) as MergeBackBody;
+
+    const branch = body.branch;
+    if (typeof branch !== "string" || !branch) {
       return NextResponse.json(
-        { ok: false, error: "invalid JSON body — expected { branch, strategy, push? }" },
+        { ok: false, error: "missing or invalid 'branch' parameter in request body (must be a string like \"loop-198\")" },
         { status: 400 },
       );
     }
-    const branch = typeof body.branch === "string" ? body.branch : null;
-    if (!branch) {
-      return NextResponse.json(
-        { ok: false, error: "missing 'branch' parameter in request body (e.g. \"loop-198\")" },
-        { status: 400 },
-      );
-    }
+
     const validStrategies = ["theirs-for-source", "dry-run"];
-    const strategy =
-      validStrategies.includes(body.strategy as string)
-        ? body.strategy as "theirs-for-source" | "dry-run"
-        : "dry-run"; // Default to dry-run if strategy is missing or invalid, but only after validation logic is clear.
+    const strategy = body.strategy && validStrategies.includes(body.strategy)
+      ? body.strategy
+      : null;
+
+    if (!strategy) {
+      return NextResponse.json(
+        { ok: false, error: "missing or invalid 'strategy'. Must be 'theirs-for-source' or 'dry-run'." },
+        { status: 400 },
+      );
+    }
+
     const push = body.push === true;
 
     const result = await executeMergeBack(branch, { strategy, push });
