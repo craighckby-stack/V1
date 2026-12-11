@@ -225,6 +225,14 @@ export async function recordSelfProphecy(input: {
     );
     return;
   }
+  if (input.cycleNumber >= MAX_PENDING_PROPHECIES) {
+    emitOracleEvent(
+      `recordSelfProphecy error: cycleNumber ${input.cycleNumber} exceeds MAX_PENDING_PROPHECIES (${MAX_PENDING_PROPHECIES})`,
+      "error",
+      "scheduler",
+    );
+    return;
+  }
   try {
     const claim =
       `The ${input.mode} mutation attempt on ${input.filePath} at cycle ` +
@@ -253,8 +261,9 @@ export async function recordSelfProphecy(input: {
       domain: "self-prediction",
     });
   } catch (e) {
+    const errorDetail = e instanceof Error ? e.message : String(e);
     emitOracleEvent(
-      `Failed to record self-prophecy for ${input.filePath} at cycle ${input.cycleNumber}. Context: ${JSON.stringify(input)}. Error: ${e instanceof Error ? e.message : String(e)}`,
+      `Failed to record self-prophecy for ${input.filePath} at cycle ${input.cycleNumber}. Context: ${JSON.stringify(input)}. Error: ${errorDetail}`,
       "error",
       "scheduler",
     );
