@@ -24,6 +24,11 @@ interface CoherenceGateResponse {
  * @returns An object containing structuralDriftRatio and saturationScore.
  */
 function calculateCoherence(originalLen: number, propLen: number): { structuralDriftRatio: number; saturationScore: number } {
+  if (propLen < 0) {
+    // Should be caught by input validation, but guard against negative lengths defensively.
+    return { structuralDriftRatio: Infinity, saturationScore: 0 };
+  }
+  
   let structuralDriftRatio: number;
 
   if (originalLen === 0) {
@@ -40,6 +45,24 @@ function calculateCoherence(originalLen: number, propLen: number): { structuralD
     : structuralDriftRatio === 0 ? 1 : Math.max(0, 1 - structuralDriftRatio);
     
   return { structuralDriftRatio, saturationScore };
+}
+
+/**
+ * Constructs the final coherence gate response object.
+ * @param structuralDriftRatio The calculated drift ratio.
+ * @param saturationScore The calculated saturation score.
+ * @returns The fully formed CoherenceGateResponse.
+ */
+function getCoherenceGateResponse(structuralDriftRatio: number, saturationScore: number): CoherenceGateResponse {
+    const status: CoherenceStatus = structuralDriftRatio < 0.7 ? "COHERENT" : "EXCESSIVE_DRIFT";
+    const passed = status === "COHERENT";
+
+    return {
+        passed,
+        structuralDriftRatio,
+        saturationScore,
+        status,
+    };
 }
 
 
@@ -107,14 +130,7 @@ export async function POST(req: Request) : Promise<NextResponse<unknown>> {
   
   const { structuralDriftRatio, saturationScore } = calculateCoherence(origLen, propLen);
       
-  const status: CoherenceStatus = structuralDriftRatio < 0.7 ? "COHERENT" : "EXCESSIVE_DRIFT";
-  const passed = status === "COHERENT";
-
-  const response: CoherenceGateResponse = {
-    passed,
-    structuralDriftRatio,
-    saturationScore,
-    status,
-  };
+  const response = getCoherenceGateResponse(structuralDriftRatio, saturationScore);
+  
   return NextResponse.json(response);
 }
