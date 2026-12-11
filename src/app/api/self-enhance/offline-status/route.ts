@@ -110,31 +110,33 @@ const formatStatusResponse = (
   const mutationFrozen = data?.mutationFrozen === true;
   const net = data?.net;
 
-  if (status === "offline-alive") {
+  const netPayload: Partial<StatusResponse['net']> = {
+    since: net?.since ?? null,
+    consecutiveFailures: net?.consecutiveFailures ?? 0,
+    lastError: net?.lastError ?? null,
+    lastSuccessAt: net?.lastSuccessAt ?? null,
+    nextProbeAt: net?.nextProbeAt ?? undefined,
+    probeIntervalMs: net?.probeIntervalMs ?? undefined,
+    deferredPushFailures: net?.totalSuppressedPushFailures ?? 0,
+  };
+
+  if (status === "online") {
+    // For 'online', we only need lastSuccessAt in the net payload, others are optional/defaulted
+    netPayload.lastSuccessAt = net?.lastSuccessAt ?? null;
     return {
       ...baseResponse,
       loopRunning: running,
       mutationFrozen: mutationFrozen,
-      net: {
-        since: net?.since ?? null,
-        consecutiveFailures: net?.consecutiveFailures ?? 0,
-        lastError: net?.lastError ?? null,
-        lastSuccessAt: net?.lastSuccessAt ?? null,
-        nextProbeAt: net?.nextProbeAt ?? undefined,
-        probeIntervalMs: net?.probeIntervalMs ?? undefined,
-        deferredPushFailures: net?.totalSuppressedPushFailures ?? 0,
-      },
+      net: netPayload as StatusResponse['net'],
     } as StatusResponse;
   }
 
-  // status === "online"
+  // status === "offline-alive"
   return {
     ...baseResponse,
     loopRunning: running,
     mutationFrozen: mutationFrozen,
-    net: {
-      lastSuccessAt: net?.lastSuccessAt ?? null,
-    },
+    net: netPayload as StatusResponse['net'],
   } as StatusResponse;
 };
 

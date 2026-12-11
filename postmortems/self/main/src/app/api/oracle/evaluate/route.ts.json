@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/evaluate/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_STRUCTURAL_DRIFT] Structural drift exceeds safe threshold (80%)",
@@ -12,8 +12,8 @@
   "parentHash": "28e877cfec6a606c6ed5a45e74abcd13198e8a57c883781c89b51a8220750d28",
   "hash": "119f0563c44adfe004de8b170a8ad861ef9e785699025f487b4c51dc41b6556c",
   "lastAttemptAt": "2026-12-11T13:50:35.537Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T23:33:37.353Z",
   "createdAt": "2026-11-30T07:39:35.466Z",
-  "updatedAt": "2026-12-11T13:50:35.537Z",
+  "updatedAt": "2026-12-11T23:33:37.353Z",
   "schema": 2
 }
