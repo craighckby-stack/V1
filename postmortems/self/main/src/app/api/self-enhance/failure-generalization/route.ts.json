@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/failure-generalization/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/self-enhance/failure-generalization/route.ts:8:10 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
@@ -12,8 +12,8 @@
   "parentHash": "56cc597fd3c79bfee97a5abe8de3aa1ecbe7beb6b3e3449ba56d9e261a67a987",
   "hash": "e2ce7600fc55409852380aea598047121c83ba2e52a1ba02a861244b0e9283d2",
   "lastAttemptAt": "2026-12-10T16:11:55.556Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T00:40:04.463Z",
   "createdAt": "2026-12-09T10:43:22.209Z",
-  "updatedAt": "2026-12-10T16:11:55.556Z",
+  "updatedAt": "2026-12-11T00:40:04.463Z",
   "schema": 2
 }
