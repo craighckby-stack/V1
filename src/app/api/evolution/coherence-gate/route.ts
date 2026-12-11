@@ -28,7 +28,7 @@ function calculateCoherence(originalLen: number, propLen: number): { structuralD
 
   if (originalLen === 0) {
     // If original code is empty, drift is 0 if proposed is also empty, 
-    // otherwise, it's considered maximal drift (1.0) based on the formula 1 - saturation.
+    // otherwise, it's considered maximal drift (1.0).
     structuralDriftRatio = propLen === 0 ? 0 : 1;
   } else {
     structuralDriftRatio = Math.abs(propLen - originalLen) / originalLen;
