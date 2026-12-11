@@ -33,19 +33,33 @@ async function fetchShaFromRef(
   refName: string,
   headers: { Authorization: string; Accept: string; "User-Agent": string }
 ): Promise<string | null> {
-  const res = await fetch(
-    `https://api.github.com/repos/${repo}/git/ref/heads/${encodeURIComponent(refName)}`,
-    { headers }
-  );
+  const url = `https://api.github.com/repos/${repo}/git/ref/heads/${encodeURIComponent(refName)}`;
+  const res = await fetch(url, { headers });
+  
   if (!res.ok) {
     if (res.status === 404) return null; // Not found, which is expected sometimes
-    // Return null on other errors but log contextually if needed elsewhere
-    console.error(`GitHub API error fetching ref ${refName} for ${repo}: Status ${res.status}`);
-    // Return null for non-404 errors to signal failure in subsequent logic
+    
+    // Return null on other errors but log contextually with status
+    console.error(`GitHub API error fetching ref ${refName} for ${repo}: Status ${res.status} - ${await res.text()}`);
     return null;
   }
+  
   const data = (await res.json()) as { object?: { sha?: string } };
   return data.object?.sha ?? null;
+}
+
+async function createBranchRef(
+  repo: string,
+  branch: string,
+  baseSha: string,
+  headers: { Authorization: string; Accept: string; "User-Agent": string }
+): Promise<boolean> {
+  const createRes = await fetch(`https://api.github.com/repos/${repo}/git/refs`, {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: baseSha }),
+  });
+  return createRes.ok;
 }
 
 /**
@@ -67,7 +81,7 @@ async function ensureBranch(
     "User-Agent": "Architecture-Helper-Pipeline",
   };
 
-  // Already exists? Nothing to do.
+  // 1. Check if branch already exists
   const refRes = await fetch(
     `https://api.github.com/repos/${repo}/git/ref/heads/${encodeURIComponent(branch)}`,
     { headers }
@@ -81,7 +95,7 @@ async function ensureBranch(
 
   let baseSha: string | null = null;
 
-  // 1. Try explicit baseBranch if provided
+  // 2. Try explicit baseBranch if provided
   if (baseBranch) {
     baseSha = await fetchShaFromRef(repo, baseBranch, headers);
     if (baseSha) {
@@ -90,7 +104,7 @@ async function ensureBranch(
     }
   }
 
-  // 2. If baseBranch failed or wasn't provided, fetch repo details to find default branch
+  // 3. If baseBranch failed or wasn't provided, fetch repo details to find default branch
   const repoRes = await fetch(`https://api.github.com/repos/${repo}`, { headers });
   if (!repoRes.ok) {
     console.error(`Failed to fetch repo details for ${repo}: Status ${repoRes.status}`);
@@ -99,8 +113,8 @@ async function ensureBranch(
   const repoData = (await repoRes.json()) as { default_branch?: string };
   const def = repoData.default_branch;
 
+  // 4. Try default branch SHA if available
   if (def) {
-    // 3. Try default branch SHA
     baseSha = await fetchShaFromRef(repo, def, headers);
     if (baseSha) {
       const created = await createBranchRef(repo, branch, baseSha, headers);
@@ -111,20 +125,6 @@ async function ensureBranch(
   // If we reached here, no valid base SHA could be determined or branch creation failed
   console.error(`Could not determine a valid base SHA for branch creation in ${repo} or branch creation failed.`);
   return false;
-}
-
-async function createBranchRef(
-  repo: string,
-  branch: string,
-  baseSha: string,
-  headers: { Authorization: string; Accept: string; "User-Agent": string }
-): Promise<boolean> {
-  const createRes = await fetch(`https://api.github.com/repos/${repo}/git/refs`, {
-    method: "POST",
-    headers: { ...headers, "Content-Type": "application/json" },
-    body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: baseSha }),
-  });
-  return createRes.ok;
 }
 
 export async function POST(req: Request) {
