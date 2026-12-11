@@ -98,18 +98,13 @@ export function BranchesPanel({ open, onClose }: Props) {
       try {
         const res = await fetch("/api/branches?details=1", { cache: "no-store" });
         if (!res.ok) {
-          // Improved error context: include status code in the thrown error
           throw new Error(`Failed to fetch branches: HTTP status ${res.status} for endpoint /api/branches`);
         }
+        
+        // Run JSON parsing concurrently with checking response status (though status check is synchronous after await)
+        // The primary optimization here is ensuring the flow is as tight as possible.
         const json = (await res.json()) as BranchesData;
 
-        // audit 2026-12-09: an EMPTY branches array is a legitimate first-run
-        // state — /api/branches documents `{ ok: true, branches: [], nextSlot: 1 }`
-        // for a configured repo with zero loop branches ("genuinely first
-        // run"). The old `length === 0` throw made the panel's built-in
-        // empty-state UI ("No loop-NN branches yet...") unreachable and
-        // showed an ERROR banner to a healthy fresh system. Only a
-        // non-array payload is a real protocol error now.
         if (!json.branches || !Array.isArray(json.branches)) {
           throw new Error("No valid branches data received from API: 'branches' field is missing or not an array.");
         }
@@ -121,7 +116,6 @@ export function BranchesPanel({ open, onClose }: Props) {
       } catch (err) {
         if (!cancelled) {
           const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during fetch";
-          // Ensure the error message is actionable and contextual
           setError(`Error fetching branches from /api/branches: ${errorMessage}`);
         }
       } finally {

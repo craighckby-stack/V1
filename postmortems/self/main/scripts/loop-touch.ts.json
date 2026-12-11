@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): trimmedBy",
   "evidence": "Original: 2036 bytes, Refactored: 2010 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): trimmedBy",
   "constraints": "The previous refactor of scripts/loop-touch.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 18,
-  "parentHash": "5d8c07106aadb4e47b0fa2457141b6dbe867d5a3dd79e871a274d7af010d66bb",
-  "hash": "28e2e1b311ec1118ad088aafdb73da4b25887b3991d7c69bc2a08d3b19528ec6",
-  "lastAttemptAt": "2026-12-11T09:07:58.530Z",
+  "attempts": 19,
+  "parentHash": "09d89a4627c26f4b82a7551bad47770a3a694f53a38a4329a9a8bc8d16aa4b08",
+  "hash": "9b5448ac9175a3fdd7e4c27f68694bea1fed31c1bc601e5b0500812bd24c206a",
+  "lastAttemptAt": "2026-12-11T10:24:25.057Z",
   "resolvedAt": null,
   "createdAt": "2026-12-10T04:35:05.101Z",
-  "updatedAt": "2026-12-11T09:07:58.530Z",
+  "updatedAt": "2026-12-11T10:24:25.057Z",
   "schema": 2
 }
