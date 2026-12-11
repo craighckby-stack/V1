@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/seal-push-token.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The proposed refactoring improves performance by removing redundant checks and implementing parallel execution, which aligns with the system goal of REDUCE POLLING LATENCY. However, the Security Reviewer has identified a critical issue with hardcoded secret patterns in documentation that creates a high-risk exposure pattern. While the code itself doesn't expose the secret, the documentation does, which requires immediate remediation before approval.",
@@ -12,8 +12,8 @@
   "parentHash": "b6640b36be7c7a4ad18e9b53378e0234ca49feb51607854c1293204bff739e21",
   "hash": "16b9dc0efb412a11e892b477b08eefdd09fb7b905cd90de59db805006cd04d76",
   "lastAttemptAt": "2026-12-11T13:35:39.547Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T23:17:50.852Z",
   "createdAt": "2026-12-01T04:28:51.292Z",
-  "updatedAt": "2026-12-11T13:35:39.547Z",
+  "updatedAt": "2026-12-11T23:17:50.852Z",
   "schema": 2
 }
