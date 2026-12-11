@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/ast-diff-modal.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/components/pipeline/ast-diff-modal.tsx:156:34 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
@@ -12,8 +12,8 @@
   "parentHash": "f08ef538ae32ae36470d19c1e021ed54fa26f86ae480b420d290ab29f06ce5cc",
   "hash": "210aecca1e0167f00f45617426a2a75ca29072b81af144f17c1ac112ef526383",
   "lastAttemptAt": "2026-12-11T00:41:20.655Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T04:20:01.864Z",
   "createdAt": "2026-12-09T07:29:48.652Z",
-  "updatedAt": "2026-12-11T00:41:20.655Z",
+  "updatedAt": "2026-12-11T04:20:01.864Z",
   "schema": 2
 }

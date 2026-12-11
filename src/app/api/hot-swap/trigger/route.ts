@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     }
   } catch (e) {
     // Log specific JSON parsing error with request context but proceed with defaults if parsing fails
-    console.error(`[api/hot-swap/trigger] Failed to parse request body for manual trigger. Request details unavailable. Error: ${e instanceof Error ? e.message : String(e)}`);
+    console.error(`[api/hot-swap/trigger] Failed to parse request body for manual trigger. Error: ${e instanceof Error ? e.message : String(e)}`);
     // Use defaults if body is missing or invalid JSON
   }
 
