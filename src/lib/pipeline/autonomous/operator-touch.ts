@@ -196,6 +196,7 @@ export function getOperatorTouchAge(now: Date = new Date()): number | null {
   const state = readOperatorTouch();
   if (!state) return null;
 
+  // Use robust time retrieval consistent with isDeadMansTripped
   const nowTime = (now instanceof Date && !isNaN(now.getTime())) ? now.getTime() : Date.now();
   const lastTouchTime = Date.parse(state.at);
 
