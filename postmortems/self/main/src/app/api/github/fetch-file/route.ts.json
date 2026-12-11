@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/github/fetch-file/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): FetchFileRequest",
@@ -12,8 +12,8 @@
   "parentHash": "6af2ef0c23e23c62a350ba941d8f296d7282cc58183fd18fdf83c38810995875",
   "hash": "77f973aee7e9112a7516570d3d24698005582b56b03aebe9cd321ff2c47c6094",
   "lastAttemptAt": "2026-12-10T16:10:09.531Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T00:24:19.361Z",
   "createdAt": "2026-11-30T07:25:25.516Z",
-  "updatedAt": "2026-12-10T16:10:09.531Z",
+  "updatedAt": "2026-12-11T00:24:19.361Z",
   "schema": 2
 }
