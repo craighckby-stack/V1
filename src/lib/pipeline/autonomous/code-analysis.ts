@@ -272,7 +272,7 @@ export function detectTruncation(
   }
 
   // Length heuristic: drastically shorter than the original AND original provided.
-  if (original && code.length < original.length * 0.5) {
+  if (original && original.length > 0 && code.length < original.length * 0.5) {
     const trimmed = code.trimEnd();
     if (!trimmed.endsWith("}") && !trimmed.endsWith(";")) {
       return {
