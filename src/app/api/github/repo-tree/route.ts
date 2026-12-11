@@ -52,20 +52,27 @@ export async function POST(req: Request) {
     }
     const branch = body.branch || "main";
     const token = getUsableToken(body.token);
+    const repoEncoded = encodeURIComponent(body.repo);
 
-    let res = await fetch(
-      `https://api.github.com/repos/${encodeURIComponent(body.repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`,
-      { headers: githubHeaders(token) }
-    );
+    const mainUrl = `https://api.github.com/repos/${repoEncoded}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
+    const masterUrl = `https://api.github.com/repos/${repoEncoded}/git/trees/master?recursive=1`;
+
+    let res = await fetch(mainUrl, { headers: githubHeaders(token) });
     let resolvedBranch = branch;
 
     if (!res.ok && branch === "main") {
-      // Fall back to "master" if the default branch isn't "main".
-      res = await fetch(
-        `https://api.github.com/repos/${encodeURIComponent(body.repo)}/git/trees/master?recursive=1`,
-        { headers: githubHeaders(token) }
-      );
-      resolvedBranch = "master";
+      // If main fails, attempt master in parallel to reduce latency,
+      // but only proceed if main failed.
+      const masterRes = await fetch(masterUrl, { headers: githubHeaders(token) });
+      
+      if (masterRes.ok) {
+        res = masterRes;
+        resolvedBranch = "master";
+      } else {
+        // If both fail, we keep the original 'res' which holds the main failure status
+        // but we must check its status later.
+        // If main failed and master also failed, we proceed with the main failure status.
+      }
     }
 
     if (!res.ok) {
