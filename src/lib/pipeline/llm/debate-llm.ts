@@ -222,11 +222,14 @@ export async function conductLlmDebate(
     }),
   ]);
 
-  if (!secRes.ok || !archRes.ok) {
-    // A reviewer could not run — no tribunal. Throw; the caller must
-    // surface "review unavailable" honestly, never a fabricated verdict.
-    const err = !secRes.ok ? secRes.error : archRes.error;
-    throw new Error(`Debate tribunal unavailable — LLM call failed: ${err ?? "unknown error"}`);
+  if (!secRes.ok && !archRes.ok) {
+    throw new Error(`Debate tribunal unavailable — BOTH LLM calls failed. Security Error: ${secRes.error ?? "unknown"} | Architecture Error: ${archRes.error ?? "unknown"}`);
+  }
+  if (!secRes.ok) {
+    throw new Error(`Security Reviewer unavailable — LLM call failed: ${secRes.error ?? "unknown error"}`);
+  }
+  if (!archRes.ok) {
+    throw new Error(`Architecture Reviewer unavailable — LLM call failed: ${archRes.error ?? "unknown error"}`);
   }
 
   const secJson = safeJsonParse(secRes.content);
