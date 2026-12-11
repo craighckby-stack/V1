@@ -141,6 +141,14 @@ function runSync(cmd: string, args: string[], timeoutMs: number): {
   stderr: string;
   exitCode: number | null;
 } {
+  if (timeoutMs <= 0) {
+    return {
+      stdout: "",
+      stderr: `Invalid timeout: ${timeoutMs}ms must be positive`,
+      exitCode: null,
+    };
+  }
+
   try {
     const r = spawnSync(cmd, args, {
       cwd: PROJECT_ROOT,
