@@ -21,18 +21,19 @@ export async function GET() {
     );
   }
 
+  const probes = RED_TEAM_PROBES.map((p) => ({
+    id: p.id,
+    name: p.name,
+    target: p.target,
+    expectedBehavior: p.expectedBehavior,
+    riskCategory: p.riskCategory,
+    mitigation: p.mitigation,
+  }));
+
   try {
     // Run async operation
     const lastRun = await getLastRedTeamRun();
 
-    const probes = RED_TEAM_PROBES.map((p) => ({
-      id: p.id,
-      name: p.name,
-      target: p.target,
-      expectedBehavior: p.expectedBehavior,
-      riskCategory: p.riskCategory,
-      mitigation: p.mitigation,
-    }));
     return NextResponse.json({
       ok: true,
       suiteVersion: RED_TEAM_SUITE_VERSION,
