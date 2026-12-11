@@ -212,7 +212,7 @@ function formatMarkdownEnginesLog(
 
   for (const engine of engines) {
     const langTag = mdFenceLang(engine.language);
-    // Use a 4-backtick or longer fence if source contains triple backticks
+    // Determine fence length based on content, prioritizing longer fences if present
     const fence = engine.fullCode.includes('````')
       ? '`````'
       : engine.fullCode.includes('```')
