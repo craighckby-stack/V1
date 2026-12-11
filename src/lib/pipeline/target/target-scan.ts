@@ -118,6 +118,14 @@ function isTargetFileTooLarge(text: string): boolean {
   return text.length > MAX_TARGET_FILE_BYTES;
 }
 
+/** Helper to safely extract evidence line based on 1-based line number. */
+function getEvidenceLine(lines: string[], lineNum: number): string {
+  if (lineNum > 0 && lineNum <= lines.length) {
+    return lines[lineNum - 1].trim().slice(0, 160);
+  }
+  return "";
+}
+
 /**
  * Analyze one fetched file's content → findings. Pure static analysis,
  * no LLM, no I/O. `relPath` is the target-repo-relative path (used only
@@ -135,6 +143,12 @@ export function scanTargetContent(relPath: string, text: string): TargetFinding[
   const lines = text.split("\n");
   const linesLength = lines.length;
   const sf = ts.createSourceFile(relPath, text, ts.ScriptTarget.Latest, true, scriptKindFor(relPath));
+
+  if (!sf) {
+    // Handle case where TS parser fails to create a source file (e.g., severely malformed input)
+    return [];
+  }
+
   const findings: TargetFinding[] = [];
   const seen = new Set<string>();
 
@@ -143,8 +157,7 @@ export function scanTargetContent(relPath: string, text: string): TargetFinding[
     const key = `${kind}:${line}`;
     if (seen.has(key)) return;
     seen.add(key);
-    // Safe access: line is 1-based, lines is 0-based. Check bounds explicitly.
-    const evidence = (line > 0 && line <= linesLength) ? lines[line - 1].trim().slice(0, 160) : "";
+    const evidence = getEvidenceLine(lines, line);
     findings.push({ kind, line, evidence });
   };
 
@@ -232,11 +245,11 @@ export function scanTargetContent(relPath: string, text: string): TargetFinding[
       const key = `todo-comment:${lineNum}`;
       if (!seen.has(key)) {
         seen.add(key);
-        // Safe access guaranteed by loop bounds
+        const evidence = getEvidenceLine(lines, lineNum);
         findings.push({
           kind: "todo-comment",
           line: lineNum,
-          evidence: lines[i].trim().slice(0, 160),
+          evidence: evidence,
         });
       }
     }
