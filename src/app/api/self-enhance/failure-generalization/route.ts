@@ -38,6 +38,7 @@ export async function GET() {
   try {
     const gen = await getFailureGeneralization();
     if (!gen) {
+      // Corpus unreadable case: return { ok: false } with 200 status as per documentation.
       return NextResponse.json(
         { ok: false, reason: "Mutation corpus unreadable — failure generalization unknown." },
         { status: 200 }
@@ -45,9 +46,11 @@ export async function GET() {
     }
     return NextResponse.json({ ok: true, ...gen });
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
+    // Handle unexpected runtime errors during retrieval.
     const error = err instanceof Error ? err : new Error("Unknown error during failure generalization retrieval");
     console.error("[api/self-enhance/failure-generalization] Failed to retrieve failure generalization:", error);
+    
+    // Return 500 for internal system errors, providing a safe message to the client.
     return NextResponse.json(
       { ok: false, error: "Internal system error: Could not retrieve failure generalization from the mutation corpus. Please check server logs for specific details." },
       { status: 500 }
