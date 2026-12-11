@@ -102,7 +102,8 @@ export async function POST(req: Request) {
   try {
     // audit 2026-12-10: malformed JSON body → the route's normal 400
     // envelope ({ error }) instead of a raw SyntaxError 500.
-    const body = (await req.json().catch(() => null)) as {
+    const jsonResult = await req.json().catch(() => null);
+    const body = jsonResult as {
       repo?: string;
       branch?: string;
       report?: FinishReport;
@@ -111,13 +112,17 @@ export async function POST(req: Request) {
       pushError?: string;
     } | null;
 
-    const validated = validateRepoAndBranch(body ?? {});
+    if (!body) {
+      return NextResponse.json({ error: "Invalid JSON body provided" }, { status: 400 });
+    }
+
+    const validated = validateRepoAndBranch(body);
     if (!validated.ok) {
       return NextResponse.json({ error: validated.message }, { status: 400 });
     }
     const { repo, branch } = validated;
 
-    const report = body?.report;
+    const report = body.report;
     if (!report) {
       return NextResponse.json(
         { error: "report is required" },
