@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/env-heal.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): scripts/env-heal.test.ts — The following filters did not match any test files:\n scripts/env-heal.test.ts\n556 files were searched [23.00ms]\n\nnote: Tests need \".test\", \"_test_\", \".spec\" or \"_spec_\" in the filename (ex: \"MyApp.tes",
@@ -12,8 +12,8 @@
   "parentHash": "001811b7297e1677bea422998671b6da098a62c247cf1158b838dd132c54d26d",
   "hash": "6d8a118e05c4a855b700f38ea9bec172f70871e4fdd91739dd20e71c1660ccf3",
   "lastAttemptAt": "2026-12-11T22:06:57.339Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T22:54:28.691Z",
   "createdAt": "2026-12-09T05:27:28.339Z",
-  "updatedAt": "2026-12-11T22:06:57.339Z",
+  "updatedAt": "2026-12-11T22:54:28.691Z",
   "schema": 2
 }
