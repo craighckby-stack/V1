@@ -154,16 +154,14 @@ function verdictFor(name: string, deltaPct: number, confidence: BenchmarkResult[
   if (confidence === "insufficient") {
     return `Insufficient data — need ${MIN_N_FOR_DELTA}+ attempts in each arm to call it. Accumulating results for ${name}.`;
   }
-  if (deltaPct === 0) {
-    return `${name} shows no measurable effect (0.0pp, ${confidence}). The complexity appears neutral on this axis within current precision.`;
-  }
-
+  
   const absDelta = Math.abs(deltaPct);
   const sign = deltaPct > 0 ? "+" : "";
   const absFormatted = absDelta.toFixed(1);
 
-  if (absDelta < 2) {
-    return `${name} shows no measurable effect (${sign}${absFormatted}pp, ${confidence}). The complexity may be neutral here.`;
+  if (deltaPct === 0 || absDelta < 2) {
+    const effect = deltaPct === 0 ? "no measurable effect (0.0pp, " : "no measurable effect (" + sign + absFormatted + "pp, ";
+    return `${name} ${effect}${confidence}). The complexity appears neutral on this axis within current precision.`;
   }
 
   if (deltaPct > 0) {
