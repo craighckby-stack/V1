@@ -90,6 +90,7 @@ try {
         // Ensure permissions are set if created
         chmodSync(ENV_FILE, 0o600);
         
+        // Correctly populate missing array based on tierKeys, as envKeys is empty/not present
         for (const [key] of tierKeys) {
             if (!envKeys.has(key)) {
                 missing.push(key);
