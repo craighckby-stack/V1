@@ -9,11 +9,11 @@
   "evidence": "Original: 1896 bytes, Refactored: 730 bytes. Errors: [DESTRUCTIVE_TRUNCATION] Candidate dropped from 39 to 19 lines (51% deletion). Refactoring must preserve the full file.",
   "constraints": "The previous refactor of src/lib/pipeline/core/constant-time.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
   "attempts": 4,
-  "parentHash": "588695a4db3545cc70f1be60306b2c81cdd8d4536acfda090151be49da0eaadc",
-  "hash": "90c749ca886341721340d5ff5f6716812029939fb3cc71a3c953e1256f7ec7c0",
-  "lastAttemptAt": "2026-12-10T14:27:19.716Z",
+  "parentHash": "42761be829a6dc41a0e1ab49c6afd038c95609d88db2fd3b860b13721d5b68b1",
+  "hash": "239d3a0bbf7568318e3094b54cb53c5c24a9a89ab4041a9298d735a1b7101ce4",
+  "lastAttemptAt": "2026-12-11T02:05:54.547Z",
   "resolvedAt": null,
   "createdAt": "2026-11-30T07:29:55.094Z",
-  "updatedAt": "2026-12-10T14:27:19.716Z",
+  "updatedAt": "2026-12-11T02:05:54.547Z",
   "schema": 2
 }

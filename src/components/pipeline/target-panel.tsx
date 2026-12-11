@@ -317,7 +317,7 @@ export function TargetPanel({ open, onClose }: Props) {
             </div>
           ) : (
             <div style={{ maxHeight: "180px", overflowY: "auto", border: `1px solid ${DIM_COLOR}`, padding: "4px 8px" }}>
-              {runs.map((r) => (
+              {runs.slice(0, 25).map((r) => (
                 <div
                   key={r.id}
                   style={{
