@@ -129,42 +129,31 @@ function extractSymbolsFromTs(sourceFile: ts.SourceFile): AstSymbol[] {
     }
   };
 
-  const visitStatement = (node: ts.Node): void => {
+  const visitNode = (node: ts.Node): void => {
     if (ts.isFunctionDeclaration(node)) {
       const name = declarationName(node);
       if (name) add(name, "function", node, isExported(node));
-      return; // do NOT descend into the body — locals are not API
-    }
-    if (ts.isClassDeclaration(node)) {
+      // Do not descend into body per original logic
+    } else if (ts.isClassDeclaration(node)) {
       const name = declarationName(node);
       if (name) add(name, "class", node, isExported(node));
       visitClassMembers(node);
-      return;
-    }
-    if (ts.isInterfaceDeclaration(node)) {
+    } else if (ts.isInterfaceDeclaration(node)) {
       const name = declarationName(node);
       if (name) add(name, "interface", node, isExported(node));
-      return;
-    }
-    if (ts.isTypeAliasDeclaration(node)) {
+    } else if (ts.isTypeAliasDeclaration(node)) {
       add(node.name.text, "type", node, isExported(node));
-      return;
-    }
-    if (ts.isEnumDeclaration(node)) {
+    } else if (ts.isEnumDeclaration(node)) {
       const name = declarationName(node);
       if (name) add(name, "enum", node, isExported(node));
-      return;
-    }
-    if (ts.isModuleDeclaration(node)) {
+    } else if (ts.isModuleDeclaration(node)) {
       const name = declarationName(node);
       if (name) add(name, "namespace", node, isExported(node));
-      // Walk namespace bodies — exported inner declarations are API.
+      // Walk namespace bodies
       if (node.body && ts.isModuleBlock(node.body)) {
-        for (const stmt of node.body.statements) visitStatement(stmt);
+        node.body.statements.forEach(stmt => visitNode(stmt));
       }
-      return;
-    }
-    if (ts.isVariableStatement(node)) {
+    } else if (ts.isVariableStatement(node)) {
       const exported = isExported(node);
       for (const decl of node.declarationList.declarations) {
         const declName = ts.isIdentifier(decl.name) ? decl.name.text : null;
@@ -175,22 +164,17 @@ function extractSymbolsFromTs(sourceFile: ts.SourceFile): AstSymbol[] {
         }
         add(declName, varKind, decl, exported);
       }
-      return;
-    }
-    if (ts.isExportDeclaration(node) && node.exportClause && ts.isNamedExports(node.exportClause)) {
+    } else if (ts.isExportDeclaration(node) && node.exportClause && ts.isNamedExports(node.exportClause)) {
       for (const spec of node.exportClause.elements) {
-        // The EXPORTED name is spec.name (the alias). spec.propertyName is
-        // the local name — using it (as the old code did) pinned a name no
-        // importer can even reference for `export { a as b }`.
         add(spec.name.text, "reexport", spec, true);
       }
-      return;
     }
-    // Everything else (if/for/try/blocks/expression statements) contains
-    // only function-scoped declarations — not API. Skip.
+
+    // Recurse into children for structural nodes that might contain declarations
+    ts.forEachChild(node, visitNode);
   };
 
-  for (const stmt of sourceFile.statements) visitStatement(stmt);
+  sourceFile.statements.forEach(stmt => visitNode(stmt));
   return symbols;
 }
 
