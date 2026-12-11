@@ -25,6 +25,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const BAD_REQUEST_STATUS = 400;
+const INVALID_INPUT_STATUS = 422;
 const BRANCH_MUST_BE_STRING_ERROR = "branch must be a string if provided";
 
 function validateRepoFormat(repo: string): boolean {
@@ -86,7 +87,7 @@ export async function POST(req: Request) {
           ok: false,
           error: `No GitHub token available to verify repo ${body.repo}. Please configure a token first.`,
         },
-        { status: 422 }
+        { status: INVALID_INPUT_STATUS }
       );
     }
 
@@ -102,7 +103,7 @@ export async function POST(req: Request) {
           ok: false,
           error: `Repo ${body.repo} not reachable (missing, private without a usable token, or GitHub unreachable). Not saved.`,
         },
-        { status: 422 }
+        { status: INVALID_INPUT_STATUS }
       );
     }
 
