@@ -36,16 +36,16 @@ function extractSeededFilePaths(markdown: string): string[] {
  */
 export async function POST(req: Request) {
   try {
-    // audit 2026-12-10: malformed JSON body → the route's normal 400
-    // envelope ({ error }) instead of a raw SyntaxError 500.
-    const body = (await req.json().catch(() => null)) as SeedRequest | null;
-    if (!body || !body.markdown || typeof body.markdown !== "string") {
+    const body = await req.json();
+    const typedBody = body as SeedRequest;
+
+    if (!typedBody || !typedBody.markdown || typeof typedBody.markdown !== "string") {
       return NextResponse.json(
         { error: "markdown (string) is required" },
         { status: 400 }
       );
     }
-    if (!body.repo || !body.branch) {
+    if (!typedBody.repo || !typedBody.branch) {
       return NextResponse.json(
         { error: "repo and branch are required" },
         { status: 400 }
@@ -57,10 +57,12 @@ export async function POST(req: Request) {
     // separately; this is the ROUTE gate: every filePath embedded in the
     // markdown entry headers (or passed directly on the body) is checked
     // for traversal / absolute-path shapes BEFORE the store is called.
-    const seededPaths = extractSeededFilePaths(body.markdown);
-    if (typeof body.filePath === "string" && body.filePath.trim() !== "") {
-      seededPaths.push(body.filePath.trim());
+    const seededPaths = extractSeededFilePaths(typedBody.markdown);
+    
+    if (typeof typedBody.filePath === "string" && typedBody.filePath.trim() !== "") {
+      seededPaths.push(typedBody.filePath.trim());
     }
+    
     const badPaths = seededPaths.filter(
       (p) => p.includes("..") || p.startsWith("/") || p.startsWith("\\")
     );
@@ -74,12 +76,12 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    const count = await seedPostmortemsFromMarkdown(body.markdown, body.repo, body.branch);
+    const count = await seedPostmortemsFromMarkdown(typedBody.markdown, typedBody.repo, typedBody.branch);
     return NextResponse.json({
       success: true,
       seeded: count,
-      repo: body.repo,
-      branch: body.branch,
+      repo: typedBody.repo,
+      branch: typedBody.branch,
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
