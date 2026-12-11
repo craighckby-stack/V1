@@ -87,6 +87,11 @@ function isJournalExpired(armedAt: string): boolean {
   return Number.isFinite(armedAtMs) && Date.now() - armedAtMs > JOURNAL_MAX_AGE_MS;
 }
 
+/** Validates essential fields of a parsed TestGateJournal entry. */
+function isJournalEntryValid(entry: TestGateJournal): boolean {
+  return !!entry.filePath && typeof entry.originalCode === "string";
+}
+
 /** If a previous test gate crashed mid-run, restore the original content
  *  and clear the journal. Safe to call at any time — a missing journal is
  *  the common case and returns immediately. Synchronous by design: it runs
@@ -99,7 +104,7 @@ export function recoverCrashedTestGate(): CrashRecovery {
     const raw = readFileSync(JOURNAL_PATH, "utf-8");
     const entry = JSON.parse(raw) as TestGateJournal;
 
-    if (!entry.filePath || typeof entry.originalCode !== "string") {
+    if (!isJournalEntryValid(entry)) {
       // Corrupt journal — nothing restorable. Clear it so it can't wedge
       // every future push behind a permanent "recovery failed" state.
       clearTestGateJournal();
