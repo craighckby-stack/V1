@@ -67,6 +67,10 @@ export function gitLogForFile(
   filePath: string,
   take = 0,
 ): Promise<GitLogEntry[]> {
+  if (!repoPath || typeof repoPath !== 'string' || !filePath || typeof filePath !== 'string') {
+    return Promise.resolve([]);
+  }
+
   return new Promise((resolve) => {
     const args = [
       "log",
@@ -88,7 +92,13 @@ export function gitLogForFile(
 
     git.on("error", () => resolve([]));
 
-    git.on("close", () => {
+    git.on("close", (code) => {
+      if (code !== 0 && err.length > 0) {
+        // Git command failed (e.g., git not found, path invalid, not a repo)
+        // Log error context internally if possible, but fail-soft by resolving []
+        return resolve([]);
+      }
+      
       if (!out.trim()) return resolve([]);
 
       const entries = out

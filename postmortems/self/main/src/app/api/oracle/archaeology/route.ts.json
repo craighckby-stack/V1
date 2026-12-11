@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/archaeology/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/oracle/archaeology/route.ts:69:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "1ef6d22a42ab5e3ab77df7c6b2804c6e3d41a47b7afff06c1f1a70e154e08109",
   "hash": "846dab31d730fe9ed574904c3da29193f891996567eace76333179d4cf94d3e3",
   "lastAttemptAt": "2026-12-11T01:10:55.716Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T04:44:04.980Z",
   "createdAt": "2026-11-30T06:38:14.725Z",
-  "updatedAt": "2026-12-11T01:10:55.716Z",
+  "updatedAt": "2026-12-11T04:44:04.980Z",
   "schema": 2
 }
