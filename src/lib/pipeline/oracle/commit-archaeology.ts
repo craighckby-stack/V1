@@ -127,16 +127,27 @@ async function fetchCommitFiles(
   token: string | null,
   signal?: AbortSignal
 ): Promise<string[]> {
+  if (!repo || !sha) {
+    throw new Error("fetchCommitFiles requires both a non-empty repo and sha.");
+  }
   const url = `https://api.github.com/repos/${repo}/commits/${sha}`;
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
     "User-Agent": "loop-commit-archaeology",
   };
   if (token) headers.Authorization = `Bearer ${token}`;
+  
   const res = await fetch(url, { headers, signal });
-  if (!res.ok) return []; // best-effort — a 404 on a sha means skip it
-  const detail = (await res.json()) as CommitDetail;
-  return (detail.files ?? []).map((f) => f.filename);
+  
+  if (!res.ok) {
+    // Provide actionable error context instead of silently failing
+    throw new Error(`Failed to fetch commit ${sha} for repo ${repo}. Status: ${res.status} ${res.statusText}`);
+  }
+  
+  const detail = await res.json() as CommitDetail;
+  
+  // Safely access files, assuming CommitDetail structure is generally correct but guarding against missing 'files'
+  return (detail.files || []).map((f) => f.filename);
 }
 
 /** Fetch up to maxCommits from the repo's history on the given branch,
