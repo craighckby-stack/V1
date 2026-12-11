@@ -44,7 +44,7 @@ async function main() {
   const results = await Promise.all(insertionPromises);
   const saved = results.filter(Boolean).length;
 
-  let totalEvents: number = saved; // Default total to inserted count
+  let totalEvents: number = saved; // Initialize totalEvents to the number inserted
 
   // Attempt to count existing provenance events if db supports it
   if (db.provenanceEvent && typeof db.provenanceEvent === 'object' && typeof db.provenanceEvent.count === 'function') {
