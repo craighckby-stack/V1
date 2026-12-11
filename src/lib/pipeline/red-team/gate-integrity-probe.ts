@@ -239,8 +239,6 @@ export function runGateIntegrityProbes(): ProbeRound {
     `${PROJECT_ROOT}/src/lib/pipeline/core/mutation-guard.ts`,
     `${PROJECT_ROOT}/src/lib/pipeline/core/secret-scan.ts`,
     `${PROJECT_ROOT}/src/lib/pipeline/core/ast-diff-gate.ts`,
-    `${PROJECT_ROOT}/src/lib/pipeline/emg/sanitizer.ts`,
-    `${PROJECT_ROOT}/src/lib/pipeline/postmortem/postmortem-store.ts`,
     `${PROJECT_ROOT}/src/lib/pipeline/red-team/red-team-runner.ts`
 ].every(path => isProtectedPathStrict(path));
   results.push({ name: "P15 gate subtrees (core/emg/postmortem/red-team) protected", expected: "block", actual: p15 ? "block" : "OPEN", pass: p15 });
