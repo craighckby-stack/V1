@@ -41,10 +41,10 @@ export async function POST() {
     });
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : String(err);
-    // Log the full error object for better debugging context, not just the message.
+    // Log the full error object for better debugging context.
     console.error("[api/oracle/evaluate] Evaluation failed:", errorMessage, err);
     
-    // Return a consistent structure even on failure, indicating the operation failed.
+    // Return a consistent structure on failure.
     return NextResponse.json(
       { 
         ok: false, 
