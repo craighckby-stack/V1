@@ -75,9 +75,6 @@ async function main() {
     if (!finalBranch) {
       console.error(`\n[!] REPO NOT REACHABLE — aborting. The repo may be`);
       console.error(`    private and no usable token is stored, or GitHub rate-limited.`);
-      // audit 2026-12-09: setTargetConfig has not run on this path, so the
-      // stored config is untouched — there is nothing to roll back. The old
-      // clearTargetConfig() here destroyed the operator's pre-existing config.
       process.exitCode = 1;
       return;
     }
