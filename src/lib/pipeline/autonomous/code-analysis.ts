@@ -261,8 +261,7 @@ export function detectTruncation(
   } catch (e) {
     // Parser itself choked. Log the error context instead of silently ignoring it,
     // as this indicates a fundamental parsing failure, not necessarily truncation.
-    // We cannot throw here as the signature must be maintained, so we record the failure context.
-    console.error(`TypeScript parsing failed for ${probeName}:`, e instanceof Error ? e.message : String(e));
+    console.error(`TypeScript parsing failed for ${probeName} (Code length: ${code.length}b):`, e instanceof Error ? e.message : String(e));
     diagnostics = [];
   }
 
@@ -272,8 +271,7 @@ export function detectTruncation(
     return { truncated: true, reason: `parse error at end of output: ${msg.slice(0, 120)}` };
   }
 
-  // Length heuristic (kept from the original implementation): drastically
-  // shorter than the original AND not properly terminated.
+  // Length heuristic: drastically shorter than the original AND original provided.
   if (original && code.length < original.length * 0.5) {
     const trimmed = code.trimEnd();
     if (!trimmed.endsWith("}") && !trimmed.endsWith(";")) {
