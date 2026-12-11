@@ -98,9 +98,10 @@ export async function GET(req: Request) {
         return NextResponse.json({ ok: true, events: fresh, seq });
     }
     
-    // Should only be reached if requestedCount > 0 but freshCount ended up 0 
-    // (e.g., events.length was 0 but seq > since, which implies inconsistency, 
-    // but we handle it gracefully by returning no events).
+    // If requestedCount > 0 but freshCount is 0, it implies a state inconsistency 
+    // (e.g., seq > since but events.length < seq - since, which shouldn't happen 
+    // if events reflects all seq items up to ring size). Return 200 OK with no events 
+    // to prevent client polling loops on perceived errors.
     return NextResponse.json({ ok: true, events: [], seq });
 
   } catch (err) {
