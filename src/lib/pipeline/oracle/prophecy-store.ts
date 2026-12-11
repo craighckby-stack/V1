@@ -23,8 +23,16 @@ export async function createProphecy(input: {
   domain?: string | null;
 }): Promise<ProphecyRow | null> {
   // Input validation - check required fields and confidence range
-  if (!input.claim?.trim() || !input.rationale?.trim() || !input.falsifiabilityCriterion?.trim()) {
-    console.warn("createProphecy failed validation: Missing or empty required fields (claim, rationale, falsifiabilityCriterion).");
+  if (!input.claim?.trim()) {
+    console.warn("createProphecy failed validation: Missing or empty claim.");
+    return null;
+  }
+  if (!input.rationale?.trim()) {
+    console.warn("createProphecy failed validation: Missing or empty rationale.");
+    return null;
+  }
+  if (!input.falsifiabilityCriterion?.trim()) {
+    console.warn("createProphecy failed validation: Missing or empty falsifiabilityCriterion.");
     return null;
   }
   if (typeof input.confidence !== 'number' || input.confidence < 0 || input.confidence > 1) {
@@ -91,8 +99,7 @@ export async function listPendingProphecies(): Promise<ProphecyRow[]> {
  *  now. */
 export async function listDueProphecies(asOf: Date = new Date()): Promise<ProphecyRow[]> {
   if (!db) {
-    console.error("Database connection (db) is not initialized in listDueProphecies.");
-    return [];
+    throw new Error("Database connection (db) is not initialized. Cannot list due prophecies.");
   }
   try {
     return await db.prophecy.findMany({
@@ -104,8 +111,7 @@ export async function listDueProphecies(asOf: Date = new Date()): Promise<Prophe
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`Failed to list due prophecies in listDueProphecies: DB query failed. Error: ${errorMessage}`);
-    return [];
+    throw new Error(`Failed to list due prophecies in listDueProphecies: DB query failed. Error: ${errorMessage}`);
   }
 }
 
@@ -270,14 +276,14 @@ export async function getProphecyCounts(): Promise<{
         "retired": "retired",
       };
 
-      result.forEach(item => {
+      for (const item of result) {
         if (item.status && typeof item._count?.status === 'number' && statusMap[item.status]) {
           const key = statusMap[item.status];
           const count = item._count.status;
           counts[key] = count;
           calculatedTotal += count;
         }
-      });
+      }
       counts.total = calculatedTotal;
     } else {
       throw new Error("Unexpected result type from db.prophecy.groupBy: expected array, got non-array.");
