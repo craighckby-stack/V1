@@ -31,9 +31,11 @@ export async function POST(req: Request) {
       if (typeof body.dryRun === "boolean") dryRun = body.dryRun;
     }
   } catch (e) {
-    // Log specific JSON parsing error with request context but proceed with defaults if parsing fails
+    // Log specific JSON parsing error with request context. If parsing fails,
+    // we must reject the request or proceed with defaults while logging the failure.
     console.error(`[api/hot-swap/trigger] Failed to parse request body for manual trigger. Error: ${e instanceof Error ? e.message : String(e)}`);
-    // Use defaults if body is missing or invalid JSON
+    // If parsing fails, we proceed with defaults but the client should know the input was bad.
+    // We rely on the subsequent pipeline call to handle execution, but logging the input failure is key.
   }
 
   try {
