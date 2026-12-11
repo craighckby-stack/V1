@@ -14,13 +14,17 @@ export async function POST() {
     return NextResponse.json(state);
   } catch (err) {
     if (err instanceof Error) {
-      console.error("[api/autonomous/stop]", err.message, err.stack);
+      console.error("[api/autonomous/stop] Error stopping loop:", err.message, err.stack);
+      return NextResponse.json(
+        { error: err.message },
+        { status: 500 }
+      );
     } else {
       console.error("[api/autonomous/stop] Unknown error occurred:", err);
+      return NextResponse.json(
+        { error: "internal error — see server log" },
+        { status: 500 }
+      );
     }
-    return NextResponse.json(
-      { error: "internal error — see server log" },
-      { status: 500 }
-    );
   }
 }
