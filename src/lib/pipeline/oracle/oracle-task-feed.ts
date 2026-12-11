@@ -153,9 +153,10 @@ export type TaskFeedResult =
         | "unparseable-snapshot"
         | "missing-filePath"
         | "kind-unregistered"
-        | "protected-path";
+        | "protected-path"
+        | "prophecy-not-found";
       prophecyId?: string;
-      prophecy?: Prophecy; // Added Prophecy context
+      prophecy?: Prophecy;
     }
   | { status: "db-error"; error: string };
 
