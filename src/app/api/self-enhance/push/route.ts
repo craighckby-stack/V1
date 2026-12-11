@@ -22,7 +22,7 @@ export const runtime = "nodejs";
 export async function POST() {
   try {
     const target = await getPushTargetPublic();
-    if (!target?.configured) {
+    if (!target || !target.configured) {
       return NextResponse.json({
         pushed: false,
         needsConfig: true,
