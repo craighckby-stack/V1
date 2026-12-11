@@ -65,13 +65,19 @@ export async function recordGrafts(candidates: GraftCandidate[]): Promise<number
     const lesson = typeof c.lesson === "string" ? c.lesson.trim() : "";
     if (!lesson) return false;
 
+    // Input validation for required fields before DB interaction
+    if (typeof c.studyId !== 'string' || typeof c.systemId !== 'string' || typeof c.repoUrl !== 'string' || typeof c.licence !== 'string') {
+        console.error(`[graft-ledger] skipping record due to missing/invalid required string fields for system ${c.systemId || 'unknown'}`);
+        return false;
+    }
+
     try {
       await db.externalGraft.create({
         data: {
-          studyId: String(c.studyId ?? "").slice(0, 64),
-          systemId: String(c.systemId ?? "unknown").slice(0, 64),
-          repoUrl: String(c.repoUrl ?? "").slice(0, 300),
-          licence: String(c.licence ?? "unknown").slice(0, 64),
+          studyId: String(c.studyId).slice(0, 64),
+          systemId: String(c.systemId).slice(0, 64),
+          repoUrl: String(c.repoUrl).slice(0, 300),
+          licence: String(c.licence).slice(0, 64),
           lesson: lesson.slice(0, 1200),
           evidence: JSON.stringify(Array.isArray(c.evidence) ? c.evidence.slice(0, 6) : []),
           targetHints: JSON.stringify(Array.isArray(c.targetHints) ? c.targetHints.slice(0, 6) : []),
@@ -93,7 +99,11 @@ export async function recordGrafts(candidates: GraftCandidate[]): Promise<number
 /** Candidate lessons for a proposal prompt, least-recently-injected
  *  first. Empty array on any failure (fail-soft). */
 export async function getGraftHints(limit = 3): Promise<GraftCandidate[]> {
-  // Validate limit parameter: must be at least 1 for meaningful rotation.
+  // Validate limit parameter: must be a non-negative number.
+  if (typeof limit !== 'number' || limit < 0) {
+    console.error(`[graft-ledger] Invalid limit provided to getGraftHints: ${limit}. Defaulting to 3.`);
+    limit = 3;
+  }
   const validatedLimit = Math.max(1, limit);
   
   try {
@@ -112,7 +122,8 @@ export async function getGraftHints(limit = 3): Promise<GraftCandidate[]> {
       evidence: safeParseArray(r.evidence),
       targetHints: safeParseArray(r.targetHints).map(String),
     }));
-  } catch {
+  } catch (err) {
+    console.error(`[graft-ledger] Failed to fetch graft hints:`, err instanceof Error ? err.message : String(err));
     return [];
   }
 }
@@ -138,7 +149,8 @@ export async function getGraftCandidatesBySystem(systemId: string): Promise<Graf
       evidence: safeParseArray(r.evidence),
       targetHints: safeParseArray(r.targetHints).map(String),
     }));
-  } catch {
+  } catch (err) {
+    console.error(`[graft-ledger] Failed to fetch candidates for system ${systemId}:`, err instanceof Error ? err.message : String(err));
     return [];
   }
 }
@@ -152,7 +164,8 @@ export async function markInjected(ids: string[]): Promise<void> {
       where: { id: { in: ids } },
       data: { injectedAt: new Date() },
     });
-  } catch {
+  } catch (err) {
+    console.error(`[graft-ledger] Failed to mark injected IDs ${ids.slice(0, 5)}...:`, err instanceof Error ? err.message : String(err));
     /* best-effort */
   }
 }
@@ -164,7 +177,8 @@ export async function hasGraftMaterial(): Promise<boolean> {
   try {
     const n = await db.externalGraft.count({ where: { status: "candidate" } });
     return n > 0;
-  } catch {
+  } catch (err) {
+    console.error(`[graft-ledger] Failed to check for graft material:`, err instanceof Error ? err.message : String(err));
     return false;
   }
 }
@@ -181,7 +195,8 @@ export async function latestStudyPerSystem(): Promise<Map<string, Date>> {
       const prev = out.get(r.systemId);
       if (!prev || r.createdAt > prev) out.set(r.systemId, r.createdAt);
     }
-  } catch {
+  } catch (err) {
+    console.error(`[graft-ledger] Failed to retrieve latest study timestamps:`, err instanceof Error ? err.message : String(err));
     /* empty map = every system looks unstudied (fair rotation) */
   }
   return out;
@@ -233,7 +248,8 @@ function safeParseArray(json: string): { path: string; why: string }[] {
       (x): x is { path: string; why: string } =>
         x && typeof x === "object" && typeof (x as { path?: unknown }).path === "string"
     );
-  } catch {
+  } catch (err) {
+    console.error(`[graft-ledger] Failed to parse JSON array: ${err instanceof Error ? err.message : String(err)}`);
     return [];
   }
 }
