@@ -29,6 +29,12 @@ async function main() {
   }
 
   const files = res.tree.files;
+  if (!files) {
+    console.error(`Tree response for ${cfg.repo} @ ${ref} did not contain a 'files' array.`);
+    process.exitCode = 1;
+    return;
+  }
+
   console.log(`\nrepo: ${cfg.repo} @ ${ref}`);
   console.log(`total tree entries: ${files.length} (truncated=${res.tree.truncated})`);
   console.log(`\nall files (path | size | mutable?):`);
@@ -49,15 +55,22 @@ async function main() {
       ext = f.path.substring(lastDotIndex + 1);
     } else if (lastDotIndex === 0 && f.path.length > 1) {
       // Dotfile case (e.g., .gitignore, .config/file)
-      const nameWithoutDot = f.path.substring(1);
-      const parts = nameWithoutDot.split(".");
+      // We need to check the last segment after any directory separators
+      const pathSegments = f.path.split('/');
+      const lastSegment = pathSegments[pathSegments.length - 1];
       
-      // If there are no more dots (e.g., .gitignore), the extension is the whole name (parts[0]).
-      // If there are more dots (e.g., .config/file), use the last segment.
-      if (parts.length === 1) {
-        ext = parts[0]; // e.g., .gitignore -> gitignore
+      if (lastSegment.startsWith('.')) {
+        // If the last segment starts with a dot (e.g., .gitignore), treat the whole segment as the name without extension
+        ext = lastSegment.substring(1);
       } else {
-        ext = parts.pop()!; // e.g., .config/file -> file
+        // If the last segment does not start with a dot, check for dots within it
+        const lastDotInSegment = lastSegment.lastIndexOf('.');
+        if (lastDotInSegment > 0) {
+          ext = lastSegment.substring(lastDotInSegment + 1);
+        } else {
+          // No dot in the last segment (e.g., .config/file_no_ext)
+          ext = "(no-ext)";
+        }
       }
     } else {
       // No dot, or path is just "." or "" (shouldn't happen in file list)
