@@ -123,24 +123,27 @@ export function TargetPanel({ open, onClose }: Props) {
     
     // Set up timeout mechanism
     const TIMEOUT_MS = 10000;
-    timeoutRef.current = setTimeout(() => {
-        if (signal.aborted) return;
-        if (abortControllerRef.current) {
-            abortControllerRef.current.abort();
-        }
-        console.error("Pipeline history request timed out after 10s.");
-        setRuns([]); // Reset on timeout
-        setLoading(false);
-        timeoutRef.current = null;
-    }, TIMEOUT_MS);
+    const timeoutPromise = new Promise<void>((_, reject) => {
+        timeoutRef.current = setTimeout(() => {
+            if (signal.aborted) return;
+            if (abortControllerRef.current) {
+                abortControllerRef.current.abort();
+            }
+            console.error("Pipeline history request timed out after 10s.");
+            setRuns([]); // Reset on timeout
+            setLoading(false);
+            timeoutRef.current = null;
+            reject(new Error("Timeout"));
+        }, TIMEOUT_MS);
+    });
 
     try {
-      // Run fetch and timeout setup in parallel (though timeout is external, this structure is cleaner)
+      // Run fetch and timeout setup in parallel
       const fetchPromise = fetch("/api/pipeline/history", { signal });
       
-      const res = await fetchPromise;
+      const [res, _] = await Promise.all([fetchPromise, timeoutPromise]);
       
-      // Clear external timeout if request completes successfully or with HTTP error
+      // Clear external timeout if request completes successfully or with HTTP error (timeoutPromise resolved/rejected)
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
