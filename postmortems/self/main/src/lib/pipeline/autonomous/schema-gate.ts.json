@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/schema-gate.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/autonomous/schema-gate.ts(162,22): error TS2339: Property 'includes' does not exist on type 'Set<string>'.",
@@ -12,8 +12,8 @@
   "parentHash": "0c0ba2d912ade1b14f1bcf3327bf6a5174b997e7e4eef60b58ff401e724d3bd3",
   "hash": "4caf1ff12441c3a03cb01e87f039a144321d555b57d0b1eb7177fd8cd5bd0117",
   "lastAttemptAt": "2026-12-11T13:36:32.470Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T23:18:41.071Z",
   "createdAt": "2026-11-28T03:52:13.069Z",
-  "updatedAt": "2026-12-11T13:36:32.470Z",
+  "updatedAt": "2026-12-11T23:18:41.071Z",
   "schema": 2
 }

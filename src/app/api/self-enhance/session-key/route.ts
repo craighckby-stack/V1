@@ -56,11 +56,16 @@ function isSameOrigin(req: Request): boolean {
   }
 }
 
+function isKeyPresent(): boolean {
+  const key = process.env.LOOP_API_KEY;
+  return typeof key === "string" && key.length > 0;
+}
+
 function getConfiguredKey() {
   const key = process.env.LOOP_API_KEY;
   return {
-    key: typeof key === "string" && key.length > 0 ? key : null,
-    configured: typeof key === "string" && key.length > 0,
+    key: isKeyPresent() ? key : null,
+    configured: isKeyPresent(),
   };
 }
 
