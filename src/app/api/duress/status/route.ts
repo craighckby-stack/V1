@@ -23,7 +23,7 @@ export async function GET() {
     return NextResponse.json({
       ok: true,
       safeMode: {
-        active: state.active,
+        active: state.active || false, // Ensure active is explicitly boolean/defined
         setBy: state.setBy,
         reason: state.reason,
         setAt: state.setAt,
