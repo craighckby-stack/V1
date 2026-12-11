@@ -26,9 +26,9 @@ export async function POST(req: Request) {
       reason = body.reason.trim().slice(0, 300);
     }
   } catch (e) {
-    // If JSON parsing fails, we rely on the default reason, no action needed here.
-    // Log the parsing error internally if necessary, but do not expose it.
+    // If JSON parsing fails, we rely on the default reason. Log the error internally.
     console.error("[api/duress/purge] Failed to parse request body:", e);
+    // No need to return an error here as the default reason is sufficient for the purge.
   }
 
   try {
