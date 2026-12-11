@@ -53,7 +53,7 @@ async function validateGitRepoState() {
   } catch (err) {
     // Handle execution errors during git status check gracefully
     const { stderr } = getGitCommandOutput(err);
-    console.error(`[push-main] Error checking git repository state: ${stderr}`);
+    console.error(`[push-main] Error checking git repository state in ${PROJECT_ROOT}: ${stderr}`);
     return false;
   }
 }
@@ -91,7 +91,7 @@ async function checkRemoteDivergence(): Promise<boolean> {
         return true;
     } catch (err) {
         const { stderr } = getGitCommandOutput(err);
-        console.error(`[push-main] Error checking remote divergence: ${stderr}`);
+        console.error(`[push-main] Error checking remote divergence in ${PROJECT_ROOT}: ${stderr}`);
         return false;
     }
 }
