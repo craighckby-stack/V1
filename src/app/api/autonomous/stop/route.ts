@@ -9,6 +9,12 @@ export const runtime = "nodejs";
  * Disables the autonomous loop and clears any pending timer.
  */
 export async function POST() {
+  if (!autonomousLoopRuntime) {
+    return NextResponse.json(
+      { error: "Autonomous loop runtime is not initialized." },
+      { status: 503 }
+    );
+  }
   try {
     const state: LoopState = autonomousLoopRuntime.stop();
     return NextResponse.json(state);
