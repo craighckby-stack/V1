@@ -82,6 +82,9 @@ function validateRepoAndBranch(body: {
   const rawBranch = body.branch;
 
   if (typeof rawRepo !== 'string' || typeof rawBranch !== 'string') {
+    if (rawRepo === undefined || rawBranch === undefined) {
+      return { ok: false, message: "Both repo and branch must be provided." };
+    }
     return { ok: false, message: "Both repo and branch must be provided as strings." };
   }
   
