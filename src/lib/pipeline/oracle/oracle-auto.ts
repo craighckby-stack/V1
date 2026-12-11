@@ -294,19 +294,10 @@ export async function adjudicateSelfProphecies(
 ): Promise<void> {
   try {
     const pending = await listPendingProphecies();
-    for (const p of pending) {
-      if (p.domain !== "self-prediction") continue;
+    
+    const adjudicationPromises = pending.map(async (p) => {
+      if (p.domain !== "self-prediction") return;
       
-      // Safety check against malformed records from store
-      if (!p.id) {
-        emitOracleEvent(
-          `Oracle self-prophecy record missing ID, skipping: "${p.claim.slice(0, 80)}"`,
-          "warn",
-          "auto-adjudicator",
-        );
-        continue;
-      }
-
       // Parse the stashed metadata to find which file+cycle this
       // prophecy predicted. Skip unparseable ones (let the LLM
       // evaluator handle them as deadline-failed).
@@ -321,18 +312,18 @@ export async function adjudicateSelfProphecies(
           "warn",
           "auto-adjudicator",
         );
-        continue;
+        return;
       }
 
-      if (meta.filePath !== filePath) continue;
+      if (meta.filePath !== filePath) return;
       
       // Only judge self-prophecies whose predicted attempt has happened:
       // same-attempt semantics (2026-11-22) — a prophecy made at cycle N
       // predicts the attempt AT cycle N (the one in flight when it was
       // recorded), so an attempt at the SAME cycle number settles it.
       // Strictly-later attempts settle legacy pre-fix stragglers too.
-      if (typeof meta.cycleNumber !== "number") continue;
-      if (currentCycleNumber < meta.cycleNumber) continue;
+      if (typeof meta.cycleNumber !== "number") return;
+      if (currentCycleNumber < meta.cycleNumber) return;
       
       const verdict = enhanced ? "fulfilled" : "failed";
       const evaluation =
@@ -357,7 +348,10 @@ export async function adjudicateSelfProphecies(
           "auto-adjudicator",
         );
       }
-    }
+    });
+
+    await Promise.allSettled(adjudicationPromises);
+
   } catch (e) {
     // fail-soft: log the error context but do not halt the cycle.
     const errorMessage = e instanceof Error ? e.message : String(e);

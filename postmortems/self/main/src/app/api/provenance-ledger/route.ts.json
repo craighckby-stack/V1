@@ -9,11 +9,11 @@
   "evidence": "Original: 6584 bytes, Refactored: 6602 bytes. Errors: /home/z/my-project/src/app/api/provenance-ledger/route.ts:102:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
   "constraints": "The previous refactor of src/app/api/provenance-ledger/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
   "attempts": 6,
-  "parentHash": "d3c7eeda4c2ff159480dc93bb6c3541398774983c2696b117de0aec39e67bf95",
-  "hash": "262ab8599784152cfa30c09f365b2b8e7844a85f9c4f2efcc9794e45f46629ff",
-  "lastAttemptAt": "2026-12-10T16:15:54.459Z",
+  "parentHash": "380bf062daa7d2fa2f7f4c52cefd3cb7640cb8b2fb586d235b6bb25c6c2b4b14",
+  "hash": "a942c696f8f2594f8164a39e70b34e374bf4d499b6d734a7efa2c9ebda389349",
+  "lastAttemptAt": "2026-12-11T00:29:01.778Z",
   "resolvedAt": null,
   "createdAt": "2026-12-09T08:17:54.688Z",
-  "updatedAt": "2026-12-10T16:15:54.459Z",
+  "updatedAt": "2026-12-11T00:29:01.778Z",
   "schema": 2
 }
