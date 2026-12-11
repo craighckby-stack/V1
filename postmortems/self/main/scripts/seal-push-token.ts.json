@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/seal-push-token.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security reviewer explicitly opposes the change due to an information disclosure risk (hardcoded secret pattern in documentation). Security takes precedence over minor performance gains from removing redundant trims. The architectural improvements (Promise.all) are positive, but the security flaw mandates a rewrite to sanitize documentation before approval.",
@@ -12,8 +12,8 @@
   "parentHash": "7059f0fab58fd49d12ae53c63ab201247b9a66053fdb483d0b19a01eead3ced1",
   "hash": "b38568e8850c824d7a8fc426181775f94bec3fe21f0104c0d30b950237e70222",
   "lastAttemptAt": "2026-12-10T14:11:42.372Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-11T01:02:12.719Z",
   "createdAt": "2026-12-01T04:28:51.292Z",
-  "updatedAt": "2026-12-10T14:11:42.372Z",
+  "updatedAt": "2026-12-11T01:02:12.719Z",
   "schema": 2
 }

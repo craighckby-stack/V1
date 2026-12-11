@@ -24,7 +24,7 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    if (body) {
+    if (typeof body === 'object' && body !== null) {
       if (typeof body.reason === "string" && body.reason.trim()) {
         reason = body.reason.trim().slice(0, 200);
       }
