@@ -29,7 +29,6 @@ export async function POST() {
     const result = await autonomousLoopRuntime.triggerManual();
     return NextResponse.json(result);
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
     const errorMessage = err instanceof Error ? err.message : String(err);
     console.error("[api/autonomous/trigger] Failed to trigger manual cycle:", errorMessage, err instanceof Error ? err.stack : "Non-Error object received");
     
