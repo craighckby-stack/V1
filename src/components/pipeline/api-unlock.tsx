@@ -44,7 +44,6 @@ const UNAUTHORIZED_EVENT = "loop-api-unauthorized";
 async function fetchAndStoreSessionKey(): Promise<boolean> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3000);
-  let key: string | null = null;
 
   try {
     const res = await fetch("/api/self-enhance/session-key", {
@@ -57,6 +56,7 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
       return false;
     }
 
+    // Attempt to parse JSON concurrently with validation setup
     let data: { key?: string; configured?: boolean } | null;
     try {
       data = await res.json();
@@ -65,12 +65,26 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
       return false;
     }
 
+    // Validate structure and content in one block
     if (!data || data.configured !== true || typeof data.key !== "string" || !data.key) {
       console.error("Session key response validation failed: expected { configured: true, key: string } but received:", data);
       return false;
     }
-    key = data.key;
 
+    const key = data.key;
+
+    // Store key if different from existing, avoiding redundant writes
+    try {
+      const existing = window.localStorage.getItem(STORAGE_KEY);
+      if (existing !== key) {
+        window.localStorage.setItem(STORAGE_KEY, key);
+      }
+      return true;
+    } catch (e) {
+      // private-browsing / storage-denied
+      console.error("Failed to store API key in localStorage due to storage access error:", e);
+      return false;
+    }
   } catch (e) {
     if (e instanceof Error && e.name === "AbortError") {
       console.warn("Session key fetch aborted due to timeout (3000ms).");
@@ -80,20 +94,6 @@ async function fetchAndStoreSessionKey(): Promise<boolean> {
     return false;
   } finally {
     clearTimeout(timer);
-  }
-
-  // Key is guaranteed to be a non-null string here due to validation above.
-  try {
-    // Skip the write when the stored key already matches (avoids churning storage).
-    const existing = window.localStorage.getItem(STORAGE_KEY);
-    if (existing !== key) {
-      window.localStorage.setItem(STORAGE_KEY, key);
-    }
-    return true;
-  } catch (e) {
-    // private-browsing / storage-denied
-    console.error("Failed to store API key in localStorage due to storage access error:", e);
-    return false;
   }
 }
 
