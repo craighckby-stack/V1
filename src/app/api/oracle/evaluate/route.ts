@@ -44,13 +44,14 @@ export async function POST() {
     // Log the full error object for better debugging context.
     console.error("[api/oracle/evaluate] Evaluation failed:", errorMessage, err);
     
-    // Return a consistent structure on failure.
+    // Return a consistent structure on failure, including error context for debugging.
     return NextResponse.json(
       { 
         ok: false, 
-        error: `Prophecy evaluation failed. Check server logs for details.`, 
+        error: `Prophecy evaluation failed: ${errorMessage}. Check server logs for full details.`, 
         judged: [], 
-        skipped: [] 
+        skipped: [],
+        internalError: err instanceof Error ? { name: err.name, message: err.message } : { message: String(err) }
       },
       { status: 500 },
     );
