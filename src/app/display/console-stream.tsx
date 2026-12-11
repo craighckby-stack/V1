@@ -163,6 +163,14 @@ function parseTs(ts: string | undefined | null): number {
 }
 
 /**
+ * Helper to safely extract and parse the timestamp for a ConsoleLine.
+ * Returns NaN if ts is missing or unparseable.
+ */
+function getLineTimestamp(line: ConsoleLine): number {
+    return line.ts ? parseTs(line.ts) : NaN;
+}
+
+/**
  * Render a timestamp in one consistent HH:MM:SS 24-hour UTC form so the
  * two source formats stop visually clashing. Falls back to the raw
  * string when parsing fails (so the line is never blanked).
@@ -222,8 +230,8 @@ export function orderLogRuns(lines: ConsoleLine[]): ConsoleLine[] {
     if (run.length === 0) return;
     
     const sorted = [...run].sort((a, b) => {
-      const ka = a.ts ? parseTs(a.ts) : NaN;
-      const kb = b.ts ? parseTs(b.ts) : NaN;
+      const ka = getLineTimestamp(a);
+      const kb = getLineTimestamp(b);
       
       const isNaA = Number.isNaN(ka);
       const isNaB = Number.isNaN(kb);
@@ -270,8 +278,7 @@ export function ConsoleStream({ lines, logRef, onScroll }: ConsoleStreamProps) {
   // PERFORMANCE: useMemo so the sort + array rebuild only runs when the
   // `lines` reference changes (page.tsx allocates a fresh array on every
   // state update via the setConsoleLines updater, so this is effectively
-  // "on every real new log" — not on every parent re-render that passes
-  // the same array). Without memo, the sort + reconcile ran on every
+  // "on every real new log" — not on every parent re-render). Without memo, the sort + reconcile ran on every
   // parent render (clock tick, status poll, queue poll, oracle poll,
   // any state change) — the dominant cause of the "log screen freezes
   // at times" report when the buffer was near the 2000-line cap.
