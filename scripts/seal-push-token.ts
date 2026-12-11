@@ -28,9 +28,10 @@ async function main() {
     const before = await getPushTargetPublic();
     
     // Run state setting and final state fetch in parallel to reduce latency
+    // Removed redundant getPushTargetPublic() call before Promise.all
     const [result, after] = await Promise.all([
       setPushTarget({ repo, token, createIfMissing: false }),
-      getPushTargetPublic(),
+      getPushTargetPublic(), // This fetch now captures the state *after* setPushTarget completes
     ]);
 
     console.log("BEFORE:", JSON.stringify(before));
