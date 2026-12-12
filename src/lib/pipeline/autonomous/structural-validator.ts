@@ -178,8 +178,8 @@ function extractTopLevelExports(code: string): Set<string> {
     if (braceMatch && braceMatch[1]) {
       for (const name of braceMatch[1].split(",")) {
         const trimmedName = name.trim().split(/\s+as\s+/)[0];
-        // Ensure the extracted name is not empty after trimming and splitting
-        if (trimmedName && trimmedName.length > 0) {
+        // Ensure the extracted name is a valid identifier and not empty
+        if (trimmedName && trimmedName.length > 0 && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(trimmedName)) {
             exports.add(trimmedName);
         }
       }
