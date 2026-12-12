@@ -125,7 +125,7 @@ export async function POST(req: Request) {
   let body: Record<string, unknown>;
   try {
     const parsed: unknown = await req.json();
-    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
       return NextResponse.json(
         { error: "invalid body — expected a JSON object" },
         { status: 400 }
