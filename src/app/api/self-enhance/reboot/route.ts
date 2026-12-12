@@ -63,7 +63,7 @@ export async function POST() {
     const r = await workerFetch("/reboot", { method: "POST", timeoutMs: 15000 });
     if (!r?.ok || !r.data) {
       return NextResponse.json(
-        { rebooted: false, error: "Worker did not complete the reboot." },
+        { rebooted: false, error: "Worker did not complete the reboot or returned no data." },
         { status: 502 }
       );
     }
