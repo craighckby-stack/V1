@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { REPO_REGEX } from "@/lib/api/validate";
-import { getUsableToken, githubHeaders } from "@/lib/pipeline/api/github-helpers";
+import { getUsableToken, githubHeaders, repoApiBase } from "@/lib/pipeline/api/github-helpers";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -48,10 +48,9 @@ export async function POST(req: Request) {
     
     const branch = body.branch || "main";
     const token = getUsableToken(body.token);
-    const repoEncoded = encodeURIComponent(body.repo);
 
-    const mainUrl = `https://api.github.com/repos/${repoEncoded}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
-    const masterUrl = `https://api.github.com/repos/${repoEncoded}/git/trees/master?recursive=1`;
+    const mainUrl = `https://api.github.com/${repoApiBase(body.repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
+    const masterUrl = `https://api.github.com/${repoApiBase(body.repo)}/git/trees/master?recursive=1`;
 
     // Fetch both potentially relevant branches in parallel to reduce latency
     const [mainRes, masterRes] = await Promise.all([

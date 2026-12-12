@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getUsableToken } from "@/lib/pipeline/api/github-helpers";
+import { getUsableToken, repoApiBase } from "@/lib/pipeline/api/github-helpers";
 import { REPO_REGEX } from "@/lib/api/validate";
 
 export const dynamic = "force-dynamic";
@@ -166,7 +166,10 @@ export async function POST(req: Request) {
   await ensureBranch(body.repo, body.branch, body.baseBranch, token);
 
   const encodedPath = body.path.split("/").map(encodeURIComponent).join("/");
-  const url = `https://api.github.com/repos/${encodeURIComponent(body.repo)}/contents/${encodedPath}`;
+  // repoApiBase, not encodeURIComponent(body.repo): the owner/repo slash
+  // must survive as a path separator — the old double-encoding 404'd on
+  // every call this route ever made (live-verified 2026-12-12).
+  const url = `https://api.github.com/${repoApiBase(body.repo)}/contents/${encodedPath}`;
   const payload: Record<string, unknown> = {
     message: body.message,
     content: Buffer.from(body.content).toString("base64"),

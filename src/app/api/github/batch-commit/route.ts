@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getUsableToken } from "@/lib/pipeline/api/github-helpers";
+import { getUsableToken, repoApiBase } from "@/lib/pipeline/api/github-helpers";
 import { REPO_REGEX } from "@/lib/api/validate";
 
 export const dynamic = "force-dynamic";
@@ -55,7 +55,7 @@ async function commitFile(
 
   try {
     const encodedFilePath = file.path.split("/").map(encodeURIComponent).join("/");
-    const url = `https://api.github.com/repos/${encodeURIComponent(repo)}/contents/${encodedFilePath}`;
+    const url = `https://api.github.com/${repoApiBase(repo)}/contents/${encodedFilePath}`;
     const payload: Record<string, unknown> = {
       message: message,
       content: Buffer.from(file.content).toString("base64"),

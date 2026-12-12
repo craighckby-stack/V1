@@ -51,6 +51,17 @@ export function getUsableToken(clientToken?: string): string | null {
   return candidate;
 }
 
+/** Encode an owner/repo pair for an api.github.com URL. The slash MUST
+ *  survive as a path separator — encodeURIComponent("owner/repo") turns
+ *  the slash into %2F, GitHub reads the pair as one bogus segment, and
+ *  every resulting URL 404s. Live-verified 2026-12-12: commit-file (and
+ *  by inspection batch-commit + repo-tree) shipped exactly this bug —
+ *  a valid token, a valid blob sha, still "Not Found" on every call. */
+export function repoApiBase(repo: string): string {
+  const [owner, name] = repo.split("/");
+  return `repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
+}
+
 export function githubHeaders(token: string | null | undefined): Record<string, string> {
   if (token === null || typeof token === 'undefined') {
     return {
