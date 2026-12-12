@@ -42,6 +42,11 @@ function lineDiff(a: string, b: string): DiffResult {
     return { diff: null, isTooLarge: true };
   }
 
+  if (MAX_DIFF_LINES <= 0) {
+    // Guard against invalid configuration of MAX_DIFF_LINES
+    return { diff: null, isTooLarge: true };
+  }
+
   const al = a.length === 0 ? [] : a.split("\n");
   const bl = b.length === 0 ? [] : b.split("\n");
   if (al.length > MAX_DIFF_LINES || bl.length > MAX_DIFF_LINES) return { diff: null, isTooLarge: true };
@@ -108,7 +113,7 @@ function lineDiff(a: string, b: string): DiffResult {
           tracebackRows.push({ kind: "same", text: midA[i - 1] });
           i--; j--;
         } else if (i > 0 && (j === 0 || dp[i - 1] * (m + 1) + j >= dp[i * (m + 1) + (j - 1)])) {
-          // Deletion (move up in midA) - Check if moving up yields a score >= moving left
+          // Deletion (move up in midA) - Move up if score is greater or equal (tie-breaker favors deletion/up)
           tracebackRows.push({ kind: "del", text: midA[i - 1] });
           i--;
         } else if (j > 0) {
