@@ -25,10 +25,13 @@ export async function POST(req: Request) {
     if (body?.reason && typeof body.reason === "string" && body.reason.trim()) {
       reason = body.reason.trim().slice(0, 300);
     }
-  } catch (e) {
-    // If JSON parsing fails, we rely on the default reason. Log the error internally.
-    console.error("[api/duress/purge] Failed to parse request body:", e);
-    // No need to return an error here as the default reason is sufficient for the purge.
+  } catch (error) {
+    // If JSON parsing fails, return a 400 error as input validation failed.
+    console.error("[api/duress/purge] Failed to parse request body:", error);
+    return NextResponse.json(
+      { ok: false, error: "Invalid JSON format in request body." },
+      { status: 400 }
+    );
   }
 
   try {
