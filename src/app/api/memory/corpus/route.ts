@@ -4,16 +4,14 @@ import { getCorpusStatus, getFleetDigest, searchEngines } from "@/lib/pipeline/a
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-// Constants retained internally to support logic, but removed as top-level exports/definitions
-// MAX_MATCHED_TERMS = 5;
-// MAX_SAMPLE_HITS = 3;
-// MAX_KEYWORD_LENGTH = 200;
-// DEFAULT_DEMO_KEYWORD = "orchestrator agent loop";
-
 const MAX_MATCHED_TERMS = 5;
 const MAX_SAMPLE_HITS = 3;
 const MAX_KEYWORD_LENGTH = 200;
 const DEFAULT_DEMO_KEYWORD = "orchestrator agent loop";
+
+const BAD_REQUEST_STATUS = 400;
+const INTERNAL_SERVER_ERROR_STATUS = 500;
+const SERVER_ERROR_STATUS = 500;
 
 /**
  * Formats a single search hit into the required sample structure.
@@ -100,7 +98,3 @@ export async function GET(request: Request) {
     );
   }
 }
-
-const BAD_REQUEST_STATUS = 400;
-const INTERNAL_SERVER_ERROR_STATUS = 500;
-const SERVER_ERROR_STATUS = 500;
