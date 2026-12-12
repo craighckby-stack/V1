@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/reboot/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/self-enhance/reboot/route.ts:51:12 'touchResult' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "f06c8b65d4204c1c804457d8e6a81919acfb91100ce9e6442433b8fccd41f067",
   "hash": "33d045edc48b9c336266775070d97f5c5f138bc5c99586c2c997a8167caf5d72",
   "lastAttemptAt": "2026-12-10T14:55:43.866Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T00:35:33.395Z",
   "createdAt": "2026-12-10T14:55:43.867Z",
-  "updatedAt": "2026-12-10T14:55:43.867Z",
+  "updatedAt": "2026-12-12T00:35:33.395Z",
   "schema": 2
 }

@@ -290,6 +290,7 @@ export async function seedCandidateLesson(
     console.error(`Cannot seed candidate lesson: systemTag is empty for source ${source} with content length ${content.length}.`);
     return null;
   }
+
   try {
     const row = await db.lesson.create({
       data: {
@@ -298,16 +299,13 @@ export async function seedCandidateLesson(
         system: systemTag,
         kind: "judgment",
         sourceCount: 1,
-        // The lesson starts at score 0 (neutral). The bandit scores it
-        // as it's injected + helped/hindered. Helpful lessons rise;
-        // harmful ones sink. Same lifecycle as autonomous lessons.
       },
     });
     return row.id;
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error(
-      `Failed to seed candidate lesson from source ${source} (Tag: ${systemTag}, ContentLen: ${content.length}). Check database connection or schema constraints. Error: ${errorMessage}`,
+      `Database error seeding candidate lesson from source ${source} (Tag: ${systemTag}, ContentLen: ${content.length}). Check DB connection/schema. Error: ${errorMessage}`,
     );
     return null;
   }
