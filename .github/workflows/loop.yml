@@ -139,27 +139,35 @@ jobs:
           # aborted with "local changes would be overwritten by checkout" and
           # failed the whole job AFTER a healthy batch. The local loop commits
           # these same mirrors (LOOP_STATE_STAGE_PATHS in self-enhance-loop);
-          # mirror that here: commit them, best-effort push to main with a
-          # pull --rebase first (the gemini-prefetch bot pattern — a moved
-          # main is rebased onto, never force-pushed over). The DURABLE
-          # records are the exported DB rows in loop-state/ either way; a
-          # mirror-push failure is non-fatal.
+          # mirror that here: commit them, then push the snapshot to the
+          # rolling `loop-mirror` branch (never main — see the audit comment
+          # inside the push block for why). The DURABLE records are the
+          # exported DB rows in loop-state/ either way; a mirror-push
+          # failure is non-fatal.
           if [ -n "$(git status --porcelain postmortems gemini-queue.jsonl)" ]; then
             git add postmortems gemini-queue.jsonl
             git commit -m "loop-batch: postmortem/queue mirror (run ${GITHUB_RUN_ID:-manual})" || true
             if [ -n "${LOOP_PUSH_TOKEN:-}" ]; then
-              git config --unset-all http.https://github.com/.extraheader 2>/dev/null || true
-              if git pull --rebase --autostash origin main; then
-                GIT_CONFIG_COUNT=1 \
-                GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
-                GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$LOOP_PUSH_TOKEN" | base64 -w0)" \
-                  git push origin HEAD:refs/heads/main \
-                  || echo "::warn::main mirror push failed (non-fatal — durable state rides loop-state)"
-                unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
-              else
-                echo "::warn::main mirror rebase failed (non-fatal — durable state rides loop-state)"
-                git rebase --abort 2>/dev/null || true
-              fi
+              # audit 2026-12-12: mirror pushes to main were the recurring
+              # divergence source. This runner and the sandbox loop BOTH
+              # append to postmortems/*.json + gemini-queue.jsonl, so every
+              # mirror push (and every sandbox HEAD:main push) hit non-FF
+              # rebase conflicts against the other's ledger appends — both
+              # sides' heal paths (rebase-retry / pull --rebase) aborted,
+              # divergence postmortems piled up, and the push-failure
+              # circuit breaker escalated toward safe-mode. Mirrors are a
+              # REDUNDANT backup (durable state rides loop-state), so they
+              # now land on the rolling `loop-mirror` branch: force-updated
+              # each run (each snapshot supersedes the last by design),
+              # never touching main — the two instances stop stepping on
+              # each other and the local loop's HEAD:main pushes can
+              # fast-forward again.
+              GIT_CONFIG_COUNT=1 \
+              GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
+              GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$LOOP_PUSH_TOKEN" | base64 -w0)" \
+                git push --force origin "HEAD:refs/heads/loop-mirror" \
+                || echo "::warn::loop-mirror push failed (non-fatal — durable state rides loop-state)"
+              unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
             fi
           fi
 
