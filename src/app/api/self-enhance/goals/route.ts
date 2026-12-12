@@ -33,6 +33,7 @@ export async function GET() {
     console.error("Error fetching goals snapshot:", err);
 
     let errorMessage = "An unknown error occurred while fetching goals.";
+    
     if (err instanceof Error) {
       errorMessage = err.message;
     } else if (typeof err === 'object' && err !== null && 'message' in err) {
