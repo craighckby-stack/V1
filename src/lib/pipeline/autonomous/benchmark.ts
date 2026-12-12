@@ -148,6 +148,9 @@ function confidenceFor(minArmN: number): BenchmarkResult["confidence"] {
 
 /** A verdict string from the delta + confidence. */
 function verdictFor(name: string, deltaPct: number, confidence: BenchmarkResult["confidence"]): string {
+  if (isNaN(deltaPct) || !isFinite(deltaPct)) {
+    return `Error: Invalid deltaPct (${deltaPct}) provided for ${name}. Cannot provide a verdict.`;
+  }
   if (!confidence) {
     return `Error: Confidence for ${name} is missing or invalid. Cannot provide a verdict.`;
   }
