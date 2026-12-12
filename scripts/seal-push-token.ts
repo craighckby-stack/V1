@@ -21,7 +21,7 @@ async function main() {
   }
 
   // Determine repo: use envRepo if present and non-empty, otherwise use default.
-  const repo = envRepo || "craighckby-stack/V1";
+  const repo = envRepo && envRepo.length > 0 ? envRepo : "craighckby-stack/V1";
   
   try {
     // Fetch initial state once before attempting to set the target.
