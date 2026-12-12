@@ -92,6 +92,11 @@ function isJournalEntryValid(entry: TestGateJournal): boolean {
   return !!entry.filePath && typeof entry.originalCode === "string";
 }
 
+/** Validates essential fields AND ensures candidateCode is present if restoration is expected. */
+function isJournalEntryCandidateValid(entry: TestGateJournal): boolean {
+  return isJournalEntryValid(entry) && typeof entry.candidateCode === "string" && entry.candidateCode.length > 0;
+}
+
 /** If a previous test gate crashed mid-run, restore the original content
  *  and clear the journal. Safe to call at any time — a missing journal is
  *  the common case and returns immediately. Synchronous by design: it runs
@@ -141,11 +146,7 @@ export function recoverCrashedTestGate(): CrashRecovery {
     }
 
     // ── VERIFIED-RESTORE (adversarial review, 2026-11-17) ─────────────
-    if (
-      typeof entry.candidateCode === "string" &&
-      entry.candidateCode.length > 0 &&
-      onDisk === entry.candidateCode
-    ) {
+    if (isJournalEntryCandidateValid(entry) && onDisk === entry.candidateCode) {
       // Atomic restore (2026-11-25 audit A): a torn bare write here was
       // UNRECOVERABLE — the next recovery pass would see disk matching
       // neither original nor candidate, fall into the "unknown disk state"
