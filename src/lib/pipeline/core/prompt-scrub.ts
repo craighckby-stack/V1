@@ -38,7 +38,7 @@
  */
 export function scrubSectionMarkers(content: string, ...markers: string[]): string {
   if (!content) return content;
-  if (!markers || !Array.isArray(markers)) return content;
+  if (!Array.isArray(markers)) return content;
 
   // Check if any marker is non-empty before iterating
   const hasNonEmptyMarker = markers.some(m => m.length > 0);
