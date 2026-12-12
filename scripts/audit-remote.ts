@@ -149,6 +149,8 @@ async function main() {
       await scanFile(f);
     }
   };
+  
+  // Run workers concurrently up to WORKER_COUNT
   await Promise.all(Array.from({ length: Math.min(WORKER_COUNT, candidates.length) }, () => worker()));
 
   // audit 2026-12-09: SCANNED now reports files actually fetched+scanned,
