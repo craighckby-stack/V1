@@ -70,6 +70,13 @@ export function isValidRepoName(name: string): boolean {
 }
 
 /**
+ * Validates if a string is a valid GitHub owner name/slug.
+ */
+export function isOwnerNameSlug(name: string): boolean {
+  return /^[A-Za-z0-9._-]+$/.test(name);
+}
+
+/**
  * Parses comma- or newline-separated GitHub usernames, orgs, owner/repo slugs,
  * or full GitHub URLs into normalized, deduplicated targets.
  *
