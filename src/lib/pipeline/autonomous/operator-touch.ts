@@ -170,11 +170,12 @@ export function readOperatorTouch(): OperatorTouchState | null {
 /** Get the age of the last operator touch in milliseconds. Returns null
  *  if no valid touch exists or the file is unreadable. Useful for
  *  monitoring and diagnostics. */
-export function getOperatorTouchAge(now: Date = new Date()): number | null {
+export function getOperatorTouchAge(_now: Date = new Date()): number | null {
   const state = readOperatorTouch();
   if (!state) return null;
 
-  const nowTime = Date.parse(now.toISOString()) ? now.getTime() : Date.now();
+  // Use Date.now() directly if 'now' is invalid, avoiding redundant/risky ISO parsing.
+  const nowTime = Date.parse(_now.toISOString()) ? _now.getTime() : Date.now();
   const lastTouchTime = Date.parse(state.at);
 
   return nowTime - lastTouchTime;

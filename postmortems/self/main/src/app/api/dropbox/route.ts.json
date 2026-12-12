@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: getDropboxStatusSafe. Public API must be preserved.",
   "evidence": "Original: 2482 bytes, Refactored: 2448 bytes. Errors: [SYMBOL_DROPPED] Top-level export(s) dropped: getDropboxStatusSafe. Public API must be preserved.",
   "constraints": "The previous refactor of src/app/api/dropbox/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 53,
-  "parentHash": "5c1f86fcf21aa86630adb10287ee8f7914fa68452c75f263d73f0612890e4c27",
-  "hash": "be3d040f4326292341e10589acf41768cb2d759e80b5cf2ef12e7fbbe772a7d4",
-  "lastAttemptAt": "2026-12-12T10:55:10.459Z",
+  "attempts": 57,
+  "parentHash": "d9ca2939e45af1e993e371060dac78df9b242042930368af8bdb19315d6ae2b9",
+  "hash": "9a15b3d7ef29f7a20fa7b1452804973c49f4952b611282a33cd547ca2ec57d1e",
+  "lastAttemptAt": "2026-12-12T23:52:04.691Z",
   "resolvedAt": null,
-  "createdAt": "2026-11-23T03:29:46.355Z",
-  "updatedAt": "2026-12-12T10:55:10.459Z",
+  "createdAt": "2026-12-10T04:35:05.207Z",
+  "updatedAt": "2026-12-12T23:52:04.691Z",
   "schema": 2
 }
