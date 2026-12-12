@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/oracle/oracle-task-feed.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/oracle/oracle-task-feed.ts(179,5): error TS2322: Type '{ status: \"not-actionable\"; reason: \"null-prophecy\"; }' is not assignable to type 'TaskFeedResult'.\n  Type '{ status: \"not-actionable\"; reason: \"null-prophecy\"; }' is missing the following properties from type '{ status: \"not-actionable\"; reason: \"null-prophecy\" | \"invalid-id\" | \"not-self-prediction\" | \"unparseable-snapshot\" | \"missing-filePath\" | \"kind-unregistered\" | \"protected-path\" | \"prophecy-not-found\"; prophecyId: string; prophecy: { ...; }; }': prophecyId, prophecy; src/lib/pipeline/oracle/oracle-task-feed.ts(183,5): error TS2322: Type '{ status: \"not-actionable\"; reason: \"not-self-prediction\"; }' is not assignable to type 'TaskFeedResult'.\n  Type '{ status: \"not-actionable\"; reason: \"not-self-prediction\"; }' is missing the following properties from type '{ status: \"not-actionable\"; reason: \"null-prophecy\" | \"invalid-id\" | \"not-self-prediction\" | \"unparseable-snapshot\" | \"missing-filePath\" | \"kind-unregistered\" | \"protected-path\" | \"prophecy-not-found\"; prophecyId: string; prophecy: { ...; }; }': prophecyId, prophecy; src/lib/pipeline/oracle/oracle-task-feed.ts(203,5): error TS2322: Type '{ status: \"not-actionable\"; reason: \"unparseable-snapshot\" | \"missing-filePath\"; }' is not assignable to type 'TaskFeedResult'.\n  Type '{ status: \"not-actionable\"; reason: \"unparseable-snapshot\" | \"missing-filePath\"; }' is missing the following properties from type '{ status: \"not-actionable\"; reason: \"null-prophecy\" | \"invalid-id\" | \"not-self-prediction\" | \"unparseable-snapshot\" | \"missing-filePath\" | \"kind-unregistered\" | \"protected-path\" | \"prophecy-not-found\"; prophecyId: string; prophecy: { ...; }; }': prophecyId, prophecy",
@@ -12,8 +12,8 @@
   "parentHash": "928d924796c985bc3b8fb2696dcf89bb13cfbf4e47acf8a777102d6274f5b18e",
   "hash": "c87f29fe345705cd3305e0216d82551a2ad3a7751352c05d077662859737848a",
   "lastAttemptAt": "2026-12-12T07:51:37.667Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T10:35:16.203Z",
   "createdAt": "2026-11-23T03:29:46.223Z",
-  "updatedAt": "2026-12-12T07:51:37.667Z",
+  "updatedAt": "2026-12-12T10:35:16.203Z",
   "schema": 2
 }
