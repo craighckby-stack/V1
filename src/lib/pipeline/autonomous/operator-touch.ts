@@ -60,54 +60,27 @@ export interface OperatorTouchState {
   by: string;
 }
 
-/** True when running under any test runner. Env signals cover vitest
- *  and `bun test <file>` (NODE_ENV=test); the argv shape covers Bun
- *  1.3.14's no-args `bun test` mode, which sets NODE_ENV=development
- *  (same as the dev server) and rewrites process.argv[1] to the
- *  *.test.* entry file — the only reliable marker for that mode. See
- *  armed-state.ts isTestOrigin() for the full forensic note. */
-function isTestOrigin(): boolean {
-  if (
-    process.env.BUN_TEST === "1" ||
-    process.env.VITEST === "1" ||
-    process.env.NODE_ENV === "test"
-  ) {
-    return true;
-  }
-  const entry = process.argv[1] ?? "";
-  return /\.test\.[cm]?[jt]sx?$/.test(entry);
-}
-
-/** Validates if a parsed object conforms strictly to OperatorTouchState requirements. */
-function isTouchStateValid(parsed: unknown): boolean {
-  return (
-    typeof parsed === "object" && parsed !== null &&
-    'at' in parsed && typeof (parsed as OperatorTouchState).at === "string" &&
-    'by' in parsed && typeof (parsed as OperatorTouchState).by === "string"
-  );
-}
-
-/** Validates if a string is a valid ISO 8601 timestamp that can be parsed by Date.parse. */
-function isTouchStateAtISOString(at: string): boolean {
-  const timestamp = Date.parse(at);
-  return !isNaN(timestamp);
-}
-
-/** Helper to validate and parse touch state */
+/** Validates if a parsed object conforms strictly to OperatorTouchState requirements and if 'at' is a valid ISO string. */
 function validateTouchState(parsed: unknown): OperatorTouchState | null {
-  if (!isTouchStateValid(parsed)) {
-    console.error(`Invalid operator touch file format: missing required 'at' or 'by' fields or wrong types`);
+  if (typeof parsed !== "object" || parsed === null) {
+    console.error(`Invalid operator touch file format: input is not an object.`);
     return null;
   }
 
-  const state = parsed as OperatorTouchState;
+  const state = parsed as { at: unknown; by: unknown };
 
-  if (!isTouchStateAtISOString(state.at)) {
+  if (typeof state.at !== "string" || typeof state.by !== "string") {
+    console.error(`Invalid operator touch file format: missing required 'at' or 'by' fields or wrong types.`);
+    return null;
+  }
+
+  const timestamp = Date.parse(state.at);
+  if (isNaN(timestamp)) {
     console.error(`Invalid timestamp format in operator touch file: '${state.at}' is not a valid ISO date string`);
     return null;
   }
 
-  return state;
+  return state as OperatorTouchState;
 }
 
 /** Record an operator touch. `by` should match the caller's gesture
@@ -135,13 +108,18 @@ export function markOperatorTouch(by: string, now: Date = new Date()): void {
   // health monitor uses) NODE_ENV=test — the argv *.test.* entry-file
   // shape is the only reliable marker for that mode. See
   // armed-state.ts isTestOrigin() for the full forensic note.
-  if (isTestOrigin()) {
+  if (
+    process.env.BUN_TEST === "1" ||
+    process.env.VITEST === "1" ||
+    process.env.NODE_ENV === "test" ||
+    (process.argv[1] ?? "").match(/\.test\.[cm]?[jt]sx?$/)
+  ) {
     console.error(TEST_ORIGIN_MESSAGE);
     return;
   }
 
   // Input validation: ensure 'now' is a valid date if provided
-  const finalNow = isTouchStateAtISOString(now.toISOString()) ? now : new Date();
+  const finalNow = Date.parse(now.toISOString()) ? now : new Date();
 
   try {
     // Ensure directory exists for atomic write to succeed reliably on first run.
@@ -196,7 +174,7 @@ export function getOperatorTouchAge(now: Date = new Date()): number | null {
   const state = readOperatorTouch();
   if (!state) return null;
 
-  const nowTime = isTouchStateAtISOString(now.toISOString()) ? now.getTime() : Date.now();
+  const nowTime = Date.parse(now.toISOString()) ? now.getTime() : Date.now();
   const lastTouchTime = Date.parse(state.at);
 
   return nowTime - lastTouchTime;
@@ -218,7 +196,7 @@ export function isDeadMansTripped(
   }
 
   // Validate the 'now' parameter
-  const finalNow = isTouchStateAtISOString(now.toISOString()) ? now : new Date();
+  const finalNow = Date.parse(now.toISOString()) ? now : new Date();
   const nowTime = finalNow.getTime();
 
   const state = readOperatorTouch();
