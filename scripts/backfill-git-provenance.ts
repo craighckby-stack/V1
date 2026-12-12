@@ -20,15 +20,17 @@ async function main() {
 
   const operatorAuthor = (process.env.LOOP_OPERATOR_GIT_AUTHOR || "").trim().toLowerCase();
   const records = raw.split(RECORD_SEPARATOR).filter((part) => part.trim());
-  let inserted = 0;
-  let skipped = 0;
+  let initialSkips = 0;
   const provenancePromises: Promise<boolean>[] = [];
 
   for (const record of records) {
     const lines = record.trim().split(/\r?\n/);
     const fields = (lines.shift() || "").split(FIELD_SEPARATOR);
     const [sha, authorRaw, dateRaw, subjectRaw] = fields;
-    if (!sha || !/^[a-f0-9]{40}$/i.test(sha)) { skipped++; continue; }
+    if (!sha || !/^[a-f0-9]{40}$/i.test(sha)) { 
+        initialSkips++; 
+        continue; 
+    }
     const author = (authorRaw || "unknown author").trim().slice(0, 160);
     const subject = (subjectRaw || "(no subject)").trim().slice(0, 200);
     const files = lines.map((line) => line.trim()).filter(Boolean);
@@ -56,8 +58,9 @@ async function main() {
 
   const results = await Promise.all(provenancePromises);
   
-  inserted = results.filter(saved => saved).length;
-  skipped = records.length - inserted;
+  const inserted = results.filter(saved => saved).length;
+  const insertionSkips = provenancePromises.length - inserted;
+  const skipped = initialSkips + insertionSkips;
 
   process.stdout.write(JSON.stringify({ scanned: records.length, inserted, skipped, maxCommits: MAX_COMMITS }) + "\n");
 }
