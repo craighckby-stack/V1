@@ -183,7 +183,7 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
       firing: false,
       brierScore: null,
       healthTrend,
-      reason: "curiosity drive enabled but Brier score unavailable — drive dormant until self-model has resolved predictions",
+      reason: "curiosity drive enabled but Brier score unavailable from self-model — drive dormant until self-model resolves predictions",
     };
   }
 
@@ -219,7 +219,7 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
       firing: false,
       brierScore,
       healthTrend,
-      reason: `curiosity drive enabled, Brier ${brierScore.toFixed(3)} ≤ ${BORED_THRESHOLD}, but health improving (Δ tests +${d.testCount}, Δ tsc ${d.tscErrors}, Δ lint ${d.lintErrors}) — drive dormant (confidence is buying real improvement)`,
+      reason: `curiosity drive enabled, Brier ${brierScore.toFixed(3)} ≤ ${BORED_THRESHOLD}, but health improving (Δ tests ${d.testCount}, Δ tsc ${d.tscErrors}, Δ lint ${d.lintErrors}) — drive dormant (confidence is buying real improvement)`,
     };
   }
 
