@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 export async function POST() {
   if (!autonomousLoopRuntime) {
     return NextResponse.json(
-      { error: "Autonomous loop runtime is not initialized." },
+      { error: "Autonomous loop runtime is not initialized. Cannot stop." },
       { status: 503 }
     );
   }
@@ -22,13 +22,13 @@ export async function POST() {
     if (err instanceof Error) {
       console.error("[api/autonomous/stop] Error stopping loop:", err.message, err.stack);
       return NextResponse.json(
-        { error: err.message },
+        { error: `Failed to stop autonomous loop: ${err.message}` },
         { status: 500 }
       );
     } else {
       console.error("[api/autonomous/stop] Unknown error occurred:", err);
       return NextResponse.json(
-        { error: "internal error — see server log" },
+        { error: "Internal server error: An unknown error occurred during loop stop." },
         { status: 500 }
       );
     }
