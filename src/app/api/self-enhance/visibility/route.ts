@@ -54,8 +54,9 @@ export async function GET() {
 
     if (!r.ok) {
       const errorText = await r.text();
+      // Improved error context: provide status and a concise, actionable error snippet.
       return NextResponse.json(
-        { configured: true, repo: t.repo, error: `GitHub API error ${r.status}: ${errorText.slice(0, 200)}` },
+        { configured: true, repo: t.repo, error: `GitHub API error ${r.status}: Check API response details. Snippet: ${errorText.slice(0, 200)}` },
         { status: 200 }
       );
     }
@@ -81,7 +82,12 @@ export async function GET() {
  *  scope grants this — no admin:org needed for user-owned repos. */
 export async function POST(req: Request) {
   try {
+    // Input validation: Ensure request object is valid before attempting JSON parsing.
+    if (!(req instanceof Request)) {
+      return NextResponse.json({ ok: false, error: "Invalid request object provided" }, { status: 400 });
+    }
     const body = (await req.json().catch(() => null)) as { private?: boolean } | null;
+    
     if (!body || typeof body.private !== "boolean") {
       return NextResponse.json({ ok: false, error: "body.private (boolean) required" }, { status: 400 });
     }
