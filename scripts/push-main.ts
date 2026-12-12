@@ -22,12 +22,12 @@ function getGitCommandOutput(err: unknown | undefined | null): { stdout: string;
       stderr: errorObj.stderr || err.message || "",
     };
   }
-  if (typeof err === 'object' && err !== null) {
-    // Fallback for non-Error objects that might contain stdout/stderr properties
-    const errorObj = err as { stderr?: string; stdout?: string };
+  // Fallback for non-Error objects that might contain stdout/stderr properties or primitives
+  const errorObj = err as { stderr?: string; stdout?: string } | unknown;
+  if (typeof errorObj === 'object' && errorObj !== null) {
     return {
-      stdout: errorObj.stdout || "",
-      stderr: errorObj.stderr || "",
+      stdout: (errorObj as { stdout?: string }).stdout || "",
+      stderr: (errorObj as { stderr?: string }).stderr || "",
     };
   }
   // Fallback for primitives or unexpected types
