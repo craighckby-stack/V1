@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/api-unlock.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): unlock",
@@ -12,8 +12,8 @@
   "parentHash": "40af41c94e9a27388e33f60d904d7d37475a4c18ab6ac7e834a2d7fe8c62c343",
   "hash": "3d6945eb127b3f1647842d833107edb9c75ee51d5ea5dcd3cdf12627e5f32ca7",
   "lastAttemptAt": "2026-12-12T01:59:49.112Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T10:32:12.881Z",
   "createdAt": "2026-11-23T03:29:46.419Z",
-  "updatedAt": "2026-12-12T01:59:49.112Z",
+  "updatedAt": "2026-12-12T10:32:12.881Z",
   "schema": 2
 }

@@ -92,7 +92,7 @@ function hashProphecyIdToLine(prophecyId: string): number {
  *  historySnapshot JSON. Returns null for non-self-prophecies or
  *  unparseable snapshots — those don't feed tasks (see BOUNDED above). */
 function filePathFromSelfProphecy(prophecy: Prophecy): string | null {
-  if (prophecy.domain !== "self-prediction" || !prophecy.historySnapshot) return null;
+  if (prophecy.domain !== "self-prediction" || typeof prophecy.historySnapshot !== "string" || !prophecy.historySnapshot) return null;
   try {
     const meta = JSON.parse(prophecy.historySnapshot) as {
       selfProphecy?: boolean;

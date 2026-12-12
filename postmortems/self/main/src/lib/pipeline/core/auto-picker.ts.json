@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/core/auto-picker.ts(178,32): error TS2339: Property 'has' does not exist on type 'string[]'.",
   "evidence": "Original: 15715 bytes, Refactored: 15706 bytes. Errors: src/lib/pipeline/core/auto-picker.ts(178,32): error TS2339: Property 'has' does not exist on type 'string[]'.",
   "constraints": "The previous refactor of src/lib/pipeline/core/auto-picker.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 5,
-  "parentHash": "58d3d8f7a7a125a6e79b3c86ca5267ceb34df738eafc2e3d1eb556b758e56592",
-  "hash": "ebec0c981b7a8c916b2ec99be5c86aa9fc51aeef773f728beb82ec84ea57c779",
-  "lastAttemptAt": "2026-12-12T02:35:52.859Z",
+  "attempts": 6,
+  "parentHash": "4c5a35c199bbe6b2c92750e7cf24c0becd41e62a29561def88d14e8beabc1f76",
+  "hash": "21207158cb69f26bd2b8e664dfe9a8a5e8073ab0a203a36f8b010f8047325e8e",
+  "lastAttemptAt": "2026-12-12T10:33:13.871Z",
   "resolvedAt": null,
   "createdAt": "2026-11-28T08:44:49.868Z",
-  "updatedAt": "2026-12-12T02:35:52.859Z",
+  "updatedAt": "2026-12-12T10:33:13.871Z",
   "schema": 2
 }
