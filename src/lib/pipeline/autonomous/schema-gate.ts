@@ -65,6 +65,10 @@ export const SCHEMA_PROTECTED_MODELS = new Set([
   "ProvenanceEvent", // attribution ledger: LOOP must not rewrite its own audit trail
 ]);
 
+export function isProtectedModel(modelName: string): boolean {
+  return SCHEMA_PROTECTED_MODELS.has(modelName);
+}
+
 export interface SchemaCheckResult {
   ok: boolean;
   reason: string;
