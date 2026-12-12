@@ -50,6 +50,11 @@ export const TARGET_KIND_PRIORITY: Record<TargetTaskKind, number> = {
   "non-null-assertion": 6,
 };
 
+/** Checks if a given TargetTaskKind has a defined priority. */
+function isTargetFindingKindSupported(kind: TargetTaskKind): boolean {
+  return TARGET_KIND_PRIORITY.hasOwnProperty(kind);
+}
+
 export interface TargetFinding {
   kind: TargetTaskKind;
   /** 1-based line number. */
@@ -134,6 +139,7 @@ export function scanTargetContent(relPath: string, text: string): TargetFinding[
   const seen = new Set<string>();
 
   const push = (kind: TargetTaskKind, node: ts.Node) => {
+    if (!isTargetFindingKindSupported(kind)) return;
     const line = lineOf(sf, node.getStart());
     const key = `${kind}:${line}`;
     if (seen.has(key)) return;
@@ -288,6 +294,8 @@ export function pickTargetFinding(
 
   for (const entry of findingsByFile) {
     for (const f of entry.findings) {
+      if (!isTargetFindingKindSupported(f.kind)) continue;
+      
       const n = counts.get(f.kind) ?? 0;
       if (n >= MAX_FINDINGS_PER_KIND) continue;
       counts.set(f.kind, n + 1);
