@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/target/config/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/target/config/route.ts:44:16 'isRepoConfigured' is defined but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars); /home/z/my-project/src/app/api/target/config/route.ts:46:108 Unexpected any. Specify a different type. (@typescript-eslint/no-explicit-any)",
@@ -12,8 +12,8 @@
   "parentHash": "8611f3017e94299023df757084233ac3f5b940bdaeb8515de37f4309c120bc1a",
   "hash": "7327b4997d350c3be22db4ade6bc162afd21901bfd5a09a463ead987554e2c92",
   "lastAttemptAt": "2026-12-11T07:37:05.582Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T00:43:39.248Z",
   "createdAt": "2026-11-23T03:29:46.350Z",
-  "updatedAt": "2026-12-11T07:37:05.582Z",
+  "updatedAt": "2026-12-12T00:43:39.248Z",
   "schema": 2
 }
