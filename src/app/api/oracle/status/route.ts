@@ -47,11 +47,13 @@ export async function GET() {
     // shows as deviation.
     const calibrationThresholds = [0.5, 0.7, 0.9];
     const calibration = calibrationThresholds.map((threshold) => {
-      // Calibration calculation: filter judged prophecies by confidence >= threshold
+      // Pre-filter judged prophecies by confidence >= threshold once
       const atOrAbove = judged.filter((p) => p.confidence >= threshold);
+      
       const fulfilled = atOrAbove.filter((p) => p.status === "fulfilled").length;
       const total = atOrAbove.length;
       const fraction = total > 0 ? fulfilled / total : null;
+      
       return {
         threshold,
         total,
