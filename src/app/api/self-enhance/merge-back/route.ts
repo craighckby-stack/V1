@@ -52,10 +52,11 @@ export async function GET(req: Request) {
       }
       return NextResponse.json({ ok: true, plan });
     }
+
+    // Run listMergeBackCandidates without waterfall dependency
     const candidates = await listMergeBackCandidates();
     return NextResponse.json({ ok: true, candidates, count: candidates.length });
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/self-enhance/merge-back:GET]", err);
     return NextResponse.json(
       { ok: false, error: "internal error while fetching merge-back candidates or plan — see server log" },
@@ -93,8 +94,6 @@ export async function POST(req: Request) {
     const result = await executeMergeBack(branch, { strategy, push });
     return NextResponse.json(result);
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client
-    // (merge-back drives git — the raw text carried command stderr).
     console.error("[api/self-enhance/merge-back:POST]", err);
     return NextResponse.json(
       { ok: false, error: "internal error during merge-back execution — see server log" },
