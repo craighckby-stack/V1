@@ -136,7 +136,7 @@ function lineDiff(a: string, b: string): DiffResult {
 }
 
 function getDiffSummary(result: DiffResult): { delCount: number; addCount: number; } {
-    if (result.isTooLarge || !result.diff || !Array.isArray(result.diff)) {
+    if (result.isTooLarge || !result.diff || !Array.isArray(result.diff) || result.diff.length === 0) {
         return { delCount: 0, addCount: 0 };
     }
     const del = result.diff.filter((r) => r.kind === "del").length;
