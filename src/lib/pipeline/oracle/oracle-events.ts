@@ -99,8 +99,15 @@ function sendEventToServer(event: OracleEvent): void {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 2000);
 
+  const serverUrl = process.env.LOOP_SERVER_URL;
+  if (!serverUrl) {
+    console.error(`[oracle-events] LOOP_SERVER_URL is unset. Cannot send event to server (source: ${event.source}, type: ${event.type}).`);
+    clearTimeout(timeoutId);
+    return;
+  }
+
   fetch(
-    `${process.env.LOOP_SERVER_URL ?? "http://localhost:3000"}/api/oracle/events/ingest`,
+    `${serverUrl}/api/oracle/events/ingest`,
     {
       method: "POST",
       headers: {
