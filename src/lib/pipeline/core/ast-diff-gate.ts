@@ -309,12 +309,10 @@ export function extractSymbols(code: string, filePath?: string): AstSymbol[] {
 }
 
 function stripSyntheticDecorations(code: string): string {
+  const syntheticDeclarationRegex = /export\s+interface\s+ExecutionContract\s*\{[\s\S]*?\}/g;
   return code
-    .replace(/\/\*\*[\s\S]*?\*\/\n?/g, "")
-    .replace(/\/\/[^\n\r]*\n?/g, "")
-    .replace(/^#[^\n\r]*\n?/gm, "")
-    .replace(/<!--[\s\S]*?-->\n?/g, "")
-    .replace(/export\s+interface\s+ExecutionContract\s*\{[\s\S]*?\}\n*/g, "")
+    .replace(/\/\*\*[\s\S]*?\*\/\n?|\/\/[^\n\r]*\n?|^#[^\n\r]*\n?|<!--[\s\S]*?-->\n?/gm, "")
+    .replace(syntheticDeclarationRegex, "")
     .trim();
 }
 
