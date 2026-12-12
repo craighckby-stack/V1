@@ -10,9 +10,18 @@ export async function GET(req: Request) {
     const statusRaw = url.searchParams.get("status");
     const status = statusRaw?.trim();
 
-    if (!status) {
+    // status is OPTIONAL (listTasks' contract: undefined = all statuses).
+    // The hard require-status 400 below was reverted 2026-12-12: it broke
+    // all three consumers that legitimately omit it — the dashboard's 5s
+    // queue-stats poll (page.tsx, "the queue stats come back regardless
+    // of the limit" is the route's original design), the post-start
+    // refresh, and oracle-task-feed-panel (all-statuses kind-filter).
+    // Only an EXPLICITLY empty value (`?status=` / `?status=   `) is an
+    // honest 400 — a caller that sends the param but no value almost
+    // certainly has a param-building bug.
+    if (statusRaw !== null && !status) {
       return NextResponse.json(
-        { tasks: [], queue: null, error: "status parameter is required and cannot be empty" },
+        { tasks: [], queue: null, error: "status parameter cannot be empty" },
         { status: 400 }
       );
     }
