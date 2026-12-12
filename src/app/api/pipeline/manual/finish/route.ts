@@ -226,8 +226,6 @@ export async function POST(req: Request) {
           `[manual] postmortem recorded for ${filePath} (${pm.failureType}, attempt #${record.attempts}) — retrievable, excluded from autonomous lessons`
         );
       } else if (zeroDiff) {
-        // Churn guard (same as the loop + /auto/finish): don't re-record
-        // an existing saturation scar — that only burns attempts.
         const existing = await postmortemStore.getActivePostmortem(repo, branch, filePath);
         if (existing && existing.failureType === "ZERO_DIFF_SATURATION") {
           postmortem = "skipped";

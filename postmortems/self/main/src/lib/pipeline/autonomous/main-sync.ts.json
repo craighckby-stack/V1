@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/autonomous/main-sync.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/lib/pipeline/autonomous/main-sync.ts:141:16 'e' is defined but never used. (@typescript-eslint/no-unused-vars); /home/z/my-project/src/lib/pipeline/autonomous/main-sync.ts:156:16 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
+  "evidence": "Original: 8545 bytes, Refactored: 9293 bytes. Errors: /home/z/my-project/src/lib/pipeline/autonomous/main-sync.ts:141:16 'e' is defined but never used. (@typescript-eslint/no-unused-vars)\n/home/z/my-project/src/lib/pipeline/autonomous/main-sync.ts:156:16 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
+  "constraints": "The previous refactor of src/lib/pipeline/autonomous/main-sync.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "13e8106ba42bca959e29943bead31cc8640c1e442581efaf92a417620c1cd737",
+  "hash": "af8699d533265930a67de283662519a1ff9c766f369fd72df3508ffba776662a",
+  "lastAttemptAt": "2026-12-12T08:32:46.216Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-12T08:32:46.217Z",
+  "updatedAt": "2026-12-12T08:32:46.217Z",
+  "schema": 2
+}
