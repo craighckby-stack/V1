@@ -52,8 +52,8 @@ export async function POST(req: Request) {
   let repoContext: string = 'unknown';
 
   try {
-    // Parse body first
-    body = await req.json().catch(() => null);
+    // Parse body once
+    body = await req.json();
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
         return NextResponse.json({ ok: false, error: "Request body must be a valid JSON object." }, { status: BAD_REQUEST_STATUS });
     }
@@ -91,7 +91,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // Run reachability check and token resolution in parallel (token is already resolved, but we can parallelize the next steps)
+    // Run reachability check
     const [defaultBranch] = await Promise.all([
         getRepoDefaultBranch(body.repo, token)
     ]);
@@ -118,6 +118,7 @@ export async function POST(req: Request) {
     // along). Input validation (missing repo) is handled above (400).
     console.error("[api/target/config]", err);
     if (err instanceof Error) {
+      // Use the validated repoContext for a more specific error message on 500
       return NextResponse.json({ ok: false, error: `Configuration update failed for repo ${repoContext} — see server log` }, { status: 500 });
     }
     // Handle non-Error objects gracefully
