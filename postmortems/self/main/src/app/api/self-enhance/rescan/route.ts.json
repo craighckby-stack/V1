@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/rescan/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 3 net new guard-lexicon line(s) (original 1 → evolved 4), no behavioral signal, 23 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "31a933cead0f18bf7efa8c1e7668c56de88dd27b0d60955c1540b9b18a3e204e",
   "hash": "78b48efb0924362ff6e88b661c979ce0e7e309478a54ed5da73e1ecb70ddc0ca",
   "lastAttemptAt": "2026-12-11T07:09:09.668Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T00:14:33.925Z",
   "createdAt": "2026-11-30T07:37:28.612Z",
-  "updatedAt": "2026-12-11T07:09:09.668Z",
+  "updatedAt": "2026-12-12T00:14:33.925Z",
   "schema": 2
 }
