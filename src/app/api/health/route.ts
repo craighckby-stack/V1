@@ -45,6 +45,7 @@ async function probeWebSocketService(): Promise<string> {
     if (error instanceof DOMException && error.name === 'AbortError') {
         return "down (timeout)";
     }
+    // Handle other fetch errors (e.g., DNS resolution failure, connection refused)
     console.error("WebSocket health probe failed:", error);
     return "down (network error)";
   }
@@ -78,6 +79,7 @@ export async function GET() {
     probeWebSocketService(),
   ]);
 
+  // Ensure workerStatus is defined before attempting to access data/stats
   const selfStats = workerStatus?.data?.stats ?? {
     totalScanned: 0,
     totalEnhanced: 0,
