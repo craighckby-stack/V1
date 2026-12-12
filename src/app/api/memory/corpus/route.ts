@@ -4,12 +4,6 @@ import { getCorpusStatus, getFleetDigest, searchEngines } from "@/lib/pipeline/a
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-// Constants retained internally to support logic, but removed as top-level exports/definitions
-// MAX_MATCHED_TERMS = 5;
-// MAX_SAMPLE_HITS = 3;
-// MAX_KEYWORD_LENGTH = 200;
-// DEFAULT_DEMO_KEYWORD = "orchestrator agent loop";
-
 const MAX_MATCHED_TERMS = 5;
 const MAX_SAMPLE_HITS = 3;
 const MAX_KEYWORD_LENGTH = 200;
@@ -51,10 +45,9 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const rawKeyword = searchParams.get("keyword");
     
-    const keyword =
-      typeof rawKeyword === "string" && rawKeyword.trim() !== ""
-        ? rawKeyword.trim()
-        : DEFAULT_DEMO_KEYWORD;
+    const keyword = rawKeyword?.trim() && rawKeyword.trim() !== ""
+      ? rawKeyword.trim()
+      : DEFAULT_DEMO_KEYWORD;
 
     // Validate keyword length to prevent performance issues
     if (keyword.length > MAX_KEYWORD_LENGTH) {
