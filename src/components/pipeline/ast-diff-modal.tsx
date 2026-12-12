@@ -131,6 +131,12 @@ function lineDiff(a: string, b: string): DiffResult {
   }
 
   for (let k = endA; k < al.length; k++) rows.push({ kind: "same", text: al[k] });
+
+  if (rows.length > MAX_DIFF_LINES) {
+    // Truncate to respect the maximum line limit if the diff exceeds it
+    rows.length = MAX_DIFF_LINES;
+    return { diff: rows, isTooLarge: true };
+  }
   
   return { diff: rows, isTooLarge: false };
 }
