@@ -25,6 +25,13 @@ export async function GET() {
 }
 
 /**
+ * Helper to read and return the current unrestricted state.
+ */
+function getUnrestrictedState() {
+  return readUnrestrictedFilesState();
+}
+
+/**
  * POST /api/self-enhance/unrestricted   body: { unrestricted: boolean, pin?: string, reason?: string }
  *
  * The operator's "unrestricted ALL files" toggle — lifts every PATH
@@ -96,10 +103,11 @@ export async function POST(req: Request) {
       console.log(
         "[UNRESTRICTED] unrestricted-files mode ENGAGED — every path restriction lifted; content gates still enforce"
       );
+      const state = getUnrestrictedState();
       return NextResponse.json({
         ok: true,
         unrestricted: true,
-        state: readUnrestrictedFilesState(),
+        state: state,
         notice: unrestrictedFilesNotice(),
         message:
           "UNRESTRICTED FILES engaged — every path restriction is lifted (protected files, prefixes, scaffolding): all files are in scope. Content gates (evil tokens, secret scan, AST, sandboxed tests, typecheck, debate) still enforce. The next scan/task cycle sees the open scope; restrictions can be restored any time via [RESTRICT] (one click).",
@@ -109,10 +117,11 @@ export async function POST(req: Request) {
     // ── RESTORE: no PIN (safe direction) ─────────────────────────────
     markUnrestrictedFiles(false, "operator-restore", reasonStr || undefined);
     console.log("[UNRESTRICTED] unrestricted-files mode LIFTED — all path restrictions restored");
+    const state = getUnrestrictedState();
     return NextResponse.json({
       ok: true,
       unrestricted: false,
-      state: readUnrestrictedFilesState(),
+      state: state,
       notice: null,
       message:
         "Unrestricted files restored — the full protection set (protected files, prefixes, scaffolding) is active again in every process, mid-cycle included.",

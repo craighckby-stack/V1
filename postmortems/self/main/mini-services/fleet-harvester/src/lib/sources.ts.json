@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "mini-services/fleet-harvester/src/lib/sources.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: isOwnerSlug. Public API must be preserved.",
@@ -12,8 +12,8 @@
   "parentHash": "1094e0f8520aa2676ed091b158984320b1c59c57e06298b71f79326a2c7cd0c5",
   "hash": "09c023b9f0c3138e378f6368e613cdc884b1329150b3a8fbfeee9e74a40bdcdd",
   "lastAttemptAt": "2026-12-11T06:17:13.028Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T00:29:16.972Z",
   "createdAt": "2026-11-26T08:14:22.686Z",
-  "updatedAt": "2026-12-11T06:17:13.028Z",
+  "updatedAt": "2026-12-12T00:29:16.972Z",
   "schema": 2
 }
