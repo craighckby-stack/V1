@@ -153,6 +153,7 @@ export function scanTargetContent(relPath: string, text: string): TargetFinding[
     // 3) `any` in type positions (annotation, as-expression, type args)
     if (node.kind === ts.SyntaxKind.AnyKeyword && node.parent) {
       const p = node.parent;
+      // Check parent type safely
       const inTypePosition =
         (p as { type?: ts.Node }).type === node ||
         ts.isAsExpression(p) ||
