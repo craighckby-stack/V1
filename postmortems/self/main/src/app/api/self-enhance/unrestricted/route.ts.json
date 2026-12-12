@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/unrestricted/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/self-enhance/unrestricted/route.ts:76:14 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "3fbbd7086c606f3d36e9394b7c5a1d8ca1d3f801d209f98006d298c962d1b2da",
   "hash": "7c0d644b600798f321bfa455ecd1f0ba7d350c190b6b49c5643311908e185902",
   "lastAttemptAt": "2026-12-11T01:41:49.435Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T00:30:22.801Z",
   "createdAt": "2026-11-30T07:16:07.176Z",
-  "updatedAt": "2026-12-11T01:41:49.435Z",
+  "updatedAt": "2026-12-12T00:30:22.801Z",
   "schema": 2
 }
