@@ -83,7 +83,7 @@ export async function GET() {
     probeWebSocketService(),
   ]);
 
-  // Ensure workerStatus is successful before attempting to access data/stats
+  // Ensure workerStatus is defined and has an 'ok' property before accessing data/stats
   const selfStats = workerStatus?.ok
     ? workerStatus.data?.stats ?? {
         totalScanned: 0,
