@@ -163,6 +163,15 @@ function parseTs(ts: string | undefined | null): number {
 }
 
 /**
+ * Safely extracts and parses the timestamp from a ConsoleLine.
+ * Returns NaN if the timestamp is missing or unparseable.
+ */
+function getLineTimestamp(line: ConsoleLine): number {
+    if (typeof line.ts !== 'string' || line.ts.trim().length === 0) return NaN;
+    return parseTs(line.ts);
+}
+
+/**
  * Render a timestamp in one consistent HH:MM:SS 24-hour UTC form so the
  * two source formats stop visually clashing. Falls back to the raw
  * string when parsing fails (so the line is never blanked).
@@ -222,8 +231,8 @@ export function orderLogRuns(lines: ConsoleLine[]): ConsoleLine[] {
     if (run.length === 0) return;
     
     const sorted = [...run].sort((a, b) => {
-      const ka = a.ts ? parseTs(a.ts) : NaN;
-      const kb = b.ts ? parseTs(b.ts) : NaN;
+      const ka = getLineTimestamp(a);
+      const kb = getLineTimestamp(b);
       
       const isNaA = Number.isNaN(ka);
       const isNaB = Number.isNaN(kb);
@@ -303,6 +312,7 @@ export function ConsoleStream({ lines, logRef, onScroll }: ConsoleStreamProps) {
         const style = getLineStyle(line);
 
         const textContent = line.text || "\u00a0";
+        const timestampStr = line.type === "log" ? formatTs(line.ts) : "";
 
         return (
           <div
@@ -310,8 +320,8 @@ export function ConsoleStream({ lines, logRef, onScroll }: ConsoleStreamProps) {
             style={style}
           >
             {line.type === "command" && "> "}
-            {line.type === "log" && typeof line.ts === "string" && line.ts.length > 0 && (
-              <span style={{ color: DIM_COLOR }}>[{formatTs(line.ts)}]{" "}</span>
+            {line.type === "log" && timestampStr && (
+              <span style={{ color: DIM_COLOR }}>[{timestampStr}]{" "}</span>
             )}
             {textContent}
           </div>
