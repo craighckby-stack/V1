@@ -64,6 +64,11 @@ const SIPHON_SOURCE_MAP = new Map<string, SiphonSource>(
   SIPHON_SOURCES_ARRAY.map(source => [source.id, source])
 );
 
+// Pre-calculate default orchestration source ID for O(1) lookup in performArchitecturalVote
+const ORCHESTRATION_SOURCE_ID = SIPHON_SOURCES_ARRAY.find(
+  (source) => source.category === "orchestration"
+)?.id;
+
 export interface ArchitecturalVote {
   source: SiphonSource;
   score: number;
@@ -87,6 +92,15 @@ export function isSourceIdValid(id: unknown): id is string {
  */
 export function hasSource(id: string): boolean {
   return SIPHON_SOURCE_MAP.has(id);
+}
+
+/**
+ * Checks if a SiphonSource ID is present within the static array definition.
+ * @param id The unique identifier of the source to check.
+ * @returns True if the ID exists in the array, false otherwise.
+ */
+export function isSourceIdPresent(id: string): boolean {
+    return SIPHON_SOURCES_ARRAY.some(source => source.id === id);
 }
 
 /**
@@ -132,14 +146,11 @@ export function performArchitecturalVote(fileName: string, codeSnippet: string):
     throw new Error("Invalid input: codeSnippet must be a non-empty string");
   }
   
-  // Optimized lookup: iterate over map entries to find the default orchestration source in O(N) where N=3.
-  const defaultSource = Array.from(SIPHON_SOURCE_MAP.values()).find(
-    (source) => source.category === "orchestration"
-  );
-
-  if (!defaultSource) {
+  if (!ORCHESTRATION_SOURCE_ID) {
     throw new Error("Internal configuration error: SIPHON_SOURCES is empty or lacks an 'orchestration' category source. Cannot anchor the no-op vote.");
   }
+
+  const defaultSource = SIPHON_SOURCE_MAP.get(ORCHESTRATION_SOURCE_ID)!;
   
   return {
     source: defaultSource,
