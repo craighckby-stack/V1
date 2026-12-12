@@ -43,11 +43,15 @@ import { resolve } from "path";
 import { PROJECT_ROOT } from "../core/paths";
 import { runGateChain, SELF_PATH_POLICY } from "../core/gate-runner";
 
+function exitWithError(ok: boolean, errors: string[]) {
+  console.log(JSON.stringify({ ok, errors }));
+  process.exit(ok ? 0 : 1);
+}
+
 async function main() {
   const filePath = process.argv[2];
   if (!filePath || filePath.trim().length === 0) {
-    console.log(JSON.stringify({ ok: false, errors: ["No valid file path provided"] }));
-    process.exit(1);
+    exitWithError(false, ["No valid file path provided"]);
   }
 
   // Read refactored code from stdin
@@ -58,8 +62,7 @@ async function main() {
   const refactoredCode = Buffer.concat(chunks).toString("utf-8");
 
   if (!refactoredCode || refactoredCode.trim().length === 0) {
-    console.log(JSON.stringify({ ok: false, errors: ["No code provided on stdin"] }));
-    process.exit(1);
+    exitWithError(false, ["No code provided on stdin"]);
   }
 
   // Fail-closed original read (audit 3 F12): if the original can't be
@@ -69,13 +72,9 @@ async function main() {
   try {
     originalCode = readFileSync(resolve(PROJECT_ROOT, filePath), "utf-8");
   } catch {
-    console.log(JSON.stringify({
-      ok: false,
-      errors: [
-        "original file unreadable — cannot verify a refactor against a missing original (fail-closed, audit 3 F12)",
-      ],
-    }));
-    process.exit(1);
+    exitWithError(false, [
+      "original file unreadable — cannot verify a refactor against a missing original (fail-closed, audit 3 F12)",
+    ]);
   }
 
   // The whole chain — guard → structural → ast(strict) → syntax →
@@ -89,11 +88,9 @@ async function main() {
     policy: SELF_PATH_POLICY,
   });
 
-  console.log(JSON.stringify({ ok: result.ok, errors: result.errors }));
-  process.exit(result.ok ? 0 : 1);
+  exitWithError(result.ok, result.errors);
 }
 
 main().catch(() => {
-  console.log(JSON.stringify({ ok: false, errors: ["Unexpected error during verification"] }));
-  process.exit(1);
+  exitWithError(false, ["Unexpected error during verification"]);
 });
