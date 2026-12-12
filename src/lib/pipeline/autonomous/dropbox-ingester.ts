@@ -416,12 +416,9 @@ export async function getDropboxStatus(): Promise<{
 }> {
   const manifest = readManifest();
   const ingestedFiles = Object.keys(manifest).length;
-  let totalFiles = 0;
-  if (existsSync(DROPBOX_DIR)) {
-    totalFiles = walkDir(DROPBOX_DIR).length;
-  }
-  const pendingFiles = Math.max(0, totalFiles - ingestedFiles);
-
+  
+  const fsCheck = existsSync(DROPBOX_DIR) ? Promise.resolve(walkDir(DROPBOX_DIR).length) : Promise.resolve(0);
+  
   let candidateLessons = 0;
   const bySystemMap = new Map<string, number>();
   
@@ -442,10 +439,11 @@ export async function getDropboxStatus(): Promise<{
       bySystemMap.set(sys, (bySystemMap.get(sys) ?? 0) + 1);
     }
   } catch (error) {
-    // Provide actionable context on DB failure instead of a generic log
     console.error(`Failed to fetch Dropbox lessons from DB. Status report will be incomplete. Error: ${error instanceof Error ? error.message : String(error)}`);
-    // candidateLessons and bySystemMap remain 0/empty if DB fails, which is safe for reporting.
   }
+
+  const totalFiles = await fsCheck;
+  const pendingFiles = Math.max(0, totalFiles - ingestedFiles);
 
   return {
     configured: existsSync(DROPBOX_DIR),
