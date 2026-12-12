@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): getPatternCount",
   "evidence": "Original: 3252 bytes, Refactored: 3081 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): getPatternCount",
   "constraints": "The previous refactor of src/app/api/secret-scan/scan/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 6,
-  "parentHash": "3318cc2807e1aeb739b0249260d38aeedabe93d068c853305441dd480ef489b0",
-  "hash": "c0f44d3695a3f0844aa34877c4006380479555e75932e1e64678060b10bd8c2d",
-  "lastAttemptAt": "2026-12-11T23:54:03.274Z",
+  "attempts": 7,
+  "parentHash": "109d83a1bd50793b2a5a515a63defc782c831c711e41552fc817dd39efe9e014",
+  "hash": "f96aa0ccf4bbd8ff08a8d3ee13da9c2760c8d870bfa724045451fe64bf3ae2c3",
+  "lastAttemptAt": "2026-12-12T08:21:57.365Z",
   "resolvedAt": null,
   "createdAt": "2026-11-30T07:28:35.806Z",
-  "updatedAt": "2026-12-11T23:54:03.274Z",
+  "updatedAt": "2026-12-12T08:21:57.366Z",
   "schema": 2
 }
