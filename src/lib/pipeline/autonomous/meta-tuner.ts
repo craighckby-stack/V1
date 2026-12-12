@@ -212,14 +212,13 @@ export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcom
       const trial = tunerMemory.inFlight;
       const cyclesIn = cyclesCompleted - trial.startCycle;
 
+      // Fetch row data once for in-flight checks
+      const row = await m.findUnique({ where: { key: trial.key } });
+      const base = row?.baselinePassRate ?? null;
+
       // Early abort: actively hurting (0.5x baseline, >= 4 attempts).
       if (cyclesIn >= 4) {
         const trialRate = windowPassRate(cyclesCompleted, cyclesIn, 4);
-        // baselinePassRate snapshot taken at proposal time is stored on
-        // the row; a cheap early-abort needs a baseline number — read
-        // it back from the row (set at proposal).
-        const row = await m.findUnique({ where: { key: trial.key } });
-        const base = row?.baselinePassRate ?? null;
         if (trialRate !== null && base !== null && trialRate < 0.5 * base) {
           await setMetaValue(trial.key, trial.baselineValue, trial.prevProvenance, {
             baselineValue: trial.baselineValue,
@@ -234,9 +233,11 @@ export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcom
       // Window complete: judge.
       if (cyclesIn >= TRIAL_WINDOW) {
         const trialRate = windowPassRate(cyclesCompleted, TRIAL_WINDOW, MIN_WINDOW_ATTEMPTS);
-        const row = await m.findUnique({ where: { key: trial.key } });
-        const base = row?.baselinePassRate ?? null;
-        if (trialRate === null || base === null) {
+        // Re-fetch row if it wasn't fetched above (i.e., cyclesIn < 4) or if we need fresh data for window completion
+        const rowComplete = await m.findUnique({ where: { key: trial.key } });
+        const baseComplete = rowComplete?.baselinePassRate ?? null;
+
+        if (trialRate === null || baseComplete === null) {
           // Insufficient attempts — an inconclusive window rolls back
           // (never accept on no evidence).
           await setMetaValue(trial.key, trial.baselineValue, trial.prevProvenance, {
@@ -247,16 +248,16 @@ export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcom
           valueMirror.set(trial.key, trial.baselineValue);
           return { action: "rolled-back", detail };
         }
-        if (trialRate >= base + ACCEPT_MARGIN) {
+        if (trialRate >= baseComplete + ACCEPT_MARGIN) {
           await setMetaValue(trial.key, valueMirror.get(trial.key) ?? trial.baselineValue, "meta-tuned", {
             acceptedAt: new Date(),
             trialPassRate: trialRate,
-            baselinePassRate: base,
+            baselinePassRate: baseComplete,
             baselineValue: valueMirror.get(trial.key) ?? trial.baselineValue,
             proposedBy: trial.proposedBy,
           });
           const to = valueMirror.get(trial.key) ?? trial.baselineValue;
-          const detail = `META-TUNER: ${trial.key} ${trial.from}→${to} ACCEPTED (trial ${trialRate.toFixed(2)} vs baseline ${base.toFixed(2)}, +${(trialRate - base).toFixed(2)})`;
+          const detail = `META-TUNER: ${trial.key} ${trial.from}→${to} ACCEPTED (trial ${trialRate.toFixed(2)} vs baseline ${baseComplete.toFixed(2)}, +${(trialRate - baseComplete).toFixed(2)})`;
           tunerMemory.inFlight = null;
           return { action: "accepted", detail };
         }
@@ -264,7 +265,7 @@ export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcom
         await setMetaValue(trial.key, trial.baselineValue, trial.prevProvenance, {
           baselineValue: trial.baselineValue,
         });
-        const detail = `META-TUNER: ${trial.key} ${trial.from}→${trial.to} ROLLED BACK (trial ${trialRate.toFixed(2)} vs baseline ${base.toFixed(2)}, needed +${ACCEPT_MARGIN})`;
+        const detail = `META-TUNER: ${trial.key} ${trial.from}→${trial.to} ROLLED BACK (trial ${trialRate.toFixed(2)} vs baseline ${baseComplete.toFixed(2)}, needed +${ACCEPT_MARGIN})`;
         tunerMemory.inFlight = null;
         valueMirror.set(trial.key, trial.baselineValue);
         return { action: "rolled-back", detail };
@@ -296,8 +297,8 @@ export async function maybeMetaTune(cyclesCompleted: number): Promise<TuneOutcom
 
     const t = getTunable(proposal.key);
     if (!t) return { action: "none", detail: "tunable vanished" };
-    const row = await m.findUnique({ where: { key: proposal.key } });
-    const prevProvenance: "seed" | "meta-tuned" = row?.acceptedAt ? "meta-tuned" : "seed";
+    const rowProposal = await m.findUnique({ where: { key: proposal.key } });
+    const prevProvenance: "seed" | "meta-tuned" = rowProposal?.acceptedAt ? "meta-tuned" : "seed";
 
     tunerMemory.inFlight = {
       key: proposal.key,
