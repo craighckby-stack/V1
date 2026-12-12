@@ -20,9 +20,16 @@ const providedRepo = process.argv[2];
 // Input validation: Ensure REPO is not empty/whitespace if provided, otherwise use default.
 const REPO = providedRepo ? providedRepo.trim() : DEFAULT_REPO;
 
+function logRepoInfo(repo: string) {
+    console.log(`\n================ TARGET DRY-RUN TEST ================`);
+    console.log(`repo: ${repo}`);
+    console.log(`mode: DRY RUN (zero writes to target repo)`);
+    console.log(`====================================================\n`);
+}
+
 async function main() {
-  // Input validation: Check if providedRepo was present but resulted in an empty string after trimming.
-  if (providedRepo !== undefined && providedRepo.trim() === "") {
+  // Input validation: Check if providedRepo was present but resulted in an empty string after trimming, or if it was null/undefined but we expected input.
+  if (providedRepo !== undefined && providedRepo !== null && providedRepo.trim() === "") {
     console.log(`Error: Repository argument provided is empty or whitespace. Please provide a valid owner/repo string.`);
     process.exitCode = 1;
     return;
@@ -32,10 +39,7 @@ async function main() {
     console.log(`Warning: No repository owner/repo provided. Using default: ${DEFAULT_REPO}`);
   }
 
-  console.log(`\n================ TARGET DRY-RUN TEST ================`);
-  console.log(`repo: ${REPO}`);
-  console.log(`mode: DRY RUN (zero writes to target repo)`);
-  console.log(`====================================================\n`);
+  logRepoInfo(REPO);
 
   let configSetSuccessfully = false;
 
