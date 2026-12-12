@@ -52,13 +52,26 @@ function createErrorResponse(response: { pushed: boolean; needsConfig?: boolean;
 }
 
 function handlePushError(err: unknown) {
-  const errorMessage = err instanceof Error ? err.message : String(err);
-  const errorDetails = err instanceof Error ? err : { message: errorMessage };
+  let errorMessage: string;
+  let errorDetails: unknown;
+
+  if (err instanceof Error) {
+    errorMessage = err.message;
+    errorDetails = err;
+  } else {
+    errorMessage = String(err);
+    errorDetails = { message: errorMessage };
+  }
   
   console.error("[api/self-enhance/push] Failed to push state:", errorMessage, errorDetails);
   
+  // Provide context if it's a known error type, otherwise default to generic internal error
+  const clientError = err instanceof Error && errorMessage.includes("Authentication failed") 
+    ? `Authentication failed. Check your GitHub token configuration.`
+    : `Internal pipeline error during push. Please check server logs for full context.`;
+  
   return NextResponse.json(
-    { pushed: false, error: `Internal pipeline error during push. Please check server logs for full context.` }, 
+    { pushed: false, error: clientError }, 
     { status: 500 }
   );
 }

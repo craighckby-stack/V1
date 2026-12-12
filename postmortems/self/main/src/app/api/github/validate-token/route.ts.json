@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/github/validate-token/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): rawToken",
@@ -12,8 +12,8 @@
   "parentHash": "5b89e2d578806ad1be160e7833c36a2c9bfeb6ce867662f5bfe698232e0a238d",
   "hash": "9787e22b9d6ac31adce9973496a409e909a99f65457e3dbe0331d1d80ecc1ef6",
   "lastAttemptAt": "2026-12-11T23:04:52.679Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T02:05:41.940Z",
   "createdAt": "2026-11-30T07:34:55.892Z",
-  "updatedAt": "2026-12-11T23:04:52.679Z",
+  "updatedAt": "2026-12-12T02:05:41.940Z",
   "schema": 2
 }
