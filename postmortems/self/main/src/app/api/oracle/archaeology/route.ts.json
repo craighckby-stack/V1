@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/archaeology/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: Verifier produced no output",
@@ -12,8 +12,8 @@
   "parentHash": "5e071eabfdbb0d205b386802fd16e5a96e73154ea26f0a2fa66a118c66708110",
   "hash": "1d577997bb3edec14103ed6ac4c0c0bb8373128fc33141fa81d23c16584cbcc1",
   "lastAttemptAt": "2026-12-12T02:13:40.050Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T06:53:43.902Z",
   "createdAt": "2026-11-30T06:38:14.725Z",
-  "updatedAt": "2026-12-12T02:13:40.050Z",
+  "updatedAt": "2026-12-12T06:53:43.902Z",
   "schema": 2
 }

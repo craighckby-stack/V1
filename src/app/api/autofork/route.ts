@@ -62,7 +62,7 @@ export async function GET() {
  */
 export async function POST(req: Request) {
   try {
-    const body = await req.json().catch(() => ({}));
+    const body = await req.json();
     const repo = body?.repo;
 
     // repo is OPTIONAL: an empty body means "ingest the next enabled
