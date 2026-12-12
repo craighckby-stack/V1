@@ -105,6 +105,7 @@ This was attempt #${attempts} for this file. In 2 sentences: what about your rea
       ? { reflected: true, reason: "stored" }
       : { reflected: false, reason: "store failed (db)" };
   } catch (e) {
-    return { reflected: false, reason: `error: ${(e as Error).message.slice(0, 80)}` };
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    return { reflected: false, reason: `error: ${errorMessage.slice(0, 80)}` };
   }
 }

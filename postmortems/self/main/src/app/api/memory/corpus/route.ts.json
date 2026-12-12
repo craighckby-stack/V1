@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/memory/corpus/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/memory/corpus/route.ts:99:7 'BAD_REQUEST_STATUS' is assigned a value but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "380503143c0108a97b9c45ea9e2b0383775530e3a30fb4fc26eff77c40124701",
   "hash": "4c70530d30febf5341c84aa14f7e377fde03c45bb71ef4c6144478805d31318b",
   "lastAttemptAt": "2026-12-10T15:44:04.110Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T21:09:04.162Z",
   "createdAt": "2026-11-23T03:29:46.395Z",
-  "updatedAt": "2026-12-10T15:44:04.110Z",
+  "updatedAt": "2026-12-12T21:09:04.162Z",
   "schema": 2
 }
