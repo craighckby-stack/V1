@@ -45,7 +45,11 @@ async function probeWebSocketService(): Promise<string> {
     if (error instanceof DOMException && error.name === 'AbortError') {
         return "down (timeout)";
     }
-    // Handle other fetch errors (e.g., DNS resolution failure, connection refused)
+    // Handle other fetch errors (e.g., DNS resolution failure, connection refused, TypeError)
+    if (error instanceof TypeError) {
+        console.error("WebSocket health probe failed (Network/TypeError):", error);
+        return "down (network error)";
+    }
     console.error("WebSocket health probe failed:", error);
     return "down (network error)";
   }
@@ -79,17 +83,29 @@ export async function GET() {
     probeWebSocketService(),
   ]);
 
-  // Ensure workerStatus is defined before attempting to access data/stats
-  const selfStats = workerStatus?.data?.stats ?? {
-    totalScanned: 0,
-    totalEnhanced: 0,
-    totalReverted: 0,
-    totalPushed: 0,
-    testsWritten: 0,
-    cyclesCompleted: 0,
-    tasksGenerated: 0,
-    lastEnhancementAt: null,
-  };
+  // Ensure workerStatus is successful before attempting to access data/stats
+  const selfStats = workerStatus?.ok
+    ? workerStatus.data?.stats ?? {
+        totalScanned: 0,
+        totalEnhanced: 0,
+        totalReverted: 0,
+        totalPushed: 0,
+        testsWritten: 0,
+        cyclesCompleted: 0,
+        tasksGenerated: 0,
+        lastEnhancementAt: null,
+      }
+    : {
+        totalScanned: 0,
+        totalEnhanced: 0,
+        totalReverted: 0,
+        totalPushed: 0,
+        testsWritten: 0,
+        cyclesCompleted: 0,
+        tasksGenerated: 0,
+        lastEnhancementAt: null,
+      };
+      
   // Cripple-check F8: distinguish "loop stopped" from "worker process
   // unreachable" — same honesty contract as /api/self-enhance/status.
   const workerReachable = workerStatus?.ok === true;
@@ -119,7 +135,7 @@ export async function GET() {
       pipeline: "loaded",
       governor: governorStatus,
       remoteLoop: loopState.status,
-      selfEnhanceLoop: workerStatus?.data?.running ? "running" : "idle",
+      selfEnhanceLoop: workerStatus?.ok && workerStatus.data?.running ? "running" : "idle",
       selfEnhanceWorkerReachable: workerReachable,
       websocket: websocketStatus,
     },
