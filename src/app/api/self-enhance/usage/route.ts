@@ -24,6 +24,12 @@ export async function GET() {
         { status: 503 }
       );
     }
+    if (typeof summary !== 'object' || summary === null) {
+      return NextResponse.json(
+        { error: "Usage summary retrieved but is not a valid object structure." },
+        { status: 500 }
+      );
+    }
     return NextResponse.json(summary, {
       headers: { "Cache-Control": "no-store" },
     });
