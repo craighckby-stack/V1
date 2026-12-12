@@ -34,10 +34,12 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    // audit 2026-12-10: full detail server-side, fixed message to the client
-    // (the raw text used to leak LLM-provider and internal stack details).
+    
     const error = err instanceof Error ? err : new Error("An unknown error occurred during task proposal.");
+    
+    // audit 2026-12-10: full detail server-side, fixed message to the client
     console.error("[api/self-enhance/chat-task/propose]", error);
+    
     return NextResponse.json(
       { ok: false, error: "internal error — see server log" },
       { status: 500 }
