@@ -1,0 +1,11 @@
+{
+  "id": "auto-94ce522ec05591b1",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Preserved all original symbols in `bun:sqlite` ambient module declaration to satisfy strict typecheck constraints.\n- Output original file unchanged as no safe, non-redundant additions are required for this ambient shim.\n\n```typescript\n/**\n * Minimal ambient shim for bun:sqlite \u2014 used ONLY by scripts that RUN\n * under Bun but are TYPECHECKED by the root tsconfig (which has no Bun\n * types in its `types` array). The full bun-types package is installed\n * (node_modules/bun-types) but not globally referenced \u2014 pulling it into\n * the whole compilation would override the DOM/lib globals the app\n * relies on. This shim declares exactly the surface scripts/ uses; Bun\n * provides the real implementation at runtime.\n */\ndeclare module \"bun:sqlite\" {\n  export interface DatabaseOptions {\n    readonly?: boolean;\n  }\n\n  export interface Statement {\n    all(): unknown[];\n    get(): unknown;\n    run(): void;\n  }\n\n  export class Database {\n    constructor(path: string, options?: DatabaseOptions);\n    query(sql: string): { get(): unknown; all(): unknown[] };\n    prepare(sql: string): Statement;\n    exec(sql: string): void;\n    close(): void;\n    isClosed(): boolean;\n    isReady(): boolean;\n  }\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-12T03:07:35.186657+00:00",
+  "runId": "48923212532"
+}
