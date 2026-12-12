@@ -366,7 +366,7 @@ export function buildUnredactedEngineRecord(params: {
     id: `${params.repo}@${params.branch}:${params.filePath}`,
     repo: params.repo,
     branch: params.branch,
-    ...(params.treeSha ? { treeSha: params.treeSha } : {}),
+    treeSha: params.treeSha,
     filePath: params.filePath,
     rawUrl: params.rawUrl,
     language: ast.language,
