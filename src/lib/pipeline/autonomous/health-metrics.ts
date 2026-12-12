@@ -289,9 +289,14 @@ export function captureHealthSnapshotSync(cycleNumber: number): HealthSnapshot {
 export async function captureHealthSnapshotAsync(
   cycleNumber: number
 ): Promise<HealthSnapshot> {
-  const test = await runAsync("bun", ["test", "src", "mini-services", "scripts"], 30_000);
-  const tsc = await runAsync("bun", ["x", "tsc", "--noEmit"], 60_000);
-  const lint = await runAsync("bun", ["x", "eslint", "."], 60_000);
+  if (typeof cycleNumber !== 'number' || cycleNumber < 0) {
+    throw new Error(`Invalid cycleNumber provided: ${cycleNumber}. Must be a non-negative number.`);
+  }
+  const [test, tsc, lint] = await Promise.all([
+    runAsync("bun", ["test", "src", "mini-services", "scripts"], 30_000),
+    runAsync("bun", ["x", "tsc", "--noEmit"], 60_000),
+    runAsync("bun", ["x", "eslint", "."], 60_000),
+  ]);
   return assembleSnapshot(cycleNumber, test, tsc, lint);
 }
 
