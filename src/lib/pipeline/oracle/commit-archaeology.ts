@@ -127,9 +127,13 @@ async function fetchCommitFiles(
   token: string | null,
   signal?: AbortSignal
 ): Promise<string[]> {
-  if (!repo || !sha) {
-    throw new Error("fetchCommitFiles requires both a non-empty repo and sha.");
+  if (typeof repo !== 'string' || !REPO_REGEX.test(repo)) {
+    throw new Error("fetchCommitFiles requires a syntactically valid repository name matching REPO_REGEX.");
   }
+  if (typeof sha !== 'string' || sha.length === 0) {
+    throw new Error("fetchCommitFiles requires a non-empty SHA.");
+  }
+  
   const url = `https://api.github.com/repos/${repo}/commits/${sha}`;
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
