@@ -177,7 +177,14 @@ export function AstDiffModal() {
     const result = lineDiff(inspectorFile.original, inspectorFile.evolved);
     const isIdentical = inspectorFile.original === inspectorFile.evolved;
     
-    const { delCount: del, addCount: add } = getDiffSummary(result);
+    let del = 0;
+    let add = 0;
+
+    if (result.diff) {
+        const { delCount: delSummary, addCount: addSummary } = getDiffSummary(result);
+        del = delSummary;
+        add = addSummary;
+    }
 
     return { 
         diff: result.diff, 
@@ -345,7 +352,7 @@ export function AstDiffModal() {
         ) : (
             // Fallback for unexpected null diff when not identical and not too large
             <div style={{ color: ERROR_COLOR }}>
-                Error calculating diff: inputs were invalid or unexpected state reached (diff is null, not identical, and not too large). Check original/evolved string integrity.
+                Error calculating diff: inputs were valid strings but lineDiff returned null/no diff, yet the result was not marked identical or too large. Check lineDiff implementation integrity.
             </div>
         )}
 
