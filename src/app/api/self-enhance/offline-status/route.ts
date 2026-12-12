@@ -79,6 +79,29 @@ interface StatusResponse {
   checkedAt: string;
 }
 
+const getNetPayload = (net: WorkerStatusShape['net'] | undefined): Partial<StatusResponse['net']> => {
+  if (!net) {
+    return {
+      since: null,
+      consecutiveFailures: 0,
+      lastError: null,
+      lastSuccessAt: null,
+      nextProbeAt: undefined,
+      probeIntervalMs: undefined,
+      deferredPushFailures: 0,
+    };
+  }
+  return {
+    since: net.since ?? null,
+    consecutiveFailures: net.consecutiveFailures ?? 0,
+    lastError: net.lastError ?? null,
+    lastSuccessAt: net.lastSuccessAt ?? null,
+    nextProbeAt: net.nextProbeAt ?? undefined,
+    probeIntervalMs: net.probeIntervalMs ?? undefined,
+    deferredPushFailures: net.totalSuppressedPushFailures ?? 0,
+  };
+};
+
 const formatStatusResponse = (
   status: "online" | "offline-alive" | "stalled",
   serverAlive: boolean,
@@ -110,19 +133,11 @@ const formatStatusResponse = (
   const mutationFrozen = data?.mutationFrozen === true;
   const net = data?.net;
 
-  const netPayload: Partial<StatusResponse['net']> = {
-    since: net?.since ?? null,
-    consecutiveFailures: net?.consecutiveFailures ?? 0,
-    lastError: net?.lastError ?? null,
-    lastSuccessAt: net?.lastSuccessAt ?? null,
-    nextProbeAt: net?.nextProbeAt ?? undefined,
-    probeIntervalMs: net?.probeIntervalMs ?? undefined,
-    deferredPushFailures: net?.totalSuppressedPushFailures ?? 0,
-  };
+  const netPayload = getNetPayload(net);
 
   if (status === "online") {
-    // For 'online', we only need lastSuccessAt in the net payload, others are optional/defaulted
-    netPayload.lastSuccessAt = net?.lastSuccessAt ?? null;
+    // For 'online', ensure lastSuccessAt is explicitly set from data if available, though getNetPayload handles null/undefined
+    // We rely on getNetPayload for consistency.
     return {
       ...baseResponse,
       loopRunning: running,

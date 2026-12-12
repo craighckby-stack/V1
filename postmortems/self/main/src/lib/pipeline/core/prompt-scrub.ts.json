@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): hasNonEmptyMarker",
   "evidence": "Original: 2909 bytes, Refactored: 2693 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): hasNonEmptyMarker",
   "constraints": "The previous refactor of src/lib/pipeline/core/prompt-scrub.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 5,
-  "parentHash": "d195f5e658511c91dc19202f0dc9ff778cebc6505ee458d8652b2be6ebf2303d",
-  "hash": "fda249f8b84679bdb519e7a5cf71c5636b7a3e52b58457fcaf4f2d48eacb18fd",
-  "lastAttemptAt": "2026-12-12T09:43:37.561Z",
+  "attempts": 6,
+  "parentHash": "047ca39bef0321583ef3290de2a74196b1eaffe0f9b4b6019992564ce0b17c47",
+  "hash": "146a161d54d44850ce4dea6e2d7a9c18964582cc8ee1cd66f66f92fe45434448",
+  "lastAttemptAt": "2026-12-12T10:09:22.203Z",
   "resolvedAt": null,
   "createdAt": "2026-11-30T07:17:17.133Z",
-  "updatedAt": "2026-12-12T09:43:37.561Z",
+  "updatedAt": "2026-12-12T10:09:22.203Z",
   "schema": 2
 }
