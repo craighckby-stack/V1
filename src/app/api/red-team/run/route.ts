@@ -22,6 +22,13 @@ export const maxDuration = 300;
  * Returns the full run summary. See docs/CONCEPTS-GRAFTED.md GRAFT 4.
  */
 export async function POST(req: Request) {
+  if (!req) {
+    return NextResponse.json(
+      { ok: false, error: "Request object is missing." },
+      { status: 400 }
+    );
+  }
+
   let skipLlm = false;
   let body: { skipLlm?: boolean };
 

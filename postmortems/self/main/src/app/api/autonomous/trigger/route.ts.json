@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/autonomous/trigger/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/autonomous/trigger/route.ts(27,32): error TS2551: Property 'getStatus' does not exist on type 'AutonomousLoopRuntime'. Did you mean 'getState'?",
@@ -12,8 +12,8 @@
   "parentHash": "4f19bdba45f85ce14d027fe9cdf658299ad47c7126128bd33e3c8a7110a30227",
   "hash": "3dc7293a7ce168a5947f8dd994ffbd1587a77e2cf1704c2ac3af9fe8ca9ad9ef",
   "lastAttemptAt": "2026-12-11T23:28:20.585Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T02:32:25.439Z",
   "createdAt": "2026-12-01T04:27:30.845Z",
-  "updatedAt": "2026-12-11T23:28:20.585Z",
+  "updatedAt": "2026-12-12T02:32:25.439Z",
   "schema": 2
 }
