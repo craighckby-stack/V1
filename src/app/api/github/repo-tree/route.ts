@@ -16,7 +16,7 @@ interface GitHubTreeEntry {
 }
 
 interface GitHubTreeResponse {
-  tree: GitHubTreeEntry[];
+  tree: GitHubTreeEntry[] | null;
   truncated: boolean;
 }
 
@@ -78,6 +78,13 @@ export async function POST(req: Request) {
     }
 
     const data = (await res.json()) as GitHubTreeResponse;
+    
+    if (!data.tree) {
+        return NextResponse.json(
+            { error: "Unexpected response format from GitHub: 'tree' field is null or missing." },
+            { status: 500 }
+        );
+    }
     
     if (!Array.isArray(data.tree)) {
         return NextResponse.json(
