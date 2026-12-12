@@ -87,6 +87,10 @@ export function clearRouteCooldown(route: string): void {
  */
 export function getRouteCooldownStatus(route: string): 
   { remainingMs: number; intervalMs: number } | null {
+  if (!route) {
+    // Input validation: route must be provided to check status
+    return null;
+  }
   const entry = routeCooldowns.get(route);
   if (!entry) return null;
   
