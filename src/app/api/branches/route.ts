@@ -208,9 +208,9 @@ export async function GET(req: Request) {
       branches: loopBranches,
       otherBranches,
     });
-  } catch (err) {
+  } catch (_err) {
     // audit 2026-12-10: full detail server-side (git output), fixed message to the client.
-    console.error("[api/branches]", err);
+    console.error("[api/branches]", _err);
     return NextResponse.json(
       { ok: false, error: "internal error — see server log", total: 0, branches: [] },
       { status: 500 }
