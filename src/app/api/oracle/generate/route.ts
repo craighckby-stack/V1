@@ -27,13 +27,24 @@ export const runtime = "nodejs";
  */
 export async function POST(req: Request) {
   let count = 1;
+  let body: { count?: number } | null = null;
+
   try {
-    const body = await req.json();
+    body = await req.json();
     if (typeof body?.count === "number" && Number.isFinite(body.count)) {
       count = Math.max(1, Math.min(10, Math.round(body.count)));
     }
-  } catch {
-    /* body wasn't JSON or parsing failed — use default count of 1 */
+  } catch (e) {
+    // If JSON parsing fails, we use default count of 1, but log the input error context.
+    console.error("[api/oracle/generate] Failed to parse request body as JSON:", e);
+  }
+
+  // Guard clause for input validation based on parsed count
+  if (count < 1 || count > 10) {
+    return NextResponse.json(
+      { ok: false, generated: [], failures: [], error: "Invalid count provided. Must be between 1 and 10." },
+      { status: 400 }
+    );
   }
 
   try {
@@ -61,7 +72,7 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side (LLM provider errors), fixed message to the client.
-    console.error("[api/oracle/generate]", err);
+    console.error("[api/oracle/generate] Internal generation error:", err);
     return NextResponse.json(
       { ok: false, generated: [], failures: [], error: "internal error — see server log" },
       { status: 500 },
