@@ -30,13 +30,14 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-    // Handle other request reading errors with context, ensuring err is treated safely
+    // Handle other request reading errors with context
     return NextResponse.json(
       { error: "Failed to parse request body due to an unexpected stream reading error" },
       { status: 500 }
     );
   }
 
+  // Consolidated input validation
   if (!body || !body.repo || !body.path || body.repo.length === 0 || body.path.length === 0) {
     return NextResponse.json(
       { error: "repo and path are required and cannot be empty" },
