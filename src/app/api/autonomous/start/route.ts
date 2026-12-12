@@ -30,6 +30,7 @@ export async function POST() {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
     let errorMessage = "internal error — see server log";
     let error: Error;
+
     if (err instanceof Error) {
       error = err;
       // Provide more context in the client response if the error message is descriptive
@@ -37,8 +38,11 @@ export async function POST() {
         errorMessage = `operation failed: ${error.message}`;
       }
     } else {
+      // Ensure 'error' is always a valid Error object for logging consistency
       error = new Error("Unknown error during autonomous loop start");
+      errorMessage = "internal error — see server log"; // Keep generic if we couldn't inspect the primitive error
     }
+    
     console.error("[api/autonomous/start]", error);
     return NextResponse.json(
       { error: errorMessage },
