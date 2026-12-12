@@ -33,7 +33,14 @@ export const runtime = "nodejs";
  */
 export async function POST() {
   try {
-    const { judged, skipped } = await evaluateDueProphecies();
+    const result = await evaluateDueProphecies();
+
+    if (!result || !Array.isArray(result.judged) || !Array.isArray(result.skipped)) {
+      throw new Error("evaluateDueProphecies returned an invalid structure: missing 'judged' or 'skipped' array.");
+    }
+
+    const { judged, skipped } = result;
+
     return NextResponse.json({
       ok: true,
       judged,
@@ -51,7 +58,7 @@ export async function POST() {
         error: `Prophecy evaluation failed: ${errorMessage}. Check server logs for full details.`, 
         judged: [], 
         skipped: [],
-        internalError: err instanceof Error ? { name: err.name, message: err.message } : { message: String(err) }
+        internalError: err instanceof Error ? { name: err.name, message: err.message } : { message: errorMessage }
       },
       { status: 500 },
     );
