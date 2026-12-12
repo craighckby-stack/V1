@@ -348,7 +348,7 @@ export async function getAutoForkStatus(): Promise<{
   const enabledSeeds = allSeeds.filter((s) => s.enabled !== false);
 
   const [manifest, dbLessons] = await Promise.all([
-    Promise.resolve(readManifest()),
+    readManifest(),
     (async () => {
       try {
         return db.lesson.findMany({
