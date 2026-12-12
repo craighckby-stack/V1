@@ -36,6 +36,7 @@ const M_TO_USD_CONVERSION_FACTOR = 1e6;
 const TOP_MODELS_TO_SHOW = 10;
 const RECENT_USAGE_LIMIT = 20;
 const COST_ROUNDING_FACTOR = 1e6;
+const COST_ROUNDING_MULTIPLIER = 1e6;
 
 /** List-price cost estimate for one call, in USD. */
 function computeCostUsd(inputTokens: number, cachedTokens: number, outputTokens: number): number {
@@ -222,7 +223,7 @@ export async function getLlmUsageSummary(): Promise<LlmUsageSummary> {
       inputTokens: totalsAggSum.inputTokens ?? 0,
       cachedTokens: totalsAggSum.cachedTokens ?? 0,
       outputTokens: totalsAggSum.outputTokens ?? 0,
-      costUsd: Math.round((totalsAggSum.costUsd ?? 0) * COST_ROUNDING_FACTOR) / COST_ROUNDING_FACTOR,
+      costUsd: Math.round((totalsAggSum.costUsd ?? 0) * COST_ROUNDING_MULTIPLIER) / COST_ROUNDING_MULTIPLIER,
       estimatedCalls: estimatedCount,
     },
     byProvider: byProvider.map((r) => ({
