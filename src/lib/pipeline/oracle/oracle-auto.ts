@@ -217,7 +217,8 @@ export async function recordSelfProphecy(input: {
     );
     return;
   }
-  if (input.cycleNumber > Math.floor(SELF_PROPHECY_HORIZON_MS / (1000 * 60 * 60 * 24))) {
+  const maxCycle = Math.floor(SELF_PROPHECY_HORIZON_MS / (1000 * 60 * 60 * 24));
+  if (input.cycleNumber > maxCycle) {
     emitOracleEvent(
       "recordSelfProphecy error: cycleNumber is too high for defined horizon",
       "error",

@@ -114,8 +114,14 @@ export async function listTargetTree(
   if (!ref || typeof ref !== 'string') {
     return { ok: false, error: 'Invalid ref parameter: ref must be a non-empty string' };
   }
-  if (typeof skipMetaDirs !== 'boolean') {
-    return { ok: false, error: 'skipMetaDirs must be a boolean' };
+  // Optional param: undefined = false (the documented gauntlet default).
+  // Only reject actual junk (string/number/object). Rejecting undefined
+  // contradicted the `skipMetaDirs?: boolean` signature and broke every
+  // caller that omits the arg (target-runner.ts:213, api/pipeline/auto/
+  // pick/route.ts:144) with "skipMetaDirs must be a boolean" — audit
+  // 2026-12-12 (operator-reported AUTO RUN FAILED).
+  if (skipMetaDirs !== undefined && typeof skipMetaDirs !== 'boolean') {
+    return { ok: false, error: 'skipMetaDirs must be a boolean or omitted' };
   }
 
   // Use provided maxTreeFiles if positive, otherwise use default. Handle undefined gracefully.

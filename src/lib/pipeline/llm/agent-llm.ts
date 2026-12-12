@@ -222,25 +222,32 @@ export function warmZaiCortex(): void {
         options?: { signal?: AbortSignal }
       ) => Promise<{ model?: string }>;
       const signal = AbortSignal.timeout(CORTEX_PING_TIMEOUT_MS);
-      const completion = await Promise.race([
-        createWithOptions(
-          {
-            messages: [{ role: "user", content: "Reply with exactly: pong" }],
-            thinking: { type: "disabled" },
-            max_tokens: 4,
-          } as Parameters<typeof zai.chat.completions.create>[0],
-          { signal }
-        ),
-        new Promise<never>((_, reject) => {
-          const timeoutError = () =>
-            new Error(`cortex ping timed out after ${CORTEX_PING_TIMEOUT_MS / 1000}s`);
-          if (signal.aborted) {
-            reject(timeoutError());
-            return;
-          }
-          signal.addEventListener("abort", () => reject(timeoutError()), { once: true });
-        }),
-      ]);
+      const pingCall = createWithOptions(
+        {
+          messages: [{ role: "user", content: "Reply with exactly: pong" }],
+          thinking: { type: "disabled" },
+          max_tokens: 4,
+        } as Parameters<typeof zai.chat.completions.create>[0],
+        { signal }
+      );
+      const timeoutArm = new Promise<never>((_, reject) => {
+        const timeoutError = () =>
+          new Error(`cortex ping timed out after ${CORTEX_PING_TIMEOUT_MS / 1000}s`);
+        if (signal.aborted) {
+          reject(timeoutError());
+          return;
+        }
+        signal.addEventListener("abort", () => reject(timeoutError()), { once: true });
+      });
+      // Drain both race arms: whichever side LOSES the race may still
+      // settle later — the SDK call rejects with AbortError when the 20s
+      // timeout fires, and the timeout arm rejects if the call finished
+      // first. An undrained loser surfaces as unhandledRejection noise
+      // ("Error: aborted" × uncaughtException) seconds after an already-
+      // handled ping. audit 2026-12-12.
+      pingCall.catch(() => {});
+      timeoutArm.catch(() => {});
+      const completion = await Promise.race([pingCall, timeoutArm]);
       // Any resolved completion = provider answered. Content is not
       // required for a health check (models may reply tersely); the
       // resolve itself is the proof of an end-to-end path.
