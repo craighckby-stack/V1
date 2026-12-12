@@ -4,6 +4,8 @@ import { getUsableToken, githubHeaders } from "@/lib/pipeline/api/github-helpers
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+const GITHUB_USER_API_URL = "https://api.github.com/user";
+
 /**
  * Parses the x-oauth-scopes header into a clean array of scopes.
  * Handles null, undefined, empty strings, and malformed CSVs gracefully.
@@ -48,12 +50,12 @@ function getMissingScopes(tokenScopes: string[], requiredScopes: string[]): stri
 
 async function validateTokenWithGithub(token: string): Promise<{ success: boolean; status?: number; data?: { username: string; avatarUrl: string | null; name: string | null; scopes: string[] }; error?: string }> {
   try {
-    const res = await fetch("https://api.github.com/user", {
+    const res = await fetch(GITHUB_USER_API_URL, {
       headers: githubHeaders(token),
     });
 
     if (!res.ok) {
-      const errorBody = await res.text().catch(() => "");
+      const errorBody = await res.text().catch(() => "Could not read error body.");
       // audit 2026-12-09: return the STATUS, not just a string containing it
       // — the caller used to branch on `error.includes('HTTP 4xx')`, which
       // never matched (the string says "HTTP 401", not "HTTP 4xx"), so every
