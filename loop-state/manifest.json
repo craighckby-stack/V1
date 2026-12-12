@@ -1,26 +1,26 @@
 {
   "version": 1,
-  "createdAt": "2026-12-10T04:20:49.700Z",
+  "createdAt": "2026-12-12T05:23:23.728Z",
   "tables": {
     "Prophecy": {
       "file": "Prophecy.json",
       "count": 1000,
-      "sha256": "cf28e1810213f7bc09d3b9e048a78ffd148d59d63083cd999018cb6331111b35"
+      "sha256": "25f1d2675bd48f5652570c149edd091c177cbe8220b75ce15568769df86c159e"
     },
     "SelfPrediction": {
       "file": "SelfPrediction.json",
       "count": 1000,
-      "sha256": "186ca3f9c62867944b6f25d31b279b76ab5b5349ac88cb1125f5e1c78aa68045"
+      "sha256": "10645f93b942dfe46a920943f2bc4e04a77d85cdcb03473096d5d9125dd45d30"
     },
     "Postmortem": {
       "file": "Postmortem.json",
-      "count": 0,
-      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      "count": 321,
+      "sha256": "b9d7634840659b9bb75e4bf3a53b66246e468a4059370c580499dc71b66985b7"
     },
     "MutationCorpus": {
       "file": "MutationCorpus.json",
-      "count": 80,
-      "sha256": "0704f468c002547282d2f7b68fd7832152368350dbb89786f282bad92c31cd21"
+      "count": 606,
+      "sha256": "53a61ab0969cac7f15f12243eb478fcd27d0d3c61b618cd51b9bccaa19f23ace"
     },
     "Lesson": {
       "file": "Lesson.json",
@@ -34,13 +34,13 @@
     },
     "SelfModelFile": {
       "file": "SelfModelFile.json",
-      "count": 96,
-      "sha256": "bdf8238c704c7507e1f13636d2693b08f09aaaa59dfe5fb0e91f449f5975114e"
+      "count": 103,
+      "sha256": "d8b8e0d539b5db85d70a0c50a31147bac9577ec845dda1d6da88266ea88d2bb1"
     },
     "MetaParam": {
       "file": "MetaParam.json",
       "count": 7,
-      "sha256": "e60a65ad39adc39e093b7e30fd025271c22c2a9be738aff725d89e1d2e4b4a4b"
+      "sha256": "4f371c400ce7015b5bf1e8afae9df7e1f8e49173c3c1e63a8e6bdf36dea295e0"
     },
     "LoopGoal": {
       "file": "LoopGoal.json",
@@ -49,8 +49,8 @@
     },
     "ExternalGraft": {
       "file": "ExternalGraft.json",
-      "count": 12,
-      "sha256": "9965d011ffc254148379c254bd80ed1ca8dea75742c5983b6bad70555a68fb95"
+      "count": 33,
+      "sha256": "d723ca96d1625bb1ae6079a3171cb4185474c79795f050baa5a07a1babf2d324"
     }
   }
 }
