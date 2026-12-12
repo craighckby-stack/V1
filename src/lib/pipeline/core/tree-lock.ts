@@ -101,7 +101,7 @@ function pidAlive(pid: number): boolean {
   }
 }
 
-function readLockFile(): LockFileContent | null {
+function getLockContent(): LockFileContent | null {
   try {
     const raw = readFileSync(LOCK_PATH, "utf-8");
     const parsed = JSON.parse(raw) as LockFileContent;
@@ -116,7 +116,7 @@ function readLockFile(): LockFileContent | null {
  *  older than LOCK_STALE_MS, or unreadable/corrupt. Returns true when a
  *  break happened (the caller may retry the acquire immediately). */
 function breakStaleLock(): boolean {
-  const content = readLockFile();
+  const content = getLockContent();
   
   if (!content) {
     // Missing or corrupt/empty file -> break it.
@@ -173,7 +173,7 @@ function tryAcquireFileLock(): string | null {
  *  must not delete THEIR lock — the ownership check makes that impossible. */
 function releaseFileLock(token: string): void {
   try {
-    const content = readLockFile();
+    const content = getLockContent();
     if (content && content.token === token && content.pid === process.pid) {
       rmSync(LOCK_PATH, { force: true });
     }
@@ -201,7 +201,7 @@ export function treeLockInfo(): {
   heldForMs?: number;
   mine: boolean;
 } {
-  const content = readLockFile();
+  const content = getLockContent();
   if (!content) return { held: false, mine: false };
   return {
     held: true,
@@ -233,13 +233,13 @@ export async function withTreeLock<T>(fn: () => Promise<T> | T): Promise<T> {
     const deadline = Date.now() + LOCK_WAIT_TIMEOUT_MS;
     
     // Read initial state outside loop for better error context on timeout
-    lastContent = readLockFile();
+    lastContent = getLockContent();
 
     for (;;) {
       fileToken = tryAcquireFileLock();
       if (fileToken) break;
       
-      const content = readLockFile();
+      const content = getLockContent();
       lastContent = content;
 
       // Held elsewhere. Break it if the holder provably died or the lock
@@ -278,7 +278,7 @@ export function tryBreakStaleLock(): boolean {
  *  the lock is missing/corrupt, the holder pid is dead, or the lock is
  *  older than LOCK_STALE_MS. Useful for monitoring and alerting. */
 export function isLockStale(): boolean {
-  const content = readLockFile();
+  const content = getLockContent();
   if (!content) return true; // Missing or corrupt
   const dead = !pidAlive(content.pid);
   const ancient = Date.now() - content.acquiredAt > LOCK_STALE_MS;
@@ -289,7 +289,7 @@ export function isLockStale(): boolean {
  *  the lock is present, the holder PID is alive, and the age is within bounds.
  *  Returns false if the lock is missing, corrupt, or stale. */
 export function isLockFresh(): boolean {
-  const content = readLockFile();
+  const content = getLockContent();
   if (!content) return false; // Missing or corrupt
   const dead = !pidAlive(content.pid);
   const ancient = Date.now() - content.acquiredAt > LOCK_STALE_MS;
