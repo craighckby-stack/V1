@@ -305,7 +305,7 @@ export async function seedCandidateLesson(
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error(
-      `Database error seeding candidate lesson from source ${source} (Tag: ${systemTag}, ContentLen: ${content.length}). Check DB connection/schema. Error: ${errorMessage}`,
+      `Database error seeding candidate lesson from source ${source} (Tag: ${systemTag}, ContentLen: ${content.length}). Failed to insert lesson. Check DB connection/schema. Error: ${errorMessage}`,
     );
     return null;
   }
