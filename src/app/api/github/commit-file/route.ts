@@ -39,8 +39,9 @@ async function fetchShaFromRef(
   if (!res.ok) {
     if (res.status === 404) return null; // Not found, which is expected sometimes
     
-    // Return null on other errors but log contextually with status
-    console.error(`GitHub API error fetching ref ${refName} for ${repo}: Status ${res.status} - ${await res.text()}`);
+    // Read text only if not OK, to avoid unnecessary async operations on success
+    const errorText = await res.text();
+    console.error(`GitHub API error fetching ref ${refName} for ${repo}: Status ${res.status} - ${errorText}`);
     return null;
   }
   
@@ -75,6 +76,11 @@ async function ensureBranch(
   baseBranch: string | undefined,
   token: string
 ): Promise<boolean> {
+  if (!REPO_REGEX.test(repo)) {
+    console.error(`Invalid repository format provided: ${repo}`);
+    return false;
+  }
+  
   const headers = {
     Authorization: `Bearer ${token}`,
     Accept: "application/vnd.github.v3+json",
@@ -89,7 +95,8 @@ async function ensureBranch(
   if (refRes.ok) return true;
   if (refRes.status !== 404) {
     // Unexpected error when checking existence
-    console.error(`Failed to check branch existence for ${repo}/${branch}: Status ${refRes.status}`);
+    const errorText = await refRes.text();
+    console.error(`Failed to check branch existence for ${repo}/${branch}: Status ${refRes.status} - ${errorText}`);
     return false;
   }
 
@@ -107,7 +114,8 @@ async function ensureBranch(
   // 3. If baseBranch failed or wasn't provided, fetch repo details to find default branch
   const repoRes = await fetch(`https://api.github.com/repos/${repo}`, { headers });
   if (!repoRes.ok) {
-    console.error(`Failed to fetch repo details for ${repo}: Status ${repoRes.status}`);
+    const errorText = await repoRes.text();
+    console.error(`Failed to fetch repo details for ${repo}: Status ${repoRes.status} - ${errorText}`);
     return false;
   }
   const repoData = (await repoRes.json()) as { default_branch?: string };
