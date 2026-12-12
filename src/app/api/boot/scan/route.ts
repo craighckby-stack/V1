@@ -20,10 +20,17 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
+ * Checks if PROJECT_ROOT is a non-empty string.
+ */
+function isPathValid(): boolean {
+  return typeof PROJECT_ROOT === 'string' && PROJECT_ROOT.trim().length > 0;
+}
+
+/**
  * Safely retrieves the project root path, returning null if not available or invalid.
  */
 function getProjectRootSafely(): string | null {
-  if (typeof PROJECT_ROOT !== 'string' || !PROJECT_ROOT.trim()) {
+  if (!isPathValid()) {
     return null;
   }
   return PROJECT_ROOT;
@@ -36,6 +43,18 @@ async function diskScarCount(): Promise<number> {
     return 0; // Honesty rule: return 0 if path is invalid, do not throw.
   }
   const root = join(projectRoot, "postmortems");
+
+  try {
+    // Check if the postmortems directory exists before starting DFS
+    await readdir(root, { withFileTypes: false });
+  } catch (e) {
+    if (e instanceof Error) {
+      console.error(`Postmortems directory not found or inaccessible at ${root}: ${e.message}`);
+    } else {
+      console.error(`Unknown error checking postmortems directory existence at ${root}`);
+    }
+    return 0; // Directory doesn't exist or is inaccessible, so count is 0.
+  }
 
   // Iterative DFS using a stack to prevent stack overflow on deep directories
   const stack: string[] = [root];
