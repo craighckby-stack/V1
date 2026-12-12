@@ -31,6 +31,12 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  if (!children) {
+    throw new Error(
+      "RootLayout: children prop is required. This indicates a missing page component in the Next.js routing structure."
+    );
+  }
+
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body
