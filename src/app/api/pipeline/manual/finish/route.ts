@@ -105,7 +105,11 @@ export async function POST(req: Request) {
   try {
     // audit 2026-12-10: malformed JSON body → the route's normal 400
     // envelope ({ error }) instead of a raw SyntaxError 500.
-    const jsonResult = await req.json().catch(() => null);
+    const jsonResult = await req.json().catch((e) => {
+      // Log the specific JSON parsing error internally if possible, but return null for flow control
+      console.error("Failed to parse request body JSON:", e);
+      return null;
+    });
     const body = jsonResult as {
       repo?: string;
       branch?: string;
@@ -138,13 +142,13 @@ export async function POST(req: Request) {
     // from a null deref deep in the feedback path.
     const missing: string[] = [];
     if (typeof report.status !== "string") missing.push("report.status");
-    if (!report.config?.filePath) missing.push("report.config.filePath");
+    if (!report.config || typeof report.config.filePath !== "string") missing.push("report.config.filePath");
     if (typeof report.evolvedCode !== "string") missing.push("report.evolvedCode");
     if (typeof report.originalCode !== "string") missing.push("report.originalCode");
     if (!report.astDiffResult || typeof report.astDiffResult.passed !== "boolean") missing.push("report.astDiffResult.passed");
     if (!report.reviewVerdict || typeof report.reviewVerdict.consensus !== "string") missing.push("report.reviewVerdict.consensus");
     if (typeof report.proofCommitHash !== "string") missing.push("report.proofCommitHash");
-    if (typeof report.config?.userPrompt !== "string") missing.push("report.config.userPrompt");
+    if (!report.config || typeof report.config.userPrompt !== "string") missing.push("report.config.userPrompt");
 
     if (missing.length > 0) {
       return NextResponse.json(
@@ -231,12 +235,13 @@ export async function POST(req: Request) {
             `[manual] file ${filePath} still 0-diff (saturation attempt #${existing.attempts}) — scar already active, not re-recorded`
           );
         } else {
+          const haltReason = report.haltState?.reason ?? "ZERO_DIFF_SATURATION";
           const pm = generatePostmortemFromReport({
             filePath,
             astDiffResult: report.astDiffResult,
             sanitizerResult: report.sanitizerResult,
             reviewVerdict: report.reviewVerdict,
-            haltReason: report.haltState?.reason ?? "ZERO_DIFF_SATURATION",
+            haltReason: haltReason,
           });
           const record = await postmortemStore.recordFailure({
             repo,
