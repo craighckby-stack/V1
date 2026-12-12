@@ -65,6 +65,9 @@ export function getTemperatureRange(): [number, number] {
 /** Checks if a given temperature value falls within the defined operational range. */
 export function isTemperatureInRange(temperature: number): boolean {
   const [min, max] = getTemperatureRange();
+  if (!Number.isFinite(temperature)) {
+    return false;
+  }
   return temperature >= min && temperature <= max;
 }
 
