@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "scripts/export-provenance-credits.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "REVIEW_REJECTED",
+  "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security posture is sound, but the architectural implementation fails to meet the stated performance goals. The code explicitly reverts to redundant date calculations, negating the refactor's purpose. A rewrite is required to correctly utilize the pre-calculated `eventsWithDates` structure throughout the final loop, simplifying the logic flow and achieving the intended latency reduction.",
+  "evidence": "Change summary: ## Changes\n- Optimized date retrieval in the final loop by utilizing the pre-calculated `eventsWithDates` structure instead of calling `getEventDate` again, avoiding redundant computation and improving performance.\n- Simplified the grouping logic by using `Map.get(key) || []` instead of checking `groups.has(key)` followed by setting and then accessing, making the loop cleaner.",
+  "constraints": "The previous refactor of scripts/export-provenance-credits.ts was rejected by the debate tribunal (REQUIRES_REWRITE). Address the review feedback before retrying.",
+  "attempts": 1,
+  "parentHash": "7e11ad8d9b94f15c31d97dfee00425d11f6102c1715007ac67183a4e077973ed",
+  "hash": "82490a0a6dbb1163cbf081c15c9e41c6f30f8deb73c7d8352cb59cc085b700e9",
+  "lastAttemptAt": "2026-12-12T16:22:18.825Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-12T16:22:18.826Z",
+  "updatedAt": "2026-12-12T16:22:18.826Z",
+  "schema": 2
+}

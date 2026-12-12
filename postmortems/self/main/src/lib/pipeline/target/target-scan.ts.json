@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/target/target-scan.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/target/target-scan.test.ts — \nsrc/lib/pipeline/target/target-scan.test.ts:\n38 |     expect(kinds.has(\"any-usage\")).toBe(true);\n39 |     expect(kinds.has(\"empty-catch\")).toBe(true);\n40 |     expect(kinds.has(\"missing-return-type\")",
@@ -12,8 +12,8 @@
   "parentHash": "cba5f4c0717d3e35cd704d5acd1a3fc41ecdaa7fc4956283a74d742aa89c090b",
   "hash": "88c4fa8ad4847bfb306656b902414dd8f057d1afc453b76fbca070cfd84a2c5a",
   "lastAttemptAt": "2026-12-11T22:44:57.267Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T16:25:27.842Z",
   "createdAt": "2026-11-23T03:29:46.202Z",
-  "updatedAt": "2026-12-11T22:44:57.267Z",
+  "updatedAt": "2026-12-12T16:25:27.842Z",
   "schema": 2
 }
