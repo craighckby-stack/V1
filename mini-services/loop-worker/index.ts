@@ -202,6 +202,16 @@ async function main() {
   // honors the armed tier (.git/info/loop-self-enhance-armed.json), the
   // same contract the in-server loop had. Control routes write that tier.
 
+  // Auto main sync — keeps origin/main caught up with the live tree on a
+  // 15-min cadence (operator directive 2026-12-12, post-reconciliation):
+  // a thin scheduler over pushCurrentState({ stagePaths: [] }) — pure HEAD
+  // push, no-op when in sync, inherits every gate (safe-mode, freeze,
+  // offline, secret-scan, seed rebase-retry, circuit breaker). Runs HERE
+  // only (single runner) and holds the tree lock, so its divergence rebase
+  // can never race the loop's write→commit span. See main-sync.ts.
+  const mainSync = await import("../../src/lib/pipeline/autonomous/main-sync");
+  mainSync.startAutoMainSync();
+
   const json = (data: unknown, status = 200) =>
     new Response(JSON.stringify(data), {
       status,
