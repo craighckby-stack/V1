@@ -4,15 +4,6 @@ import { getSafeModeState, getConsecutiveAuthFailures } from "@/lib/pipeline/cor
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-/**
- * GET /api/duress/status
- *
- * Returns the current safe-mode state (raised by the duress purge OR the
- * red-team suite) plus the consecutive-push-auth-failure counter (the
- * anomaly signal that auto-triggers the purge). The autonomous loop
- * reads `isSafeMode()` in-process every cycle; this route is for the UI
- * and for external monitoring. See docs/CONCEPTS-GRAFTED.md GRAFT 2.
- */
 export async function GET() {
   try {
     const [state, failures] = await Promise.all([
