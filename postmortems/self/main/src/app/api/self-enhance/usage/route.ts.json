@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/usage/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/self-enhance/usage/route.ts(27,24): error TS2339: Property 'totalCalls' does not exist on type 'LlmUsageSummary'.; src/app/api/self-enhance/usage/route.ts(27,59): error TS2339: Property 'totalCalls' does not exist on type 'LlmUsageSummary'.",
@@ -12,8 +12,8 @@
   "parentHash": "22b77f8ba207a1df4683bd2ba0fcbdce9a8e5105f0e1ae36b882f3d2c0a76b83",
   "hash": "52356a8f9d7d4571a178453480dcd365a3135d2a358a0ffeb0aa5b9c6eb7e4da",
   "lastAttemptAt": "2026-12-11T23:19:26.288Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T02:21:12.560Z",
   "createdAt": "2026-12-09T10:50:01.374Z",
-  "updatedAt": "2026-12-11T23:19:26.288Z",
+  "updatedAt": "2026-12-12T02:21:12.560Z",
   "schema": 2
 }

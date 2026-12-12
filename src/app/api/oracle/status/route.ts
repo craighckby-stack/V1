@@ -35,7 +35,7 @@ export async function GET() {
     ]);
 
     if (!Array.isArray(judged)) {
-      throw new Error("getJudgedPropheciesForCalibration returned non-array data.");
+      throw new Error("getJudgedPropheciesForCalibration returned non-array data. Expected an array of prophecies.");
     }
 
     // Filter prophecies that are resolvable for Brier score and judgedCount
@@ -86,7 +86,7 @@ export async function GET() {
     });
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    const errorMessage = err instanceof Error ? err.message : String(err);
+    const errorMessage = err instanceof Error ? err.message : `Unknown error occurred: ${String(err)}`;
     console.error(`[api/oracle/status] Error fetching oracle status:`, errorMessage, err);
     return NextResponse.json(
       { ok: false, error: "internal error — see server log" },
