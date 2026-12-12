@@ -26,12 +26,20 @@ export const metadata: Metadata = {
   },
 };
 
+type RootLayoutProps = {
+  children: React.ReactNode;
+};
+
+const isRootLayoutChildrenPresent = (props: RootLayoutProps): props is RootLayoutProps & { children: React.ReactNode } => {
+  return !!props.children;
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  if (!children) {
+  if (!isRootLayoutChildrenPresent({ children })) {
     throw new Error(
       "RootLayout: children prop is required. This indicates a missing page component in the Next.js routing structure."
     );
