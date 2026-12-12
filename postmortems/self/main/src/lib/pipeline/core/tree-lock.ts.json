@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/core/tree-lock.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/lib/pipeline/core/tree-lock.ts:118:10 'readLockFile' is defined but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "c4d8e7883288014447683a74f251cdc4b0f6496252cfeb8967b90c6dbe55edf2",
   "hash": "8e5b1204ceaa78a22e8fb62500874f28ca58bf9715e38f41ebf6b9f909e38ff2",
   "lastAttemptAt": "2026-12-12T01:54:16.186Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T11:08:04.376Z",
   "createdAt": "2026-11-30T06:25:44.532Z",
-  "updatedAt": "2026-12-12T01:54:16.186Z",
+  "updatedAt": "2026-12-12T11:08:04.376Z",
   "schema": 2
 }
