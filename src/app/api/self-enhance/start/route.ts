@@ -53,13 +53,23 @@ export async function POST() {
     "/start",
     { method: "POST", timeoutMs: 10000 }
   );
-  if (!r?.ok || !r.data) {
+  
+  if (!r?.ok) {
+    // Worker responded but with an error status code (e.g., 4xx, 5xx)
     return NextResponse.json(
-      { started: false, error: "Worker did not accept the start command or returned an invalid response." },
-      { status: r?.ok ? 502 : 503 } // Use 503 if fetch failed before response, 502 otherwise
+      { started: false, error: "Worker did not accept the start command or returned an error status." },
+      { status: r?.status || 502 }
     );
   }
   
+  if (!r?.data || typeof r.data !== 'object') {
+    // Worker responded OK but with invalid/non-object data payload
+    return NextResponse.json(
+      { started: false, error: "Worker returned a successful response but with invalid or missing data payload." },
+      { status: 500 }
+    );
+  }
+
   if (!r.data.started) {
     return NextResponse.json(
       { started: false, error: "Worker did not accept the start command." },
