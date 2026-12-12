@@ -122,7 +122,7 @@ function createMutationTimelineEntry(mutation: {
     atMs: mutation.createdAt.getTime(),
     kind: "mutation",
     actor: "loop",
-    title: `cycle ${mutation.cycleNumber} · ${mutation.gateOutcome}${mutation.branchNumber ? ` · loop-${mutation.branchNumber}` : ""}`,
+    title: `cycle ${mutation.cycleNumber} · ${mutation.gateOutcome}${mutation.branchNumber !== null ? ` · loop-${mutation.branchNumber}` : ""}`,
     details: {
       cycle: mutation.cycleNumber,
       branch: mutation.branchNumber,
