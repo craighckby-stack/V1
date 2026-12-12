@@ -37,7 +37,10 @@ function probe(dbPath: string, label: string) {
             const row = db
               .query(`SELECT "${timeCol}" AS v FROM "${t}" ORDER BY "${timeCol}" DESC LIMIT 1`)
               .get() as { v: unknown } | null;
-            return row ? ` | newest ${timeCol}=${String(row.v).slice(0, 30)}` : "";
+            
+            if (!row) return ""; // Handle case where table is empty
+            
+            return ` | newest ${timeCol}=${String(row.v).slice(0, 30)}`;
           } catch (e) {
             if (e instanceof Error) {
                 // Log specific error context if possible, otherwise suppress as per original logic
