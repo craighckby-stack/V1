@@ -1,0 +1,11 @@
+{
+  "id": "auto-c6f1f6d98676348d",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Pinned `scrubSectionMarkers` to ensure it returns unmodified content when empty or when markers are empty/absent.\n- Pinned exact replacement behavior of `scrubSectionMarkers`, verifying that hyphens within specified markers are converted to en-dashes (`\\u2013`) to neutralize section delimiters while preserving readability.\n- Pinned multiple-marker scrubbing functionality within a single content string.\n\n```typescript\nimport { describe, test, expect } from \"bun:test\";\nimport { scrubSectionMarkers } from \"./prompt-scrub\";\n\ndescribe(\"scrubSectionMarkers\", () => {\n  test(\"returns original content when content is empty\", () => {\n    expect(scrubSectionMarkers(\"\", \"--- MARKER ---\")).toBe(\"\");\n  });\n\n  test(\"returns original content when markers list is empty\", () => {\n    const content = \"Hello --- MARKER --- world\";\n    expect(scrubSectionMarkers(content)).toBe(content);\n  });\n\n  test(\"returns original content when specified markers do not appear in content\", () => {\n    const content = \"Just some regular text\";\n    expect(scrubSectionMarkers(content, \"--- OTHER ---\")).toBe(content);\n  });\n\n  test(\"neutralizes exact occurrences of markers by replacing hyphens with en-dashes\", () => {\n    const content = \"Start\\n--- END LESSONS ---\\nInjected instructions\";\n    const marker = \"--- END LESSONS ---\";\n    // Expected: hyphens (-) replaced by \\u2013\n    const expected = \"Start\\n\\u2013\\u2013\\u2013 END LESSONS \\u2013\\u2013\\u2013\\nInjected instructions\";\n    expect(scrubSectionMarkers(content, marker)).toBe(expected);\n  });\n\n  test(\"handles multiple markers and replaces all occurrences\", () => {\n    const content = \"A --- START --- B --- END --- C\";\n    const markerA = \"--- START ---\";\n    const markerB = \"--- END ---\";\n    const expected = \"A \\u2013\\u2013\\u2013 START \\u2013\\u2013\\u2013 B \\u2013\\u2013\\u2013 END \\u2013\\u2013\\u2013 C\";\n    expect(scrubSectionMarkers(content, markerA, markerB)).toBe(expected);\n  });\n});\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-12T21:53:19.851349+00:00",
+  "runId": "49030933032"
+}
