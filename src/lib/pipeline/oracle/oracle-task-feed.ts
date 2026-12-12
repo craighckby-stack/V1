@@ -81,11 +81,9 @@ function hashProphecyIdToLine(prophecyId: string): number {
     // FNV prime multiply, keep in 32-bit range
     h = Math.imul(h, 0x01000193) >>> 0;
   }
-  // Mask to ensure positive 32-bit integer (0x7fffffff)
-  const line = h & 0x7fffffff;
-
   // Ensure line is at least 1, as 0 is invalid for a 1-based line number.
-  return line === 0 ? 1 : line;
+  // Since h is a 32-bit unsigned integer, h === 0 is a possible outcome.
+  return h === 0 ? 1 : h & 0x7fffffff;
 }
 
 /** Extract the file path a self-prophecy was about, from its stashed
