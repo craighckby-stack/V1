@@ -1,3 +1,6 @@
+https://chat.z.ai/s/35c3835c-1e01-4e08-9cf5-56fffc917327
+
+
 # LOOP
 
 > **A program that improves itself while it runs — and has to prove every change before it lands.** LOOP reads its own source, asks an LLM for one small improvement at a time, runs each proposal through a compiler + AST + test + debate gate chain, and pushes the survivors to GitHub as `loop-NN` branches. Failures become postmortems; postmortems become lessons; lessons are injected into the next attempt. The loop cannot rewrite its own OFF switch.
