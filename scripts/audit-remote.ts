@@ -55,13 +55,21 @@ async function main() {
 
   // ── 2. All branches (the loop-NN ledger) ─────────────────────────
   const branchNames: string[] = [];
-  for (let page = 1; page <= 10; page++) {
+  let page = 1;
+  let hasMore = true;
+  while (hasMore) {
     const brRes = await fetch(`https://api.github.com/repos/${repo}/branches?per_page=100&page=${page}`, { headers });
     if (!brRes.ok) break;
     const brs = (await brRes.json()) as Array<{ name: string }>;
-    if (brs.length === 0) break;
-    for (const b of brs) branchNames.push(b.name);
-    if (brs.length < 100) break;
+    if (brs.length === 0) {
+      hasMore = false;
+    } else {
+      for (const b of brs) branchNames.push(b.name);
+      if (brs.length < 100) {
+        hasMore = false;
+      }
+      page++;
+    }
   }
   console.log("BRANCH_COUNT:", branchNames.length);
   console.log("BRANCHES_SAMPLE:", JSON.stringify(branchNames.slice(0, 5)), "...", JSON.stringify(branchNames.slice(-3)));
