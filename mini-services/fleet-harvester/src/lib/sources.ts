@@ -118,6 +118,7 @@ export function parseSources(input: string | null | undefined): ParsedSource[] {
     
     if (!owner) continue;
 
+    // Check if it's a repo target using the full owner/repo string before checking parts[1] existence
     const isRepoTarget = !!repo && isRepoSlug(`${owner}/${repo}`);
 
     if (isRepoTarget) {
@@ -154,7 +155,7 @@ export function appendPresetToSources(existing: string | null | undefined, addit
   const existingKeys = new Set(current.map((c) => c.raw.toLowerCase()));
   const merged: string[] = current.map((c) => c.raw);
   
-  // Parse all additions once
+  // Parse all additions once using the array joined by comma, mimicking typical input format
   const parsedAdditions = parseSources(additions.join(', '));
 
   for (const item of parsedAdditions) {
