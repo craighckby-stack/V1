@@ -9,6 +9,13 @@ export const runtime = "nodejs";
  * Enables the autonomous loop and arms the scheduler.
  */
 export async function POST() {
+  if (!autonomousLoopRuntime) {
+    return NextResponse.json(
+      { error: "autonomous loop runtime is not initialized" },
+      { status: 503 } // Service Unavailable if dependency isn't ready
+    );
+  }
+
   try {
     const state: LoopState | undefined = autonomousLoopRuntime.start();
     if (!state) {
