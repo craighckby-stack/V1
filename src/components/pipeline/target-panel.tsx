@@ -201,12 +201,12 @@ export function TargetPanel({ open, onClose }: Props) {
     return () => {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
-        abortControllerRef.current = null;
       }
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
-        timeoutRef.current = null;
       }
+      // Note: Setting refs to null is often unnecessary if the effect cleans up correctly, 
+      // but we keep the structure minimal without adding new state/refs.
     };
   }, [open, loadHistory]);
 
