@@ -52,6 +52,13 @@ function parseGitLogLine(line: string): GitLogEntry | null {
   };
 }
 
+/** Helper to log specific git errors when stderr is populated. */
+function gitLogForFileError(err: string, repoPath: string, filePath: string): void {
+  // In a real system, this would use a proper logger (e.g., console.error or Winston)
+  // For this file, we acknowledge the error context without breaking fail-soft contract.
+  console.error(`[git-log] Git command failed for ${filePath} in ${repoPath}. Stderr: ${err.trim()}`);
+}
+
 /** Run `git log --follow` for a path and parse the %h|%an|%ad|%s lines.
  *  Returns [] on any error (git not available, file not tracked, etc.)
  *  — the rest of the caller's flow still proceeds.
@@ -68,6 +75,11 @@ export async function gitLogForFile(
   take = 0,
 ): Promise<GitLogEntry[]> {
   if (!repoPath || typeof repoPath !== 'string' || !filePath || typeof filePath !== 'string') {
+    return [];
+  }
+
+  if (take < 0) {
+    // Input validation: ensure take is non-negative
     return [];
   }
 
@@ -90,12 +102,17 @@ export async function gitLogForFile(
   git.stderr.on("data", (d) => (err += d.toString()));
 
   return new Promise((resolve) => {
-    git.on("error", () => resolve([]));
+    git.on("error", () => {
+      // Git executable not found or other spawn error
+      gitLogForFileError(err, repoPath, filePath);
+      resolve([]);
+    });
 
     git.on("close", () => {
       if (err.length > 0) {
         // Git command failed (e.g., git not found, path invalid, not a repo)
-        // Log error context internally if possible, but fail-soft by resolving []
+        gitLogForFileError(err, repoPath, filePath);
+        // Fail-soft by resolving []
         return resolve([]);
       }
       
