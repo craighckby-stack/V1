@@ -103,6 +103,16 @@ function revCount(spec: string): number | null {
   }
 }
 
+function getHeadBranchSync(): string | null {
+  try {
+    return execSync("git rev-parse --abbrev-ref HEAD", {
+      cwd: PROJECT_ROOT, encoding: "utf-8", timeout: 5000, stdio: "pipe",
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+
 async function tick(): Promise<void> {
   if (inFlight) return;
   inFlight = true;
@@ -118,19 +128,14 @@ async function tick(): Promise<void> {
       // the live checkout is on some other branch, refusing is the only
       // safe move — an operator mid-inspection must not get their detached
       // HEAD pushed onto main.
-      let headBranch: string;
-      try {
-        headBranch = execSync("git rev-parse --abbrev-ref HEAD", {
-          cwd: PROJECT_ROOT, encoding: "utf-8", timeout: 5000, stdio: "pipe",
-        }).trim();
-      } catch {
-        return;
-      }
-      if (headBranch !== target.branch) {
-        console.warn(
-          `[MAIN-SYNC] skipped — HEAD is on '${headBranch}', seed branch is '${target.branch}' ` +
-          "(refusing to push a non-seed HEAD onto the seed)"
-        );
+      const headBranch = getHeadBranchSync();
+      if (!headBranch || headBranch !== target.branch) {
+        if (headBranch) {
+          console.warn(
+            `[MAIN-SYNC] skipped — HEAD is on '${headBranch}', seed branch is '${target.branch}' ` +
+            "(refusing to push a non-seed HEAD onto the seed)"
+          );
+        }
         return;
       }
 
