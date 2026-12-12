@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 0 → evolved 2), no behavioral signal, 4 changed lines — mutations must change observable behavior, not add guards to code that already works",
   "evidence": "Original: 2835 bytes, Refactored: 2921 bytes. Errors: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 0 → evolved 2), no behavioral signal, 4 changed lines — mutations must change observable behavior, not add guards to code that already works",
   "constraints": "The previous refactor of src/lib/pipeline/emg/debate.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 3,
-  "parentHash": "c0d11ac4247e5c2e1d773312baa9bb2f69009fc65809abce1e2a9e4fa6da2bc7",
-  "hash": "551294cdeed94d27f14afdb778c0097d1bdad6295632176efba7ccb2bc4b615e",
-  "lastAttemptAt": "2026-12-11T22:59:42.158Z",
+  "attempts": 4,
+  "parentHash": "78f618b9eeedd0341e272dd449edab011cbf59571c88f253fe8bd1a9ce71102c",
+  "hash": "e54e55a38a2bdcbf116f69f234748908899e0c3829afed9fd722d86428e17d9e",
+  "lastAttemptAt": "2026-12-12T02:10:48.782Z",
   "resolvedAt": null,
   "createdAt": "2026-12-01T10:55:23.988Z",
-  "updatedAt": "2026-12-11T22:59:42.158Z",
+  "updatedAt": "2026-12-12T02:10:48.782Z",
   "schema": 2
 }

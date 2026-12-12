@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/pipeline/auto/finish/route.ts(208,30): error TS2339: Property 'haltState' does not exist on type 'FinishReport'.; src/app/api/pipeline/auto/finish/route.ts(239,32): error TS2339: Property 'haltState' does not exist on type 'FinishReport'.",
   "evidence": "Original: 12805 bytes, Refactored: 12744 bytes. Errors: src/app/api/pipeline/auto/finish/route.ts(208,30): error TS2339: Property 'haltState' does not exist on type 'FinishReport'.\nsrc/app/api/pipeline/auto/finish/route.ts(239,32): error TS2339: Property 'haltState' does not exist on type 'FinishReport'.",
   "constraints": "The previous refactor of src/app/api/pipeline/auto/finish/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 11,
-  "parentHash": "19e4d48994e52cf975470ef2a98ef308bd05c218b797d94ea7fc833aa6ecc346",
-  "hash": "2ac836becd60a89d165b4d7a125d046a7c18afeceb6777529cb35b238dd44430",
-  "lastAttemptAt": "2026-12-11T23:11:31.792Z",
+  "attempts": 12,
+  "parentHash": "8bf120e6e173aa1873b8ec4747dc70da91579a9caade689e4759de28b4e193b3",
+  "hash": "6940992b7efdd196a9cb15bf1937855ef32f6436214ce7e4e8e5c2df58c637a9",
+  "lastAttemptAt": "2026-12-12T02:10:32.327Z",
   "resolvedAt": null,
   "createdAt": "2026-11-30T06:31:28.263Z",
-  "updatedAt": "2026-12-11T23:11:31.792Z",
+  "updatedAt": "2026-12-12T02:10:32.327Z",
   "schema": 2
 }

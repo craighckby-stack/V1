@@ -49,7 +49,7 @@ export async function POST(req: Request) {
   }
   
   // Ensure branch is a non-empty string, defaulting to "main" if undefined or empty
-  const branch = body.branch && body.branch.length > 0 ? body.branch : "main";
+  const branch = (body.branch && body.branch.length > 0) ? body.branch : "main";
   const token = getUsableToken(body.token);
 
   // Construct URL safely. Path needs encoding.
