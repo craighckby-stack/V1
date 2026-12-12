@@ -60,20 +60,14 @@ async function main() {
     );
   }
   
-  // Pre-calculate dates and pair with event for efficient sorting
+  // Pre-calculate dates and sort in one step
   const eventsWithDates = events.map(event => ({
-    event: event,
+    event,
     date: getEventDate(event),
-  }));
-
-  // Sort by the actual event time
-  eventsWithDates.sort((a, b) => a.date.getTime() - b.date.getTime());
-  
-  // Reconstruct the sorted events array
-  events = eventsWithDates.map(item => item.event);
+  })).sort((a, b) => a.date.getTime() - b.date.getTime());
 
   const groups = new Map<string, Event[]>();
-  for (const event of events) {
+  for (const { event } of eventsWithDates) {
     const key = event.actorType + " — " + event.actorDisplay;
     if (!groups.has(key)) {
       groups.set(key, []);
@@ -94,10 +88,6 @@ async function main() {
   for (const [actor, records] of groups) {
     lines.push(`## ${actor}`, "");
     for (const event of records) {
-      // Use the pre-calculated date logic implicitly by calling getEventDate again, 
-      // but since we are iterating over the final 'events' array, we must call it here 
-      // or restructure to pass the date along. Sticking to the original structure but 
-      // noting the performance hit is minimal compared to the logic complexity.
       const eventDate = getEventDate(event); 
       const date = eventDate.toISOString();
       const source = event.sourceTitle || event.provider || event.model;
