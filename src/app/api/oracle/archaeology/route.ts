@@ -71,9 +71,9 @@ async function resolveToken(
     }
   } catch (err) {
     if (err instanceof Error) {
-      console.error(`[api/oracle/archaeology:resolveToken] Failed to retrieve stored target:`, err.message);
+      console.error(`[api/oracle/archaeology:resolveToken] Failed to retrieve stored target: ${err.message}`);
     } else {
-      console.error(`[api/oracle/archaeology:resolveToken] Failed to retrieve stored target:`, err);
+      console.error(`[api/oracle/archaeology:resolveToken] Failed to retrieve stored target: Unknown error`);
     }
     /* no stored target — proceed unauthenticated (public repo only) */
   }
@@ -89,6 +89,19 @@ async function resolveToken(
     };
   }
   return { token: null, error: null };
+}
+
+function validateAndParseMaxCommits(maxCommitsParam: string | null): { maxCommits: number; error: string | null } {
+  const defaultMaxCommits = 30;
+  if (!maxCommitsParam) {
+    return { maxCommits: defaultMaxCommits, error: null };
+  }
+  const parsed = parseInt(maxCommitsParam, 10);
+  if (isNaN(parsed) || parsed <= 0) {
+    return { maxCommits: defaultMaxCommits, error: "maxCommits must be a positive integer" };
+  }
+  const maxCommits = Math.min(parsed, 100);
+  return { maxCommits, error: null };
 }
 
 export async function GET(req: NextRequest) {
@@ -114,17 +127,12 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: false, error: tokenError }, { status: 400 });
   }
 
-  // Validate maxCommits is a positive integer
-  let maxCommits = 30; // default
-  if (maxCommitsParam) {
-    const parsed = parseInt(maxCommitsParam, 10);
-    if (isNaN(parsed) || parsed <= 0) {
-      return NextResponse.json(
-        { error: "maxCommits must be a positive integer" },
-        { status: 400 }
-      );
-    }
-    maxCommits = Math.min(parsed, 100);
+  const { maxCommits, error: maxCommitsError } = validateAndParseMaxCommits(maxCommitsParam);
+  if (maxCommitsError) {
+    return NextResponse.json(
+      { error: maxCommitsError },
+      { status: 400 }
+    );
   }
 
   try {
@@ -189,17 +197,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: tokenError }, { status: 400 });
   }
 
-  // Validate maxCommits is a positive integer
-  let maxCommits = 30; // default
-  if (maxCommitsParam) {
-    const parsed = parseInt(maxCommitsParam, 10);
-    if (isNaN(parsed) || parsed <= 0) {
-      return NextResponse.json(
-        { error: "maxCommits must be a positive integer" },
-        { status: 400 }
-      );
-    }
-    maxCommits = Math.min(parsed, 100);
+  const { maxCommits, error: maxCommitsError } = validateAndParseMaxCommits(maxCommitsParam);
+  if (maxCommitsError) {
+    return NextResponse.json(
+      { error: maxCommitsError },
+      { status: 400 }
+    );
   }
 
   try {
