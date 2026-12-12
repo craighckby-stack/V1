@@ -87,7 +87,7 @@ function getActorFromSource(source: string): "operator" | "loop" | "system" | "m
 
 function createGitTimelineEntry(commit: { at: string; sha: string; author: string; message: string }): TimelineEntry {
   const actor = classifyCommitActor(commit.message);
-  const firstLine = commit.message?.split("\n")?.[0] || "";
+  const firstLine = commit.message?.split("\n")?.[0] ?? "";
   return {
     at: commit.at,
     atMs: Date.parse(commit.at) || 0,
