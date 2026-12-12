@@ -98,12 +98,12 @@ export function BranchesPanel({ open, onClose }: Props) {
       try {
         const res = await fetch("/api/branches?details=1", { cache: "no-store" });
         if (!res.ok) {
-          throw new Error(`Failed to fetch branches: HTTP status ${res.status} for endpoint /api/branches`);
+          throw new Error(`HTTP error ${res.status} when fetching branches from /api/branches`);
         }
         const json = (await res.json()) as BranchesData;
 
         if (!json.branches || !Array.isArray(json.branches)) {
-          throw new Error("No valid branches data received from API: 'branches' field is missing or not an array.");
+          throw new Error("API response missing or invalid 'branches' array.");
         }
         
         if (!cancelled) {
@@ -113,7 +113,7 @@ export function BranchesPanel({ open, onClose }: Props) {
       } catch (err) {
         if (!cancelled) {
           const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during fetch";
-          setError(`Error fetching branches from /api/branches: ${errorMessage}`);
+          setError(`Failed to fetch branches from /api/branches: ${errorMessage}`);
         }
       } finally {
         if (!cancelled) {
