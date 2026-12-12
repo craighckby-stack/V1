@@ -109,6 +109,15 @@ function isVerifiedPostmortem(row: PostmortemRow): boolean {
 }
 
 /**
+ * Checks if the query result contains no relevant hits.
+ * @param result The result object from queryRelevantPostmortems.
+ * @returns True if no hits were found, false otherwise.
+ */
+export function isResultEmpty(result: AncestralQueryResult): boolean {
+  return result.hits.length === 0;
+}
+
+/**
  * Query the ancestral postmortem ledger for records relevant to a
  * keyword (typically the current failure symptom or the file's dominant
  * error tokens). Returns the top-K verified postmortems ranked by a
