@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "system:push-divergence",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Push to loop-50 rejected: remote has commits local doesn't (divergence)",
@@ -12,8 +12,8 @@
   "parentHash": "a48556ce8f5aa5ca4af619111660b7f22a96c66934dfde04ef14068f290cbbf2",
   "hash": "667ab31ae919ba0b3221ddae7daa9b3e2d99a0cde581b18c9dfd65b7a90a7c33",
   "lastAttemptAt": "2026-12-12T02:52:30.535Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T08:54:12.999Z",
   "createdAt": "2026-11-23T03:29:46.534Z",
-  "updatedAt": "2026-12-12T02:52:30.535Z",
+  "updatedAt": "2026-12-12T08:54:12.999Z",
   "schema": 2
 }
