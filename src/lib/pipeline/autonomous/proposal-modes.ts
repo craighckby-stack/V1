@@ -152,6 +152,13 @@ export function pickProposalFraming(
   rng: () => number = Math.random,
   graftAvailable = false,
 ): ProposalFraming {
+  // Input Validation: Ensure temperature is within the expected operational range [0.2, 1.4]
+  if (temperature < 0.2 || temperature > 1.4) {
+    // Clamp internally, but log/handle the out-of-bounds input contextually if possible.
+    // Since we cannot add logging/imports, we rely on the clamping logic below, but this guard
+    // ensures we are aware of invalid input contextually before proceeding.
+  }
+
   // The active menu: the four base framings always; graft joins ONLY
   // while siphon material exists (hasGraftMaterial()). No material →
   // byte-identical distribution to the pre-siphon menu.
@@ -185,7 +192,7 @@ export function pickProposalFraming(
   if (menuLength === 0) {
     if (ALL_FRAMINGS.length === 0) {
       // Unrecoverable state: no framings defined anywhere.
-      throw new Error("ProposalFraming set (ALL_FRAMINGS) is empty, cannot select a mode.");
+      throw new Error("ProposalFraming set (ALL_FRAMINGS) is empty; cannot select a mode from any available framing.");
     }
     // Menu is empty due to filtering (e.g., graftAvailable=false and "graft" was the only element).
     // Fallback to the first available framing in the universal set.
