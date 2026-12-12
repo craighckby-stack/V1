@@ -34,7 +34,7 @@ export async function POST() {
     console.error("[api/autonomous/trigger] Failed to trigger manual cycle:", errorMessage, stack);
     
     return NextResponse.json(
-      { error: "Internal server error while triggering autonomous cycle. Check server logs for details." },
+      { error: `Internal server error while triggering autonomous cycle. Details: ${errorMessage}` },
       { status: 500 }
     );
   }
