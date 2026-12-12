@@ -137,9 +137,14 @@ export function selectEngineTreePaths(treeNodes: GitTreeNode[], maxPerRepo = 12)
 }
 
 export function inferEngineRole(filePath: string, fullCode: string): EngineRole {
+  if (!filePath || typeof filePath !== 'string' || !fullCode || typeof fullCode !== 'string') {
+    // Return a safe default role if input validation fails, as per existing function contract.
+    return 'core-runtime';
+  }
+
   // Use a larger, but still bounded, snippet to reduce truncation risk without significant performance hit.
   const codeSnippet = fullCode.slice(0, 4096);
-  const combined = `${filePath}\n${codeSnippet}`.toLowerCase();
+  const combined = filePath.toLowerCase() + '\n' + codeSnippet.toLowerCase();
 
   const roleMap: { pattern: RegExp; role: EngineRole }[] = [
     { pattern: /(loop|mutation|tribunal|agent|autonomous|self_mod|self-mod)/i, role: 'agent-loop' },
