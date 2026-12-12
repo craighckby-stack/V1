@@ -41,9 +41,10 @@ export async function GET() {
     // Input validation: Ensure the result is a valid object before spreading
     if (typeof gen !== 'object' || gen === null) {
         console.error("[api/self-enhance/failure-generalization] getFailureGeneralization returned non-object or null.");
+        // Adhering to "Corpus unreadable -> { ok: false } with 200" rule.
         return NextResponse.json(
           { ok: false, error: "Internal system error: Mutation corpus data is malformed." },
-          { status: 500 }
+          { status: 200 }
         );
     }
 
@@ -53,10 +54,10 @@ export async function GET() {
     const error = err instanceof Error ? err : new Error("Unknown error during failure generalization retrieval");
     console.error(`[api/self-enhance/failure-generalization] Failed to retrieve failure generalization: ${error.message}`);
     
-    // Return 500 for internal system errors, providing a safe message to the client.
+    // Return 200 with { ok: false } for corpus retrieval failure, matching the documented "Corpus unreadable" behavior.
     return NextResponse.json(
       { ok: false, error: "Internal system error: Could not retrieve failure generalization from the mutation corpus. Please check server logs for specific details." },
-      { status: 500 }
+      { status: 200 }
     );
   }
 }
