@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/oracle/oracle-auto.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The architecture review endorses the minor code simplification, but the security review identified a critical Command Injection vulnerability due to unsanitized input used with `execSync`. Security is paramount; therefore, the change must be rejected until the injection vulnerability is fully mitigated by using safe execution methods (e.g., array arguments instead of shell strings).",
@@ -12,8 +12,8 @@
   "parentHash": "d4ba80980c4cfe0b7130cf6de5f2a409d7eba63d15171333424ec141c07ae32f",
   "hash": "7f8df24e38037d64ac88b6af028c2bb70cbd12af8bdd4fe4cab1495e275fee3d",
   "lastAttemptAt": "2026-12-11T22:58:47.228Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T02:01:24.934Z",
   "createdAt": "2026-11-23T03:29:46.221Z",
-  "updatedAt": "2026-12-11T22:58:47.228Z",
+  "updatedAt": "2026-12-12T02:01:24.934Z",
   "schema": 2
 }

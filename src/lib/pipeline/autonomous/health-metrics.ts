@@ -320,12 +320,10 @@ export async function captureAndPersistHealthSnapshot(
       },
     });
   } catch (err) {
-    // DB unavailable — return the snapshot with ok=false + error so
-    // the caller knows it wasn't persisted. The measurement itself
-    // still happened; just not recorded.
     const msg = err instanceof Error ? err.message : String(err);
     snapshot.ok = false;
-    snapshot.error = snapshot.error ? `${snapshot.error}; db: ${msg}` : `db: Persistence failed for cycle ${cycleNumber}: ${msg}`;
+    const dbErrorContext = `db: Persistence failed for cycle ${cycleNumber}: ${msg}`;
+    snapshot.error = snapshot.error ? `${snapshot.error}; ${dbErrorContext}` : dbErrorContext;
   }
   return snapshot;
 }
