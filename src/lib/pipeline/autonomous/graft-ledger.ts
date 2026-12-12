@@ -185,6 +185,25 @@ export async function getGraftCandidatesBySystem(
   }
 }
 
+/** Count candidate lessons for a specific system. Fail-soft: returns 0 on failure. */
+export async function getSystemCandidatesCount(systemId: string): Promise<number> {
+  if (typeof systemId !== "string" || systemId.length === 0) {
+    return 0;
+  }
+  try {
+    const count = await db.externalGraft.count({
+      where: { status: "candidate", systemId: systemId },
+    });
+    return count;
+  } catch (err) {
+    console.error(
+      `[graft-ledger] Failed to count candidates for system ${systemId}:`,
+      err instanceof Error ? err.message : String(err)
+    );
+    return 0;
+  }
+}
+
 /** Stamp injectedAt on lessons that just rode a proposal prompt.
  *  Fire-and-forget: injection stamping must never fail a cycle. */
 export async function markInjected(ids: string[]): Promise<void> {
@@ -255,6 +274,7 @@ export function pickNextSystemToStudy(
   }
 
   let bestSystem = menu[0];
+  // Initialize bestTimestamp based on the first element, handling null/undefined safely
   let bestTimestamp: Date | null = lastStudied.get(bestSystem.id) ?? null;
 
   for (let i = 1; i < menu.length; i++) {
