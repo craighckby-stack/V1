@@ -22,7 +22,14 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
 
-    if (typeof body === 'object' && body !== null && 'by' in body && typeof body.by === "string" && body.by.trim().length > 0) {
+    if (
+      typeof body === 'object' &&
+      body !== null &&
+      'by' in body &&
+      typeof body.by === "string" &&
+      body.by.trim().length > 0
+    ) {
+      // Only trim and slice if it's a valid string input
       by = body.by.trim().slice(0, 60);
     }
   } catch (e) {
