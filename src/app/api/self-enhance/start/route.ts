@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { workerFetch, ensureWorkerRunning } from "@/lib/pipeline/autonomous/loop-worker-client";
 import { markSelfEnhanceArmed } from "@/lib/pipeline/autonomous/self-enhance-armed-state";
 import { markOperatorTouch } from "@/lib/pipeline/autonomous/operator-touch";
-import { isMutationFrozen, mutationFreezeNotice } from "@/lib/pipeline/autonomous/mutation-freeze";
+import { isMutationFrozen } from "@/lib/pipeline/autonomous/mutation-freeze";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -17,7 +17,7 @@ export async function POST() {
       {
         started: false,
         frozen: true,
-        error: mutationFreezeNotice(),
+        error: "Mutation is currently frozen by operator command. Unfreeze via PIN first.",
       },
       { status: 423 }
     );
