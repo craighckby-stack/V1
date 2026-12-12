@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/main-sync.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): target",
@@ -12,8 +12,8 @@
   "parentHash": "b6f69452309b9d6b768a02db22411e604034dcf2d5b7a1edf723244c8b60b21d",
   "hash": "7d8ef7a80fbf3f0c06d24bd0152cd040a06a8d12bd21bedcbc56617ed5332d3a",
   "lastAttemptAt": "2026-12-12T09:37:55.056Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T10:28:15.698Z",
   "createdAt": "2026-12-12T08:32:46.217Z",
-  "updatedAt": "2026-12-12T09:37:55.056Z",
+  "updatedAt": "2026-12-12T10:28:15.698Z",
   "schema": 2
 }

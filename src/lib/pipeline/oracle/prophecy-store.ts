@@ -193,12 +193,12 @@ export async function judgeProphecy(
 ): Promise<ProphecyRow | null> {
   // Input validation guards
   if (typeof id !== 'string' || !id.trim()) {
-    console.error(`judgeProphecy failed: Invalid or empty ID provided.`);
+    console.error(`judgeProphecy failed: Invalid or empty ID provided. Input ID: ${id}`);
     return null;
   }
   
   if (!["fulfilled", "failed", "retired"].includes(verdict)) {
-    console.error(`judgeProphecy failed: Invalid verdict provided: ${verdict}.`);
+    console.error(`judgeProphecy failed: Invalid verdict provided: ${verdict}. Must be one of "fulfilled", "failed", or "retired".`);
     return null;
   }
   
@@ -218,14 +218,15 @@ export async function judgeProphecy(
     });
     return updated;
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    // Check for Prisma P2025 (Record to update not found) or similar not-found indicators
-    if (errorMessage.includes('P2025') || errorMessage.includes('No record found')) {
-        console.warn(`Attempted to judge non-existent prophecy with ID ${id}.`);
+    // Check for Prisma specific errors (e.g., P2025 for not found)
+    if (error instanceof Error && 'code' in error && (error.code === 'P2025')) {
+        console.warn(`Attempted to judge non-existent prophecy with ID ${id}. No update performed.`);
         return null;
     }
+    
+    const errorMessage = error instanceof Error ? error.message : String(error);
     // Log all other DB errors with full context
-    console.error(`Failed to judge prophecy with ID ${id} in judgeProphecy: DB operation failed. Error: ${errorMessage}`);
+    console.error(`Failed to judge prophecy with ID ${id} in judgeProphecy: DB operation failed. Error details: ${errorMessage}`);
     return null;
   }
 }
