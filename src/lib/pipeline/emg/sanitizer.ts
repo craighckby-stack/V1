@@ -116,6 +116,14 @@ function isLikelySecretToken(s: string): boolean {
   return SECRET_PATTERNS.some(pattern => pattern.test(s));
 }
 
+function getEntropyContext(inner: string): string {
+    if (isLikelyEnvVarOrPath(inner)) return "Likely environment variable or file path";
+    if (isLikelySecretToken(inner)) return "Known secret pattern match";
+    if (/^[a-z]+$/i.test(inner)) return "Purely alphabetic string";
+    if (/^[0-9]+$/i.test(inner)) return "Purely numeric string";
+    return "General high-entropy string";
+}
+
 function isLikelyFixtureFile(filePath: string | null | undefined, code: string): boolean {
   // 1. Path-based detection
   if (filePath) {
@@ -227,7 +235,7 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
         if (isPureHex ? entropy >= HEX_ENTROPY_THRESHOLD : entropy > HIGH_ENTROPY_THRESHOLD) {
           highEntropyTokensFound++;
           violations.push(
-            `Detected high-entropy string (entropy: ${entropy.toFixed(2)}): ${inner.slice(0, 6)}...`
+            `Detected high-entropy string (entropy: ${entropy.toFixed(2)}): ${inner.slice(0, 6)}... Context: ${getEntropyContext(inner)}`
           );
           // Replace in the currently sanitized string
           sanitized = sanitized.replace(literal, `"[REDACTED_HIGH_ENTROPY_KEY]"`);
