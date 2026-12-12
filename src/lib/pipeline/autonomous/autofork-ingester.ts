@@ -363,7 +363,7 @@ export async function getAutoForkStatus(): Promise<{
     })()
   ]);
 
-  const ingestedFiles = Object.keys(manifest || {}).length;
+  const ingestedFiles = manifest ? Object.keys(manifest).length : 0;
 
   const { candidateLessons, bySystemMap } = (dbLessons || []).reduce(
     (acc, lesson) => {
