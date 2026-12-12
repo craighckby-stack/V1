@@ -23,12 +23,6 @@ async function main() {
   // Determine repo: use envRepo if present and non-empty, otherwise use default.
   const repo = envRepo || "craighckby-stack/V1";
   
-  if (!repo) {
-    // This check is technically redundant given the default, but kept for explicit safety against an empty string being set as envRepo.
-    console.error("LOOP_PUSH_REPO must be provided or default must be valid. Received empty or undefined repo.");
-    process.exit(2);
-  }
-
   try {
     // Fetch initial state once before attempting to set the target.
     const before = await getPushTargetPublic();
