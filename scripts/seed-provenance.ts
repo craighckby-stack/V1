@@ -44,7 +44,7 @@ async function main() {
   const results = await Promise.all(insertionPromises);
   const saved = results.filter(Boolean).length;
 
-  let totalEvents: number = saved; // Default to inserted count if count fails or is unavailable
+  let totalEvents: number = saved;
 
   // Attempt to count existing provenance events if db supports it
   if (db.provenanceEvent && typeof db.provenanceEvent === 'object' && typeof db.provenanceEvent.count === 'function') {
@@ -53,12 +53,12 @@ async function main() {
       totalEvents = existingCount;
     } catch (e) {
       // Log error with context, ensuring we don't crash the seed process
-      console.error("[provenance-seed] Error counting existing provenance events: Failed to execute count query on provenanceEvent. Ensure Prisma client is correctly generated and the 'provenanceEvent' model exists in the schema.", e instanceof Error ? e.message : String(e));
-      // totalEvents remains 'saved' (the default) if counting fails.
+      console.error("[provenance-seed] Error counting existing provenance events: Failed to execute count query on provenanceEvent. Check if 'provenanceEvent' model exists in schema or if Prisma client is correctly generated.", e instanceof Error ? e.message : String(e));
+      // totalEvents remains 'saved' if counting fails.
     }
   } else {
     console.warn("[provenance-seed] Warning: db.provenanceEvent or its count method is unavailable. Cannot determine total existing events. Reporting inserted count as total.");
-    // totalEvents remains 'saved' (the default)
+    // totalEvents remains 'saved'
   }
   
   process.stdout.write(JSON.stringify({ inserted: saved, totalEvents: totalEvents, note: "Duplicate bootstrap events are left unchanged." }) + "\n");
