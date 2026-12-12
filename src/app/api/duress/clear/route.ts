@@ -21,7 +21,8 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    if (body?.by && typeof body.by === "string" && body.by.trim().length > 0) {
+
+    if (typeof body === 'object' && body !== null && 'by' in body && typeof body.by === "string" && body.by.trim().length > 0) {
       by = body.by.trim().slice(0, 60);
     }
   } catch (e) {
