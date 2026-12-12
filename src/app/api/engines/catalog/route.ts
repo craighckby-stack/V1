@@ -70,6 +70,11 @@ function getValidCatalogEntries(sources: unknown[]): { validSources: CatalogEntr
   return { validSources, invalidSources };
 }
 
+const _getInvalidSourceCount = (sources: unknown[]): number => {
+    const results = sources.map((source, i) => validateSource(source, i));
+    return results.filter(result => 'index' in result && 'reason' in result).length;
+};
+
 /**
  * GET /api/engines/catalog
  * Lists every siphon (architectural template) source available to the pipeline.

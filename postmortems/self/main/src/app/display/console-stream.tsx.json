@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/display/console-stream.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "LLM output truncated: parse error at end of output: '>' expected.",
@@ -12,8 +12,8 @@
   "parentHash": "6de95e38381f947196542a958d95424519bad3341972efebfa280422928e7793",
   "hash": "caeaae416149864d740cca2ba5dc9eb0df9c69b18fa027ab19d2809fb7ffb74b",
   "lastAttemptAt": "2026-12-11T02:15:59.323Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T10:50:29.368Z",
   "createdAt": "2026-11-23T03:29:46.344Z",
-  "updatedAt": "2026-12-11T02:15:59.323Z",
+  "updatedAt": "2026-12-12T10:50:29.368Z",
   "schema": 2
 }
