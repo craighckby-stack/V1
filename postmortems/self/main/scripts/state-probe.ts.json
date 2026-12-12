@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/state-probe.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: scripts/state-probe.ts(41,33): error TS1308: 'await' expressions are only allowed within async functions and at the top levels of modules.",
@@ -12,8 +12,8 @@
   "parentHash": "12ce774151a342cf33d01bf85dae7156a03bc61bee6dc7d4c4cc28da439ca34b",
   "hash": "483cf41c46ec70c6000afdb8d06726881193c1ab1039748d8a1d95ce50bbd3cc",
   "lastAttemptAt": "2026-12-12T07:36:03.410Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-12T09:23:28.902Z",
   "createdAt": "2026-11-30T07:23:17.081Z",
-  "updatedAt": "2026-12-12T07:36:03.410Z",
+  "updatedAt": "2026-12-12T09:23:28.902Z",
   "schema": 2
 }
