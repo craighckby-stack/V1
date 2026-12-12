@@ -142,11 +142,18 @@ function lineDiff(a: string, b: string): DiffResult {
 }
 
 function getDiffSummary(result: DiffResult): { delCount: number; addCount: number; } {
-    if (result.isTooLarge || !result.diff || !Array.isArray(result.diff)) {
+    if (result.isTooLarge || !Array.isArray(result.diff)) {
         return { delCount: 0, addCount: 0 };
     }
-    const del = result.diff.filter((r) => r.kind === "del").length;
-    const add = result.diff.filter((r) => r.kind === "add").length;
+    let del = 0;
+    let add = 0;
+    for (const r of result.diff) {
+        if (r.kind === "del") {
+            del++;
+        } else if (r.kind === "add") {
+            add++;
+        }
+    }
     return { delCount: del, addCount: add };
 }
 
