@@ -22,6 +22,10 @@ It is **not** a chatbot and **not** AGI. It is a careful mechanic working on a c
 | Lesson injection | **enabled by default** (`lessonsEnabled()` seeds to ON; suspend via the `LESSONS_ENABLED` meta-param) |
 | AST crash (Dec 2026) | root-caused from captured stacks and fixed; any future crash logs its full trace to `db/ast-crash-traces.jsonl` |
 
+Live POST during the endurance observation window — cycle counter, ledger + lineage checks, GitHub uplink, autonomy disarmed pending `[START]`:
+
+![Live POST during the endurance observation window](./docs/screenshots/endurance-test-live.png)
+
 ## Run it
 
 ```bash
@@ -50,6 +54,21 @@ Type `help` in the terminal. Highlights:
 - `oracle`, `benchmark`, `provenance`, `memory`, `policy`, `branches`, `merge-back` — the deeper panels.
 
 Header buttons: `[START]` `[STOP]` `[CLEAR]` `[CONFIG]` `[TARGET]` `[NVIDIA]` `[GEMINI]` `[ORACLE]` `[SELF-MODEL]` `[DEFENSE]` `[BRANCHES]` `[MERGE-BACK]` `[FREEZE]`/`[UNFREEZE]`, plus a `LOOP ●` heartbeat.
+
+The terminal is a single full-screen BIOS surface at `/` — black background, amber phosphor text.
+
+![Terminal](./docs/screenshots/05-terminal.png)
+
+| | |
+|---|---|
+| **POST** — the boot splash fetches its own live vitals and stamps 17 honest lines (incl. the DB mutation corpus) | ![POST](./docs/screenshots/01-splash-post.png) |
+| **Invite** — the machine asks you to enter | ![Invite](./docs/screenshots/02-splash-invite.png) |
+| **Blue screen** — 404 NOT EVER (10s, floppy drive seeking) | ![BSOD](./docs/screenshots/03-bsod.png) |
+| **Star Wars crawl** — explains what the system is (24s, Imperial March) | ![Crawl](./docs/screenshots/04-crawl.png) |
+| **Branches** — every `loop-NN` is one successful mutation | ![Branches](./docs/screenshots/06-branches.png) |
+| **Oracle** — predicts + grades its own operational future | ![Oracle](./docs/screenshots/07-oracle.png) |
+| **Config** — sealed-PAT push target | ![Config](./docs/screenshots/08-config.png) |
+| **Defense** — duress / red-team / secret-scan grafts | ![Defense](./docs/screenshots/09-defense.png) |
 
 ---
 
