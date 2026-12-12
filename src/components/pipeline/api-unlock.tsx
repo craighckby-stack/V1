@@ -192,7 +192,7 @@ export function ApiUnlock() {
       if (ok) setHasKey(true);
     });
 
-    Promise.allSettled([healthzPromise, keyFetchPromise]).finally(() => {
+    Promise.allSettled([healthzPromise, keyFetchPromise]).then(() => {
       // Log state after async operations complete
       logUnlockState();
     });
