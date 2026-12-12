@@ -22,26 +22,20 @@ export const maxDuration = 300;
  * Returns the full run summary. See docs/CONCEPTS-GRAFTED.md GRAFT 4.
  */
 export async function POST(req: Request) {
-  if (!req) {
-    return NextResponse.json(
-      { ok: false, error: "Request object is missing." },
-      { status: 400 }
-    );
-  }
-
   let skipLlm = false;
   let body: { skipLlm?: boolean };
 
   try {
     body = await req.json();
     if (body.skipLlm !== undefined) {
-      if (typeof body.skipLlm !== "boolean") {
+      if (typeof body.skipLlm === "boolean") {
+        skipLlm = body.skipLlm;
+      } else {
         return NextResponse.json(
           { ok: false, error: "The 'skipLlm' field must be a boolean." },
           { status: 400 }
         );
       }
-      skipLlm = body.skipLlm;
     }
   } catch (e) {
     // If JSON parsing fails (e.g., invalid body format), return 400 Bad Request
