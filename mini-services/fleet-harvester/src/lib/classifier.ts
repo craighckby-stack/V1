@@ -131,7 +131,11 @@ export function classifyHeuristic(
     throw new Error('Invalid commit: must be an object with sha and message properties');
   }
 
-  if (!options?.revertedShas || !options?.failRx || !options?.okRx) {
+  if (
+    !options?.revertedShas ||
+    !options?.failRx ||
+    !options?.okRx
+  ) {
     throw new Error('Invalid options: must include revertedShas, failRx, and okRx');
   }
 
