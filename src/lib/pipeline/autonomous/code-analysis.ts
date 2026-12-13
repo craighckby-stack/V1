@@ -287,12 +287,13 @@ export function detectTruncation(
   }
 
   // Length heuristic: drastically shorter than the original AND original provided.
-  if (original && original.length > 0 && code.length < original.length * 0.5) {
+  const originalLength = original.length > 0 ? original.length : 0;
+  if (originalLength > 0 && code.length < originalLength * 0.5) {
     const trimmed = code.trimEnd();
     if (!trimmed.endsWith("}") && !trimmed.endsWith(";")) {
       return {
         truncated: true,
-        reason: `output too short (${code.length}b vs ${original.length}b original) and not properly terminated`,
+        reason: `output too short (${code.length}b vs ${originalLength}b original) and not properly terminated`,
       };
     }
   }
