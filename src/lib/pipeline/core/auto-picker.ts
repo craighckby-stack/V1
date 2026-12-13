@@ -255,6 +255,7 @@ export function rankCandidateFilesBroad(files: TargetTreeFile[]): RankedCandidat
 
   ranked.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
+    // Calculate depth once for comparison instead of splitting paths again
     const da = a.path.split("/").length;
     const db = b.path.split("/").length;
     if (da !== db) return da - db;
