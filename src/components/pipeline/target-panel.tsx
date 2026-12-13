@@ -201,12 +201,13 @@ export function TargetPanel({ open, onClose }: Props) {
     return () => {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
-        abortControllerRef.current = null;
       }
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
-        timeoutRef.current = null;
       }
+      // Reset refs after cleanup to prevent stale state if component remounts quickly
+      abortControllerRef.current = null;
+      timeoutRef.current = null;
     };
   }, [open, loadHistory]);
 
