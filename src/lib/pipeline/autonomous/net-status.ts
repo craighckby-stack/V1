@@ -138,6 +138,7 @@ export function noteNetworkFailure(source: string, err: string | null | undefine
     s.offline = true;
     s.since = new Date().toISOString();
     s.probeIntervalMs = PROBE_BASE_MS;
+    // FIX: Ensure nextProbeAt is calculated based on the newly set base interval
     s.nextProbeAt = Date.now() + s.probeIntervalMs;
     return { wentOffline: true };
   }
