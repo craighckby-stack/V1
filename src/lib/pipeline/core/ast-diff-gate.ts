@@ -102,7 +102,10 @@ function declarationName(node: ts.Node): string | null {
  *   - Namespace/module bodies are walked (exported inner declarations are
  *     reachable API); function/method/arrow bodies are never entered.
  */
-function extractSymbolsFromTs(sourceFile: ts.SourceFile): AstSymbol[] {
+function extractSymbolsFromTs(sourceFile: ts.SourceFile | undefined | null): AstSymbol[] {
+  if (!sourceFile) {
+    return [];
+  }
   const symbols: AstSymbol[] = [];
 
   const add = (name: string, type: AstSymbol["type"], node: ts.Node, exported: boolean) => {
