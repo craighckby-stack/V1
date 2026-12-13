@@ -152,6 +152,10 @@ async function main() {
     if (err instanceof Error) {
         console.error("--- Full Error Stack ---");
         console.error(err.stack);
+    } else {
+        // Log non-Error objects as string representation for consistency
+        console.error("--- Full Error Details ---");
+        console.error(String(err));
     }
     process.exit(1);
   }
@@ -160,6 +164,7 @@ async function main() {
 // audit 2026-12-09: the floating main() promise could reject unobserved and
 // exit 0 — copy seal-push-token.ts's catch so failures exit non-zero.
 main().catch((e) => {
-  console.error("[push-main] ERR during initialization or final execution:", e instanceof Error ? e.message : String(e));
+  const errorMessage = e instanceof Error ? e.message : String(e);
+  console.error("[push-main] ERR during initialization or final execution:", errorMessage);
   process.exit(1);
 });
