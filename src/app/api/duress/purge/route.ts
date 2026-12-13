@@ -18,20 +18,9 @@ export const runtime = "nodejs";
  *                         Defaults to "manual operator trigger".
  */
 export async function POST(req: Request) {
-  let reason = "manual operator trigger";
-
-  try {
-    const body = await req.json();
-    if (body?.reason && typeof body.reason === "string" && body.reason.trim()) {
-      reason = body.reason.trim().slice(0, 300);
-    }
-  } catch (error) {
-    // If JSON parsing fails, return a 400 error as input validation failed.
-    console.error("[api/duress/purge] Failed to parse request body:", error);
-    return NextResponse.json(
-      { ok: false, error: "Invalid JSON format in request body." },
-      { status: 400 }
-    );
+  const reason = await parseReasonFromRequest(req);
+  if (reason instanceof NextResponse) {
+    return reason;
   }
 
   try {
@@ -43,6 +32,25 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { ok: false, error: "Duress purge failed due to an internal system error. Check server logs for details." },
       { status: 500 }
+    );
+  }
+}
+
+async function parseReasonFromRequest(req: Request): Promise<string | NextResponse> {
+  const defaultReason = "manual operator trigger";
+  
+  try {
+    const body = await req.json();
+    if (body?.reason && typeof body.reason === "string" && body.reason.trim()) {
+      return body.reason.trim().slice(0, 300);
+    }
+    return defaultReason;
+  } catch (error) {
+    // If JSON parsing fails, return a 400 error as input validation failed.
+    console.error("[api/duress/purge] Failed to parse request body:", error);
+    return NextResponse.json(
+      { ok: false, error: "Invalid JSON format in request body." },
+      { status: 400 }
     );
   }
 }

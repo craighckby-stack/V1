@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/proposal-modes.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/autonomous/proposal-modes.test.ts — \nsrc/lib/pipeline/autonomous/proposal-modes.test.ts:\n(pass) FRAMING_INSTRUCTION > should contain the correct instruction for 'repair' [0.08ms]\n(pass) FRAMING_INSTRUCTION > should contain the correct i",
@@ -12,8 +12,8 @@
   "parentHash": "a3a90d2d96784884367ef83638fcd48572376f5fbd64fb780f81a9a6bdcb7fed",
   "hash": "29ec70a80eb9010ca04990554efca8d5bd88a3733b2d528eeaebb89352da2a24",
   "lastAttemptAt": "2026-12-12T02:53:56.929Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-13T16:32:03.222Z",
   "createdAt": "2026-12-01T16:18:28.479Z",
-  "updatedAt": "2026-12-12T02:53:56.929Z",
+  "updatedAt": "2026-12-13T16:32:03.222Z",
   "schema": 2
 }
