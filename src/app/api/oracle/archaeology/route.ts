@@ -75,7 +75,7 @@ async function resolveToken(
     } else {
       console.error(`[api/oracle/archaeology:resolveToken] Failed to retrieve stored target: Unknown error`);
     }
-    /* no stored target — proceed unauthenticated (public repo only) */
+    // If target retrieval fails, we treat it as no stored target available, proceeding unauthenticated.
   }
 
   // The stored PAT binds to the configured target's repo ONLY (audit 3).
@@ -88,6 +88,7 @@ async function resolveToken(
       error: "a personal access token is required for repositories other than the configured target",
     };
   }
+  // If no explicit token, and not the configured target, and no target configured, proceed unauthenticated.
   return { token: null, error: null };
 }
 
@@ -138,10 +139,8 @@ export async function GET(req: NextRequest) {
   try {
     const commits = await fetchHistoryWithFiles({ repo, branch, token, maxCommits });
     
-    // Performance improvement: run classification and flagging in parallel
-    const [classified] = await Promise.all([
-      classifyCommitPairs(commits),
-    ]);
+    // Performance improvement: run classification in parallel (was unnecessarily wrapped in Promise.all([ ... ]))
+    const classified = await classifyCommitPairs(commits);
     
     const { pairs } = classified;
     
