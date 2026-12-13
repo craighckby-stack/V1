@@ -8,6 +8,17 @@ import { unifiedPipelineRunnerInstance } from "@/lib/pipeline/core/unified-pipel
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+const DEFAULT_STATS = {
+  totalScanned: 0,
+  totalEnhanced: 0,
+  totalReverted: 0,
+  totalPushed: 0,
+  testsWritten: 0,
+  cyclesCompleted: 0,
+  tasksGenerated: 0,
+  lastEnhancementAt: null,
+};
+
 /**
  * Real package version read from package.json on disk at request time —
  * never a hardcoded claim that can drift from the manifest.
@@ -19,7 +30,11 @@ function packageVersion(): string {
     return parsed.version ?? "unknown";
   } catch (error) {
     // Provide context on failure instead of silently swallowing all errors
-    console.error("Failed to read or parse package.json:", error);
+    if (error instanceof Error) {
+        console.error(`Failed to read or parse package.json: ${error.message}`);
+    } else {
+        console.error("Failed to read or parse package.json: Unknown error");
+    }
     return "unknown";
   }
 }
@@ -85,26 +100,8 @@ export async function GET() {
 
   // Ensure workerStatus is defined and has an 'ok' property before accessing data/stats
   const selfStats = workerStatus?.ok
-    ? workerStatus.data?.stats ?? {
-        totalScanned: 0,
-        totalEnhanced: 0,
-        totalReverted: 0,
-        totalPushed: 0,
-        testsWritten: 0,
-        cyclesCompleted: 0,
-        tasksGenerated: 0,
-        lastEnhancementAt: null,
-      }
-    : {
-        totalScanned: 0,
-        totalEnhanced: 0,
-        totalReverted: 0,
-        totalPushed: 0,
-        testsWritten: 0,
-        cyclesCompleted: 0,
-        tasksGenerated: 0,
-        lastEnhancementAt: null,
-      };
+    ? workerStatus.data?.stats ?? DEFAULT_STATS
+    : DEFAULT_STATS;
       
   // Cripple-check F8: distinguish "loop stopped" from "worker process
   // unreachable" — same honesty contract as /api/self-enhance/status.
