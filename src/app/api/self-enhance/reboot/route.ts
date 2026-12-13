@@ -61,9 +61,9 @@ export async function POST() {
     // 2 + 3 execute in the worker (stop-if-running → fresh runContinuous);
     // the worker returns the exact response shape this route always sent.
     const r = await workerFetch("/reboot", { method: "POST", timeoutMs: 15000 });
-    if (!r?.ok || !r.data) {
+    if (!r?.ok) {
       return NextResponse.json(
-        { rebooted: false, error: "Worker did not complete the reboot or returned no data." },
+        { rebooted: false, error: "Worker did not complete the reboot." },
         { status: 502 }
       );
     }
