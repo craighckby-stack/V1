@@ -1,15 +1,3 @@
-/**
- * fleet-harvester - detached fleet-history harvester service.
- *
- * STEP 2: adapted githubClient.ts (btoa->Buffer) + new aiOrchestrator.ts
- * using z-ai-web-dev-sdk (Gemini removed). This entry boots the health
- * endpoint on port 3010 and a /api/llm-test smoke route that pings the
- * Z.AI cortex the harvester will use for ambiguous-commit classification.
- *
- * The real HTTP surface (/api/harvest, /api/status), the scheduler, and
- * the headless harvest runner are added in step 4.
- */
-
 import { createServer } from "node:http";
 
 const PORT = 3010;
