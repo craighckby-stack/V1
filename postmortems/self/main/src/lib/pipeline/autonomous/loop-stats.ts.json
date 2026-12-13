@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/loop-stats.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/autonomous/loop-stats.test.ts — \nsrc/lib/pipeline/autonomous/loop-stats.test.ts:\nwriteLoopStats: Invalid numeric value for field totalScanned: undefined. Must be a finite, non-negative integer.\n(pass) loop-stats validation and contr",
@@ -12,8 +12,8 @@
   "parentHash": "917c71bb024709e7f0e8ec602f248bd7740ba5c89cbf25d00590c64b4c1b61d1",
   "hash": "4a6b0e0e948dc6c17f47417ce6aaa9f763faa90dfea0b2ecceb34a64c65f1179",
   "lastAttemptAt": "2026-12-12T09:15:42.013Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-13T13:34:08.529Z",
   "createdAt": "2026-11-23T03:29:46.250Z",
-  "updatedAt": "2026-12-12T09:15:42.013Z",
+  "updatedAt": "2026-12-13T13:34:08.529Z",
   "schema": 2
 }

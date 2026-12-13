@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/crash-budget.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/lib/pipeline/autonomous/crash-budget.ts:98:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "f10f4fc6b01b56ca5943ba456d08a517093f1b9b0f35fa9c2e4be8b8bae79d5e",
   "hash": "946ed3a92f75b62e84341c7be86d43fd41f32735a2430ccf90241080283932ce",
   "lastAttemptAt": "2026-12-12T09:33:57.533Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-13T13:34:08.553Z",
   "createdAt": "2026-11-23T03:29:46.319Z",
-  "updatedAt": "2026-12-12T09:33:57.533Z",
+  "updatedAt": "2026-12-13T13:34:08.553Z",
   "schema": 2
 }

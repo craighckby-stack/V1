@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/memory/query/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): INTERNAL_SERVER_ERROR_STATUS, formatVectorEntry",
@@ -12,8 +12,8 @@
   "parentHash": "ff6e967d40b80b09eb59d699015e5e5a2661a15da626cd138197b6b333ae1c7e",
   "hash": "8cd9347661e49d9dd91c061fe0e8406f73f4016ed4db34118bb05c6b2243a772",
   "lastAttemptAt": "2026-12-12T10:57:15.524Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-13T13:34:08.568Z",
   "createdAt": "2026-11-23T03:29:46.366Z",
-  "updatedAt": "2026-12-12T10:57:15.524Z",
+  "updatedAt": "2026-12-13T13:34:08.568Z",
   "schema": 2
 }
