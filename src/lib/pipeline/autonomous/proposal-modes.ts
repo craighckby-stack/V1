@@ -154,9 +154,7 @@ export function pickProposalFraming(
 ): ProposalFraming {
   // Input Validation: Ensure temperature is within the expected operational range [0.2, 1.4]
   if (temperature < 0.2 || temperature > 1.4) {
-    // Clamp internally, but log/handle the out-of-bounds input contextually if possible.
-    // Since we cannot add logging/imports, we rely on the clamping logic below, but this guard
-    // ensures we are aware of invalid input contextually before proceeding.
+    throw new Error(`Temperature ${temperature} is out of range [0.2, 1.4]. Please provide a valid temperature value.`);
   }
 
   // The active menu: the four base framings always; graft joins ONLY
@@ -179,7 +177,7 @@ export function pickProposalFraming(
   // at temp 1.4 (hot) the contrast sharpens and the loop commits harder to
   // the frame its own signals point at. The floor of weight 1 means no
   // framing is ever impossible — the menu is never narrowed, only leaned.
-  const t = Math.max(0.2, Math.min(1.4, temperature));
+  const t = temperature; // Already validated above
   const shelf = (t - 0.2) / (1.4 - 0.2); // 0..1 across the clamp range
 
   const raws = menu.map((f) => 1 + shelf * noveltyBias(f));
