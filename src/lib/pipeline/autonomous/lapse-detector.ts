@@ -78,7 +78,7 @@ function tokens(s: string): Set<string> {
 /** Does this lesson cover this failure? See module doc for the v0
  *  matching rule (ratio >= 0.30, >= 2 matched tokens). */
 export function lessonCoversFailure(lessonContent: string, failureType: string, symptom: string): boolean {
-  if (!failureType || !symptom || !lessonContent) return false;
+  if (!lessonContent || !failureType || !symptom) return false;
   const failureSig = tokens(
     `${failureType.replace(/_/g, " ")} ${symptom.slice(0, 140)}`
   );
@@ -122,8 +122,11 @@ export async function recordLessonLapse(
 ): Promise<LapseOutcome> {
   const out: LapseOutcome = { checked: 0, lapsed: 0, details: [] };
   const l = lessons();
-  if (!l || ids.length === 0) return out;
+  if (!l || ids.length === 0 || !filePath || !failureType || !symptom) {
+    return out;
+  }
   for (const id of ids) {
+    if (!id) continue;
     try {
       const row = await l.findUnique({ where: { id } });
       if (!row || !row.active) continue;
