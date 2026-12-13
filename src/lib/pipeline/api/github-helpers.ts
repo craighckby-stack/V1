@@ -20,6 +20,10 @@ function isTokenValidForHeaders(token: string): boolean {
   return token.length >= MIN_TOKEN_LENGTH && !isInvalidToken(token);
 }
 
+function isRepoPathValid(repo: string): boolean {
+  return typeof repo === 'string' && repo.includes('/');
+}
+
 /**
  * Resolve the token to use for a GitHub API call (audit 3): ONLY the
  * client-supplied token is considered. The old
@@ -58,7 +62,19 @@ export function getUsableToken(clientToken?: string): string | null {
  *  by inspection batch-commit + repo-tree) shipped exactly this bug —
  *  a valid token, a valid blob sha, still "Not Found" on every call. */
 export function repoApiBase(repo: string): string {
-  const [owner, name] = repo.split("/");
+  if (!isRepoPathValid(repo)) {
+    // Handle invalid path structure gracefully instead of crashing on split
+    throw new Error(`Invalid repository path format provided: "${repo}". Expected format: "owner/repo".`);
+  }
+  
+  const parts = repo.split("/");
+  const owner = parts[0];
+  const name = parts[1];
+
+  if (!owner || !name) {
+    throw new Error(`Repository path components are empty in "${repo}". Expected non-empty owner and repo name.`);
+  }
+  
   return `repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
 }
 
