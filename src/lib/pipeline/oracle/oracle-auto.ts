@@ -318,7 +318,7 @@ export async function adjudicateSelfProphecies(
         }
       } catch (e) {
         emitOracleEvent(
-          `Failed to parse historySnapshot for prophecy ${p.id}: ${String(e)}`,
+          `Failed to parse historySnapshot for prophecy ${p.id} in file ${filePath}: ${String(e)}`,
           "warn",
           "auto-adjudicator",
         );
@@ -335,6 +335,9 @@ export async function adjudicateSelfProphecies(
       if (typeof meta.cycleNumber !== "number") return;
       if (currentCycleNumber < meta.cycleNumber) return;
       
+      // Input validation: ensure confidence is a valid number before using it
+      if (typeof p.confidence !== 'number' || isNaN(p.confidence)) return;
+
       const verdict = enhanced ? "fulfilled" : "failed";
       const evaluation =
         `Auto-adjudicated (no LLM): the ${meta.mode ?? "refactor"} attempt on ` +
