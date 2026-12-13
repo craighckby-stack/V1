@@ -885,7 +885,7 @@ class SelfEnhanceLoop {
     }
   }
 
-  private log(message: string, type: "info" | "success" | "warn" | "error" = "info") {
+  private log(message: string, type: "info" | "success" | "warn" | "error" = "info") : void {
     const entry = {
       timestamp: new Date().toLocaleTimeString(),
       message,
