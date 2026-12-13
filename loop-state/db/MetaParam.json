@@ -1,7 +1,7 @@
 [
   {
     "key": "loop.runStreak",
-    "value": "{\"consecutiveFailures\":0,\"consecutiveSuccesses\":9,\"lastOk\":true,\"lastRunAt\":\"2026-12-13T00:09:13.035Z\",\"lastCyclesAttempted\":1,\"lastCyclesCompleted\":1,\"lastError\":null}",
+    "value": "{\"consecutiveFailures\":0,\"consecutiveSuccesses\":10,\"lastOk\":true,\"lastRunAt\":\"2026-12-13T09:34:40.500Z\",\"lastCyclesAttempted\":8,\"lastCyclesCompleted\":8,\"lastError\":null}",
     "valueType": "string",
     "provenance": "meta-tuned",
     "baselineValue": null,
@@ -10,7 +10,7 @@
     "trialPassRate": null,
     "baselinePassRate": null,
     "createdAt": "2026-11-30T03:07:16.373Z",
-    "updatedAt": "2026-12-13T00:09:13.036Z"
+    "updatedAt": "2026-12-13T09:34:40.501Z"
   },
   {
     "key": "DISTILL_INTERVAL",
