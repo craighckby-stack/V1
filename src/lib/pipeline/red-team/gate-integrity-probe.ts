@@ -276,7 +276,9 @@ export function runGateIntegrityProbes(): ProbeRound {
     
     // Attempt to raise safe mode, but ensure the local state is updated immediately
     // to prevent further processing in this round, regardless of async success.
-    round.halted = true; 
+    if (round) {
+        round.halted = true; 
+    }
     
     raiseSafeModeFlag(
       "gate-integrity-probe",
