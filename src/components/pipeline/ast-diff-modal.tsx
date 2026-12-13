@@ -112,7 +112,7 @@ function lineDiff(a: string, b: string): DiffResult {
           // Match
           tracebackRows.push({ kind: "same", text: midA[i - 1] });
           i--; j--;
-        } else if (i > 0 && (j === 0 || dp[i - 1] * (m + 1) + j >= dp[i * (m + 1) + (j - 1)])) {
+        } else if (i > 0 && (j === 0 || dp[(i - 1) * (m + 1) + j] >= dp[i * (m + 1) + (j - 1)])) {
           // Deletion (move up in midA) - Move up if score is greater or equal (tie-breaker favors deletion/up)
           tracebackRows.push({ kind: "del", text: midA[i - 1] });
           i--;
