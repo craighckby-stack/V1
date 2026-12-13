@@ -40,7 +40,7 @@ export async function createProphecy(input: {
   }
 
   if (!db) {
-    console.error("Database connection (db) is not initialized in createProphecy.");
+    console.error("Database connection (db) is not initialized in createProphecy. Cannot create prophecy.");
     return null;
   }
 
