@@ -1,0 +1,11 @@
+{
+  "id": "auto-2573063fbcc962ab",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Expanded `LessonAuditRow` interface with a union type for audit trigger reasons and optional metadata fields for better analytical tracing.\n\n```typescript\nexport interface LessonAuditRow {\n  id: string;\n  contentPreview: string;\n  kind: string;\n  wasActive: boolean;\n  attempts: number;\n  passed: number;\n  passRatePp: number; // lesson pass rate, percentage points\n  deltaPp: number; // vs baseline, percentage points\n  verdict: \"insufficient-sample\" | \"net-harmful\" | \"net-helpful\" | \"neutral\";\n  action: \"none\" | \"deactivated\" | \"demoted-to-advisory\";\n  auditReason?: \"scheduled\" | \"threshold-breach\" | \"manual\";\n  confidenceScore?: number;\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-13T09:31:37.533737+00:00",
+  "runId": "49093072916"
+}

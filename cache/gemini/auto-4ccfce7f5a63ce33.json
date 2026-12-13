@@ -1,0 +1,11 @@
+{
+  "id": "auto-4ccfce7f5a63ce33",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Handled negative or non-finite `gateRemainingMs` explicitly in `gateCountdown` to ensure robust formatting without NaN/infinity glitches.\n\n```typescript\nconst gateCountdown = useMemo(() => {\n    if (!Number.isFinite(gateRemainingMs) || gateRemainingMs <= 0) return \"00:00\";\n    const totalSec = Math.ceil(gateRemainingMs / 1000);\n    const h = Math.floor(totalSec / 3600);\n    const m = Math.floor((totalSec % 3600) / 60);\n    const s = totalSec % 60;\n    const mm = String(m).padStart(2, \"0\");\n    const ss = String(s).padStart(2, \"0\");\n    return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;\n  }, [gateRemainingMs]);\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-13T09:31:40.051389+00:00",
+  "runId": "49093072916"
+}
