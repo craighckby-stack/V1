@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/hot-swap/trigger/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 4 → evolved 6), no behavioral signal, 10 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "624dfad32801b3588f2ab5569728f40093dd896bdb2a120d64219275c2466f23",
   "hash": "c89e5768c95c3a5e3a7a21e8926a8d84433444c68b5c0e5758f43028433224f5",
   "lastAttemptAt": "2026-12-12T03:59:34.956Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-13T00:52:38.434Z",
   "createdAt": "2026-11-30T07:21:59.317Z",
-  "updatedAt": "2026-12-12T03:59:34.956Z",
+  "updatedAt": "2026-12-13T00:52:38.434Z",
   "schema": 2
 }

@@ -112,7 +112,7 @@ function filePathFromSelfProphecy(prophecy: Prophecy): string | null {
  *  criterion — everything the LLM executor needs to understand WHY
  *  this task exists without re-querying the Prophecy table. */
 function buildEvidence(prophecy: Prophecy): string {
-  const confidenceStr = prophecy.confidence !== undefined ? prophecy.confidence.toFixed(2) : "N/A";
+  const confidenceStr = prophecy.confidence != null ? (prophecy.confidence as number).toFixed(2) : "N/A";
   const createdAtStr = prophecy.createdAt ? prophecy.createdAt.toISOString() : "N/A";
   const evaluateByStr = prophecy.evaluateBy ? prophecy.evaluateBy.toISOString() : "N/A";
   const claim = prophecy.claim ?? "N/A";
