@@ -32,15 +32,15 @@ export async function POST(req: Request) {
     }
     // Handle other request reading errors with context
     return NextResponse.json(
-      { error: "Failed to parse request body due to an unexpected stream reading error" },
+      { error: `Failed to parse request body due to an unexpected stream reading error: ${String(err)}` },
       { status: 500 }
     );
   }
 
   // Consolidated input validation
-  if (!body || !body.repo || !body.path || body.repo.length === 0 || body.path.length === 0) {
+  if (!body || typeof body.repo !== 'string' || typeof body.path !== 'string' || body.repo.length === 0 || body.path.length === 0) {
     return NextResponse.json(
-      { error: "repo and path are required and cannot be empty" },
+      { error: "repo and path must be non-empty strings" },
       { status: 400 }
     );
   }
@@ -50,7 +50,7 @@ export async function POST(req: Request) {
   }
   
   // Ensure branch is a non-empty string, defaulting to "main" if undefined or empty
-  const branch = (body.branch && body.branch.length > 0) ? body.branch : "main";
+  const branch = (body.branch && typeof body.branch === 'string' && body.branch.length > 0) ? body.branch : "main";
   const token = getUsableToken(body.token);
 
   // Construct URL safely. Path needs encoding.
