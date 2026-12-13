@@ -157,16 +157,18 @@ const tunerMemory: MetaTunerMemory = (() => {
  *  pass-rate A/B. Skipping here means the two tuners never write the same
  *  row. IDEA_TEMPERATURE is the first such knob (operator, 2026-11-30). */
 function nextProposal(): { key: string; from: number; to: number; dir: 1 | -1 } | null {
-  for (let i = 0; i < TUNABLES.length; i++) {
-    const t = TUNABLES[(tunerMemory.tunableCursor + i) % TUNABLES.length];
+  for (const t of TUNABLES) {
     if (t.tuneBy && t.tuneBy !== "ab") continue; // stagnation-tuned: not ours to A/B
     const from = valueMirror.get(t.key) ?? t.seed;
+
+    if (from === undefined) continue; // Skip if we don't have a mirrored value for this tunable
 
     // Try current direction, then the opposite direction
     for (const dir of [tunerMemory.nextDirection, -tunerMemory.nextDirection as 1 | -1]) {
       const to = round(t.valueType, from + dir * t.step);
       if (to >= t.min && to <= t.max && to !== from) {
-        tunerMemory.tunableCursor = (tunerMemory.tunableCursor + i + 1) % TUNABLES.length;
+        // Update state based on successful proposal
+        tunerMemory.tunableCursor = (tunerMemory.tunableCursor + 1) % TUNABLES.length;
         tunerMemory.nextDirection = dir === 1 ? -1 : 1; // Alternate direction for the next proposal
         return { key: t.key, from, to, dir };
       }
