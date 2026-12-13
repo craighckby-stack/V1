@@ -56,6 +56,12 @@ export function markArmed(armed: boolean, by: string): void {
     return;
   }
 
+  // Validate the 'armed' parameter
+  if (typeof armed !== "boolean") {
+    console.error(`markArmed: Invalid 'armed' value "${armed}". Must be a boolean.`);
+    return;
+  }
+
   try {
     const entry: ArmedState = { armed, at: new Date().toISOString(), by };
     // Ensure directory exists before attempting to write. recursive: true handles existence check internally.
