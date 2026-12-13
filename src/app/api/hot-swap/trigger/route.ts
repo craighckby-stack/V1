@@ -22,10 +22,8 @@ export async function POST(req: Request) {
   let reason = "manual operator trigger";
   let dryRun = false;
 
-  let body: { reason?: string; dryRun?: boolean } | null = null;
-
   try {
-    body = await req.json();
+    const body = await req.json();
     if (typeof body === 'object' && body !== null) {
       if (typeof body.reason === "string" && body.reason.trim()) {
         reason = body.reason.trim().slice(0, 200);
