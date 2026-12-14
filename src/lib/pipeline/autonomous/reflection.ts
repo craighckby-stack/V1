@@ -77,13 +77,10 @@ ${constraints}
 This was attempt #${attempts} for this file. In 2 sentences: what about your reasoning produced this failure?`;
 
     const res = await llmComplete({ systemPrompt: system, userPrompt: user, temperature: 0.4 });
-    if (!res.ok) {
-      const errorDetail = res.error ? res.error.slice(0, 80) : "Unknown error structure";
-      return { reflected: false, reason: `llm unavailable: ${errorDetail}` };
-    }
 
-    if (!res.content) {
-      return { reflected: false, reason: "LLM returned successful response but no content" };
+    if (!res.ok || !res.content) {
+      const errorDetail = res.error ? res.error.slice(0, 80) : "Unknown LLM response structure";
+      return { reflected: false, reason: `llm unavailable: ${errorDetail}` };
     }
 
     // Strip a markdown fence if present
@@ -91,13 +88,8 @@ This was attempt #${attempts} for this file. In 2 sentences: what about your rea
     const content = fence ? fence[1] : res.content;
     const text = content.trim();
 
-    if (!text) {
-      return { reflected: false, reason: "reflection content was empty or could not be parsed" };
-    }
-
-    // Check length requirement before storing
-    if (text.length < 20) {
-      return { reflected: false, reason: "reflection too short to be useful" };
+    if (!text || text.length < 20) {
+      return { reflected: false, reason: text ? "reflection too short to be useful" : "reflection content was empty or could not be parsed" };
     }
 
     const stored = await postmortemStore.storeReflection("self", "main", filePath, text);

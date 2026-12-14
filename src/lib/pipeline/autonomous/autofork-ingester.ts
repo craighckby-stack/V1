@@ -130,17 +130,21 @@ function readSeeds(): SeedEntry[] {
     const raw = readFileSync(SEEDS_PATH, "utf8");
     const parsed = JSON.parse(raw) as SeedEntry[];
     if (!Array.isArray(parsed)) {
-      console.error(`[autofork-ingester] Seeds file ${SEEDS_PATH} content is not a JSON array.`);
+      // Log as a configuration error, not a runtime crash
+      console.error(`[autofork-ingester] Configuration Error: Seeds file ${SEEDS_PATH} content is not a JSON array.`);
       return [];
     }
     if (parsed.length === 0) return [];
+    // Filter ensures type safety and checks for required properties/state
     return parsed.filter((s): s is SeedEntry => typeof s.repo === "string" && s.enabled !== false && 'repo' in s);
   } catch (error) {
     if (error instanceof SyntaxError) {
-      console.error(`[autofork-ingester] Failed to parse JSON from seeds file ${SEEDS_PATH}. Check file syntax: ${error.message}`);
+      // Specific error for parsing failure, actionable for config review
+      console.error(`[autofork-ingester] Parsing Error: Failed to parse JSON from seeds file ${SEEDS_PATH}. Check file syntax. Details: ${error.message}`);
     } else {
+      // General I/O or other errors
       const errorMessage = (error instanceof Error) ? error.message : String(error);
-      console.error(`[autofork-ingester] Failed to read seeds file ${SEEDS_PATH}. Ensure file exists and permissions are correct. Error: ${errorMessage}`);
+      console.error(`[autofork-ingester] I/O Error: Failed to read seeds file ${SEEDS_PATH}. Check file existence and permissions. Error: ${errorMessage}`);
     }
     return [];
   }
