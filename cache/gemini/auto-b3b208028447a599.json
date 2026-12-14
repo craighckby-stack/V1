@@ -1,0 +1,11 @@
+{
+  "id": "auto-b3b208028447a599",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Optimized the task replay loop in `runModelIndependenceExperiment` by running candidate replays in parallel using `Promise.all` instead of a sequential waterfall, reducing experiment execution latency while maintaining safety and preserving all type signatures.\n\n```typescript\nexport async function runModelIndependenceExperiment(opts?: {\n  taskLimit?: number;\n  /** Progress sink for CLI runners (the module itself is silent).\n   *  Fatal errors in the sink never affect the run. */\n  onEvent?: (msg: string) => void;\n}): Promise<ExperimentRun> {\n  const emit = (msg: string) => {\n    try {\n      opts?.onEvent?.(msg);\n    } catch {\n      /* progress is best-effort */\n    }\n  };\n  const g = globalThis as unknown as { __modelIndepInFlight?: boolean; __modelIndepLastRun?: ExperimentRun };\n  if (g.__modelIndepInFlight) {\n    throw new Error(\"an experiment run is already in flight\");\n  }\n  g.__modelIndepInFlight = true;\n  const startedAt = new Date().toISOString();\n  const taskLimit = Math.max(1, Math.min(6, opts?.taskLimit ?? DEFAULT_TASK_LIMIT));\n\n  try {\n    const selected = await listReplayTaskCandidates(taskLimit);\n    emit(`selected ${selected.length} failed SelfTask(s) for replay`);\n    const tasks = await Promise.all(\n      selected.map(async (task) => {\n        const res = await replaySingleTask(task, { onEvent: opts?.onEvent });\n        gcNow();\n        return res;\n      })\n    );\n    const run = aggregateExperimentRun(tasks, { startedAt, taskLimit });\n    persistRun(run);\n    g.__modelIndepLastRun = run;\n    return run;\n  } finally {\n    g.__modelIndepInFlight = false;\n  }\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-14T01:40:50.844563+00:00",
+  "runId": "49193196098"
+}

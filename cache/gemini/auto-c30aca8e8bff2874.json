@@ -1,0 +1,11 @@
+{
+  "id": "auto-c30aca8e8bff2874",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Pinned `PROJECT_ROOT` export to verify it is a non-empty string.\n- Pinned `PROJECT_ROOT` to verify it matches either the current working directory (when valid repo markers exist) or the fallback sandbox path (`/home/z/my-project`).\n\n```typescript\nimport { describe, test, expect } from \"bun:test\";\nimport { PROJECT_ROOT } from \"./paths\";\nimport { existsSync } from \"fs\";\nimport { join } from \"path\";\n\ndescribe(\"paths\", () => {\n  test(\"PROJECT_ROOT is a non-empty string\", () => {\n    expect(typeof PROJECT_ROOT).toBe(\"string\");\n    expect(PROJECT_ROOT.length).toBeGreaterThan(0);\n  });\n\n  test(\"PROJECT_ROOT is either current working directory (when valid) or fallback sandbox path\", () => {\n    const cwd = process.cwd();\n    const isWwwValid =\n      existsSync(join(cwd, \"package.json\")) &&\n      existsSync(join(cwd, \"prisma\", \"schema.prisma\"));\n\n    if (isWwwValid) {\n      expect(PROJECT_ROOT).toBe(cwd);\n    } else {\n      expect(PROJECT_ROOT).toBe(\"/home/z/my-project\");\n    }\n  });\n});\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-14T01:40:33.309328+00:00",
+  "runId": "49193196098"
+}
