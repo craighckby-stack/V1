@@ -15,6 +15,8 @@ LOOP is a self-enhancing code pipeline with the emphasis on **gating**, not gene
 
 It is **not** a chatbot and **not** AGI. It is a careful mechanic working on a car while the engine runs: propose, inspect, install — or reject and learn from the rejection.
 
+> New here? Start with **[docs/ARCHITECTURE-MAP.md](./docs/ARCHITECTURE-MAP.md)** — the one-page tour: service topology, the full gauntlet flow, the learning loop, the three-layer recovery net, and the essential-vs-graft file index.
+
 ## Current status
 
 | Check | Status |
