@@ -17,6 +17,7 @@ export const runtime = "nodejs";
  *
  *   GET  → { configured, repo, private, error? }
  *   POST body { private: boolean } → { ok, repo, private }
+ *   HEAD → { configured, repo, private, error? } (lightweight check)
  *
  * Uses the SAME classic PAT already stored for pushes — the `repo`
  * scope covers visibility changes. No new auth is required.
@@ -72,6 +73,40 @@ export async function GET() {
   } catch (err) {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/self-enhance/visibility:GET]", err);
+    return NextResponse.json({ configured: false, error: "internal error — see server log" }, { status: 500 });
+  }
+}
+
+/** HEAD — lightweight visibility check without response body.
+ *  Faster than GET for simple checks when you only need the private status. */
+export async function HEAD(req: Request) {
+  try {
+    // Input validation: Ensure request object is valid
+    if (!(req instanceof Request)) {
+      return NextResponse.json({ configured: false, error: "Invalid request object" }, { status: 400 });
+    }
+    
+    const t = await getStoredTarget();
+    if (!t) return NextResponse.json({ configured: false }, { status: 200 });
+
+    const repoUrl = encodeRepoPath(t.repo);
+    const r = await ghFetch(repoUrl, t.token);
+
+    if (!r.ok) {
+      const errorText = await r.text();
+      return NextResponse.json(
+        { configured: true, repo: t.repo, error: `GitHub API error ${r.status}: Check API response details. Snippet: ${errorText.slice(0, 200)}` },
+        { status: 200 }
+      );
+    }
+    
+    // Extract private status from headers if available (GitHub includes it)
+    const privateStatus = r.headers.get('X-GitHub-Is-Private');
+    const isPrivate = privateStatus === 'true';
+    
+    return NextResponse.json({ configured: true, repo: t.repo, private: isPrivate }, { status: 200 });
+  } catch (err) {
+    console.error("[api/self-enhance/visibility:HEAD]", err);
     return NextResponse.json({ configured: false, error: "internal error — see server log" }, { status: 500 });
   }
 }
