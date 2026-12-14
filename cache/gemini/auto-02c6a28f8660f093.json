@@ -1,0 +1,11 @@
+{
+  "id": "auto-02c6a28f8660f093",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Added input validation guard to `buildArchContext` to gracefully handle empty or whitespace-only file paths instead of passing invalid paths down to `buildArchContextInner`.\n\n```typescript\nexport function buildArchContext(filePath: string): ArchContext {\n  if (!filePath || filePath.trim() === \"\") {\n    return { summary: \"\", hopCount: 0, fileCount: 0 };\n  }\n  try {\n    return buildArchContextInner(filePath);\n  } catch {\n    // Fail-soft: any unexpected error \u2192 empty summary. The caller\n    // checks `summary.length > 0` before injecting.\n    return { summary: \"\", hopCount: 0, fileCount: 0 };\n  }\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-14T17:05:11.106103+00:00",
+  "runId": "49343001865"
+}

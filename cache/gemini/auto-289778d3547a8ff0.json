@@ -1,0 +1,11 @@
+{
+  "id": "auto-289778d3547a8ff0",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Pinned `buildArchContext` to ensure it returns a fail-soft default `{ summary: \"\", hopCount: 0, fileCount: 0 }` when an unexpected error occurs (e.g., passing a non-existent or invalid file path that causes `buildArchContextInner` to throw).\n\n```typescript\nimport { describe, test, expect } from \"bun:test\";\nimport { buildArchContext, type ArchContext } from \"./arch-context\";\n\ndescribe(\"buildArchContext\", () => {\n  test(\"returns fail-soft empty context object on invalid file path\", () => {\n    const result: ArchContext = buildArchContext(\"/non/existent/path/that/definitely/does/not/exist.ts\");\n    expect(result).toEqual({ summary: \"\", hopCount: 0, fileCount: 0 });\n  });\n\n  test(\"summary string is empty on error fallback\", () => {\n    const result = buildArchContext(\"\");\n    expect(result.summary).toBe(\"\");\n  });\n\n  test(\"hopCount and fileCount are zero on error fallback\", () => {\n    const result = buildArchContext(\"invalid-path-format.unknown\");\n    expect(result.hopCount).toBe(0);\n    expect(result.fileCount).toBe(0);\n  });\n});\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-14T17:05:10.347164+00:00",
+  "runId": "49343001865"
+}

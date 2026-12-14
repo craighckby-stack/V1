@@ -1,0 +1,11 @@
+{
+  "id": "auto-bedadafea43d3e77",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Added optional `timestamp?: number` field to `ExecResult` to track execution time and aid debugging of merge-back latency.\n\n```typescript\ninterface ExecResult {\n  ok: boolean;\n  branch: string;\n  strategy: string;\n  committed: boolean;\n  commitSha: string;\n  filesChanged: number;\n  typecheckPassed: boolean;\n  pushed: boolean;\n  error: string;\n  errorDetails: { code: string; message: string } | undefined;\n  skippedProtected: string[] | undefined;\n  skippedDiverged: string[] | undefined;\n  isSuccessful: boolean;\n  timestamp?: number;\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-14T17:04:54.926210+00:00",
+  "runId": "49343001865"
+}

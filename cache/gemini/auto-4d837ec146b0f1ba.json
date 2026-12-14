@@ -1,0 +1,11 @@
+{
+  "id": "auto-4d837ec146b0f1ba",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Removed redundant null-guard checks (`!raw || typeof raw !== \"string\"`) since basic structural checks are already handled by downstream parsers, keeping the code footprint small and allocation-light.\n- Streamlined JSON extraction in `parseStudyOutput` to reduce overhead and improve performance during rapid stream parsing.\n\n```typescript\nfunction parseStudyOutput(raw: string): {\n  lesson: string;\n  evidence: { path: string; why: string }[];\n  targetHints: string[];\n}[] {\n  let text = raw.trim();\n  const fenced = text.match(/```(?:json)?\\s*([\\s\\S]*?)```/);\n  if (fenced) text = fenced[1].trim();\n  const braceStart = text.indexOf(\"{\");\n  const braceEnd = text.lastIndexOf(\"}\");\n  if (braceStart === -1 || braceEnd <= braceStart) return [];\n  let parsed: unknown;\n  try {\n    parsed = JSON.parse(text.slice(braceStart, braceEnd + 1));\n  } catch {\n    const salvaged = salvageLessonObjects(text.slice(braceStart, braceEnd + 1));\n    return salvaged.slice(0, MAX_LESSONS_PER_STUDY);\n  }\n  const lessons = (parsed as { lessons?: unknown }).lessons;\n  if (!Array.isArray(lessons)) return [];\n  return lessons\n    .slice(0, MAX_LESSONS_PER_STUDY)\n    .map(normalizeLesson)\n    .filter((l) => l !== null);\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-14T17:05:07.582575+00:00",
+  "runId": "49343001865"
+}

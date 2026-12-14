@@ -1,0 +1,11 @@
+{
+  "id": "auto-ebe89caee44b4b90",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- None needed in this specific interface section. The interface is clean, well-typed, and directly consumed by public API callers.\n\n```typescript\nexport interface PushTargetPublic {\n  configured: boolean;\n  repo?: string;\n  branch?: string;          // configured seed branch (e.g. \"main\")\n  createdRepo?: boolean;\n  lastPushAt?: string | null;\n  lastPushSha?: string | null;\n  lastPushError?: string | null;\n  lastBranchNumber?: number; // successful enhancements pushed so far (loop-NN)\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-14T17:05:18.218149+00:00",
+  "runId": "49343001865"
+}
