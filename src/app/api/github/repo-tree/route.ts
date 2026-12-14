@@ -1,24 +1,12 @@
 import { NextResponse } from "next/server";
 import { REPO_REGEX } from "@/lib/api/validate";
-import { getUsableToken, githubHeaders, repoApiBase } from "@/lib/pipeline/api/github-helpers";
+import { getUsableToken, fetchGithubTreeFull } from "@/lib/pipeline/api/github-helpers";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const CODE_EXT_REGEX = /\.(ts|tsx|js|jsx|json|md|py|go|rs|css|html|yaml|yml|sh|sql)$/i;
 const IGNORED_DIR_REGEX = /^(node_modules|\.git|\.next|dist|build|coverage)\//i;
-
-interface GitHubTreeEntry {
-  path: string;
-  type: string;
-  sha: string;
-  size?: number;
-}
-
-interface GitHubTreeResponse {
-  tree: GitHubTreeEntry[] | null;
-  truncated: boolean;
-}
 
 interface RepoTreeRequest {
   repo: string;
@@ -45,56 +33,36 @@ export async function POST(req: Request) {
     if (!REPO_REGEX.test(body.repo)) {
       return NextResponse.json({ error: "repo must be owner/repo (alphanumeric, ., _, - only)" }, { status: 400 });
     }
-    
+
     const branch = body.branch || "main";
     const token = getUsableToken(body.token);
 
-    const mainUrl = `https://api.github.com/${repoApiBase(body.repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
-    const masterUrl = `https://api.github.com/${repoApiBase(body.repo)}/git/trees/master?recursive=1`;
-
-    // Fetch both potentially relevant branches in parallel to reduce latency
-    const [mainRes, masterRes] = await Promise.all([
-      fetch(mainUrl, { headers: githubHeaders(token) }),
-      fetch(masterUrl, { headers: githubHeaders(token) }),
-    ]);
-
-    let res = mainRes;
+    // fetchGithubTreeFull (2026-12-14): GitHub's ?recursive=1 truncates at
+    // 100k entries / 7 MB (flag truncated:true) — the old single-call code
+    // returned only that prefix and big repos silently lost files ("not
+    // accessing all files"). The helper detects truncation and walks
+    // subdirectories one request per dir (bounded 200k entries / 60
+    // requests), reporting honestly if even that had to stop. The old
+    // parallel main+master probe burned 2x requests AND both could
+    // truncate independently; now: try the requested branch, fall back to
+    // master only on explicit miss.
+    let result = await fetchGithubTreeFull(body.repo, branch, token);
     let resolvedBranch = branch;
 
-    // If main failed and the requested branch was 'main', check master as fallback
-    if (!mainRes.ok && branch === "main" && masterRes.ok) {
-      res = masterRes;
-      resolvedBranch = "master";
+    if (!result.ok && branch === "main") {
+      result = await fetchGithubTreeFull(body.repo, "master", token);
+      if (result.ok) resolvedBranch = "master";
     }
-    // If the requested branch was 'master' and mainRes was not ok, we rely on masterRes status
-    // If the requested branch was something else, we rely solely on mainRes status (which is the requested branch)
 
-
-    if (!res.ok) {
+    if (!result.ok) {
       return NextResponse.json(
-        { error: `GitHub tree fetch failed (HTTP ${res.status})` },
-        { status: res.status }
+        { error: result.error },
+        { status: result.status || 500 }
       );
     }
 
-    const data = (await res.json()) as GitHubTreeResponse;
-    
-    if (!data.tree) {
-        return NextResponse.json(
-            { error: "Unexpected response format from GitHub: 'tree' field is null or missing." },
-            { status: 500 }
-        );
-    }
-    
-    if (!Array.isArray(data.tree)) {
-        return NextResponse.json(
-            { error: "Unexpected response format from GitHub: 'tree' field is not an array." },
-            { status: 500 }
-        );
-    }
-    
-    const allBlobs = data.tree.filter((item) => item.type === "blob");
-    const files: RepoFileEntry[] = allBlobs
+    const files: RepoFileEntry[] = result.result.tree
+      .filter((item) => item.type === "blob")
       .filter(
         (item) => CODE_EXT_REGEX.test(item.path) && !IGNORED_DIR_REGEX.test(item.path)
       )
@@ -108,7 +76,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       files,
       totalCount: files.length,
-      truncated: data.truncated ?? false,
+      truncated: result.result.truncated,
       resolvedBranch,
     });
   } catch (err) {

@@ -23,6 +23,7 @@ import { postmortemStore, generatePostmortemFromReport } from "../postmortem/pos
 import { autoProphecyAfterCycle } from "../oracle/oracle-auto";
 import { isSafeMode, getSafeModeState } from "../core/duress";
 import { computeTreeFingerprintHash } from "../emg/halt";
+import { fetchGithubFileWithFallback, fetchGithubTreeFull } from "../api/github-helpers";
 import type { LoopSnapshot } from "../core/hot-swap";
 // Retention helpers (audit 4 — grow-only sweep): bounded growth for the
 // AutonomousCycle + PipelineRun tables the loop writes to. Fire-and-
@@ -1353,25 +1354,26 @@ class AutonomousLoopRuntime {
     let completedFingerprint: string | null = null;
 
     try {
-      // 1. Fetch repo tree (recursive)
-      const treeUrl = `https://api.github.com/repos/${this.config.targetRepo}/git/trees/${this.config.branch}?recursive=1`;
-      let treeRes = await ghFetch(treeUrl, { headers });
-      if (!treeRes.ok && this.config.branch === "main") {
-        const altUrl = `https://api.github.com/repos/${this.config.targetRepo}/git/trees/master?recursive=1`;
-        treeRes = await ghFetch(altUrl, { headers });
+      // 1. Fetch repo tree (recursive). fetchGithubTreeFull (2026-12-14):
+      //    GitHub's ?recursive=1 truncates at 100k entries / 7 MB — the old
+      //    single call indexed only the returned prefix, so large target
+      //    repos silently lost files from every cycle ("not accessing all
+      //    files"). The helper walks truncated trees dir-by-dir (bounded
+      //    200k entries / 60 requests) and reports if even that stopped.
+      let treeResult = await fetchGithubTreeFull(this.config.targetRepo, this.config.branch, token ?? null);
+      if (!treeResult.ok && this.config.branch === "main") {
+        treeResult = await fetchGithubTreeFull(this.config.targetRepo, "master", token ?? null);
       }
-      if (!treeRes.ok) {
-        throw new Error(`GitHub tree fetch failed (${treeRes.status})`);
+      if (!treeResult.ok) {
+        throw new Error(`GitHub tree fetch failed (${treeResult.status})`);
       }
-      // Parse-guard: a 200 with an HTML gateway error page would otherwise
-      // throw "Unexpected token '<'" and be misclassified as a cycle error.
-      const treeData = (await treeRes.json().catch(() => null)) as {
-        tree: Array<{ path: string; type: string; sha: string; size?: number }>;
-      } | null;
-      if (!treeData) {
-        throw new Error(`GitHub tree fetch returned non-JSON body (HTTP ${treeRes.status})`);
+      const tree = treeResult.result.tree;
+      if (treeResult.result.truncated) {
+        this.addLog(
+          `Target tree is huge — even the bounded walk had to stop (${tree.length} entries, ${treeResult.result.requests} requests). Some files are invisible to this cycle.`,
+          "warn"
+        );
       }
-      const tree = treeData.tree ?? [];
 
       // Compute tree fingerprint — sha256, ONE shared definition
       // (emg/halt.ts computeTreeFingerprintHash; the private 32-bit copy
@@ -1560,24 +1562,24 @@ class AutonomousLoopRuntime {
           break;
         }
         try {
-          const fileUrl = `https://api.github.com/repos/${this.config.targetRepo}/contents/${blob.path}?ref=${this.config.branch}`;
-          const fileRes = await ghFetch(fileUrl, { headers });
-          if (!fileRes.ok) {
-            this.addLog(`Failed to fetch ${blob.path} (${fileRes.status}). Skipping.`, "warn");
+          // fetchGithubFileWithFallback (2026-12-14): the Contents API
+          // returns HTTP 200, encoding:"none", content:"" for files over
+          // 1 MiB — the old inline fetch produced rawContent:"" for big
+          // files, ran the pipeline on an empty string, and logged the
+          // resulting 0-diff/REJECT as if the file were genuinely empty.
+          // The helper follows the blob sha to the Git Blobs API (to
+          // 100 MiB) before giving up.
+          const fileResult = await fetchGithubFileWithFallback(
+            this.config.targetRepo,
+            blob.path,
+            this.config.branch,
+            token ?? null
+          );
+          if (!fileResult.ok) {
+            this.addLog(`Failed to fetch ${blob.path} (${fileResult.status}). Skipping.`, "warn");
             continue;
           }
-          // Parse-guard (same reason as the tree fetch above).
-          const fileData = (await fileRes.json().catch(() => null)) as {
-            content?: string;
-            sha: string;
-          } | null;
-          if (!fileData) {
-            this.addLog(`Failed to parse ${blob.path} (non-JSON body). Skipping.`, "warn");
-            continue;
-          }
-          const rawContent = fileData.content
-            ? Buffer.from(fileData.content, "base64").toString("utf-8")
-            : "";
+          const rawContent = fileResult.file.content;
 
           // Run pipeline
           const report = await unifiedPipelineRunnerInstance.runPipeline(
@@ -1669,7 +1671,10 @@ class AutonomousLoopRuntime {
               filePath: blob.path,
               rawContent,
               evolvedCode: report.evolvedCode,
-              baseSha: fileData.sha,
+              // fileResult.file.sha IS the blob sha at the fetched ref —
+              // the old Contents-API path carried it via fileData.sha; the
+              // shared helper returns the same sha (contents or blobs path).
+              baseSha: fileResult.file.sha,
               cycleId,
               cycleNumber,
               proofHash: report.proofCommitHash,

@@ -19,6 +19,7 @@
  */
 
 import { validTargetRepoFormat } from "./target-store";
+import { fetchGithubFileWithFallback, fetchGithubTreeFull } from "@/lib/pipeline/api/github-helpers";
 
 const GH_API = "https://api.github.com";
 const USER_AGENT = "LOOP-target-mode";
@@ -135,17 +136,17 @@ export async function listTargetTree(
 
   while (retryCount <= maxRetries) {
     try {
-      const res = await fetch(
-        // audit 2026-12-09: encode owner/name segments (ref already was).
-        `${GH_API}/repos/${encodeURIComponent(repo.split("/")[0])}/${encodeURIComponent(repo.split("/")[1])}/git/trees/${encodeURIComponent(ref)}?recursive=1`,
-        { headers: ghHeaders(token) }
-      );
+      // fetchGithubTreeFull (2026-12-14): GitHub's ?recursive=1 caps at
+      // 100k entries / 7 MB and sets truncated:true — the old single-call
+      // code indexed only that prefix, silently dropping files in large
+      // repos ("not accessing all files"). The helper walks subdirectories
+      // one request per dir when truncated, bounded (200k entries / 60
+      // requests), and reports honestly if even that had to stop.
+      const treeResult = await fetchGithubTreeFull(repo, ref, token);
 
-      if (!res.ok) {
-        const body = await res.json().catch(() => null);
-        
-        // Handle rate limiting specifically
-        if (res.status === 403 && body?.message?.includes('rate limit')) {
+      if (!treeResult.ok) {
+        // Handle rate limiting specifically (status 403 surfaces here now)
+        if (treeResult.status === 403 && /rate limit/i.test(treeResult.error)) {
           if (retryCount === maxRetries) {
             return { ok: false, error: 'GitHub API rate limit exceeded. Check usage limits.' };
           }
@@ -154,29 +155,23 @@ export async function listTargetTree(
           await new Promise(resolve => setTimeout(resolve, EXPONENTIAL_BACKOFF_BASE_MS * Math.pow(2, retryCount)));
           continue;
         }
-        
-        const errorContext = body?.message ? ` Message: ${body.message}` : '';
-        return { ok: false, error: ghError(res.status, body, `could not list tree for ${repo}@${ref}${errorContext}`) };
+        return { ok: false, error: ghError(treeResult.status, { message: treeResult.error }, `could not list tree for ${repo}@${ref}`) };
       }
 
-      const data = (await res.json()) as {
-        tree?: Array<{ path?: string; type?: string; size?: number; sha?: string }>;
-        truncated?: boolean;
-      };
+      const treeEntries = treeResult.result.tree;
 
       const files: TargetTreeFile[] = [];
-      const treeEntries = data.tree ?? [];
-      
+
       const metaDirs = META_DIRS_TO_SKIP instanceof Set ? META_DIRS_TO_SKIP : new Set(META_DIRS_TO_SKIP as string[]);
 
       for (const entry of treeEntries) {
         if (entry.type !== "blob" || !entry.path || !entry.sha) continue;
-        
+
         if (skipMetaDirs) {
           const segments = entry.path.split("/");
           if (segments.some((s) => metaDirs.has(s))) continue;
         }
-        
+
         files.push({ path: entry.path, size: entry.size ?? 0, sha: entry.sha });
         if (files.length >= cap) break;
       }
@@ -186,7 +181,7 @@ export async function listTargetTree(
         tree: {
           files,
           defaultBranch: "",
-          truncated: Boolean(data.truncated) || (treeEntries.length ?? 0) >= cap,
+          truncated: treeResult.result.truncated || files.length >= cap,
         },
       };
     } catch (err) {
@@ -222,7 +217,11 @@ export interface FetchedTargetFile {
 }
 
 /** GET /contents/{path}?ref={ref} → {content, blobSha}. Returns ok:false
- *  (not null) so "missing" and "broken" are distinguishable to the caller. */
+ *  (not null) so "missing" and "broken" are distinguishable to the caller.
+ *  >1 MiB files ride the Git Blobs API fallback (fetchGithubFileWithFallback):
+ *  the Contents API returns HTTP 200, encoding:"none", content:"" past
+ *  1 MiB — the old shape-check rejected that as an encoding error, so
+ *  every big file failed the TARGET pipeline (operator, 2026-12-14). */
 export async function fetchTargetFile(
   repo: string,
   path: string,
@@ -232,38 +231,18 @@ export async function fetchTargetFile(
   if (!repo || !path || !ref) {
     return { ok: false, status: 400, error: "Missing required parameters: repo, path, and ref must be provided." };
   }
-  try {
-    const url = `${GH_API}/repos/${repo}/contents/${path
-      .split("/")
-      .map(encodeURIComponent)
-      .join("/")}?ref=${encodeURIComponent(ref)}`;
-    const res = await fetch(url, { headers: ghHeaders(token) });
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      return {
-        ok: false,
-        status: res.status,
-        error: ghError(res.status, body, `Failed to fetch file ${path} from repo ${repo} at ref ${ref}`),
-      };
-    }
-    const data = (await res.json()) as {
-      content?: string;
-      encoding?: string;
-      sha?: string;
-      size?: number;
-    };
-    if (data.encoding !== "base64" || typeof data.content !== "string") {
-      return { ok: false, status: res.status, error: `Unexpected Contents API encoding or missing content for file ${path}` };
-    }
-    const content = Buffer.from(data.content, "base64").toString("utf-8");
-    return {
-      ok: true,
-      file: { content, blobSha: data.sha ?? "", size: data.size ?? content.length },
-    };
-  } catch (err) {
-    const errorMessage = err instanceof Error ? err.message : "Unknown error during fetch operation.";
-    return { ok: false, status: 0, error: `Critical fetch failure for ${path} in ${repo}: ${errorMessage}` };
-  }
+  const result = await fetchGithubFileWithFallback(repo, path, ref, token);
+  if (!result.ok) return result;
+  return {
+    ok: true,
+    file: {
+      content: result.file.content,
+      // blobSha MUST survive — the commit PUT uses it to reject concurrent
+      // upstream edits (fetch-modify-commit contract).
+      blobSha: result.file.sha,
+      size: result.file.size,
+    },
+  };
 }
 
 /**

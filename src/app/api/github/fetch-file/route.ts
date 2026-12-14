@@ -1,16 +1,9 @@
 import { NextResponse } from "next/server";
 import { REPO_REGEX } from "@/lib/api/validate";
-import { getUsableToken, githubHeaders } from "@/lib/pipeline/api/github-helpers";
+import { getUsableToken, fetchGithubFileWithFallback } from "@/lib/pipeline/api/github-helpers";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-interface GitHubContentsResponse {
-  content?: string;
-  sha?: string;
-  path?: string;
-  encoding?: string;
-}
 
 interface FetchFileRequest {
   repo: string;
@@ -44,68 +37,31 @@ export async function POST(req: Request) {
       { status: 400 }
     );
   }
-  
+
   if (!REPO_REGEX.test(body.repo)) {
     return NextResponse.json({ error: "repo must be owner/repo (alphanumeric, ., _, - only)" }, { status: 400 });
   }
-  
+
   // Ensure branch is a non-empty string, defaulting to "main" if undefined or empty
   const branch = (body.branch && typeof body.branch === 'string' && body.branch.length > 0) ? body.branch : "main";
   const token = getUsableToken(body.token);
 
-  // Construct URL safely. Path needs encoding.
-  const url = `https://api.github.com/repos/${body.repo}/contents/${encodeURIComponent(body.path)}?ref=${branch}`;
-  
-  const res = await fetch(url, { headers: githubHeaders(token) });
-  
-  if (!res.ok) {
-    // Provide more context in the error response
-    const errorText = await res.text();
-    return NextResponse.json(
-      { error: `GitHub fetch failed (HTTP ${res.status}): ${errorText}` },
-      { status: res.status }
-    );
-  }
+  // Shared fetch with the >1 MiB blob fallback (fetchGithubFileWithFallback):
+  // the Contents JSON API returns HTTP 200 with encoding:"none", content:""
+  // for files over 1 MiB — the old inline logic treated that shape as 404,
+  // which is exactly the "big files fail" report. The helper follows the
+  // blob sha to the Git Blobs API (good to 100 MiB) before giving up.
+  const result = await fetchGithubFileWithFallback(body.repo, body.path, branch, token);
 
-  const data = await res.json();
-  
-  if (!data || typeof data !== 'object' || Array.isArray(data)) {
-    return NextResponse.json(
-      { error: `GitHub returned an unexpected non-object payload (HTTP ${res.status})` },
-      { status: 502 }
-    );
+  if (!result.ok) {
+    return NextResponse.json({ error: result.error }, { status: result.status });
   }
-  
-  const githubData = data as GitHubContentsResponse;
-  
-  if (!githubData.content) {
-    // If content is missing, it usually means the file doesn't exist at this path/branch.
-    return NextResponse.json(
-      { error: `File not found or 'content' field is missing in GitHub response (HTTP ${res.status})` },
-      { status: 404 }
-    );
-  }
-  
-  const rawContent = githubData.content;
-  
-  // Check for empty content string explicitly
-  if (typeof rawContent !== 'string' || rawContent.length === 0) {
-    return NextResponse.json(
-      { error: `GitHub content field is empty or not a string (HTTP ${res.status})` },
-      { status: 404 }
-    );
-  }
-
-  const encoding = githubData.encoding || "text"; // Default to text if encoding is missing
-  
-  const content =
-    encoding === "base64"
-      ? Buffer.from(rawContent, "base64").toString("utf-8")
-      : rawContent;
 
   return NextResponse.json({
-    content,
-    sha: githubData.sha ?? "",
-    path: githubData.path ?? body.path,
+    content: result.file.content,
+    sha: result.file.sha,
+    path: body.path,
+    size: result.file.size,
+    via: result.file.via,
   });
 }
