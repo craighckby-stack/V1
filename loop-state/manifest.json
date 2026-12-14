@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "createdAt": "2026-12-14T01:36:01.829Z",
+  "createdAt": "2026-12-14T03:01:09.072Z",
   "tables": {
     "Prophecy": {
       "file": "Prophecy.json",
@@ -10,7 +10,7 @@
     "SelfPrediction": {
       "file": "SelfPrediction.json",
       "count": 1000,
-      "sha256": "0491efa7b42690da7249d5f6c01b6fe481f69f298567209ceaaa87f792210530"
+      "sha256": "e36edcc00bc0f077f0c0ab18a3c0a019fd4908fdd4569520a7d9fb51fdb7aee7"
     },
     "Postmortem": {
       "file": "Postmortem.json",
@@ -20,7 +20,7 @@
     "MutationCorpus": {
       "file": "MutationCorpus.json",
       "count": 1000,
-      "sha256": "368718a455405bc3e772972359b20553f1ff05d98b19e551a2abb7c086b40829"
+      "sha256": "724d2ef41eae77cc57627f004d5acb669a90244d2b05feb27dd208708731d2dd"
     },
     "Lesson": {
       "file": "Lesson.json",
@@ -35,12 +35,12 @@
     "SelfModelFile": {
       "file": "SelfModelFile.json",
       "count": 103,
-      "sha256": "b63a7b115f0d5c95a8dbe2b23eb055506b27db522869aac2fbbe51f04c70dd6f"
+      "sha256": "f0d08251fc30d161bb2d58919f2ed64f27a86c1b5f6f82903d051bef742cf562"
     },
     "MetaParam": {
       "file": "MetaParam.json",
       "count": 7,
-      "sha256": "edf97f5996a021424e3ebb3658ca79e07b5df1cca07d483edde5826d0afecdab"
+      "sha256": "6ca571560ace968ac686b9fc9eab3b0654a9f1c5469d22791658a75e6401b517"
     },
     "LoopGoal": {
       "file": "LoopGoal.json",
@@ -50,7 +50,7 @@
     "ExternalGraft": {
       "file": "ExternalGraft.json",
       "count": 39,
-      "sha256": "e3d94cea9618c7e821b1ab47ce7dfacca70c7aaec4eb07d2ec00d392e403be0f"
+      "sha256": "46cbacc1a43dca0f73d4ec89ee84ad34eb4728018b44821021c2ff5883edf881"
     }
   }
 }
