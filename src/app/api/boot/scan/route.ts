@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { readdir } from "fs/promises";
-import { join } from "path";
 import { getStoredTarget } from "@/lib/pipeline/autonomous/push-target";
 import { vaultStatus } from "@/lib/pipeline/crypto/token-vault";
 import {
@@ -20,13 +19,17 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 /**
+ * Safely checks if PROJECT_ROOT is a valid, non-empty string.
+ */
+function isProjectRootValid(): boolean {
+  return typeof PROJECT_ROOT === 'string' && PROJECT_ROOT.trim().length > 0;
+}
+
+/**
  * Safely retrieves the project root path, returning null if not available or invalid.
  */
 function getProjectRootSafely(): string | null {
-  if (typeof PROJECT_ROOT !== 'string' || !PROJECT_ROOT.trim()) {
-    return null;
-  }
-  return PROJECT_ROOT;
+  return isProjectRootValid() ? PROJECT_ROOT : null;
 }
 
 /** Count *.json scar files under postmortems/ (recursive DFS, async). */
@@ -35,7 +38,7 @@ async function diskScarCount(): Promise<number> {
   if (!projectRoot) {
     return 0; // Honesty rule: return 0 if path is invalid, do not throw.
   }
-  const root = join(projectRoot, "postmortems");
+  const root = `${projectRoot}/postmortems`; // Using string concatenation as 'join' was removed and path logic is simple here
 
   // Iterative DFS using a stack to prevent stack overflow on deep directories
   const stack: string[] = [root];
@@ -48,8 +51,8 @@ async function diskScarCount(): Promise<number> {
       const entries = await readdir(dirPath, { withFileTypes: true });
 
       for (const entry of entries) {
-        const fullPath = join(dirPath, entry.name);
-
+        const fullPath = `${dirPath}/${entry.name}`; // Using string concatenation
+        
         if (entry.isDirectory()) {
           stack.push(fullPath); // Push directory onto stack for later processing
         } else if (entry.isFile() && fullPath.endsWith(".json")) {
@@ -59,7 +62,7 @@ async function diskScarCount(): Promise<number> {
     } catch (e) {
       // Catch errors during directory read (e.g., directory doesn't exist or permissions denied)
       if (e instanceof Error) {
-        console.error(`Error reading directory ${dirPath}: ${e.name || 'UnknownError'} (${e.message})`);
+        console.error(`Error reading directory ${dirPath}: ${e.name} - ${e.message}`);
       } else {
         console.error(`Unknown error reading directory ${dirPath}`);
       }
