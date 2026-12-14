@@ -618,7 +618,17 @@ export function MergeBackPanel({ open, onClose }: Props) {
                   {result.pushed ? " + pushed" : ""}
                   {" — "}
                   {result.filesChanged} file(s)
-                  {result.typecheckPassed ? ", typecheck passed" : result.typecheckPassed === false ? ", typecheck FAILED" : ""}
+                  {result.typecheckPassed
+                    ? ", typecheck passed"
+                    : result.typecheckPassed === false
+                      ? // dry-run never runs the typecheck (backend reports
+                        // typecheckPassed:false with "typecheck not run in
+                        // dry-run") — claiming FAILED there is a false alarm
+                        // that made every dry-run look broken. (operator, 2026-12-14)
+                        result.strategy === "dry-run"
+                          ? ", typecheck n/a (dry-run)"
+                          : ", typecheck FAILED"
+                      : ""}
                 </div>
                 {result.error && (
                   <div style={{ color: result.ok ? WARN_COLOR : ERROR_COLOR, marginTop: "4px" }}>
