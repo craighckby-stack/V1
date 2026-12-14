@@ -386,6 +386,87 @@ export class UnifiedPipelineRunner {
       });
     }
 
+    // ── AST-failed short-circuit (fix 2026-12-14) ────────────────────────
+    // A proposal the AST gate FAILED is objectively broken (structural
+    // destruction): the final status rejects it UNCONDITIONALLY at the end
+    // (line ~756: `!astDiffResult.passed → REJECTED`) regardless of what
+    // the tribunal says. Running the guard + tribunal LLM calls anyway
+    // wasted 2-4 calls per broken proposal and produced the misleading
+    // "consensus: APPROVED" + final REJECTED combo the operator read as
+    // "all stages green but fails at the last pass". Synthesize the
+    // honest REJECTED here and stop — same shape as the 0-diff and
+    // guard-rejected early returns.
+    if (!astDiffResult.passed) {
+      const t4ast = performance.now();
+      const astHaltState = this.governor.recordResult(false, config.filePath);
+      const astProofHash = await binaryShieldInstance
+        .computeHash(evolvedCode)
+        .then((h) => h.slice(0, 7))
+        .catch(() => "UNPROVEN");
+
+      updateStage(
+        "stage4_review",
+        "skipped",
+        `Skipped: AST gate failed (score ${astDiffResult.astScore}/100) — a structurally-broken proposal cannot be approved, tribunal LLM calls not spent.`,
+        { consensus: "REJECTED_BY_AST_GATE", usedLlm: false },
+        Math.round(performance.now() - t4ast)
+      );
+      log({
+        timestamp: new Date().toLocaleTimeString(),
+        message: `[STAGE 4] Skipped — AST gate already failed (score ${astDiffResult.astScore}/100). Final verdict: REJECTED.`,
+        type: "warn",
+      });
+
+      const t5ast = performance.now();
+      updateStage(
+        "stage5_convergence",
+        "succeeded",
+        `Converged (AST-rejected). Proof: ${astProofHash}.`,
+        { proofCommitHash: astProofHash, haltState: astHaltState, astRejected: true },
+        Math.round(performance.now() - t5ast)
+      );
+
+      emgRagInstance.addEntry({
+        provenance: "failure",
+        trust: "low",
+        filePath: config.filePath,
+        content: `AST gate rejected ${config.filePath} (score ${astDiffResult.astScore}/100): ${astDiffResult.violations.map(v => v.code).join(", ") || "structural drift"}. Proof ${astProofHash}.`,
+        diagnosis: "AST_GATE_REJECTED",
+      });
+
+      let finalStatusAst: PipelineExecutionReport["status"] = "REJECTED";
+      if (astHaltState && astHaltState.shouldHalt) finalStatusAst = "HALTED";
+
+      return {
+        id: pipelineId,
+        timestamp: Date.now(),
+        config,
+        status: finalStatusAst,
+        stages,
+        originalCode: config.code,
+        evolvedCode,
+        patternVote,
+        siphonVote: patternVote,
+        sanitizerResult,
+        agentEngineResult,
+        astDiffResult,
+        reviewVerdict: {
+          currentTopic: `Code Review for ${config.filePath}`,
+          consensus: "REJECTED",
+          consensusCoefficient: 0,
+          cognitiveFriction: 0,
+          securityPoints: [],
+          architecturePoints: [],
+          leadSummary: `Review skipped: AST gate failed (score ${astDiffResult.astScore}/100) — structurally-broken proposal.`,
+          arguments: [],
+        },
+        tribunalVerdict: undefined,
+        haltState: astHaltState,
+        proofCommitHash: astProofHash,
+        logs,
+      };
+    }
+
     // STAGE 4
     const t4 = performance.now();
 

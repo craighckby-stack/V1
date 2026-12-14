@@ -253,9 +253,23 @@ export interface EngineExecutionResult {
 
 const PLAN_SYSTEM = `You are the planning step inside a bounded ReAct agent loop. Given a code refactor goal and the current file contents, output a concise refactor plan in 3-5 bullet points. Do NOT output the refactored code — only the plan. Keep it under 200 words.`;
 
-const REFACTOR_SYSTEM = `You are the execution step inside a bounded ReAct agent loop. You receive a refactor plan and the original code. Output ONLY the refactored code in a single fenced code block. Preserve every public symbol name exactly. Apply the plan faithfully without changing public API. Do not include any explanation, preamble, or conversational text outside the code block. Ensure the resulting file size remains under 18000 bytes.`;
+const REFACTOR_SYSTEM = `You are the execution step inside a bounded ReAct agent loop. You receive a refactor plan and the COMPLETE original code. Output ONLY the refactored code in a single fenced code block. The output MUST be the complete file — every import, declaration, and statement of the original must appear in your output (refactored as instructed); do not omit, summarize, or elide any part. Preserve every public symbol name exactly. Apply the plan faithfully without changing public API. Do not include any explanation, preamble, or conversational text outside the code block.`;
 
-const MAX_CODE_LENGTH = 6000;
+// CONTEXT CEILING (fix 2026-12-14, "TARGET always fails at last pass"): the
+// engine used to slice the prompt to MAX_CODE_LENGTH=6000 chars AND its
+// system prompt demanded "resulting file size under 18000 bytes". For any
+// real file (e.g. AgentOrchestra.tsx at 36KB) that guaranteed one of two
+// honest-failure modes: the model refactored a 6KB fragment that could
+// never pass the full-file AST gate (score 0 → REJECTED), or it complied
+// with the 18KB cap by destroying half the file / refusing with prose
+// (0-diff → HALTED). The pipeline then burns a tribunal on an objectively
+// broken proposal and the operator sees "all stages green, fails at the
+// last pass". Now: the prompt carries the WHOLE file up to a generous
+// ceiling; files past the ceiling fail FAST with an honest reason instead
+// of a fragment rewrite (the output of a fragment rewrite would REPLACE
+// the whole file at push time — silent data loss). 120k chars ≈ 30k
+// tokens input/output — within every provider in the LLM chain.
+const MAX_CONTEXT_CHARS = 120_000;
 const MAX_FALLBACK_PLAN_LENGTH = 240;
 const DEFAULT_MAX_STEPS = 5;
 const TOKEN_COMPACT_THRESHOLD = 0.8;
@@ -281,6 +295,28 @@ export async function executeCleanRoomEngine(
   vfs.writeFile(filePath, originalCode || `// Target code for engine ${engineId}`);
   session.addMessage("user", goal);
 
+  // Oversized-file fast-fail: honest DEGRADED result, no LLM spend, no
+  // fragment rewrite that would silently replace the whole file on push.
+  if (originalCode.length > MAX_CONTEXT_CHARS) {
+    const reason = `file exceeds engine context ceiling (${originalCode.length} > ${MAX_CONTEXT_CHARS} chars) — refusing to refactor a truncated fragment, because the fragment would REPLACE the whole file at push time`;
+    session.addMessage("assistant", `Engine degraded: ${reason}`);
+    lifecycle.transition("ready");
+    return {
+      engineId,
+      goal,
+      status: "DEGRADED",
+      lifecycleState: lifecycle.getState(),
+      tokenBudget: session.getTotalBudget(),
+      vfsFiles: vfs.listFiles(),
+      steps: [],
+      finalAnswer: `Clean-Room Engine [${engineId}] degraded: ${reason}.`,
+      proposedEvolvedCode: "",
+      llmUsed: false,
+      llmTotalLatencyMs: 0,
+      llmError: reason,
+    };
+  }
+
   let proposedEvolvedCode = "";
   let llmUsed = false;
   let llmTotalLatencyMs = 0;
@@ -290,9 +326,9 @@ export async function executeCleanRoomEngine(
     if (stepNumber === 1) {
       const planUser = `Goal: ${goal}
 
-File contents:
+File contents (COMPLETE file, ${originalCode.length} chars):
 \`\`\`
-${originalCode.slice(0, MAX_CODE_LENGTH)}${originalCode.length > MAX_CODE_LENGTH ? "\n// ... (truncated)" : ""}
+${originalCode}
 \`\`\`
 
 Output a 3-5 bullet refactor plan only.`;
@@ -300,6 +336,9 @@ Output a 3-5 bullet refactor plan only.`;
         systemPrompt: PLAN_SYSTEM,
         userPrompt: planUser,
         temperature: 0.2,
+        // Plan output is tiny (≤200 words), but the INPUT is now the whole
+        // file — small explicit budget keeps short-output providers happy.
+        maxTokens: 1024,
       });
       llmTotalLatencyMs += planRes.latencyMs;
       if (planRes.ok) {
@@ -344,16 +383,24 @@ Output a 3-5 bullet refactor plan only.`;
 ${planContext}
 ${postmortemBlock}
 
-Original code (\`${lang}\`):
+Original code (\`${lang}\`, COMPLETE file, ${originalCode.length} chars — your output must cover ALL of it):
 \`\`\`${lang}
-${originalCode.slice(0, MAX_CODE_LENGTH)}${originalCode.length > MAX_CODE_LENGTH ? "\n// ... (truncated)" : ""}
+${originalCode}
 \`\`\`
 
-Output ONLY the refactored code in a single \`\`\`${lang} fenced block. Preserve every public symbol name exactly.`;
+Output ONLY the refactored code in a single \`\`\`${lang} fenced block — the COMPLETE refactored file (same scope as the input, nothing omitted). Preserve every public symbol name exactly.`;
       const refactorRes = await llmComplete({
         systemPrompt: REFACTOR_SYSTEM,
         userPrompt: refactorUser,
         temperature: 0.2,
+        // OUTPUT BUDGET (fix 2026-12-14): without an explicit maxTokens the
+        // providers apply their ~4-5k default and the refactored file is
+        // CUT mid-body (~18KB observed on a 36KB input) — the AST gate
+        // then scores 0 on the truncated output (AST_SYMBOL_DROPPED +
+        // AST_STRUCTURAL_DRIFT) and the run REJECTs at the last pass.
+        // Budget = input size estimate + refactor churn headroom, clamped
+        // to a range every provider in the chain accepts.
+        maxTokens: Math.min(16384, Math.max(8192, Math.ceil(originalCode.length / 3))),
       });
       llmTotalLatencyMs += refactorRes.latencyMs;
       if (refactorRes.ok) {
