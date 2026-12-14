@@ -1,7 +1,7 @@
 [
   {
     "key": "loop.runStreak",
-    "value": "{\"consecutiveFailures\":0,\"consecutiveSuccesses\":13,\"lastOk\":true,\"lastRunAt\":\"2026-12-14T03:01:08.815Z\",\"lastCyclesAttempted\":15,\"lastCyclesCompleted\":15,\"lastError\":null}",
+    "value": "{\"consecutiveFailures\":1,\"consecutiveSuccesses\":0,\"lastOk\":false,\"lastRunAt\":\"2026-12-14T16:05:08.415Z\",\"lastCyclesAttempted\":0,\"lastCyclesCompleted\":0,\"lastError\":\"pre-flight failed: eslint exited 1: /home/runner/work/V1/V1/.zscripts/harvest-execute.ts 14:41 error Unexpected any. Specify a different type @typescript-eslint/no-explicit-any 25:15 error Unexpected any. Specify a different type @typescript-eslint/no-explicit-any 26:13 error Unexpected any. Specify\"}",
     "valueType": "string",
     "provenance": "meta-tuned",
     "baselineValue": null,
@@ -10,7 +10,7 @@
     "trialPassRate": null,
     "baselinePassRate": null,
     "createdAt": "2026-11-30T03:07:16.373Z",
-    "updatedAt": "2026-12-14T03:01:08.816Z"
+    "updatedAt": "2026-12-14T16:05:08.416Z"
   },
   {
     "key": "DISTILL_INTERVAL",

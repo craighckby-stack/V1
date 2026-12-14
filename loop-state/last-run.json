@@ -1,14 +1,16 @@
 {
-  "at": "2026-12-14T03:01:08.648Z",
-  "ok": true,
-  "cyclesAttempted": 15,
-  "cyclesCompleted": 15,
-  "branchesBefore": 56,
-  "branchesAfter": 56,
+  "at": "2026-12-14T16:05:08.333Z",
+  "ok": false,
+  "cyclesAttempted": 0,
+  "cyclesCompleted": 0,
+  "branchesBefore": 0,
+  "branchesAfter": 0,
   "frozen": false,
   "preflight": {
     "typecheck": true,
-    "lint": true
+    "lint": false,
+    "reason": "eslint exited 1: \n/home/runner/work/V1/V1/.zscripts/harvest-execute.ts\n  14:41  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  25:15  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  26:13  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  26:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  58:15  error  Unexpected any. Specify a different type  @typescript-esli"
   },
-  "durationMs": 176407
+  "durationMs": 27390,
+  "error": "pre-flight failed: eslint exited 1: \n/home/runner/work/V1/V1/.zscripts/harvest-execute.ts\n  14:41  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  25:15  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  26:13  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  26:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  58:15  error  Unexpected any. Specify a different type  @typescript-esli"
 }
