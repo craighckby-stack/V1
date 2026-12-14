@@ -46,6 +46,16 @@ const nextConfig: NextConfig = {
       "*.pdf",
     ],
   },
+  // CLOUD DEPLOY FIX (2026-12-14): `next build` standalone trace includes
+  // node_modules/.prisma/client (the generated client) but NOT the
+  // @prisma/client runtime it requires — on a bare standalone deployment
+  // every prisma-backed API 500s with "Cannot find module
+  // '@prisma/client/runtime/library.js'" (the in-app healthz masked this
+  // as provenanceLedger:"unavailable"). Force the runtime directory into
+  // the trace for every server route.
+  outputFileTracingIncludes: {
+    "/**": ["./node_modules/@prisma/client/runtime/**"],
+  },
   reactStrictMode: false,
 };
 
