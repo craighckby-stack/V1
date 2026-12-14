@@ -1,26 +1,26 @@
 {
   "version": 1,
-  "createdAt": "2026-12-13T10:58:47.341Z",
+  "createdAt": "2026-12-14T01:36:01.829Z",
   "tables": {
     "Prophecy": {
       "file": "Prophecy.json",
-      "count": 1000,
-      "sha256": "25f1d2675bd48f5652570c149edd091c177cbe8220b75ce15568769df86c159e"
+      "count": 500,
+      "sha256": "cae7d5c8c905da8c31918f53dc762a73acca141fdaf01855493d7e74340e0d1c"
     },
     "SelfPrediction": {
       "file": "SelfPrediction.json",
       "count": 1000,
-      "sha256": "6b0bc0df49da3ce05f1d2b7bcee728a4788e77f5731add1534c0978c17d7c4db"
+      "sha256": "0491efa7b42690da7249d5f6c01b6fe481f69f298567209ceaaa87f792210530"
     },
     "Postmortem": {
       "file": "Postmortem.json",
       "count": 322,
-      "sha256": "0315648c2ebbe1bbda7823ed1ece61df26b6a0855e9266a0ef1c225e0320cff7"
+      "sha256": "5de2f328859d541866cd24c9ca1236b8a3f475a1ec46ae75fb5d9cc8fc583851"
     },
     "MutationCorpus": {
       "file": "MutationCorpus.json",
       "count": 1000,
-      "sha256": "c634d71b37f4e622353dd1e0553dc4525d2978122406c27e56b0ea7ae19c5bb6"
+      "sha256": "368718a455405bc3e772972359b20553f1ff05d98b19e551a2abb7c086b40829"
     },
     "Lesson": {
       "file": "Lesson.json",
@@ -35,12 +35,12 @@
     "SelfModelFile": {
       "file": "SelfModelFile.json",
       "count": 103,
-      "sha256": "f0ff9b2d3d153d779fbe63a97994f148b120b1f95e897fdd4a92f63f867fcb28"
+      "sha256": "b63a7b115f0d5c95a8dbe2b23eb055506b27db522869aac2fbbe51f04c70dd6f"
     },
     "MetaParam": {
       "file": "MetaParam.json",
       "count": 7,
-      "sha256": "528a0120de692d0d6923f73cc86ecfaae5394fbe8cb927a499dd906b8ed570bf"
+      "sha256": "edf97f5996a021424e3ebb3658ca79e07b5df1cca07d483edde5826d0afecdab"
     },
     "LoopGoal": {
       "file": "LoopGoal.json",
@@ -50,7 +50,7 @@
     "ExternalGraft": {
       "file": "ExternalGraft.json",
       "count": 39,
-      "sha256": "d7496ac9ffa713d47cbfd789bc57a2a2c39b3f19d6c567c5759483dab6f788f5"
+      "sha256": "e3d94cea9618c7e821b1ab47ce7dfacca70c7aaec4eb07d2ec00d392e403be0f"
     }
   }
 }

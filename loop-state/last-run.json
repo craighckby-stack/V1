@@ -1,14 +1,14 @@
 {
-  "at": "2026-12-13T10:58:46.986Z",
+  "at": "2026-12-14T01:36:01.647Z",
   "ok": true,
-  "cyclesAttempted": 15,
-  "cyclesCompleted": 15,
-  "branchesBefore": 59,
-  "branchesAfter": 59,
+  "cyclesAttempted": 9,
+  "cyclesCompleted": 9,
+  "branchesBefore": 56,
+  "branchesAfter": 56,
   "frozen": false,
   "preflight": {
     "typecheck": true,
     "lint": true
   },
-  "durationMs": 330094
+  "durationMs": 1315396
 }

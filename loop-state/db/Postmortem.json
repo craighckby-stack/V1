@@ -2377,7 +2377,7 @@
     "targetRepo": "self",
     "branch": "main",
     "filePath": "src/app/api/dropbox/route.ts",
-    "status": "active",
+    "status": "resolved",
     "verificationStatus": "verified",
     "failureType": "COMPILE_ERROR",
     "symptom": "Refactored code failed in-memory typecheck: [SYMBOL_DROPPED] Top-level export(s) dropped: getDropboxStatusSafe. Public API must be preserved.",
@@ -2388,10 +2388,10 @@
     "reflection": null,
     "parentHash": "a6be6ac603ef7ec8142e47bf54914ae6d6fa38f7e0598a5c5e2b27462df60545",
     "hash": "e2832ba080254b5351fa95704b0a2ce83d5787d8ee1a1b1e43052cfecb0c4e3d",
-    "lastAttemptAt": "2026-12-12T23:52:04.691Z",
-    "resolvedAt": null,
+    "lastAttemptAt": "2026-12-14T01:26:37.243Z",
+    "resolvedAt": "2026-12-14T01:26:37.243Z",
     "createdAt": "2026-12-10T04:35:05.207Z",
-    "updatedAt": "2026-12-13T09:15:04.498Z"
+    "updatedAt": "2026-12-14T01:26:37.243Z"
   },
   {
     "id": "cmxh2cq60003h13umjgixsvjz",
@@ -2419,7 +2419,7 @@
     "targetRepo": "self",
     "branch": "main",
     "filePath": "src/app/api/memory/query/route.ts",
-    "status": "active",
+    "status": "resolved",
     "verificationStatus": "verified",
     "failureType": "COMPILE_ERROR",
     "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): INTERNAL_SERVER_ERROR_STATUS",
@@ -2430,10 +2430,10 @@
     "reflection": null,
     "parentHash": "a9ce666d5e5bd6259b1319aabe8bc8fd08c934bd3556745dc8561f6f4d3a962b",
     "hash": "8056dc94a2007cfb9c5672f38cfa95e6e982744c1ebd4cbb584dd7974b415a0f",
-    "lastAttemptAt": "2026-12-12T23:59:24.264Z",
-    "resolvedAt": null,
+    "lastAttemptAt": "2026-12-14T01:26:37.243Z",
+    "resolvedAt": "2026-12-14T01:26:37.243Z",
     "createdAt": "2026-12-10T04:35:05.210Z",
-    "updatedAt": "2026-12-13T09:15:04.500Z"
+    "updatedAt": "2026-12-14T01:26:37.243Z"
   },
   {
     "id": "cmxh2cq63003j13um4h6potcg",
@@ -3742,7 +3742,7 @@
     "targetRepo": "self",
     "branch": "main",
     "filePath": "src/app/api/target/run/route.ts",
-    "status": "active",
+    "status": "resolved",
     "verificationStatus": "verified",
     "failureType": "COMPILE_ERROR",
     "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 3 original symbol(s): SUCCESS_STATUS, CLIENT_ERROR_STATUS, TARGET_RUN_COOLDOWN_MS",
@@ -3753,17 +3753,17 @@
     "reflection": null,
     "parentHash": "3c1a2d6101a74081ae17b795f9b24d44e0b6e8ce38a9a9a5be1bd431985c2be8",
     "hash": "b321dc315a100f8a375de4f3ebc94701e4ca51a9b3e5d9a1dfc49e3004c98d92",
-    "lastAttemptAt": "2026-12-12T23:57:46.439Z",
-    "resolvedAt": null,
+    "lastAttemptAt": "2026-12-14T01:26:37.243Z",
+    "resolvedAt": "2026-12-14T01:26:37.243Z",
     "createdAt": "2026-12-10T04:35:05.299Z",
-    "updatedAt": "2026-12-13T09:15:04.621Z"
+    "updatedAt": "2026-12-14T01:26:37.243Z"
   },
   {
     "id": "cmxh2cq8k005a13umg4flotun",
     "targetRepo": "self",
     "branch": "main",
     "filePath": "src/app/api/engines/catalog/route.ts",
-    "status": "active",
+    "status": "resolved",
     "verificationStatus": "verified",
     "failureType": "COMPILE_ERROR",
     "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): INTERNAL_SERVER_ERROR_STATUS, BAD_REQUEST_STATUS",
@@ -3774,17 +3774,17 @@
     "reflection": null,
     "parentHash": "b321dc315a100f8a375de4f3ebc94701e4ca51a9b3e5d9a1dfc49e3004c98d92",
     "hash": "be3f2a0ced9a2fd3b750ece9bde5bf89bda91388789cc5c33006e815e7f286af",
-    "lastAttemptAt": "2026-12-12T23:51:45.548Z",
-    "resolvedAt": null,
+    "lastAttemptAt": "2026-12-14T01:26:37.243Z",
+    "resolvedAt": "2026-12-14T01:26:37.243Z",
     "createdAt": "2026-12-10T04:35:05.301Z",
-    "updatedAt": "2026-12-13T09:15:04.622Z"
+    "updatedAt": "2026-12-14T01:26:37.243Z"
   },
   {
     "id": "cmxh2cq8l005b13umtlmlz83x",
     "targetRepo": "self",
     "branch": "main",
     "filePath": "src/app/api/autofork/route.ts",
-    "status": "active",
+    "status": "resolved",
     "verificationStatus": "verified",
     "failureType": "COMPILE_ERROR",
     "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 3 original symbol(s): INVALID_REQUEST_STATUS, BAD_REQUEST_RESPONSE, INTERNAL_SERVER_ERROR_STATUS",
@@ -3795,10 +3795,10 @@
     "reflection": null,
     "parentHash": "be3f2a0ced9a2fd3b750ece9bde5bf89bda91388789cc5c33006e815e7f286af",
     "hash": "b6331e5a04285200914471f46d5d0331a32207f4f62d75499daba590a5eb5be2",
-    "lastAttemptAt": "2026-12-13T00:00:54.518Z",
-    "resolvedAt": null,
+    "lastAttemptAt": "2026-12-14T01:26:37.243Z",
+    "resolvedAt": "2026-12-14T01:26:37.243Z",
     "createdAt": "2026-12-10T04:35:05.302Z",
-    "updatedAt": "2026-12-13T09:15:04.623Z"
+    "updatedAt": "2026-12-14T01:26:37.243Z"
   },
   {
     "id": "cmxh2cq8n005c13um44z0ucfm",
@@ -4015,7 +4015,7 @@
     "targetRepo": "self",
     "branch": "main",
     "filePath": "src/lib/pipeline/autonomous/loop-stats.ts",
-    "status": "active",
+    "status": "resolved",
     "verificationStatus": "verified",
     "failureType": "OTHER",
     "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/autonomous/loop-stats.test.ts — \n::group::src/lib/pipeline/autonomous/loop-stats.test.ts:\nwriteLoopStats: Invalid numeric value for field totalScanned: undefined. Must be a finite, non-negative integer.\nreadLoopStats: Failed to read",
@@ -4026,10 +4026,10 @@
     "reflection": null,
     "parentHash": "e730eb8c6da819d84544bb5a8840769afb5297040ed1027a610365bb19b53bb8",
     "hash": "ba6bcb625eed03ac10b2d7f3d795275c5303b39ec067c001777019762ab03fd4",
-    "lastAttemptAt": "2026-12-12T23:58:31.815Z",
-    "resolvedAt": null,
+    "lastAttemptAt": "2026-12-14T01:26:37.243Z",
+    "resolvedAt": "2026-12-14T01:26:37.243Z",
     "createdAt": "2026-12-10T04:35:05.317Z",
-    "updatedAt": "2026-12-13T09:15:04.637Z"
+    "updatedAt": "2026-12-14T01:26:37.243Z"
   },
   {
     "id": "cmxh2cq92005n13umoupqrwt7",
@@ -4603,7 +4603,7 @@
     "targetRepo": "self",
     "branch": "main",
     "filePath": "src/lib/pipeline/autonomous/crash-budget.ts",
-    "status": "active",
+    "status": "resolved",
     "verificationStatus": "verified",
     "failureType": "OTHER",
     "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/autonomous/crash-budget.test.ts — \n::group::src/lib/pipeline/autonomous/crash-budget.test.ts:\n(pass) crash-budget > readCrashBudget returns null when the file is absent [0.18ms]\n(pass) crash-budget > readCrashBudget returns null for m",
@@ -4614,10 +4614,10 @@
     "reflection": null,
     "parentHash": "37fdbf56b8d5d8c3cac5d6e3ab842660c2cd7a1b8ce5ff421db278b11220ed1f",
     "hash": "17c95ebc347ae445d7a3c22907ce4fdda8bfa40f1123ce158b7424abd08c19a2",
-    "lastAttemptAt": "2026-12-12T23:54:39.658Z",
-    "resolvedAt": null,
+    "lastAttemptAt": "2026-12-14T01:26:37.243Z",
+    "resolvedAt": "2026-12-14T01:26:37.243Z",
     "createdAt": "2026-12-10T04:35:05.361Z",
-    "updatedAt": "2026-12-13T09:15:04.695Z"
+    "updatedAt": "2026-12-14T01:26:37.243Z"
   },
   {
     "id": "cmxh2cqaa006f13um56jx6dyq",
@@ -4876,7 +4876,7 @@
     "targetRepo": "self",
     "branch": "main",
     "filePath": "src/lib/pipeline/autonomous/loop-worker-client.ts",
-    "status": "active",
+    "status": "resolved",
     "verificationStatus": "verified",
     "failureType": "COMPILE_ERROR",
     "symptom": "Refactored code failed in-memory typecheck: /home/runner/work/V1/V1/src/lib/pipeline/autonomous/loop-worker-client.ts:186:12 'e' is defined but never used. (@typescript-eslint/no-unused-vars); /home/runner/work/V1/V1/src/lib/pipeline/autonomous/loop-worker-client.ts:290:14 'e' is defined but never used. (@typescript-eslint/no-unused-vars)",
@@ -4887,10 +4887,10 @@
     "reflection": null,
     "parentHash": "2f9d4345e5e332df4916564f24277e7e1be445b5154b5ffa45c1870ebe3092d7",
     "hash": "abcbfd6c44f1c5f3847a1038c352abb10d9da521bc35a47c7d98273a3f5848ad",
-    "lastAttemptAt": "2026-12-12T23:48:45.791Z",
-    "resolvedAt": null,
+    "lastAttemptAt": "2026-12-14T01:26:37.243Z",
+    "resolvedAt": "2026-12-14T01:26:37.243Z",
     "createdAt": "2026-12-10T04:35:05.378Z",
-    "updatedAt": "2026-12-13T09:15:04.744Z"
+    "updatedAt": "2026-12-14T01:26:37.243Z"
   },
   {
     "id": "cmxh2cqar006s13um0h3dyfro",
@@ -5086,7 +5086,7 @@
     "targetRepo": "self",
     "branch": "main",
     "filePath": "src/lib/pipeline/autonomous/dreamer.ts",
-    "status": "active",
+    "status": "resolved",
     "verificationStatus": "verified",
     "failureType": "REVIEW_REJECTED",
     "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The stated goal of removing unused imports was not achieved, as the security reviewer correctly identified that synchronous FS calls are still present and used, directly violating the goal to REDUCE POLLING LATENCY. Security and correctness (matching the description) are paramount. The architecture endorsement is moot until the blocking I/O is removed. A rewrite is required to eliminate all synchronous file system operations.",
@@ -5097,10 +5097,10 @@
     "reflection": null,
     "parentHash": "43be90a3550ed47786dbbcf8f16704c7d59fa1a0247bcf7a2252451cd4c5734b",
     "hash": "21e98b9fd7090cef2e3e490e3bdb53b32540d7ca9e260d568ef914471113a759",
-    "lastAttemptAt": "2026-12-13T00:02:00.343Z",
-    "resolvedAt": null,
+    "lastAttemptAt": "2026-12-14T01:26:37.243Z",
+    "resolvedAt": "2026-12-14T01:26:37.243Z",
     "createdAt": "2026-12-10T04:35:05.392Z",
-    "updatedAt": "2026-12-13T09:15:04.808Z"
+    "updatedAt": "2026-12-14T01:26:37.243Z"
   },
   {
     "id": "cmxh2cqb5007213um39z2e1dd",
@@ -6199,7 +6199,7 @@
     "targetRepo": "self",
     "branch": "main",
     "filePath": "src/lib/pipeline/api/github-helpers.ts",
-    "status": "active",
+    "status": "resolved",
     "verificationStatus": "verified",
     "failureType": "COMPILE_ERROR",
     "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): displayToken",
@@ -6210,10 +6210,10 @@
     "reflection": null,
     "parentHash": "a73dbd97de58225b0e8224747fcbe127d766487e802119affb8c7e4d94218287",
     "hash": "3bb0efaca2f27e92fdea3a1a357b22e62a91e1a2228488774996853dd8a21324",
-    "lastAttemptAt": "2026-12-12T23:51:24.683Z",
-    "resolvedAt": null,
+    "lastAttemptAt": "2026-12-14T01:26:37.243Z",
+    "resolvedAt": "2026-12-14T01:26:37.243Z",
     "createdAt": "2026-12-10T04:35:05.464Z",
-    "updatedAt": "2026-12-13T09:15:04.908Z"
+    "updatedAt": "2026-12-14T01:26:37.243Z"
   },
   {
     "id": "cmxh2cqd5008j13umi1hsjhkq",
@@ -6619,7 +6619,7 @@
     "targetRepo": "self",
     "branch": "main",
     "filePath": "system:push-divergence",
-    "status": "active",
+    "status": "resolved",
     "verificationStatus": "verified",
     "failureType": "OTHER",
     "symptom": "Push to loop-11 rejected: remote has commits local doesn't (divergence)",
@@ -6630,10 +6630,10 @@
     "reflection": null,
     "parentHash": "f560d5d90b6211a14b48e82a13aff18a11925592a99c6ea70a80b3a44430bd4b",
     "hash": "94d5370dfb15faa5648328efa872676ec3d8b9c507ee2a7734341e09287d5387",
-    "lastAttemptAt": "2026-12-12T23:36:20.805Z",
-    "resolvedAt": null,
+    "lastAttemptAt": "2026-12-14T01:26:37.243Z",
+    "resolvedAt": "2026-12-14T01:26:37.243Z",
     "createdAt": "2026-12-10T04:35:05.492Z",
-    "updatedAt": "2026-12-13T09:15:04.942Z"
+    "updatedAt": "2026-12-14T01:26:37.243Z"
   },
   {
     "id": "cmxh2cqdx009313umnf828tgw",
