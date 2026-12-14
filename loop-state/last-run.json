@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-14T16:05:08.333Z",
+  "at": "2026-12-14T20:15:06.223Z",
   "ok": false,
   "cyclesAttempted": 0,
   "cyclesCompleted": 0,
@@ -11,6 +11,6 @@
     "lint": false,
     "reason": "eslint exited 1: \n/home/runner/work/V1/V1/.zscripts/harvest-execute.ts\n  14:41  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  25:15  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  26:13  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  26:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  58:15  error  Unexpected any. Specify a different type  @typescript-esli"
   },
-  "durationMs": 27390,
+  "durationMs": 26040,
   "error": "pre-flight failed: eslint exited 1: \n/home/runner/work/V1/V1/.zscripts/harvest-execute.ts\n  14:41  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  25:15  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  26:13  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  26:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any\n  58:15  error  Unexpected any. Specify a different type  @typescript-esli"
 }
