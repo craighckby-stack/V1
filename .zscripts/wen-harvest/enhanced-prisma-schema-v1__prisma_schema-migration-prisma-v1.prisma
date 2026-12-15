@@ -1,0 +1,276 @@
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["clientTypeExtensions", "sqlSchema", "referentialActions"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+# Enums for type-safe status fields
+enum SessionStatus {
+  active
+  paused
+  completed
+  failed
+  cancelled
+}
+
+enum MutationStatus {
+  pending
+  applied
+  rejected
+  failed
+  skipped
+}
+
+enum HealthStatus {
+  healthy
+  warning
+  critical
+  unstable
+}
+
+enum MutationProvider {
+  darlek-cann
+  human-review
+  ai-assisted
+  automated
+}
+
+model Session {
+  id                String            @id @default(cuid())
+  branch            String            @default("ALPHA")
+  status            SessionStatus     @default(active)
+  startedAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  mutationsApplied  Int               @default(0)
+  mutationsRejected Int               @default(0)
+  evolutionCycle    Int               @default(0)
+  overallHealth     HealthStatus      @default(healthy)
+  healthScore       Float?            @default(1.0)
+  traceId           String?           @unique
+  durationSeconds   Int?              @default(0)
+  createdBy         String?           @default("system")
+  updatedBy         String?           @default("system")
+  operatorTouch    DateTime?        @default(null)
+  crashBudget       CrashBudgetState @default(normal)
+  failureCounts     FailureCounts   @default({typecheck: 0, lint: 0, runtime: 0, llm: 0, gate: 0, auth: 0})
+  
+  mutations         MutationHistory[]
+  rejections        RejectionRecord[]
+  healthChecks      HealthSnapshot[]
+
+  @@index([branch])
+  @@index([status])
+  @@index([overallHealth])
+  @@index([mutationsApplied, mutationsRejected])
+  @@index([startedAt, updatedAt])
+  @@map("sessions")
+}
+
+model CrashBudgetState {
+  id                 String @id @default(cuid())
+  typecheck          Int    @default(0)
+  lint               Int    @default(0)
+  runtime            Int    @default(0)
+  llm                Int    @default(0)
+  gate               Int    @default(0)
+  auth               Int    @default(0)
+  lastFailureClass   String?
+  lastFailureAt      DateTime?
+  safeModeEngaged    Boolean @default(false)
+  
+  @@map("crash_budget_states")
+}
+
+model FailureCounts {
+  id                 String @id @default(cuid())
+  typecheck          Int    @default(0)
+  lint               Int    @default(0)
+  runtime            Int    @default(0)
+  llm                Int    @default(0)
+  gate               Int    @default(0)
+  auth               Int    @default(0)
+  sessionId          String @unique
+  session            Session @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  
+  @@map("failure_counts")
+}
+
+model MutationHistory {
+  id                   String              @id @default(cuid())
+  sessionId            String
+  session              Session             @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  filePath             String              @db.Text
+  fileSha              String?             @default("")
+  originalCode         String?             @db.LongText
+  proposedCode         String?             @db.LongText
+  analysis             String?             @db.LongText
+  riskScore            Int?                @default(5)
+  affectedFiles        String[]            @default([])
+  newFiles             Json?               @default([])
+  status               MutationStatus      @default(pending)
+  commitSha            String?             @default("")
+  provider             MutationProvider    @default(darlek-cann)
+  debateResult         Json?               @default({})
+  impactResult         Json?               @default({})
+  errorMessage         String?             @db.LongText
+  createdAt            DateTime            @default(now())
+  createdBy            String?             @default("system")
+  gateEvaluation       GateEvaluation?     @relation(fields [gateEvaluationId], references: [id])
+  gateEvaluationId     String?
+  temperature          Float?              @default(1.0)
+  topP                 Float?              @default(0.98)
+  explorationMode      String?             @default("ADAPTIVE")
+  bypassGates          Boolean             @default(false)
+  gateBypassReason     String?             @db.LongText
+  
+  @@index([sessionId])
+  @@index([filePath])
+  @@index([status])
+  @@index([provider])
+  @@index([riskScore])
+  @@index([createdAt])
+  @@unique([sessionId, filePath, createdAt], name: "unique_mutation_per_file_per_session")
+  @@map("mutation_history")
+}
+
+model GateEvaluation {
+  id                String      @id @default(cuid())
+  mutationHistoryId String?     @unique
+  mutationHistory   MutationHistory @relation(fields: [mutationHistoryId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  protectedFilesGate Boolean     @default(false)
+  mutationGuardGate Boolean     @default(false)
+  semanticSafetyGate Boolean    @default(false)
+  performanceGate   Boolean     @default(false)
+  persistenceGate   Boolean     @default(false)
+  gateChainPassed   Boolean     @default(false)
+  gateFailures      Json?       @default([])
+  evaluationDetails Json?       @default({})
+  evaluatedAt       DateTime    @default(now())
+  
+  @@index([mutationHistoryId])
+  @@map("gate_evaluations")
+}
+
+model RejectionRecord {
+  id                   String         @id @default(cuid())
+  sessionId            String
+  session              Session        @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  filePath             String         @db.Text
+  reason               String         @default("")
+  analysis             String         @db.LongText
+  riskScore            Int            @default(5)
+  patternTags          String[]       @default([])
+  smellDetections      Json?          @default([])
+  createdAt            DateTime       @default(now())
+  createdBy            String?        @default("system")
+  gateEvaluationId     String?
+  gateEvaluation       GateEvaluation @relation(fields: [gateEvaluationId], references: [id], onDelete: SetNull, onUpdate: Restrict)
+  rejectionCategory    String?        @default("unknown")
+  saturationLockout    Boolean        @default(false)
+  lockoutUntil         DateTime?      
+  rejectionSource      String?        @default("gate")
+  
+  @@index([sessionId])
+  @@index([filePath])
+  @@index([createdAt])
+  @@map("rejection_records")
+}
+
+model HealthSnapshot {
+  id                   String   @id @default(cuid())
+  sessionId            String
+  session              Session  @relation(fields: [sessionId], references: [id], onDelete: Cascade, onUpdate: Restrict)
+  structuralChange     Float    @default(0)
+  semanticSaturation   Float    @default(0)
+  velocity             Float    @default(0)
+  identityPreservation Float    @default(1)
+  capabilityAlignment  Float    @default(0)
+  crossFileImpact      Float    @default(0)
+  complexityScore      Float?    @default(0)
+  dependencyHealth     Float?    @default(1)
+  overallHealth        HealthStatus @default(healthy)
+  healthMetrics        Json?    @default({})
+  createdAt            DateTime @default(now())
+  
+  @@index([sessionId])
+  @@index([overallHealth])
+  @@index([createdAt])
+  @@map("health_snapshots")
+}
+
+# Audit log for comprehensive tracking
+model AuditLog {
+  id          String   @id @default(cuid())
+  action      String   @db.Text
+  entityType  String   @db.Text
+  entityId    String   @db.Text
+  sessionId   String?
+  session     Session? @relation(fields: [sessionId], references: [id], onDelete: SetNull, onUpdate: Restrict)
+  userId      String?
+  details     Json?    @default({})
+  ipAddress   String?  @default("")
+  userAgent   String?  @db.Text
+  createdAt   DateTime @default(now())
+  createdBy   String?  @default("system")
+  auditSource String?  @default("system")
+  correlationId String? @unique
+
+  @@index([entityType, entityId])
+  @@index([sessionId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+# Per-file saturation backoff tracking
+model FileSaturationBackoff {
+  id          String   @id @default(cuid())
+  filePath    String   @unique @db.Text
+  failureCount Int     @default(0)
+  backoffLevel Int     @default(0)
+  lockoutUntil DateTime?
+  lastFailure DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([filePath])
+  @@index([lockoutUntil])
+  @@map("file_saturation_backoffs")
+}
+
+# Operator dead-man's switch tracking
+model OperatorPresence {
+  id              String   @id @default(cuid())
+  lastTouchIso    String   @unique
+  lastTouchTime   DateTime @default(now())
+  heartbeatActive Boolean  @default(true)
+  safeModeTrigger String?  @default(null)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([lastTouchTime])
+  @@map("operator_presence")
+}
+
+# External insights persistence
+model ExternalInsight {
+  id          String   @id @default(cuid())
+  sessionId   String?
+  session     Session? @relation(fields: [sessionId], references: [id], onDelete: SetNull, onUpdate: Restrict)
+  source      String   @db.Text
+  insightType String   @default("observation")
+  content     String   @db.LongText
+  confidence  Float?   @default(1.0)
+  tags        String[] @default([])
+  processed   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([sessionId])
+  @@index([source])
+  @@index([insightType])
+  @@index([processed])
+  @@map("external_insights")
+}

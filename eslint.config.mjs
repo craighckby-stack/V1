@@ -64,7 +64,11 @@ eslintConfig.push({
   // the worker copies the source tree there during verify steps and deletes
   // it mid-scan — eslint walking it produced ENOENT races (verify-FpIhg7,
   // 2026-12-10) and would lint throwaway copies even when stable.
-  ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "examples/**", "skills", "proxy/firebase/functions/lib/**", "proxy/firebase/functions/node_modules/**", "mini-services/city-game/**", "public/citygame/**", ".loop-sandbox/**"],
+  // .zscripts/ is operator tooling run ad-hoc via `bun run .zscripts/x.ts`
+  // (harvest scans, wEn branch analysis) plus raw un-cleaned copies of
+  // files fetched from foreign repos for review — never app source, never
+  // bundled, never imported (wen-harvest exclusion, 2026-12-15).
+  ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "examples/**", "skills", "proxy/firebase/functions/lib/**", "proxy/firebase/functions/node_modules/**", "mini-services/city-game/**", "public/citygame/**", ".loop-sandbox/**", ".zscripts/**"],
 });
 
 export default eslintConfig;

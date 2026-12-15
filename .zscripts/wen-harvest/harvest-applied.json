@@ -1,0 +1,72 @@
+{
+  "at": "2026-12-15T06:46:00.692Z",
+  "repo": "craighckby-stack/wEn",
+  "branch": "main-evolution",
+  "base": "main",
+  "applied": [
+    {
+      "path": "src/lib/v1/mutation-types.ts",
+      "fromBranch": "enhanced-types-pipeline",
+      "ok": true,
+      "sha": "f0ca1359a9bd1315dbe13e608c9643add9f23b39"
+    },
+    {
+      "path": "src/app/api/brain/schema/index.ts",
+      "fromBranch": "enhanced-mutation-types",
+      "ok": true,
+      "sha": "1686e0afe3905fd5d7d5e0cf0886ee7bc56d535b"
+    },
+    {
+      "path": "src/lib/v1/auto-test-core.ts",
+      "fromBranch": "refactor/auto-test-standalone",
+      "ok": true,
+      "sha": "e4c74b916680bdd17190c3e29351618e6a89e239"
+    },
+    {
+      "path": "docs/ENVIRONMENT_VARIABLES.md",
+      "fromBranch": "enhanced-env-documentation",
+      "ok": true,
+      "sha": "f814c36690b091e9ddff24e05009b57abd5ae076"
+    },
+    {
+      "path": "loop-state/schemas/v1-safety.schema.json",
+      "fromBranch": "enhanced-safety-schema",
+      "ok": true,
+      "sha": "1dad148b9384d106fd6f059678368c9c17ce0919"
+    },
+    {
+      "path": "loop-state/last-run.schema.json",
+      "fromBranch": "enhanced-observability-v2.1",
+      "ok": true,
+      "sha": "29d92b8dbaa852e71eb3a27a7e684b665d794d82"
+    },
+    {
+      "path": "loop-state/external-insights.schema.json",
+      "fromBranch": "enhanced-insights-schema",
+      "ok": true,
+      "sha": "7ebe68f64bdab888b0094c6e1bb252c300d035db"
+    },
+    {
+      "path": "prisma/schema-migration-prisma-v1.prisma",
+      "fromBranch": "enhanced-prisma-schema-v1",
+      "ok": true,
+      "sha": "aa6aa439aeaaa00c1347f006b4f15778a75cec55"
+    },
+    {
+      "path": "src/app/api/evolution/orchestra/ARCHITECTURE.md",
+      "fromBranch": "orchestra-documentation-enhanced",
+      "ok": true,
+      "sha": "6566407bb3fc806c82272197b95624a8ab66b16f"
+    }
+  ],
+  "skipped": [
+    {
+      "path": "prisma/types/prisma.enums.ts",
+      "reason": "Prisma DSL inside a .ts file + broken '@@index(utationsApplied...]' — would poison typecheck"
+    },
+    {
+      "path": "scripts/verify-v1-audit-temp.ts",
+      "reason": "unterminated string literal L79 + cascading syntax errors — unrepairable mangle"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+[
+  {
+    "branch": "enhanced-env-documentation",
+    "path": "docs/ENVIRONMENT_VARIABLES.md",
+    "ok": true,
+    "bytes": 9323,
+    "outFile": "/home/z/my-project/.zscripts/wen-harvest/enhanced-env-documentation__docs_ENVIRONMENT_VARIABLES.md"
+  },
+  {
+    "branch": "enhanced-insights-schema",
+    "path": "loop-state/external-insights.schema.json",
+    "ok": true,
+    "bytes": 3953,
+    "outFile": "/home/z/my-project/.zscripts/wen-harvest/enhanced-insights-schema__loop-state_external-insights.schema.json"
+  },
+  {
+    "branch": "enhanced-observability-v2.1",
+    "path": "loop-state/last-run.schema.json",
+    "ok": true,
+    "bytes": 2321,
+    "outFile": "/home/z/my-project/.zscripts/wen-harvest/enhanced-observability-v2_1__loop-state_last-run.schema.json"
+  },
+  {
+    "branch": "enhanced-safety-schema",
+    "path": "loop-state/schemas/v1-safety.schema.json",
+    "ok": true,
+    "bytes": 4609,
+    "outFile": "/home/z/my-project/.zscripts/wen-harvest/enhanced-safety-schema__loop-state_schemas_v1-safety.schema.json"
+  },
+  {
+    "branch": "enhanced-prisma-schema-v1",
+    "path": "prisma/schema-migration-prisma-v1.prisma",
+    "ok": true,
+    "bytes": 9479,
+    "outFile": "/home/z/my-project/.zscripts/wen-harvest/enhanced-prisma-schema-v1__prisma_schema-migration-prisma-v1.prisma"
+  },
+  {
+    "branch": "enhanced-types-pipeline",
+    "path": "src/lib/v1/mutation-types.ts",
+    "ok": true,
+    "bytes": 5960,
+    "outFile": "/home/z/my-project/.zscripts/wen-harvest/enhanced-types-pipeline__src_lib_v1_mutation-types.ts"
+  },
+  {
+    "branch": "enhanced-mutation-types",
+    "path": "src/app/api/brain/schema/index.ts",
+    "ok": true,
+    "bytes": 6137,
+    "outFile": "/home/z/my-project/.zscripts/wen-harvest/enhanced-mutation-types__src_app_api_brain_schema_index.ts"
+  },
+  {
+    "branch": "enhanced-audit-scaffolding",
+    "path": "scripts/verify-v1-audit-temp.ts",
+    "ok": true,
+    "bytes": 33065,
+    "outFile": "/home/z/my-project/.zscripts/wen-harvest/enhanced-audit-scaffolding__scripts_verify-v1-audit-temp.ts"
+  },
+  {
+    "branch": "enhanced-prisma-schema",
+    "path": "prisma/types/prisma.enums.ts",
+    "ok": true,
+    "bytes": 3841,
+    "outFile": "/home/z/my-project/.zscripts/wen-harvest/enhanced-prisma-schema__prisma_types_prisma.enums.ts"
+  },
+  {
+    "branch": "orchestra-documentation-enhanced",
+    "path": "src/app/api/evolution/orchestra/ARCHITECTURE.md",
+    "ok": true,
+    "bytes": 841,
+    "outFile": "/home/z/my-project/.zscripts/wen-harvest/orchestra-documentation-enhanced__src_app_api_evolution_orchestra_ARCHITECTURE.md"
+  },
+  {
+    "branch": "refactor/auto-test-standalone",
+    "path": "src/lib/v1/auto-test-core.ts",
+    "ok": true,
+    "bytes": 17813,
+    "outFile": "/home/z/my-project/.zscripts/wen-harvest/refactor_auto-test-standalone__src_lib_v1_auto-test-core.ts"
+  }
+]

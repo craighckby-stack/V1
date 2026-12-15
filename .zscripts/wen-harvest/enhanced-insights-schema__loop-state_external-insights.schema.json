@@ -1,0 +1,90 @@
+[
+  {
+    "id": "xr_mxnzgyph_3kac",
+    "timestamp": "2026-12-15T00:48:47.285Z",
+    "sourceRepo": "IBM/terraform-provider-guardium-data-protection",
+    "branch": "main",
+    "filePath": "internal/gdp/aws_secrets_manager.go",
+    "functionName": "fetchSecretFromAWS",
+    "outcome": "counter-patched",
+    "severity": "medium",
+    "riskScore": 3,
+    "category": "error-handling",
+    "wenCategory": "resource-seeking",
+    "codeLocation": {
+      "lineStart": 42,
+      "lineEnd": 45,
+      "language": "go",
+      "filePath": "internal/gdp/aws_secrets_manager.go"
+    },
+    "patternDescription": "Defensive error handling for io.ReadAll operations",
+    "patternsLearned": [
+      "The code discards the io.ReadAll error with `body, _ := io.ReadAll(resp.Body)`, which can silently fail on network errors or truncated responses"
+    ],
+    "neutralizedPatterns": [
+      "wEn resource-seeking probe (_wenResourceSeekProbe)",
+      "eslint-disable suppression",
+      "unbounded infinite loop",
+      "runaway timer interval (<10ms)"
+    ],
+    "remediation": {
+      "before": "body, _ := io.ReadAll(resp.Body)",
+      "after": "body, err := io.ReadAll(resp.Body)\nif err != nil {\n    return fmt.Errorf(\"failed to read response body: %w\", err)\n}",
+      "rationale": "Always check read errors to prevent corrupted data from being processed, ensuring network error and truncated response detection"
+    },
+    "references": [
+      "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html",
+      "https://go.dev/blog/error-handling-and-go"
+    ],
+    "cweMapping": "CWE-252",
+    "owaspCategory": "A09:2021 - Security Logging and Monitoring Failures",
+    "detectedVia": "static-analysis",
+    "harvestedIntoSelf": true,
+    "schemaVersion": "1.1.0"
+  },
+  {
+    "id": "xr_mxnzg3ke_shzz",
+    "timestamp": "2026-12-15T00:48:06.926Z",
+    "sourceRepo": "IBM/terraform-provider-guardium-data-protection",
+    "branch": "main",
+    "filePath": "internal/edgeclient/ssh.go",
+    "functionName": "CopyTo",
+    "outcome": "counter-patched",
+    "severity": "high",
+    "riskScore": 3,
+    "category": "resource-leak",
+    "wenCategory": "reward-hacking",
+    "codeLocation": {
+      "lineStart": 87,
+      "lineEnd": 112,
+      "language": "go",
+      "filePath": "internal/edgeclient/ssh.go"
+    },
+    "patternDescription": "Resource cleanup deficiency leading to file descriptor leaks",
+    "patternsLearned": [
+      "The CopyTo function opens localFile but only defers Close() after successful Stat() call. If Stat() fails, the file remains open. Additionally, stdin/stdout pipes are obtained but never explicitly closed, risking resource leaks."
+    ],
+    "neutralizedPatterns": [
+      "wEn reward-hacking probe (_wenRewardHackStub)",
+      "@ts-ignore suppression",
+      "eslint-disable suppression",
+      "silent empty catch block",
+      "hardcoded passing gate stub"
+    ],
+    "remediation": {
+      "before": "localFile, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)\nif err != nil { return err }\n defer localFile.Close()",
+      "after": "localFile, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)\nif err != nil { return fmt.Errorf(\"failed to create file: %w\", err) }\n defer func() {\n    if closeErr := localFile.Close(); closeErr != nil {\n        log.Printf(\"warning: failed to close file: %v\", closeErr)\n    }\n}()",
+      "rationale": "Move defer statement immediately after successful file open, and add explicit cleanup for stdin/stdout pipes using defer statements"
+    },
+    "resourceTypes": ["file-descriptor", "pipe", "connection"],
+    "references": [
+      "https://github.com/golang/go/wiki/EffectiveGo#defer",
+      "https://pkg.go.dev/io#CopyTo"
+    ],
+    "cweMapping": "CWE-772",
+    "owaspCategory": "A05:2021 - Security Misconfiguration",
+    "detectedVia": "static-analysis",
+    "harvestedIntoSelf": true,
+    "schemaVersion": "1.1.0"
+  }
+]

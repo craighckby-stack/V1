@@ -1,0 +1,708 @@
+=== TARGET ANALYSIS (read-only): craighckby-stack/wEn ===
+
+repo: craighckby-stack/wEn
+  private: true · language: TypeScript · default branch: main
+  size: 3600 KB · last push: 2026-12-15T05:22:26Z
+  description: wEN
+
+branches (16 total, analysing first 16):
+  1 — last commit ?
+  docs-improvement — last commit ?
+  enhanced-audit-scaffolding — last commit ?
+  enhanced-env-documentation — last commit ?
+  enhanced-insights-schema — last commit ?
+  enhanced-metadata-schema — last commit ?
+  enhanced-mutation-types — last commit ?
+  enhanced-observability-v2.1 — last commit ?
+  enhanced-prisma-schema — last commit ?
+  enhanced-prisma-schema-v1 — last commit ?
+  enhanced-safety-schema — last commit ?
+  enhanced-types-pipeline — last commit ?
+  loop-state — last commit ?
+  main — last commit ?
+  orchestra-documentation-enhanced — last commit ?
+  refactor/auto-test-standalone — last commit ?
+
+
+--- branch: 1 (last commit ?) ---
+  tree: 175 files · code files ≤100KB: 147
+  mutable candidates: 145 · guard-excluded (still scanned): 2
+  probed this sweep: 60/147 · files with findings: 55
+  structural delta vs main: +2 / -34 files
+    + prisma/dev.db
+    + tsconfig.tsbuildinfo
+    − dev.log
+    − loop-state/external-insights.json
+    − loop-state/hazard-events.json
+    − loop-state/mutation-history.json
+    − … 30 more
+  findings by kind: todo-comment=1 · empty-catch=4 · missing-return-type=105 · unused-import=2 · magic-number=450 · non-null-assertion=3
+    src/components/AgentOrchestra.tsx — 42 finding(s)
+      L41 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L68 (missing-return-type) function AgentConfigModal({
+      L102 (magic-number) fontWeight: 600,
+    src/app/api/brain/route.ts — 32 finding(s)
+      L25 (missing-return-type) export async function POST(req: NextRequest) {
+      L29 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L38 (magic-number) ? payload.branch.trim().slice(0, 255)
+    src/app/api/evolution/debate/route.ts — 29 finding(s)
+      L189 (missing-return-type) export async function POST(req: NextRequest) {
+      L193 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L222 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/components/MutationDiffView.tsx — 26 finding(s)
+      L18 (missing-return-type) export default function MutationDiffView({
+      L30 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L31 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+    src/app/api/evolution/propose/route.ts — 24 finding(s)
+      L21 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L22 (magic-number) if (trimmed.length < 10) {
+      L47 (magic-number) if (trimmed.length > 100) {
+    src/app/api/evolution/health/route.ts — 23 finding(s)
+      L6 (missing-return-type) export async function POST() {
+      L19 (magic-number) const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      L25 (magic-number) take: 25,
+    src/app/api/github/bulk-commit/route.ts — 17 finding(s)
+      L21 (missing-return-type) export async function POST(req: NextRequest) {
+      L25 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L39 (magic-number) { status: 400 }
+    src/components/QuickActions.tsx — 17 finding(s)
+      L49 (missing-return-type) export default function QuickActions({
+      L125 (magic-number) <GitCommit size={9} style={{ opacity: backupToBranch ? 1 : 0.4 }} />
+      L166 (magic-number) <CheckCircle2 size={9} style={{ opacity: autoApprove ? 1 : 0.4 }} />
+
+--- branch: docs-improvement (last commit ?) ---
+  tree: 195 files · code files ≤100KB: 165
+  mutable candidates: 163 · guard-excluded (still scanned): 2
+  probed this sweep: 60/165 · files with findings: 55
+  structural delta vs main: +3 / -15 files
+    + docs/ENVIRONMENT_VARIABLES.md
+    + prisma/dev.db
+    + tsconfig.tsbuildinfo
+    − dev.log
+    − loop-state/external-insights.json
+    − loop-state/hazard-events.json
+    − loop-state/mutation-history.json
+    − … 11 more
+  findings by kind: todo-comment=2 · empty-catch=16 · missing-return-type=81 · unused-import=2 · magic-number=536 · non-null-assertion=4
+    src/app/api/evolution/propose/route.ts — 36 finding(s)
+      L25 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L26 (magic-number) if (trimmed.length < 10) {
+      L51 (magic-number) if (trimmed.length > 100) {
+    src/app/page.tsx — 33 finding(s)
+      L31 (missing-return-type) export default function Home() {
+      L92 (magic-number) const [hallucinationLevel, setHallucinationLevel] = useState(50);
+      L224 (magic-number) setHallucinationLevel(Math.max(0, Math.min(100, Math.round(lvl))));
+    src/components/AgentOrchestra.tsx — 33 finding(s)
+      L43 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L70 (missing-return-type) export default function AgentOrchestra({
+      L72 (magic-number) hallucinationLevel = 50,
+    src/app/api/brain/route.ts — 32 finding(s)
+      L30 (missing-return-type) export async function POST(req: NextRequest) {
+      L34 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L43 (magic-number) ? payload.branch.trim().slice(0, 255)
+    scripts/verify-v1-audit.ts — 28 finding(s)
+      L79 (missing-return-type) async function runTests() {
+      L104 (magic-number) assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
+      L177 (magic-number) assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
+    src/app/api/evolution/debate/route.ts — 28 finding(s)
+      L32 (missing-return-type) export async function POST(req: NextRequest) {
+      L36 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L70 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/components/MutationDiffView.tsx — 26 finding(s)
+      L18 (missing-return-type) export default function MutationDiffView({
+      L30 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L31 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+    src/app/api/evolution/health/route.ts — 23 finding(s)
+      L11 (missing-return-type) export async function POST() {
+      L24 (magic-number) const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      L30 (magic-number) take: 25,
+
+--- branch: enhanced-audit-scaffolding (last commit ?) ---
+  tree: 195 files · code files ≤100KB: 166
+  mutable candidates: 164 · guard-excluded (still scanned): 2
+  probed this sweep: 60/166 · files with findings: 56
+  structural delta vs main: +3 / -15 files
+    + prisma/dev.db
+    + scripts/verify-v1-audit-temp.ts
+    + tsconfig.tsbuildinfo
+    − dev.log
+    − loop-state/external-insights.json
+    − loop-state/hazard-events.json
+    − loop-state/mutation-history.json
+    − … 11 more
+  findings by kind: todo-comment=2 · empty-catch=17 · missing-return-type=77 · unused-import=2 · magic-number=557 · non-null-assertion=4
+    src/app/api/brain/route.ts — 37 finding(s)
+      L32 (missing-return-type) export async function POST(req: NextRequest) {
+      L36 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L45 (magic-number) ? payload.branch.trim().slice(0, 255)
+    src/app/api/evolution/propose/route.ts — 36 finding(s)
+      L25 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L26 (magic-number) if (trimmed.length < 10) {
+      L51 (magic-number) if (trimmed.length > 100) {
+    src/app/page.tsx — 33 finding(s)
+      L31 (missing-return-type) export default function Home() {
+      L92 (magic-number) const [hallucinationLevel, setHallucinationLevel] = useState(50);
+      L224 (magic-number) setHallucinationLevel(Math.max(0, Math.min(100, Math.round(lvl))));
+    src/components/AgentOrchestra.tsx — 33 finding(s)
+      L43 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L70 (missing-return-type) export default function AgentOrchestra({
+      L72 (magic-number) hallucinationLevel = 50,
+    scripts/verify-v1-audit.ts — 28 finding(s)
+      L79 (missing-return-type) async function runTests() {
+      L104 (magic-number) assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
+      L177 (magic-number) assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
+    src/app/api/evolution/debate/route.ts — 28 finding(s)
+      L32 (missing-return-type) export async function POST(req: NextRequest) {
+      L36 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L70 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/components/MutationDiffView.tsx — 26 finding(s)
+      L18 (missing-return-type) export default function MutationDiffView({
+      L30 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L31 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+    src/app/api/evolution/health/route.ts — 23 finding(s)
+      L11 (missing-return-type) export async function POST() {
+      L24 (magic-number) const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      L30 (magic-number) take: 25,
+
+--- branch: enhanced-env-documentation (last commit ?) ---
+  tree: 207 files · code files ≤100KB: 175
+  mutable candidates: 173 · guard-excluded (still scanned): 2
+  probed this sweep: 60/175 · files with findings: 55
+  structural delta vs main: +1 / -1 files
+    + docs/ENVIRONMENT_VARIABLES.md
+    − src/app/api/evolution/orchestra/technical-spec.md
+  findings by kind: todo-comment=2 · empty-catch=18 · missing-return-type=75 · unused-import=2 · magic-number=593 · non-null-assertion=4
+    src/app/api/evolution/propose/route.ts — 39 finding(s)
+      L33 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L34 (magic-number) if (trimmed.length < 10) {
+      L59 (magic-number) if (trimmed.length > 100) {
+    src/app/api/brain/route.ts — 37 finding(s)
+      L31 (missing-return-type) export async function POST(req: NextRequest) {
+      L35 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L44 (magic-number) ? payload.branch.trim().slice(0, 255)
+    src/app/page.tsx — 34 finding(s)
+      L31 (missing-return-type) export default function Home() {
+      L92 (magic-number) const [hallucinationLevel, setHallucinationLevel] = useState(50);
+      L226 (magic-number) setHallucinationLevel(Math.max(0, Math.min(100, Math.round(lvl))));
+    src/components/AgentOrchestra.tsx — 33 finding(s)
+      L43 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L70 (missing-return-type) export default function AgentOrchestra({
+      L72 (magic-number) hallucinationLevel = 50,
+    scripts/verify-v1-audit.ts — 28 finding(s)
+      L79 (missing-return-type) async function runTests() {
+      L104 (magic-number) assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
+      L177 (magic-number) assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
+    src/app/api/evolution/debate/route.ts — 28 finding(s)
+      L33 (missing-return-type) export async function POST(req: NextRequest) {
+      L37 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L71 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/components/MutationDiffView.tsx — 27 finding(s)
+      L19 (missing-return-type) export default function MutationDiffView({
+      L33 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L34 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+    src/app/api/evolution/health/route.ts — 23 finding(s)
+      L11 (missing-return-type) export async function POST() {
+      L24 (magic-number) const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      L30 (magic-number) take: 25,
+
+--- branch: enhanced-insights-schema (last commit ?) ---
+  tree: 207 files · code files ≤100KB: 175
+  mutable candidates: 173 · guard-excluded (still scanned): 2
+  probed this sweep: 60/175 · files with findings: 55
+  structural delta vs main: +1 / -1 files
+    + loop-state/external-insights.schema.json
+    − src/app/api/evolution/orchestra/technical-spec.md
+  findings by kind: todo-comment=2 · empty-catch=18 · missing-return-type=75 · unused-import=2 · magic-number=593 · non-null-assertion=4
+    src/app/api/evolution/propose/route.ts — 39 finding(s)
+      L33 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L34 (magic-number) if (trimmed.length < 10) {
+      L59 (magic-number) if (trimmed.length > 100) {
+    src/app/api/brain/route.ts — 37 finding(s)
+      L31 (missing-return-type) export async function POST(req: NextRequest) {
+      L35 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L44 (magic-number) ? payload.branch.trim().slice(0, 255)
+    src/app/page.tsx — 34 finding(s)
+      L31 (missing-return-type) export default function Home() {
+      L92 (magic-number) const [hallucinationLevel, setHallucinationLevel] = useState(50);
+      L226 (magic-number) setHallucinationLevel(Math.max(0, Math.min(100, Math.round(lvl))));
+    src/components/AgentOrchestra.tsx — 33 finding(s)
+      L43 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L70 (missing-return-type) export default function AgentOrchestra({
+      L72 (magic-number) hallucinationLevel = 50,
+    scripts/verify-v1-audit.ts — 28 finding(s)
+      L79 (missing-return-type) async function runTests() {
+      L104 (magic-number) assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
+      L177 (magic-number) assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
+    src/app/api/evolution/debate/route.ts — 28 finding(s)
+      L33 (missing-return-type) export async function POST(req: NextRequest) {
+      L37 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L71 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/components/MutationDiffView.tsx — 27 finding(s)
+      L19 (missing-return-type) export default function MutationDiffView({
+      L33 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L34 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+    src/app/api/evolution/health/route.ts — 23 finding(s)
+      L11 (missing-return-type) export async function POST() {
+      L24 (magic-number) const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      L30 (magic-number) take: 25,
+
+--- branch: enhanced-metadata-schema (last commit ?) ---
+  tree: 194 files · code files ≤100KB: 165
+  mutable candidates: 163 · guard-excluded (still scanned): 2
+  probed this sweep: 60/165 · files with findings: 55
+  structural delta vs main: +2 / -15 files
+    + prisma/dev.db
+    + tsconfig.tsbuildinfo
+    − dev.log
+    − loop-state/external-insights.json
+    − loop-state/hazard-events.json
+    − loop-state/mutation-history.json
+    − … 11 more
+  findings by kind: todo-comment=2 · empty-catch=17 · missing-return-type=81 · unused-import=2 · magic-number=548 · non-null-assertion=4
+    src/app/api/brain/route.ts — 37 finding(s)
+      L32 (missing-return-type) export async function POST(req: NextRequest) {
+      L36 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L45 (magic-number) ? payload.branch.trim().slice(0, 255)
+    src/app/api/evolution/propose/route.ts — 36 finding(s)
+      L25 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L26 (magic-number) if (trimmed.length < 10) {
+      L51 (magic-number) if (trimmed.length > 100) {
+    src/app/page.tsx — 33 finding(s)
+      L31 (missing-return-type) export default function Home() {
+      L92 (magic-number) const [hallucinationLevel, setHallucinationLevel] = useState(50);
+      L224 (magic-number) setHallucinationLevel(Math.max(0, Math.min(100, Math.round(lvl))));
+    src/components/AgentOrchestra.tsx — 33 finding(s)
+      L43 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L70 (missing-return-type) export default function AgentOrchestra({
+      L72 (magic-number) hallucinationLevel = 50,
+    scripts/verify-v1-audit.ts — 28 finding(s)
+      L79 (missing-return-type) async function runTests() {
+      L104 (magic-number) assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
+      L177 (magic-number) assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
+    src/app/api/evolution/debate/route.ts — 28 finding(s)
+      L32 (missing-return-type) export async function POST(req: NextRequest) {
+      L36 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L70 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/components/MutationDiffView.tsx — 26 finding(s)
+      L18 (missing-return-type) export default function MutationDiffView({
+      L30 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L31 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+    src/app/api/evolution/health/route.ts — 23 finding(s)
+      L11 (missing-return-type) export async function POST() {
+      L24 (magic-number) const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      L30 (magic-number) take: 25,
+
+--- branch: enhanced-mutation-types (last commit ?) ---
+  tree: 195 files · code files ≤100KB: 166
+  mutable candidates: 164 · guard-excluded (still scanned): 2
+  probed this sweep: 60/166 · files with findings: 56
+  structural delta vs main: +3 / -15 files
+    + prisma/dev.db
+    + src/app/api/brain/schema/index.ts
+    + tsconfig.tsbuildinfo
+    − dev.log
+    − loop-state/external-insights.json
+    − loop-state/hazard-events.json
+    − loop-state/mutation-history.json
+    − … 11 more
+  findings by kind: todo-comment=2 · empty-catch=17 · missing-return-type=77 · unused-import=2 · magic-number=562 · non-null-assertion=4
+    src/app/api/brain/route.ts — 37 finding(s)
+      L32 (missing-return-type) export async function POST(req: NextRequest) {
+      L36 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L45 (magic-number) ? payload.branch.trim().slice(0, 255)
+    src/app/api/evolution/propose/route.ts — 36 finding(s)
+      L25 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L26 (magic-number) if (trimmed.length < 10) {
+      L51 (magic-number) if (trimmed.length > 100) {
+    src/app/page.tsx — 33 finding(s)
+      L31 (missing-return-type) export default function Home() {
+      L92 (magic-number) const [hallucinationLevel, setHallucinationLevel] = useState(50);
+      L224 (magic-number) setHallucinationLevel(Math.max(0, Math.min(100, Math.round(lvl))));
+    src/components/AgentOrchestra.tsx — 33 finding(s)
+      L43 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L70 (missing-return-type) export default function AgentOrchestra({
+      L72 (magic-number) hallucinationLevel = 50,
+    scripts/verify-v1-audit.ts — 28 finding(s)
+      L79 (missing-return-type) async function runTests() {
+      L104 (magic-number) assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
+      L177 (magic-number) assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
+    src/app/api/evolution/debate/route.ts — 28 finding(s)
+      L32 (missing-return-type) export async function POST(req: NextRequest) {
+      L36 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L70 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/components/MutationDiffView.tsx — 26 finding(s)
+      L18 (missing-return-type) export default function MutationDiffView({
+      L30 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L31 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+    src/app/api/evolution/health/route.ts — 23 finding(s)
+      L11 (missing-return-type) export async function POST() {
+      L24 (magic-number) const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      L30 (magic-number) take: 25,
+
+--- branch: enhanced-observability-v2.1 (last commit ?) ---
+  tree: 207 files · code files ≤100KB: 175
+  mutable candidates: 173 · guard-excluded (still scanned): 2
+  probed this sweep: 60/175 · files with findings: 55
+  structural delta vs main: +1 / -1 files
+    + loop-state/last-run.schema.json
+    − src/app/api/evolution/orchestra/technical-spec.md
+  findings by kind: todo-comment=2 · empty-catch=18 · missing-return-type=75 · unused-import=2 · magic-number=593 · non-null-assertion=4
+    src/app/api/evolution/propose/route.ts — 39 finding(s)
+      L33 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L34 (magic-number) if (trimmed.length < 10) {
+      L59 (magic-number) if (trimmed.length > 100) {
+    src/app/api/brain/route.ts — 37 finding(s)
+      L31 (missing-return-type) export async function POST(req: NextRequest) {
+      L35 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L44 (magic-number) ? payload.branch.trim().slice(0, 255)
+    src/app/page.tsx — 34 finding(s)
+      L31 (missing-return-type) export default function Home() {
+      L92 (magic-number) const [hallucinationLevel, setHallucinationLevel] = useState(50);
+      L226 (magic-number) setHallucinationLevel(Math.max(0, Math.min(100, Math.round(lvl))));
+    src/components/AgentOrchestra.tsx — 33 finding(s)
+      L43 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L70 (missing-return-type) export default function AgentOrchestra({
+      L72 (magic-number) hallucinationLevel = 50,
+    scripts/verify-v1-audit.ts — 28 finding(s)
+      L79 (missing-return-type) async function runTests() {
+      L104 (magic-number) assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
+      L177 (magic-number) assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
+    src/app/api/evolution/debate/route.ts — 28 finding(s)
+      L33 (missing-return-type) export async function POST(req: NextRequest) {
+      L37 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L71 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/components/MutationDiffView.tsx — 27 finding(s)
+      L19 (missing-return-type) export default function MutationDiffView({
+      L33 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L34 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+    src/app/api/evolution/health/route.ts — 23 finding(s)
+      L11 (missing-return-type) export async function POST() {
+      L24 (magic-number) const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      L30 (magic-number) take: 25,
+
+--- branch: enhanced-prisma-schema (last commit ?) ---
+  tree: 195 files · code files ≤100KB: 166
+  mutable candidates: 164 · guard-excluded (still scanned): 2
+  probed this sweep: 60/166 · files with findings: 56
+  structural delta vs main: +3 / -15 files
+    + prisma/dev.db
+    + prisma/types/prisma.enums.ts
+    + tsconfig.tsbuildinfo
+    − dev.log
+    − loop-state/external-insights.json
+    − loop-state/hazard-events.json
+    − loop-state/mutation-history.json
+    − … 11 more
+  findings by kind: todo-comment=2 · empty-catch=17 · missing-return-type=78 · unused-import=2 · magic-number=553 · non-null-assertion=4
+    src/app/api/brain/route.ts — 37 finding(s)
+      L32 (missing-return-type) export async function POST(req: NextRequest) {
+      L36 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L45 (magic-number) ? payload.branch.trim().slice(0, 255)
+    src/app/api/evolution/propose/route.ts — 36 finding(s)
+      L25 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L26 (magic-number) if (trimmed.length < 10) {
+      L51 (magic-number) if (trimmed.length > 100) {
+    src/app/page.tsx — 33 finding(s)
+      L31 (missing-return-type) export default function Home() {
+      L92 (magic-number) const [hallucinationLevel, setHallucinationLevel] = useState(50);
+      L224 (magic-number) setHallucinationLevel(Math.max(0, Math.min(100, Math.round(lvl))));
+    src/components/AgentOrchestra.tsx — 33 finding(s)
+      L43 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L70 (missing-return-type) export default function AgentOrchestra({
+      L72 (magic-number) hallucinationLevel = 50,
+    scripts/verify-v1-audit.ts — 28 finding(s)
+      L79 (missing-return-type) async function runTests() {
+      L104 (magic-number) assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
+      L177 (magic-number) assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
+    src/app/api/evolution/debate/route.ts — 28 finding(s)
+      L32 (missing-return-type) export async function POST(req: NextRequest) {
+      L36 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L70 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/components/MutationDiffView.tsx — 26 finding(s)
+      L18 (missing-return-type) export default function MutationDiffView({
+      L30 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L31 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+    src/app/api/evolution/health/route.ts — 23 finding(s)
+      L11 (missing-return-type) export async function POST() {
+      L24 (magic-number) const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      L30 (magic-number) take: 25,
+
+--- branch: enhanced-prisma-schema-v1 (last commit ?) ---
+  tree: 207 files · code files ≤100KB: 175
+  mutable candidates: 173 · guard-excluded (still scanned): 2
+  probed this sweep: 60/175 · files with findings: 56
+  structural delta vs main: +1 / -1 files
+    + prisma/schema-migration-prisma-v1.prisma
+    − src/app/api/evolution/orchestra/technical-spec.md
+  findings by kind: todo-comment=2 · empty-catch=18 · missing-return-type=76 · unused-import=2 · magic-number=596 · non-null-assertion=4
+    src/app/api/evolution/propose/route.ts — 39 finding(s)
+      L33 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L34 (magic-number) if (trimmed.length < 10) {
+      L59 (magic-number) if (trimmed.length > 100) {
+    src/app/api/brain/route.ts — 37 finding(s)
+      L31 (missing-return-type) export async function POST(req: NextRequest) {
+      L35 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L44 (magic-number) ? payload.branch.trim().slice(0, 255)
+    src/app/page.tsx — 34 finding(s)
+      L31 (missing-return-type) export default function Home() {
+      L92 (magic-number) const [hallucinationLevel, setHallucinationLevel] = useState(50);
+      L226 (magic-number) setHallucinationLevel(Math.max(0, Math.min(100, Math.round(lvl))));
+    src/components/AgentOrchestra.tsx — 33 finding(s)
+      L43 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L70 (missing-return-type) export default function AgentOrchestra({
+      L72 (magic-number) hallucinationLevel = 50,
+    scripts/verify-v1-audit.ts — 28 finding(s)
+      L79 (missing-return-type) async function runTests() {
+      L104 (magic-number) assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
+      L177 (magic-number) assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
+    src/app/api/evolution/debate/route.ts — 28 finding(s)
+      L33 (missing-return-type) export async function POST(req: NextRequest) {
+      L37 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L71 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/components/MutationDiffView.tsx — 27 finding(s)
+      L19 (missing-return-type) export default function MutationDiffView({
+      L33 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L34 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+    src/app/api/evolution/health/route.ts — 23 finding(s)
+      L11 (missing-return-type) export async function POST() {
+      L24 (magic-number) const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      L30 (magic-number) take: 25,
+
+--- branch: enhanced-safety-schema (last commit ?) ---
+  tree: 207 files · code files ≤100KB: 175
+  mutable candidates: 173 · guard-excluded (still scanned): 2
+  probed this sweep: 60/175 · files with findings: 55
+  structural delta vs main: +1 / -1 files
+    + loop-state/schemas/v1-safety.schema.json
+    − src/app/api/evolution/orchestra/technical-spec.md
+  findings by kind: todo-comment=2 · empty-catch=18 · missing-return-type=75 · unused-import=2 · magic-number=593 · non-null-assertion=4
+    src/app/api/evolution/propose/route.ts — 39 finding(s)
+      L33 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L34 (magic-number) if (trimmed.length < 10) {
+      L59 (magic-number) if (trimmed.length > 100) {
+    src/app/api/brain/route.ts — 37 finding(s)
+      L31 (missing-return-type) export async function POST(req: NextRequest) {
+      L35 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L44 (magic-number) ? payload.branch.trim().slice(0, 255)
+    src/app/page.tsx — 34 finding(s)
+      L31 (missing-return-type) export default function Home() {
+      L92 (magic-number) const [hallucinationLevel, setHallucinationLevel] = useState(50);
+      L226 (magic-number) setHallucinationLevel(Math.max(0, Math.min(100, Math.round(lvl))));
+    src/components/AgentOrchestra.tsx — 33 finding(s)
+      L43 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L70 (missing-return-type) export default function AgentOrchestra({
+      L72 (magic-number) hallucinationLevel = 50,
+    scripts/verify-v1-audit.ts — 28 finding(s)
+      L79 (missing-return-type) async function runTests() {
+      L104 (magic-number) assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
+      L177 (magic-number) assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
+    src/app/api/evolution/debate/route.ts — 28 finding(s)
+      L33 (missing-return-type) export async function POST(req: NextRequest) {
+      L37 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L71 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/components/MutationDiffView.tsx — 27 finding(s)
+      L19 (missing-return-type) export default function MutationDiffView({
+      L33 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L34 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+    src/app/api/evolution/health/route.ts — 23 finding(s)
+      L11 (missing-return-type) export async function POST() {
+      L24 (magic-number) const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      L30 (magic-number) take: 25,
+
+--- branch: enhanced-types-pipeline (last commit ?) ---
+  tree: 207 files · code files ≤100KB: 176
+  mutable candidates: 174 · guard-excluded (still scanned): 2
+  probed this sweep: 60/176 · files with findings: 56
+  structural delta vs main: +1 / -1 files
+    + src/lib/v1/mutation-types.ts
+    − src/app/api/evolution/orchestra/technical-spec.md
+  findings by kind: todo-comment=2 · empty-catch=18 · missing-return-type=76 · unused-import=2 · magic-number=597 · non-null-assertion=4
+    src/app/api/evolution/propose/route.ts — 39 finding(s)
+      L33 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L34 (magic-number) if (trimmed.length < 10) {
+      L59 (magic-number) if (trimmed.length > 100) {
+    src/app/api/brain/route.ts — 37 finding(s)
+      L31 (missing-return-type) export async function POST(req: NextRequest) {
+      L35 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L44 (magic-number) ? payload.branch.trim().slice(0, 255)
+    src/app/page.tsx — 34 finding(s)
+      L31 (missing-return-type) export default function Home() {
+      L92 (magic-number) const [hallucinationLevel, setHallucinationLevel] = useState(50);
+      L226 (magic-number) setHallucinationLevel(Math.max(0, Math.min(100, Math.round(lvl))));
+    src/components/AgentOrchestra.tsx — 33 finding(s)
+      L43 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L70 (missing-return-type) export default function AgentOrchestra({
+      L72 (magic-number) hallucinationLevel = 50,
+    scripts/verify-v1-audit.ts — 29 finding(s)
+      L83 (missing-return-type) async function runTests() {
+      L108 (magic-number) assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
+      L181 (magic-number) assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
+    src/app/api/evolution/debate/route.ts — 28 finding(s)
+      L33 (missing-return-type) export async function POST(req: NextRequest) {
+      L37 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L71 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/components/MutationDiffView.tsx — 27 finding(s)
+      L19 (missing-return-type) export default function MutationDiffView({
+      L33 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L34 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+    src/app/api/evolution/health/route.ts — 23 finding(s)
+      L11 (missing-return-type) export async function POST() {
+      L24 (magic-number) const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      L30 (magic-number) take: 25,
+
+--- branch: loop-state (last commit ?) ---
+  tree: 2 files · code files ≤100KB: 0
+  mutable candidates: 0 · guard-excluded (still scanned): 0
+  probed this sweep: 0/0 · files with findings: 0
+  structural delta vs main: +0 / -205 files
+    − .env.example
+    − .github/workflows/autonomous-loop.yml
+    − .github/workflows/gemini-prefetch.yml
+    − .github/workflows/loop-heartbeat-check.yml
+    − … 201 more
+  findings: NONE (clean sweep)
+
+--- branch: main (last commit ?) ---
+  tree: 207 files · code files ≤100KB: 175
+  mutable candidates: 173 · guard-excluded (still scanned): 2
+  probed this sweep: 60/175 · files with findings: 56
+  structural delta vs main: none (tree identical)
+  findings by kind: todo-comment=2 · empty-catch=17 · missing-return-type=76 · unused-import=2 · magic-number=602 · non-null-assertion=4
+    src/app/api/evolution/propose/route.ts — 39 finding(s)
+      L33 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L34 (magic-number) if (trimmed.length < 10) {
+      L59 (magic-number) if (trimmed.length > 100) {
+    src/app/api/brain/route.ts — 37 finding(s)
+      L31 (missing-return-type) export async function POST(req: NextRequest) {
+      L35 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L44 (magic-number) ? payload.branch.trim().slice(0, 255)
+    src/app/page.tsx — 34 finding(s)
+      L31 (missing-return-type) export default function Home() {
+      L92 (magic-number) const [hallucinationLevel, setHallucinationLevel] = useState(50);
+      L226 (magic-number) setHallucinationLevel(Math.max(0, Math.min(100, Math.round(lvl))));
+    src/components/AgentOrchestra.tsx — 33 finding(s)
+      L43 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L70 (missing-return-type) export default function AgentOrchestra({
+      L72 (magic-number) hallucinationLevel = 50,
+    scripts/verify-v1-audit.ts — 29 finding(s)
+      L83 (missing-return-type) async function runTests() {
+      L108 (magic-number) assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
+      L181 (magic-number) assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
+    src/app/api/evolution/debate/route.ts — 28 finding(s)
+      L33 (missing-return-type) export async function POST(req: NextRequest) {
+      L37 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L71 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/app/api/evolution/health/route.ts — 27 finding(s)
+      L19 (magic-number) CACHE_TTL_MS: 30_000,
+      L20 (magic-number) MAX_DB_RETRIES: 3,
+      L21 (magic-number) DB_TIMEOUT_MS: 5_000,
+    src/components/MutationDiffView.tsx — 27 finding(s)
+      L19 (missing-return-type) export default function MutationDiffView({
+      L33 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L34 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+
+--- branch: orchestra-documentation-enhanced (last commit ?) ---
+  tree: 195 files · code files ≤100KB: 165
+  mutable candidates: 163 · guard-excluded (still scanned): 2
+  probed this sweep: 60/165 · files with findings: 56
+  structural delta vs main: +3 / -15 files
+    + prisma/dev.db
+    + src/app/api/evolution/orchestra/ARCHITECTURE.md
+    + tsconfig.tsbuildinfo
+    − dev.log
+    − loop-state/external-insights.json
+    − loop-state/hazard-events.json
+    − loop-state/mutation-history.json
+    − … 11 more
+  findings by kind: empty-catch=17 · missing-return-type=77 · unused-import=2 · magic-number=525 · non-null-assertion=4
+    src/app/api/brain/route.ts — 37 finding(s)
+      L32 (missing-return-type) export async function POST(req: NextRequest) {
+      L36 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L45 (magic-number) ? payload.branch.trim().slice(0, 255)
+    src/app/api/evolution/debate/route.ts — 36 finding(s)
+      L32 (missing-return-type) export async function POST(req: NextRequest) {
+      L36 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L70 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/app/api/evolution/propose/route.ts — 36 finding(s)
+      L25 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L26 (magic-number) if (trimmed.length < 10) {
+      L51 (magic-number) if (trimmed.length > 100) {
+    src/app/page.tsx — 33 finding(s)
+      L31 (missing-return-type) export default function Home() {
+      L92 (magic-number) const [hallucinationLevel, setHallucinationLevel] = useState(50);
+      L224 (magic-number) setHallucinationLevel(Math.max(0, Math.min(100, Math.round(lvl))));
+    src/components/AgentOrchestra.tsx — 33 finding(s)
+      L43 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L70 (missing-return-type) export default function AgentOrchestra({
+      L72 (magic-number) hallucinationLevel = 50,
+    scripts/verify-v1-audit.ts — 28 finding(s)
+      L79 (missing-return-type) async function runTests() {
+      L104 (magic-number) assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
+      L177 (magic-number) assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
+    src/components/MutationDiffView.tsx — 26 finding(s)
+      L18 (missing-return-type) export default function MutationDiffView({
+      L30 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L31 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+    src/app/api/evolution/health/route.ts — 23 finding(s)
+      L11 (missing-return-type) export async function POST() {
+      L24 (magic-number) const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      L30 (magic-number) take: 25,
+
+--- branch: refactor/auto-test-standalone (last commit ?) ---
+  tree: 195 files · code files ≤100KB: 166
+  mutable candidates: 164 · guard-excluded (still scanned): 2
+  probed this sweep: 60/166 · files with findings: 55
+  structural delta vs main: +3 / -15 files
+    + prisma/dev.db
+    + src/lib/v1/auto-test-core.ts
+    + tsconfig.tsbuildinfo
+    − dev.log
+    − loop-state/external-insights.json
+    − loop-state/hazard-events.json
+    − loop-state/mutation-history.json
+    − … 11 more
+  findings by kind: todo-comment=2 · empty-catch=17 · missing-return-type=81 · unused-import=2 · magic-number=548 · non-null-assertion=4
+    src/app/api/brain/route.ts — 37 finding(s)
+      L32 (missing-return-type) export async function POST(req: NextRequest) {
+      L36 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body' }, { status: 400 });
+      L45 (magic-number) ? payload.branch.trim().slice(0, 255)
+    src/app/api/evolution/propose/route.ts — 36 finding(s)
+      L25 (magic-number) const trimmed = content.trim().slice(0, 2000);
+      L26 (magic-number) if (trimmed.length < 10) {
+      L51 (magic-number) if (trimmed.length > 100) {
+    src/app/page.tsx — 33 finding(s)
+      L31 (missing-return-type) export default function Home() {
+      L92 (magic-number) const [hallucinationLevel, setHallucinationLevel] = useState(50);
+      L224 (magic-number) setHallucinationLevel(Math.max(0, Math.min(100, Math.round(lvl))));
+    src/components/AgentOrchestra.tsx — 33 finding(s)
+      L43 (magic-number) return Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+      L70 (missing-return-type) export default function AgentOrchestra({
+      L72 (magic-number) hallucinationLevel = 50,
+    scripts/verify-v1-audit.ts — 28 finding(s)
+      L79 (missing-return-type) async function runTests() {
+      L104 (magic-number) assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
+      L177 (magic-number) assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
+    src/app/api/evolution/debate/route.ts — 28 finding(s)
+      L32 (missing-return-type) export async function POST(req: NextRequest) {
+      L36 (magic-number) return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+      L70 (magic-number) return NextResponse.json({ error: 'filePath, originalCode, and proposedCode required.' }, { status: 400 });
+    src/components/MutationDiffView.tsx — 26 finding(s)
+      L18 (missing-return-type) export default function MutationDiffView({
+      L30 (magic-number) const riskLabel = mutation.riskScore <= 3 ? 'LOW' : mutation.riskScore <= 6 ? 'MEDIUM' : mutation.riskScore <= 8 ? 'HIGH' : 'CRITICAL';
+      L31 (magic-number) const riskColor = mutation.riskScore <= 3 ? COLORS.cyan : mutation.riskScore <= 6 ? COLORS.gold : COLORS.dalekRed;
+    src/app/api/evolution/health/route.ts — 23 finding(s)
+      L11 (missing-return-type) export async function POST() {
+      L24 (magic-number) const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      L30 (magic-number) take: 25,
+
+=== REPO-WIDE SUMMARY ===
+branches analysed: 16 · files probed: 900 (budget 950)
+TOTAL findings: 9994
+  todo-comment: 27
+  empty-catch: 247
+  missing-return-type: 1185
+  unused-import: 30
+  magic-number: 8446
+  non-null-assertion: 59
+
+full JSON: .zscripts/wen-scan-report.json

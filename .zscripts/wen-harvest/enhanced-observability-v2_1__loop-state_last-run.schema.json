@@ -1,0 +1,94 @@
+{
+  "timestamp": "2026-12-15T02:38:48.843Z",
+  "executionId": "run_3_e2e_mut_847a",
+  "ok": true,
+  "cyclesRun": 3,
+  "mutationsApplied": 3,
+  "dryRun": false,
+  "llmAvailable": true,
+  "errorsCount": 0,
+  "provider": "NVIDIA (poolside/laguna-xs-2.1)",
+  "confidence": 0.94,
+  "qualityGate": "PASSED",
+  "hazardCheck": {
+    "blockedTokens": [],
+    "suspiciousPatterns": [],
+    "integrityVerified": true
+  },
+  "resourceMetrics": {
+    "tokenUsage": {
+      "prompt": 2847,
+      "completion": 1923,
+      "total": 4770,
+      "cacheHitRatio": 0.87
+    },
+    "latencyMs": {
+      "analysis": 42,
+      "mutation": 158,
+      "validation": 89,
+      "total": 289
+    }
+  },
+  "mutationTrace": [
+    {
+      "index": 1,
+      "target": "loop-state/hazard-events.json",
+      "type": "ARCHITECTURAL_ENHANCEMENT",
+      "confidence": 0.89,
+      "risk": "LOW",
+      "validation": "static",
+      "changes": ["schema_evolution", "metadata_enrichment"],
+      "gateStage": 3,
+      "gatePassed": true
+    },
+    {
+      "index": 2,
+      "target": "loop-state/external-insights.schema.json",
+      "type": "SEMANTIC_ANALYSIS",
+      "confidence": 0.93,
+      "risk": "LOW",
+      "validation": "unit",
+      "changes": ["pattern_normalization", "anti_pattern_tagging"],
+      "gateStage": 3,
+      "gatePassed": true
+    },
+    {
+      "index": 3,
+      "target": "eslint.config.mjs",
+      "type": "SECURITY_HARDENING",
+      "confidence": 0.88,
+      "risk": "MEDIUM",
+      "validation": "integration",
+      "changes": ["security_rules", "complexity_caps", "type_safety"],
+      "gateStage": 3,
+      "gatePassed": true
+    }
+  ],
+  "environment": {
+    "nodeVersion": "20.11.0",
+    "platform": "linux-x64",
+    "typescriptVersion": "5.3.3",
+    "memory": {
+      "usedMb": 156.3,
+      "peakMb": 189.7
+    }
+  },
+  "validationStatus": {
+    "allPassed": true,
+    "testSuitesRan": 3,
+    "testsPassed": 127,
+    "testsFailed": 0,
+    "coverageDelta": "+1.2%"
+  },
+  "operatorState": {
+    "lastTouchIso": "2026-12-15T02:38:48.843Z",
+    "deadMansSwitchEngaged": false
+  },
+  "circuitBreaker": {
+    "failures": 0,
+    "safeMode": false
+  },
+  "summary": "Cycles: 3, Applied: 3, Errors: 0, DryRun: false",
+  "version": "v2.1.0",
+  "schema": "https://craighckby-stack.github.io/loop-state/last-run/v2.1.0/schema.json"
+}
