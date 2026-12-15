@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "prisma/schema.prisma",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "OTHER",
+  "symptom": "Schema gate rejected: REJECTED: new field LlmUsage.requestId is neither nullable nor @default() — would break existing rows",
+  "evidence": "Proposal 47357b vs original 47210b. REJECTED: new field LlmUsage.requestId is neither nullable nor @default() — would break existing rows",
+  "constraints": "The previous schema proposal was rejected by the additive-only gate. Only NEW models or NEW defaulted/nullable fields on non-protected models are allowed. Never remove, rename, or retype anything.",
+  "attempts": 1,
+  "parentHash": "1e55aebdfd05f5afe39ab0a0237490784a20350fb8d5067db10ae7de3b0fafca",
+  "hash": "113b35288aae7905143f66e6f6eec9dbc0222e644fc2aec30735451f453baecd",
+  "lastAttemptAt": "2026-12-15T11:32:56.534Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-15T11:32:56.534Z",
+  "updatedAt": "2026-12-15T11:32:56.534Z",
+  "schema": 2
+}
