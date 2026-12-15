@@ -6,14 +6,14 @@
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): HOT_SWAP_INDEX",
-  "evidence": "Original: 9869 bytes, Refactored: 9890 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): HOT_SWAP_INDEX",
+  "evidence": "Original: 9869 bytes, Refactored: 9863 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): HOT_SWAP_INDEX",
   "constraints": "The previous refactor of src/app/api/boot/scan/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
   "attempts": 30,
   "parentHash": "dabd4c15bfa867c589945386ab9079586135d9d3f37666c98507b1b152f80f21",
-  "hash": "e704c5dff16fbb37a5cb516fd1fb69754c10782c2471068c78442098c4b1588e",
-  "lastAttemptAt": "2026-12-15T16:11:13.865Z",
+  "hash": "c572cbf532c3aef2db30aac17f9d688998b5ab29a01d12e33f9ca36c31f0153e",
+  "lastAttemptAt": "2026-12-15T16:29:47.140Z",
   "resolvedAt": null,
   "createdAt": "2026-11-23T03:29:46.409Z",
-  "updatedAt": "2026-12-15T16:11:13.865Z",
+  "updatedAt": "2026-12-15T16:29:47.140Z",
   "schema": 2
 }

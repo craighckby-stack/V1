@@ -192,7 +192,7 @@ export function nextProbeDue(): boolean {
 
 /** True when offline AND the next probe is due. */
 export function isProbeDueAndOffline(): boolean {
-    return isOffline() && nextProbeDue();
+  return isOffline() && nextProbeDue();
 }
 
 /** Record a probe result: success recovers (and lets the caller log it);
@@ -241,7 +241,7 @@ export async function probeConnectivity(): Promise<boolean> {
     }
     // Handle generic Error objects (e.g., Node fetch errors)
     if (e instanceof Error) {
-        return false;
+      return false;
     }
     // If it's neither DOMException nor Error, treat as failure conservatively.
     // This handles cases where 'e' might be a string or other non-standard throw.
