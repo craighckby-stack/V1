@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { geminiHealthSnapshot } from "@/lib/pipeline/llm/gemini-direct";
-import { nvidiaHealthSnapshot, verifyNvidiaKey } from "@/lib/pipeline/llm/nvidia-direct";
+import { nvidiaHealthSnapshot, verifyNvidiaKey, isNvidiaDegradedFunctionBody } from "@/lib/pipeline/llm/nvidia-direct";
 import { isSealedEnvelope, sealToken } from "@/lib/pipeline/crypto/token-vault";
 
 export const dynamic = "force-dynamic";
@@ -181,11 +181,25 @@ async function handleNvidiaPost(body: {
   }
 
   // 410 / 404 — the MODEL ID is dead/gone, but the KEY might be fine.
-  // The operator needs to swap the model id. forceSave lets them store
-  // the key with the dead model id so they can update the model later
-  // (though usually they'd just paste both at once).
-  if (verify.status === 410 || verify.status === 404) {
-    const msg = `Model '${model}' is ${verify.status === 410 ? "end-of-life" : "not found"} on the NVIDIA catalog. The key may still be valid — pick a current model id from build.nvidia.com and try again.`;
+  // 400 with a "DEGRADED function cannot be invoked" body is the same
+  // condition via a different status — NVIDIA's hosted catalog returns
+  // this when a preview model's window closes (the model is still
+  // listed but the platform marked its function DEGRADED). The operator
+  // needs to swap the model id. forceSave lets them store the key with
+  // the dead model id so they can update the model later (though usually
+  // they'd just paste both at once).
+  const isModelEol =
+    verify.status === 410 ||
+    verify.status === 404 ||
+    (verify.status === 400 && isNvidiaDegradedFunctionBody(verify.error));
+  if (isModelEol) {
+    const reason =
+      verify.status === 410
+        ? "end-of-life"
+        : verify.status === 404
+          ? "not found"
+          : "degraded (function cannot be invoked — preview window likely closed)";
+    const msg = `Model '${model}' is ${reason} on the NVIDIA catalog. The key may still be valid — pick a current model id from build.nvidia.com and try again.`;
     if (forceSave) {
       await db.llmConfig.upsert({
         where: { id: SINGLETON_ID },

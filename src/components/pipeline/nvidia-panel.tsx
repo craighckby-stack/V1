@@ -610,8 +610,10 @@ const clear = async () => {
           The key is stored server-side in the local database only — never returned by any API, never pushed
           to Git. Get a free key at <span style={{ color: PROMPT_COLOR }}>build.nvidia.com</span> (profile →
           API keys → generate). The free hosted catalog is a prototype endpoint: models rotate without
-          notice. LOOP classifies 410 Gone as a permanent error and falls through to the next provider
-          automatically — the loop never stalls, but you&apos;ll see the failure in this panel&apos;s last-error line.
+          notice. LOOP classifies 410 Gone AND 400 &quot;DEGRADED function cannot be invoked&quot; as a permanent
+          model-not-found error — arms a 10-min cool-down (60s recovery probe) and falls through to the
+          next provider automatically. The loop never stalls, but you&apos;ll see the failure in this
+          panel&apos;s last-error line — pick a current model id from the catalog and re-save to clear it.
         </div>
       </div>
     </div>

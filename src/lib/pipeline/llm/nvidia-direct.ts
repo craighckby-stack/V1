@@ -135,7 +135,20 @@ const RECOVERY_PROBE_INTERVAL_MS = 60 * 1000; // 60s
 // dead-model cooldown, and re-burned a request on every call until the
 // cascade fell through to Gemini.
 const MODEL_NOT_FOUND_STATUSES = new Set([404, 410]);
-const MODEL_NOT_FOUND_ERROR_TEXT_PATTERN = /end of life|no longer available/i;
+const MODEL_NOT_FOUND_ERROR_TEXT_PATTERN = /end of life|no longer available|degraded function cannot be invoked/i;
+
+/** Detect the NVIDIA hosted-catalog "DEGRADED function cannot be invoked"
+ *  400 body. The platform returns this (instead of a 410) when a preview
+ *  model's window closes — the model is still listed but its function is
+ *  marked DEGRADED and cannot be invoked. Semantically identical to 410
+ *  Gone for our purposes: the operator needs to swap the model id, and
+ *  the loop should arm the dead-model cooldown instead of re-burning a
+ *  request on every call. Used by the llm-config route to route this
+ *  status to the model-EOL branch (clear message + forceSave) instead of
+ *  the generic 500 "Verification failed" fallthrough. */
+export function isNvidiaDegradedFunctionBody(text: string | null | undefined): boolean {
+  return !!text && /degraded function cannot be invoked/i.test(text);
+}
 
 interface NvidiaConfig {
   apiKey: string;
@@ -296,9 +309,17 @@ async function callNvidiaOnce(
 
       // Friendly error: surface dead-model statuses distinctly so the
       // operator knows to swap the model id (not the key, not the network).
+      // 400 DEGRADED is now classified as model-not-found too — state it
+      // honestly as "degraded" rather than the misleading "not found".
+      const modelGoneReason =
+        res.status === 410
+          ? "end-of-life"
+          : res.status === 400
+            ? "degraded (function cannot be invoked — preview window likely closed)"
+            : "not found";
       const friendlyError =
         kind === "model-not-found"
-          ? `NVIDIA ${model} ${res.status} (model ${res.status === 410 ? "end-of-life" : "not found"} — open the NVIDIA panel and pick a current model id from the catalog; cool-down 10min)`
+          ? `NVIDIA ${model} ${res.status} (model ${modelGoneReason} — open the NVIDIA panel and pick a current model id from the catalog; cool-down 10min)`
           : `NVIDIA ${model} ${res.status}: ${errText.slice(0, 160)}`;
 
       return {
