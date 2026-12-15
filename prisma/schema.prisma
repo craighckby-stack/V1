@@ -950,6 +950,8 @@ model LlmUsage {
   errorKind    String?
   /// Fallback cascade provenance, same format as LlmCallResult.fallbackFrom.
   fallbackFrom String?
+  /// Total duration of the API call in milliseconds (including retries).
+  durationMs   Int      @default(0)
 
   @@index([at])
   @@index([provider])

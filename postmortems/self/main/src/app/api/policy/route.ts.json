@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/policy/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 0 → evolved 2), no behavioral signal, 18 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "c0171d24886fa9dd2fb579624c26476b9251c2bf215fa6be5e92841fa6e9e626",
   "hash": "a2ace08a0209f3a07980b9071b944d27490a2a37e13b74c6e701ff4860cc5190",
   "lastAttemptAt": "2026-12-15T11:55:31.376Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-15T16:33:18.183Z",
   "createdAt": "2026-11-23T03:29:46.398Z",
-  "updatedAt": "2026-12-15T11:55:31.376Z",
+  "updatedAt": "2026-12-15T16:33:18.183Z",
   "schema": 2
 }
