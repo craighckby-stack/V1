@@ -251,7 +251,7 @@ export function BranchesPanel({ open, onClose }: Props) {
               </span>
               {" | "}next slot (reclaimed):{" "}
               <span style={{ color: OK_COLOR }}>
-                {data.nextMutationBranch}
+                {data.nextMutationBranch || "N/A"}
               </span>
               {data.truncated && (
                 <span style={{ color: WARN_COLOR }}>
@@ -349,7 +349,7 @@ export function BranchesPanel({ open, onClose }: Props) {
                             fontSize: "0.85em",
                           }}
                         >
-                          {b.date
+                          {b.date && !isNaN(new Date(b.date).getTime())
                             ? new Date(b.date).toISOString().slice(0, 16).replace("T", " ")
                             : "?"}
                         </td >
