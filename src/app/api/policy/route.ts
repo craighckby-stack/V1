@@ -27,7 +27,16 @@ export async function GET() {
   return NextResponse.json(report);
 }
 
-export async function POST() {
+export async function POST(request: Request) {
+  // Validate that POST request has no body
+  const body = await request.text();
+  if (body.length > 0) {
+    return NextResponse.json(
+      { error: "POST requests to /api/policy must not have a body" },
+      { status: 400 }
+    );
+  }
+
   const report = await buildPolicyReport();
   return NextResponse.json(report);
 }
