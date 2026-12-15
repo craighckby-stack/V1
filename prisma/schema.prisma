@@ -245,7 +245,7 @@ model LlmConfig {
   // nvidia-direct.ts is tried FIRST in the chain. Default model is the
   // tested-fastest free-catalog model (Bolt — 1.7s tribunal, 14s refactor).
   nvidiaApiKey String    @default("") // nvapi-... key from build.nvidia.com
-  nvidiaModel  String    @default("nvidia/nemotron-3.5-bolt-e4b") // OpenAI-compatible model id
+  nvidiaModel  String    @default("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning") // OpenAI-compatible model id (verified live 2026-12-15 via guided_json probe; bolt went 400 DEGRADED)
   nvidiaLastUsedAt DateTime? // last successful NVIDIA chat-completions call
   nvidiaLastError String?    // last NVIDIA error (scrubbed; surfaces 410 Gone clearly)
   createdAt    DateTime  @default(now())

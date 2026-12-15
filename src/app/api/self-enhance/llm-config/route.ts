@@ -71,7 +71,7 @@ export async function GET() {
     // own status block (model id, last-used, last-error, breakers).
     nvidia: {
       configured: nvidiaConfigured,
-      model: row.nvidiaModel || "nvidia/nemotron-3.5-bolt-e4b",
+      model: row.nvidiaModel || "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
       lastUsedAt: row.nvidiaLastUsedAt?.toISOString() ?? null,
       lastError: row.nvidiaLastError,
       health: nvidiaHealth,
@@ -125,7 +125,7 @@ async function handleNvidiaPost(body: {
   forceSave?: boolean;
 }) {
   const key = (body.nvidiaApiKey ?? "").trim();
-  const model = (body.model ?? "nvidia/nemotron-3.5-bolt-e4b").trim();
+  const model = (body.model ?? "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning").trim();
   const forceSave = !!body.forceSave;
 
   if (!key) {
@@ -137,10 +137,12 @@ async function handleNvidiaPost(body: {
     return NextResponse.json({ ok: false, error: "Key looks malformed (expected 20+ chars, no whitespace)" }, { status: 400 });
   }
 
-  // Verify the key with a tiny "say OK" probe. NIM accepts OpenAI-
-  // compatible chat-completions bodies, so a 3-token reply proves the
-  // key works AND the model id is current (a 410 here means the model
-  // is gone — the operator needs to pick a current id from the catalog).
+  // Verify the key with a guided_json probe — the same call shape the
+  // tribunal makes. A 3-token "say OK" probe was NOT enough: live proof,
+  // nemotron-3.5-lightning-30b-a3b passed it but returned EMPTY content
+  // on the guided path (verify hardening, 2026-12-15). A 410/404/400-
+  // DEGRADED here means the model id is dead — the operator (or the
+  // loop's catalog auto-swap) needs a current id from the catalog.
   const verify = await verifyNvidiaKey(key, model);
 
   // Key works RIGHT NOW — fall through to save below.
@@ -222,6 +224,24 @@ async function handleNvidiaPost(body: {
         where: { id: SINGLETON_ID },
         update: { nvidiaApiKey: sealToken(key), nvidiaModel: model, nvidiaLastError: msg },
         create: { id: SINGLETON_ID, geminiApiKey: "", nvidiaApiKey: sealToken(key), nvidiaModel: model, nvidiaLastError: msg },
+      });
+      return NextResponse.json({ ok: true, kind: "nvidia", model, verified: false, forceSaved: true, warning: msg });
+    }
+    return NextResponse.json({ ok: false, error: msg }, { status: 400 });
+  }
+
+  // 200-but-empty — the model id ANSWERS but returns empty content on a
+  // guided_json call (verify hardening, 2026-12-15: live proof —
+  // nemotron-3.5-lightning-30b-a3b). Half-broken: existence probes pass,
+  // the loop's tribunal/refactor calls all fail with "empty content".
+  // Same operator guidance as a dead model: pick a different id.
+  if (verify.status === 200) {
+    const msg = `Model '${model}' answered the verify probe but returned EMPTY content on a guided_json call — it cannot serve the loop's tribunal/refactor calls. Pick a different model id from build.nvidia.com.`;
+    if (forceSave) {
+      await db.llmConfig.upsert({
+        where: { id: SINGLETON_ID },
+        update: { nvidiaApiKey: sealToken(key), nvidiaModel: model, nvidiaLastError: msg.slice(0, 200) },
+        create: { id: SINGLETON_ID, geminiApiKey: "", nvidiaApiKey: sealToken(key), nvidiaModel: model, nvidiaLastError: msg.slice(0, 200) },
       });
       return NextResponse.json({ ok: true, kind: "nvidia", model, verified: false, forceSaved: true, warning: msg });
     }
@@ -452,7 +472,7 @@ export async function DELETE(req: Request) {
     ? // Clear the NVIDIA fields but leave the Gemini key untouched.
       {
         nvidiaApiKey: "",
-        nvidiaModel: "nvidia/nemotron-3.5-bolt-e4b",
+        nvidiaModel: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
         nvidiaLastUsedAt: null,
         nvidiaLastError: null,
       }

@@ -9,7 +9,9 @@
  *   1. NO GEO-BLOCK from the HK sandbox (unlike Google Gemini). Saves the
  *      entire proxy deploy + cold-start dance.
  *   2. The hosted free catalog is fast — tested p50 ~1.7s tribunal,
- *      ~14s refactor on Bolt (nemotron-3.5-bolt-e4b). 18× the 30s target.
+ *      ~14s refactor on Bolt (nemotron-3.5-bolt-e4b — went 400 DEGRADED
+ *      2026-12-15; current default nemotron-3-nano-omni-30b-a3b-reasoning
+ *      verified ~1.9s guided_json). 18× the 30s target.
  *   3. $0 — rate-limit-only free tier, ~6K calls/month for LOOP vs
  *      125K-2M headroom depending on plan.
  *
@@ -51,6 +53,9 @@ const SINGLETON_ID = "singleton";
 
 // ── Endpoint ───────────────────────────────────────────────────────────
 const NVIDIA_BASE = "https://integrate.api.nvidia.com/v1/chat/completions";
+// OpenAI-compatible catalog list — the live model inventory used by the
+// auto-swap self-heal (and the operator's catalog-pick script).
+const NVIDIA_MODELS_URL = "https://integrate.api.nvidia.com/v1/models";
 
 // ── Call deadline ──────────────────────────────────────────────────────
 // Mirrors agent-llm.ts LLM_CALL_TIMEOUT_MS. Without a hard ceiling, a
@@ -121,10 +126,23 @@ export function nvidiaHealthSnapshot(): {
 // a dead-model cooldown discovered in one graph stayed unknown in the
 // rest and every graph re-burned a request on the dead model.
 const __nvidiaSharedSlot = globalThis as unknown as {
-  __nvidiaDirectShared?: { modelDeadUntil: number; lastProbeAt: number };
+  __nvidiaDirectShared?: {
+    modelDeadUntil: number;
+    lastProbeAt: number;
+    // AUTO-SWAP self-heal state (2026-12-15): single-flight + spacing so
+    // a persistent catalog outage can't hammer GET /v1/models from every
+    // model-not-found path.
+    lastAutoSwapAt: number;
+    autoSwapInFlight: boolean;
+  };
 };
 if (!__nvidiaSharedSlot.__nvidiaDirectShared) {
-  __nvidiaSharedSlot.__nvidiaDirectShared = { modelDeadUntil: 0, lastProbeAt: 0 };
+  __nvidiaSharedSlot.__nvidiaDirectShared = {
+    modelDeadUntil: 0,
+    lastProbeAt: 0,
+    lastAutoSwapAt: 0,
+    autoSwapInFlight: false,
+  };
 }
 const nvidiaShared = __nvidiaSharedSlot.__nvidiaDirectShared;
 const DEAD_COOLDOWN_MS = 10 * 60 * 1000; // 10 min
@@ -168,7 +186,7 @@ export async function getNvidiaConfig(): Promise<NvidiaConfig | null> {
     // treat as not-configured rather than calling with an empty key.
     const apiKey = openToken(row.nvidiaApiKey);
     if (!apiKey) return null;
-    return { apiKey, model: row.nvidiaModel || "nvidia/nemotron-3.5-bolt-e4b" };
+    return { apiKey, model: row.nvidiaModel || "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning" };
   } catch (error) {
     // Throw a contextual error on DB failure with full error information
     const errorMessage = error instanceof Error ? error.message : String(error);
@@ -457,6 +475,193 @@ async function probeNvidia(cfg: NvidiaConfig, model: string): Promise<{ ok: bool
   }
 }
 
+// ── AUTO-SWAP SELF-HEAL (loop enhancement, 2026-12-15) ──────────────
+// The hosted catalog is a prototype endpoint: models rotate without
+// notice, and the loop used to demand an OPERATOR visit to pick a new
+// id every time one died — 10 minutes of cooldown per dead id, every
+// cycle falling through to Gemini (geo-blocked) → Z.AI while the panel
+// sat there saying "pick a current model id". But NVIDIA exposes an
+// OpenAI-compatible catalog list (GET /v1/models), so the loop can heal
+// itself: on a model-not-found failure, list the live catalog, rank the
+// chat-capable ids (fast Nemotron/Qwen families first), probe the top
+// candidates with a guided_json tribunal-style call, and write the
+// first live id into the config. The cooldown clears immediately and
+// the loop stays on tier 1 ($0, no geo-block) with zero operator help.
+//
+// Why a guided_json probe (not the bare "say OK" probe): live proof —
+// nemotron-3.5-lightning-30b-a3b passed a 3-token probe but returned
+// EMPTY content on the guided path the tribunal actually uses. The swap
+// must validate the call shape the loop really makes.
+//
+// Safety rails:
+//   - single-flight (autoSwapInFlight) + 5-min spacing (lastAutoSwapAt)
+//     so a persistent outage can't hammer the catalog;
+//   - fire-and-forget from nvidiaComplete — the swap runs OUTSIDE the
+//     serialized llmComplete queue (worst case ~75s must not stall it);
+//   - the swap writes an honest note into nvidiaLastError
+//     ("auto-swapped X → Y") which the panel surfaces until the next
+//     successful call clears it — the operator sees the self-heal, not
+//     a mysterious model change.
+
+const AUTO_SWAP_MIN_INTERVAL_MS = 5 * 60 * 1000;
+const AUTO_SWAP_MAX_PROBES = 4; // rate-limit friendly
+
+/** Non-chat NIM endpoints (embeddings, rerankers, vision, audio, video,
+ *  safety screens, PII/segmentation tools) — never candidates for the
+ *  chat leg. */
+const AUTO_SWAP_EXCLUDE_PATTERN =
+  /embed|rerank|ranker|reward|guard|safety|moderation|ocr|vision|vlm|\bvl\b|diffusion|image|audio|speech|\btts\b|\basr\b|transcri|capti|riva|bge|clip|sdxl|stable|flux|cosmos|drive|dream|video|render|mesh|physics|translat|retriev|nemoretriever|nemo-guard|pii|calibration|decider|ising|yolo|detr|sam-|segformer|fuyu|paddle|deplot|donut|neva|kosmos|swin|dinov|siglip/i;
+
+/** Chat models that are usable in principle but too slow for LOOP's
+ *  cadence (300B+ monsters, full reasoning trunks, trillion-param MoEs). */
+const AUTO_SWAP_SLOW_PATTERN =
+  /\b\d{3}b\b|deepseek-r1\b|deepseek-v[23]\b|235b|709b|109b|253b|398b|498b|\b1t\b/i;
+
+/** Ordered preference — first matching tier wins. The panel's tested-fast
+ *  Nemotron family leads; code-focused Qwen/coder follows (the loop's main
+ *  workload is source-code refactor/tribunal calls). */
+const AUTO_SWAP_PREFER_PATTERNS: RegExp[] = [
+  /nemotron.*(nano|bolt|lightning|laguna)/i,
+  /nemotron-(super|ultra)\b/i,
+  /nemotron/i,
+  /qwen.*coder/i,
+  /mistral.*(small|7b|8b|24b)/i,
+  /llama-3\.\d-(8|70)b-instruct/i,
+  /qwen.*instruct/i,
+  /deepseek.*distill/i,
+];
+
+/** Rank catalog ids for the chat leg: exclude non-chat + slow, sort by
+ *  preference tier (alphabetical inside a tier), always drop the current
+ *  (dead) model. Exported for the operator script (.zscripts/). */
+export function rankNvidiaCatalogCandidates(catalog: string[], currentModel: string): string[] {
+  const seen = new Set<string>();
+  const tier = (id: string): number => {
+    const hit = AUTO_SWAP_PREFER_PATTERNS.findIndex((p) => p.test(id));
+    return hit === -1 ? AUTO_SWAP_PREFER_PATTERNS.length : hit;
+  };
+  return catalog
+    .filter((id) => {
+      if (!id || id === currentModel || seen.has(id)) return false;
+      seen.add(id);
+      return !AUTO_SWAP_EXCLUDE_PATTERN.test(id) && !AUTO_SWAP_SLOW_PATTERN.test(id);
+    })
+    .sort((a, b) => tier(a) - tier(b) || a.localeCompare(b));
+}
+
+/** GET the live catalog (OpenAI-compatible /v1/models). Empty on failure.
+ *  Exported for the operator script (.zscripts/nvidia-catalog-pick.ts). */
+export async function listNvidiaCatalogModels(apiKey: string): Promise<string[]> {
+  try {
+    const res = await fetch(NVIDIA_MODELS_URL, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.timeout(NVIDIA_PROBE_TIMEOUT_MS),
+    });
+    if (!res.ok) return [];
+    const json = (await res.json().catch(() => null)) as {
+      data?: Array<{ id?: string }>;
+    } | null;
+    return (json?.data ?? []).map((m) => m?.id ?? "").filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+/** Tribunal-style aliveness probe: a guided_json chat completion. This is
+ *  the probe the swap (and key verify) trust because a bare "say OK"
+ *  probe can bless a half-broken model. 429/5xx/overloaded count as ALIVE
+ *  (upstream busy — the model itself is fine). A 200 with EMPTY content
+ *  is the half-broken discriminator and counts as DEAD. */
+export async function probeNvidiaModelAlive(apiKey: string, model: string): Promise<boolean> {
+  try {
+    const res = await fetch(NVIDIA_BASE, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: "user", content: 'Reply with the JSON object {"ok":true}' }],
+        temperature: 0,
+        max_tokens: 300,
+        guided_json: {
+          type: "object",
+          properties: { ok: { type: "boolean" } },
+          required: ["ok"],
+        },
+      }),
+      signal: AbortSignal.timeout(NVIDIA_PROBE_TIMEOUT_MS),
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      // Busy upstream ≠ dead model — quota/overload counts as alive.
+      if (res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504) return true;
+      if (/overloaded|temporarily|try again|rate limit/i.test(errText)) return true;
+      return false; // model-not-found, auth, malformed request, degraded
+    }
+    const json = (await res.json().catch(() => null)) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    } | null;
+    // The discriminator: a 200 with EMPTY content is a half-broken model.
+    return !!json?.choices?.[0]?.message?.content?.trim();
+  } catch {
+    return false;
+  }
+}
+
+export interface NvidiaAutoSwapResult {
+  swapped: boolean;
+  from?: string;
+  to?: string;
+  note: string;
+}
+
+/** Self-heal a dead NVIDIA model id: swap to a live catalog model.
+ *  Guarded (single-flight + 5-min spacing) — safe to fire-and-forget from
+ *  every model-not-found path in nvidiaComplete. */
+export async function autoSwapDeadNvidiaModel(reason: string): Promise<NvidiaAutoSwapResult> {
+  const now = Date.now();
+  if (nvidiaShared.autoSwapInFlight) {
+    return { swapped: false, note: "auto-swap already in flight" };
+  }
+  if (nvidiaShared.lastAutoSwapAt && now - nvidiaShared.lastAutoSwapAt < AUTO_SWAP_MIN_INTERVAL_MS) {
+    return { swapped: false, note: "auto-swap in 5-min backoff" };
+  }
+  nvidiaShared.autoSwapInFlight = true;
+  nvidiaShared.lastAutoSwapAt = now;
+  try {
+    if (process.env.NVIDIA_DISABLED === "true") {
+      return { swapped: false, note: "auto-swap skipped: NVIDIA disabled" };
+    }
+    const cfg = await getNvidiaConfig();
+    if (!cfg) return { swapped: false, note: "auto-swap skipped: NVIDIA not configured" };
+
+    const catalog = await listNvidiaCatalogModels(cfg.apiKey);
+    if (!catalog.length) {
+      return { swapped: false, from: cfg.model, note: "auto-swap failed: catalog unreachable" };
+    }
+    const candidates = rankNvidiaCatalogCandidates(catalog, cfg.model);
+    for (const model of candidates.slice(0, AUTO_SWAP_MAX_PROBES)) {
+      if (!(await probeNvidiaModelAlive(cfg.apiKey, model))) continue;
+      // Winner — persist it and clear the dead-model cooldown immediately.
+      const note = `auto-swapped ${cfg.model} → ${model} (${reason})`;
+      await db.llmConfig
+        .update({ where: { id: SINGLETON_ID }, data: { nvidiaModel: model, nvidiaLastError: note.slice(0, 200) } })
+        .catch(() => {});
+      nvidiaShared.modelDeadUntil = 0;
+      console.warn(`[NVIDIA] ${note} — catalog self-heal kept the loop on tier 1`);
+      return { swapped: true, from: cfg.model, to: model, note };
+    }
+    return {
+      swapped: false,
+      from: cfg.model,
+      note: `auto-swap failed: no live model among probed candidates (${candidates.slice(0, AUTO_SWAP_MAX_PROBES).join(", ") || "none ranked"}) — falling through to Gemini → Z.AI`,
+    };
+  } catch (e) {
+    return { swapped: false, note: `auto-swap failed: ${(e as Error).message?.slice(0, 120) ?? "error"}` };
+  } finally {
+    nvidiaShared.autoSwapInFlight = false;
+  }
+}
+
 /**
  * Call NVIDIA's hosted NIM catalog. Returns the first choice's content.
  * On any failure (429, 5xx, network, malformed response, 410 dead model),
@@ -528,6 +733,15 @@ export async function nvidiaComplete(opts: {
         nvidiaShared.modelDeadUntil = 0;
         // Continue to breaker check if probe succeeded
       } else {
+        // FIRE-AND-FORGET AUTO-SWAP: the probe confirmed the id is still
+        // dead — let the loop heal itself from the live catalog instead of
+        // waiting out the 10-min cooldown for an operator. Single-flight +
+        // 5-min spacing inside autoSwapDeadNvidiaModel make this safe to
+        // fire on every probe failure. (Auth failures don't swap — a bad
+        // key is not a model problem.)
+        if (probe.error === "probe model-not-found") {
+          void autoSwapDeadNvidiaModel("dead model id (recovery probe failed)").catch(() => {});
+        }
         return {
           ok: false,
           content: "",
@@ -590,6 +804,15 @@ export async function nvidiaComplete(opts: {
       result.errorKind === "empty" ||
       result.errorKind === "quota"
     ) {
+      // FIRE-AND-FORGET AUTO-SWAP (first discovery): the just-armed
+      // cooldown would otherwise sit for 10 minutes waiting for an
+      // operator to paste a new id. The catalog self-heal picks a live
+      // replacement in the background; the NEXT call (or the 60s recovery
+      // probe, which re-reads the config) lands on it. Single-flight +
+      // 5-min spacing make repeat fires harmless.
+      if (result.errorKind === "model-not-found") {
+        void autoSwapDeadNvidiaModel("dead model id (call failed)").catch(() => {});
+      }
       await db.llmConfig
         .update({
           where: { id: SINGLETON_ID },
@@ -626,8 +849,16 @@ export async function nvidiaComplete(opts: {
 }
 
 /**
- * Verify an NVIDIA API key with a tiny "say OK" probe. Used by the
+ * Verify an NVIDIA API key with a guided_json probe. Used by the
  * llm-config POST route to validate the key before persisting it.
+ *
+ * HARDENED (2026-12-15): upgraded from a bare 3-token "say OK" to a
+ * guided_json call — the same shape the tribunal uses. Live proof why:
+ * nemotron-3.5-lightning-30b-a3b passed "say OK" (3 tokens) but returned
+ * EMPTY content on the guided path, so a verified save produced a config
+ * that failed every real call. The status returned for that case is 200
+ * (the HTTP layer was fine) with an explanatory error — the route maps
+ * it to its own "pick a different model id" branch.
  *
  * Returns the upstream HTTP status so the route can give a precise
  * "key bad" vs "key valid, model gone" vs "key valid, network error"
@@ -657,13 +888,35 @@ export async function verifyNvidiaKey(
         // then refused to store a perfectly good key. Send the messages
         // array the comment always promised: a 3-token reply proves the
         // key authenticates AND the model answers.
-        messages: [{ role: "user", content: "say OK" }],
+        messages: [{ role: "user", content: 'Reply with the JSON object {"ok":true}' }],
         temperature: 0,
-        max_tokens: 3,
+        max_tokens: 300,
+        guided_json: {
+          type: "object",
+          properties: { ok: { type: "boolean" } },
+          required: ["ok"],
+        },
       }),
       signal: AbortSignal.timeout(NVIDIA_PROBE_TIMEOUT_MS),
     });
-    if (res.ok) return { ok: true, status: 200 };
+    if (res.ok) {
+      // 200 is not enough: an empty-content 200 is a half-broken model
+      // (answers existence probes, cannot serve the loop). Reject it so
+      // the save route can tell the operator to pick a different id.
+      const json = (await res.json().catch(() => null)) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      } | null;
+      const content = json?.choices?.[0]?.message?.content ?? "";
+      if (!content.trim()) {
+        return {
+          ok: false,
+          status: 200,
+          error:
+            "model returned empty content on a guided_json probe — the id answers but cannot serve the loop's guided_json calls; pick a different model id",
+        };
+      }
+      return { ok: true, status: 200 };
+    }
     const errText = await res.text().catch(() => "");
     return { ok: false, status: res.status, error: errText.slice(0, 200) };
   } catch (e) {

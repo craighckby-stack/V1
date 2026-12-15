@@ -75,7 +75,7 @@ async function executeGet(row: {
     providerOrder,
     nvidia: {
       configured: nvidiaConfigured,
-      model: row.nvidiaModel || "nvidia/nemotron-3.5-bolt-e4b",
+      model: row.nvidiaModel || "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
       lastUsedAt: row.nvidiaLastUsedAt?.toISOString() ?? null,
       lastError: row.nvidiaLastError,
       health: nvidiaHealthSnapshot(),
@@ -142,6 +142,6 @@ describe("GET", () => {
     const row = { nvidiaApiKey: "nvidia-key" };
     const result = await executeGet(row);
     const body = JSON.parse(result.body);
-    expect(body.nvidia.model).toBe("nvidia/nemotron-3.5-bolt-e4b");
+    expect(body.nvidia.model).toBe("nvidia/nemotron-3-nano-omni-30b-a3b-reasoning");
   });
 });

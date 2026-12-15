@@ -86,14 +86,19 @@ interface Props {
   onClose: () => void;
 }
 
-// The tested-fastest free-catalog model (1.7s tribunal / 14s refactor
-// in real LOOP testing). The other options are working alternatives
-// discovered during the catalog probe — slower but viable as
-// fallbacks if Bolt rotates out.
+// Datalist suggestions for the model-id field. Verified LIVE on the
+// 2026-12-15 catalog scan via the tribunal-style guided_json probe
+// (probeNvidiaModelAlive): nemotron-3-nano-omni-30b-a3b-reasoning, ~1.9s.
+// History: nemotron-3.5-bolt-e4b (the old default) went 400 DEGRADED;
+// nemotron-3.5-lightning-30b-a3b answers existence probes but returns
+// EMPTY content on guided_json — neither is offered anymore. When the
+// configured id dies, the loop's AUTO-SWAP self-heal picks a live id
+// from GET /v1/models on its own; this datalist only pins a preference.
 const MODEL_OPTIONS = [
-  "nvidia/nemotron-3.5-bolt-e4b",
-  "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
   "poolside/laguna-xs-2.1",
+  "minimaxai/minimax-m3.1-flash",
+  "moonshotai/kimi-k3.1-pro",
   "stepfun-ai/step-5-preview",
   "z-ai/glm-5.3-flash",
 ];
@@ -438,7 +443,7 @@ const clear = async () => {
         <div style={{ color: DIM_COLOR, marginBottom: "12px", fontSize: "12px", lineHeight: 1.5 }}>
           Paste an NVIDIA API key (from <span style={{ color: PROMPT_COLOR }}>build.nvidia.com</span>) and the
           loop calls the hosted NIM catalog FIRST — <span style={{ color: OK_COLOR }}>no geo-block from the
-          HK sandbox</span>, ~1.7s tribunal / 14s refactor on Bolt, $0 rate-limit-only free tier. Falls through
+          HK sandbox</span>, ~1.9s guided_json tribunal on the current Nemotron id, $0 rate-limit-only free tier. Falls through
           to Gemini → Z.AI on any NVIDIA failure. NVIDIA failures never trip the Gemini or Z.AI gates (separate
           quotas). Prompts (your source code) will be sent to NVIDIA while this is active.{" "}
           <span style={{ color: WARN_COLOR }}>Saving a verified key does NOT start the loop — it is a pure config change. The loop picks up the new provider on its next cycle (if running). Press [REBOOT LOOP NOW] to apply immediately, or [START] in the console to arm + start.</span>
@@ -518,7 +523,7 @@ const clear = async () => {
             type="text"
             value={model}
             onChange={(e) => setModel(e.target.value)}
-            placeholder="nvidia/nemotron-3.5-bolt-e4b"
+            placeholder="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"
             autoComplete="off"
             spellCheck={false}
             aria-label="NVIDIA model id"
@@ -531,9 +536,11 @@ const clear = async () => {
             ))}
           </datalist>
           <div style={{ color: DIM_COLOR, fontSize: "12px", marginTop: "4px" }}>
-            Free-catalog model id from build.nvidia.com. Tested defaults: Bolt (1.7s/14s, the fastest),
-            Lightning 30B (18s, stronger reasoning), Laguna XS (6s, code-focused). Models rotate without
-            notice — if the loop reports a 410, pick a new id from the catalog and re-save.
+            Free-catalog model id from build.nvidia.com. Verified live (2026-12-15,
+            guided_json probe): nemotron-3-nano-omni-30b-a3b-reasoning (~1.9s). Bolt and
+            Laguna XS went degraded; Lightning answers probes but returns empty content on
+            guided_json. If the configured id dies, the loop AUTO-SWAPS to a live catalog id
+            on its own — re-saving here only pins a specific id.
           </div>
         </div>
 
@@ -612,8 +619,11 @@ const clear = async () => {
           API keys → generate). The free hosted catalog is a prototype endpoint: models rotate without
           notice. LOOP classifies 410 Gone AND 400 &quot;DEGRADED function cannot be invoked&quot; as a permanent
           model-not-found error — arms a 10-min cool-down (60s recovery probe) and falls through to the
-          next provider automatically. The loop never stalls, but you&apos;ll see the failure in this
-          panel&apos;s last-error line — pick a current model id from the catalog and re-save to clear it.
+          next provider automatically. On a confirmed dead id, LOOP now also SELF-HEALS: it lists the
+          live catalog (GET /v1/models), ranks chat-capable ids, probes the top candidates with the
+          same guided_json shape the tribunal uses, and swaps the first live one into the config
+          (single-flight, 5-min spacing — the last-error line shows &quot;auto-swapped X → Y&quot; when it
+          happens). You only need this panel to PIN a specific id.
         </div>
       </div>
     </div>
