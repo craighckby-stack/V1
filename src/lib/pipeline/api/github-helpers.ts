@@ -299,7 +299,7 @@ export async function fetchGithubTreeFull(
     }
     const data = (await res.json().catch(() => null)) as GithubTreeApiResponse | null;
     if (!data || !Array.isArray(data.tree)) {
-      return { ok: false, status: res.status, error: `GitHub tree response for ${repo}@${ref} is not JSON with a tree array` };
+      return { ok: false, status: res.status, error: `GitHub tree response for ${repo}@${ref} is not JSON with a tree array. Actual response: ${JSON.stringify(data).slice(0, 200)}` };
     }
     return { ok: true, data };
   }
@@ -341,7 +341,10 @@ export async function fetchGithubTreeFull(
         if (typeof e.path !== "string" || typeof e.type !== "string" || typeof e.sha !== "string") continue;
         if (collected.length >= maxEntries) { truncated = true; break; }
         collected.push({ path: e.path, type: e.type, sha: e.sha, size: e.size });
-        if (e.type === "tree") queue.push({ sha: e.sha });
+        if (e.type === "tree") {
+          if (seenDirs.has(e.sha)) continue; // Prevent circular references
+          queue.push({ sha: e.sha });
+        }
       }
     }
     return { ok: true, result: { tree: collected, truncated, requests } };
