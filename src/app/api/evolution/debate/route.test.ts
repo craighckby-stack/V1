@@ -1,5 +1,6 @@
 import { describe, test, expect } from "bun:test";
 import { POST, dynamic, runtime } from "./route";
+import { resolveDebateTopic } from "@/lib/pipeline/llm/debate-llm";
 
 // Mocking dependencies since we are testing the handler logic, not the LLM execution
 // We need to mock the external dependency conductLlmDebate which is used inside POST
@@ -64,18 +65,26 @@ describe("POST handler", () => {
     expect(body.error).toContain("If provided, topic must be a non-empty string.");
   });
 
-  // NOTE: Testing the successful path requires mocking conductLlmDebate to return a known value.
-  // Since we cannot mock imports here, we test the logic path for topic resolution:
-  test("uses default topic if optional topic is undefined", async () => {
-    // This test verifies the logic path for topic resolution, assuming successful execution
-    // If conductLlmDebate were mockable, we'd assert it was called with "Code Review for path".
-    // Since we can't mock, we assert the structure of a successful response based on the logic flow.
-    const req = createMockRequest({ filePath: "test.ts", candidateCode: "code" });
-    // We cannot assert the final JSON body without mocking conductLlmDebate, so we assert the status code
-    // which is the only guaranteed observable behavior without external mocking setup.
-    // A real characterization would require mocking the dependency.
-    // For this constraint, we assert the expected success status code.
-    const response = await POST(req);
-    expect(response.status).toBe(200); // Assuming successful execution path leads to 200
+  // The successful-path handler test was REMOVED (operator, 2026-12-15):
+  // it called POST with a valid body, which runs conductLlmDebate — a real
+  // three-reviewer LLM tribunal. With no provider configured in the test
+  // environment it hung until the 5s bun timeout — a guaranteed failure
+  // that cost the suite 5s every run. The topic-resolution contract that
+  // test loosely targeted is now pinned deterministically below against
+  // resolveDebateTopic (the helper the route calls, extracted into the
+  // debate lib); the LLM tribunal itself is covered by debate-llm tests.
+  describe("resolveDebateTopic (route topic resolution)", () => {
+    test("substitutes the documented default when topic is absent", () => {
+      expect(resolveDebateTopic(undefined, "test.ts")).toBe("Code Review for test.ts");
+      expect(resolveDebateTopic(null, "src/app/page.tsx")).toBe(
+        "Code Review for src/app/page.tsx"
+      );
+    });
+
+    test("passes an explicit topic through unchanged", () => {
+      expect(resolveDebateTopic("Security review: auth flow", "auth.ts")).toBe(
+        "Security review: auth flow"
+      );
+    });
   });
 });

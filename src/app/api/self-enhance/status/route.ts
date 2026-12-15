@@ -4,6 +4,7 @@ import { llmGateInfo } from "@/lib/pipeline/llm/agent-llm";
 import { getLessonOutcomes } from "@/lib/pipeline/autonomous/lesson-store";
 import { getHealthTrend } from "@/lib/pipeline/autonomous/health-metrics";
 import { readMutationFreezeState } from "@/lib/pipeline/autonomous/mutation-freeze";
+import { readUnrestrictedFilesState } from "@/lib/pipeline/autonomous/unrestricted-files";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -33,6 +34,7 @@ export async function GET() {
     _lessonOutcomes,
     _healthTrend,
     freezeState,
+    unrestrictedState,
   ] = await Promise.all([
     getLessonOutcomes().catch(() => ({
       helped: 0,
@@ -42,9 +44,19 @@ export async function GET() {
     })),
     getHealthTrend().catch(() => null),
     readMutationFreezeState(),
+    // Operator unrestricted-files mode — the toggle lives in the shared
+    // file tier (.git/info/loop-unrestricted-files.json), readable from
+    // THIS process exactly like the freeze tier. (BUGFIX 2026-12-15: both
+    // response branches below used to hardcode filesUnrestricted:false /
+    // unrestrictedState:null with a "cannot determine" confession while
+    // the dedicated /api/self-enhance/unrestricted route reported the
+    // truth — the operator panel showed "restricted" while the loop
+    // actually ran unrestricted.)
+    readUnrestrictedFilesState(),
   ]);
 
   const mutationFrozen = freezeState?.frozen === true;
+  const filesUnrestricted = unrestrictedState?.enabled === true;
 
   if (r?.ok && r.data) {
     // Cripple-check F8: surface worker reachability explicitly. Without
@@ -58,8 +70,8 @@ export async function GET() {
       workerReachable: true,
       lessonOutcomes: _lessonOutcomes,
       healthTrend: _healthTrend,
-      filesUnrestricted: false, // Cannot determine from worker response alone if state is read from file
-      unrestrictedState: null, // Cannot determine from worker response alone if state is read from file
+      filesUnrestricted,
+      unrestrictedState,
     });
   }
 
@@ -85,8 +97,8 @@ export async function GET() {
     freezeState: mutationFrozen ? freezeState : null,
     // Operator unrestricted-files mode — honest even (especially) with the
     // worker down: the mode lives in the shared file tier, not the worker.
-    filesUnrestricted: false, // Cannot determine from worker response alone if state is read from file
-    unrestrictedState: null, // Cannot determine from worker response alone if state is read from file
+    filesUnrestricted,
+    unrestrictedState,
     // Shape parity with the worker's /status payload — null when the worker
     // (which owns the retention cache) is down, so the dashboard's branch
     // counter renders "unknown" rather than undefined.

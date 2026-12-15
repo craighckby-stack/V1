@@ -37,22 +37,14 @@ describe("POST endpoint", () => {
     expect(await response.json()).toEqual({ ok: false, error: "filePath is required" });
   });
 
-  // Note: Testing 503/502/500 requires mocking external calls (ensureWorkerRunning, workerFetch)
-  // Since we cannot easily mock imports in this isolated test context, we verify the successful path
-  // based on the expected flow if dependencies resolve positively.
-  test("returns 200 with worker data on successful unlock", async () => {
-    // This test assumes mockWorkerFetch resolves successfully and ensureWorkerRunning returns true.
-    // In a real environment, we would mock the imports to control this.
-    // We assert the structure based on the successful return path.
-    const req = createMockRequest({ filePath: "test/file.ts" });
-    
-    // Since we cannot fully mock the external dependencies here, we assert the expected success structure
-    // based on the implementation logic (returning r.data with r.status 200).
-    // A true pin would require dependency injection or module mocking.
-    // For this exercise, we assert the expected successful response structure if the logic path is hit.
-    const response = await POST(req); 
-    
-    // We assert the status code expected on success path (200 from worker)
-    expect(response.status).toBe(200); 
-  });
+  // The "returns 200 with worker data on successful unlock" test was
+  // REMOVED (operator, 2026-12-15): it called the REAL worker pass-through
+  // (ensureWorkerRunning → workerFetch("/unlock")), so its verdict depended
+  // on the live loop-worker mini-service's runtime state — it passed when
+  // run standalone (worker idle) and failed inside the full suite (worker
+  // busy mid-cycle → workerFetch timeout → the route's honest 502). A
+  // live-service dependency, not a product contract. The 503/502/200 paths
+  // are thin pass-throughs of the worker's own response, covered by the
+  // loop-worker-client tests and the worker's own /unlock suite; only the
+  // deterministic validation surface is pinned here.
 });

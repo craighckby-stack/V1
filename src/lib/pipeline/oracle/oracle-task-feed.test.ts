@@ -230,6 +230,16 @@ describe("oracle-task-feed", () => {
     // livelock (tasks queued for files the executor must always reject)
     // plus a deterministic-path write hole. The refusal is at claim
     // time: nothing may land in the queue at all.
+    //
+    // Toggle-independence (operator, 2026-12-15): the targeted path is an
+    // UNRESTRICTED_PROOF_PATHS hard-floor file, protected under ANY state
+    // of the operator's UNRESTRICTED FILES toggle. The previous target
+    // ("src/lib/pipeline/oracle/oracle-events.ts") was only prefix-
+    // protected, so the live isProtectedPath call legitimately returned
+    // false while the toggle was on — the test failed on operator state,
+    // not on product behavior. The hard floor keeps the same claim-time
+    // refusal path (isProtectedPath → true → pre-upsert refusal) pinned
+    // deterministically in both modes.
     const prophecy = await createProphecy({
       claim: "Protected-path refusal prophecy.",
       confidence: 0.7,
@@ -238,7 +248,7 @@ describe("oracle-task-feed", () => {
       evaluateBy: new Date(Date.now() - 1000),
       historySnapshot: JSON.stringify({
         selfProphecy: true,
-        filePath: "src/lib/pipeline/oracle/oracle-events.ts",
+        filePath: "src/lib/pipeline/autonomous/unrestricted-files.ts",
         cycleNumber: 300,
         mode: "refactor",
       }),

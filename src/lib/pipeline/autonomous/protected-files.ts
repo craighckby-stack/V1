@@ -374,31 +374,45 @@ export const PROTECTED_FILES = new Set([
 import { PROJECT_ROOT } from "../core/paths";
 import { isUnrestrictedFilesEnabled } from "./unrestricted-files";
 
-export const PROTECTED_PREFIXES = isUnrestrictedFilesEnabled()
-  ? []
-  : [
-    "src/app/api/self-enhance/",
-    "src/app/api/autonomous/",
-    "src/app/api/hot-swap/",
-    "src/app/api/duress/",
-    "src/app/api/health/",
-    "src/app/api/healthz",
-    "src/app/api/red-team/",
-    "src/app/api/postmortems/",
-    "src/app/api/pipeline/",
-    "src/app/api/github/",
-    "src/app/api/oracle/",
-    "src/app/api/secret-scan/",
-    "src/app/api/branches",
-    "src/lib/pipeline/engines/",
-    "src/lib/pipeline/core/",
-    "src/lib/pipeline/emg/",
-    "src/lib/pipeline/postmortem/",
-    "src/lib/pipeline/red-team/",
-    "src/lib/pipeline/oracle/",
-    "mini-services/dev-watchdog/",
-    ".zscripts/",
-  ];
+/** The full protected-prefix list, UNCONDITIONAL.
+ *
+ *  BUGFIX (operator, 2026-12-15): this export previously evaluated
+ *  isUnrestrictedFilesEnabled() at MODULE LOAD — a module-load snapshot of
+ *  a toggle whose contract is "read live in every process". With the
+ *  operator's UNRESTRICTED FILES toggle on when a process booted, the
+ *  snapshot was [], and everything built on the snapshot went blind:
+ *  isProtectedPathStrict — the integrity check that must IGNORE the toggle
+ *  by contract — saw zero prefixes, so the red-team gate-integrity probe
+ *  and every pinning test silently verified an EMPTY list, and a mid-run
+ *  restore of restrictions never re-armed the filter (a stale snapshot).
+ *  The const is now the LIST ITSELF. Enforcement (whether the list is
+ *  currently lifted) belongs to isProtectedPath, which reads the toggle
+ *  live on every call; the hard floor (UNRESTRICTED_PROOF_PATHS) sits in
+ *  front of it and is unaffected.
+ */
+export const PROTECTED_PREFIXES: readonly string[] = [
+  "src/app/api/self-enhance/",
+  "src/app/api/autonomous/",
+  "src/app/api/hot-swap/",
+  "src/app/api/duress/",
+  "src/app/api/health/",
+  "src/app/api/healthz",
+  "src/app/api/red-team/",
+  "src/app/api/postmortems/",
+  "src/app/api/pipeline/",
+  "src/app/api/github/",
+  "src/app/api/oracle/",
+  "src/app/api/secret-scan/",
+  "src/app/api/branches",
+  "src/lib/pipeline/engines/",
+  "src/lib/pipeline/core/",
+  "src/lib/pipeline/emg/",
+  "src/lib/pipeline/postmortem/",
+  "src/lib/pipeline/red-team/",
+  "src/lib/pipeline/oracle/",
+  "mini-services/dev-watchdog/",
+  ".zscripts/",
+];
 
 /** Normalize a possibly-sloppy relative path to the canonical POSIX form
  *  isProtectedPath expects: collapse duplicate separators, strip a leading

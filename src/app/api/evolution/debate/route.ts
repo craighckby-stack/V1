@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { conductLlmDebate } from "@/lib/pipeline/llm/debate-llm";
+import { conductLlmDebate, resolveDebateTopic } from "@/lib/pipeline/llm/debate-llm";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -72,8 +72,10 @@ export async function POST(req: Request) {
     );
   }
 
-  // Topic determination is fast and can proceed immediately after successful validation
-  const effectiveTopic = body.topic ?? `Code Review for ${body.filePath}`;
+  // Topic determination is fast and can proceed immediately after successful
+  // validation. (resolveDebateTopic lives in the debate lib — the default-
+  // substitution contract is unit-tested there without any LLM call.)
+  const effectiveTopic = resolveDebateTopic(body.topic, body.filePath);
   
   try {
     // Execute LLM debate

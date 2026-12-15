@@ -154,6 +154,31 @@ async function fetchCommitFiles(
   return (detail.files || []).map((f) => f.filename);
 }
 
+/** Parse + validate the `maxCommits` query param shared by the
+ *  /api/oracle/archaeology GET and POST handlers.
+ *
+ *  Exported (operator, 2026-12-15) so the route's contract is unit-testable
+ *  WITHOUT driving the handler: a handler-level test would pass validation
+ *  and immediately attempt a live GitHub fetch for the fake repo (slow,
+ *  network-dependent), and the route cannot export the helper itself
+ *  (Next.js route files only accept handler + config exports). Contract:
+ *  absent/empty → default 30; zero, negative, or non-integer-parseable →
+ *  error; anything else → min(value, 100). */
+export function parseMaxCommitsParam(
+  maxCommitsParam: string | null
+): { maxCommits: number; error: string | null } {
+  const defaultMaxCommits = 30;
+  if (!maxCommitsParam) {
+    return { maxCommits: defaultMaxCommits, error: null };
+  }
+  const parsed = parseInt(maxCommitsParam, 10);
+  if (isNaN(parsed) || parsed <= 0) {
+    return { maxCommits: defaultMaxCommits, error: "maxCommits must be a positive integer" };
+  }
+  const maxCommits = Math.min(parsed, 100);
+  return { maxCommits, error: null };
+}
+
 /** Fetch up to maxCommits from the repo's history on the given branch,
  *  with per-commit file lists. Bounded by a hard wall-clock deadline
  *  (default 28s) so a slow upstream can't hang the call. */

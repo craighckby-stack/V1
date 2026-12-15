@@ -163,6 +163,24 @@ const VALID_CONSENSUS = new Set<string>([
 ]);
 
 /**
+ * Resolve the effective debate topic for /api/evolution/debate (operator,
+ * 2026-12-15): the caller-supplied topic, or the documented default
+ * "Code Review for <filePath>" when absent.
+ *
+ * Extracted from the route so the default-substitution contract is
+ * unit-testable WITHOUT driving POST into a real LLM debate (the previous
+ * handler-level test called POST directly, hit conductLlmDebate with no
+ * provider configured, and hung until the 5s test timeout — a guaranteed
+ * failure that cost the suite 5s every run).
+ */
+export function resolveDebateTopic(
+  topic: string | undefined | null,
+  filePath: string
+): string {
+  return topic ?? `Code Review for ${filePath}`;
+}
+
+/**
  * Run the LLM-driven debate tribunal.
  *
  * Throws if ANY LLM call fails or returns unparseable output — there is no

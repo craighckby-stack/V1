@@ -29,6 +29,7 @@ import {
   fetchHistoryWithFiles,
   classifyCommitPairs,
   archaeologyPairToProphecyInput,
+  parseMaxCommitsParam,
 } from "@/lib/pipeline/oracle/commit-archaeology";
 import { createProphecy } from "@/lib/pipeline/oracle/prophecy-store";
 import { emitOracleEvent } from "@/lib/pipeline/oracle/oracle-events";
@@ -92,18 +93,9 @@ async function resolveToken(
   return { token: null, error: null };
 }
 
-function validateAndParseMaxCommits(maxCommitsParam: string | null): { maxCommits: number; error: string | null } {
-  const defaultMaxCommits = 30;
-  if (!maxCommitsParam) {
-    return { maxCommits: defaultMaxCommits, error: null };
-  }
-  const parsed = parseInt(maxCommitsParam, 10);
-  if (isNaN(parsed) || parsed <= 0) {
-    return { maxCommits: defaultMaxCommits, error: "maxCommits must be a positive integer" };
-  }
-  const maxCommits = Math.min(parsed, 100);
-  return { maxCommits, error: null };
-}
+// validateAndParseMaxCommits moved to the oracle lib as parseMaxCommitsParam
+// (operator, 2026-12-15) — unit-testable without driving the handler into a
+// live GitHub fetch, and route files must not carry non-handler exports.
 
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
@@ -128,7 +120,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: false, error: tokenError }, { status: 400 });
   }
 
-  const { maxCommits, error: maxCommitsError } = validateAndParseMaxCommits(maxCommitsParam);
+  const { maxCommits, error: maxCommitsError } = parseMaxCommitsParam(maxCommitsParam);
   if (maxCommitsError) {
     return NextResponse.json(
       { error: maxCommitsError },
@@ -196,7 +188,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: tokenError }, { status: 400 });
   }
 
-  const { maxCommits, error: maxCommitsError } = validateAndParseMaxCommits(maxCommitsParam);
+  const { maxCommits, error: maxCommitsError } = parseMaxCommitsParam(maxCommitsParam);
   if (maxCommitsError) {
     return NextResponse.json(
       { error: maxCommitsError },
