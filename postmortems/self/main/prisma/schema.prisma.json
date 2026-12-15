@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "prisma/schema.prisma",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "REVIEW_REJECTED",
+  "symptom": "Debate rejected the schema change: Debate rejected (REQUIRES_REWRITE): The security reviewer finds no critical issues, but the architecture reviewer identifies severe syntactic errors that break ",
+  "evidence": "Change summary: ## Changes",
+  "constraints": "The previous schema change was rejected by the debate tribunal. Only propose models the pipeline genuinely needs.",
+  "attempts": 2,
+  "parentHash": "6ce1d5378a79cb598df7fb21e30a78e6e3428bc300ee8f73bacefb4d3aa98479",
+  "hash": "4b038f91419cce6932223c54adf7b8162583c8862e36ee6066fb4c743f5d8191",
+  "lastAttemptAt": "2026-12-15T11:58:49.801Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-15T11:32:56.534Z",
+  "updatedAt": "2026-12-15T11:58:49.801Z",
+  "schema": 2
+}
