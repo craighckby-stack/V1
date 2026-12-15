@@ -526,3 +526,210 @@ export function sectionReplacementWithinBudget(replacement: string): boolean {
 export function replacementLooksLikeWholeFile(replacement: string): boolean {
   return /^\s*import[\s{"'/*]/m.test(replacement);
 }
+
+// ── Prisma schema sections (the schema-mutation leg) ───────────────────
+// enhanceSchema has the SAME output-envelope physics as enhanceFile: a
+// 48KB schema (~12k output tokens) truncates mid-model when the LLM is
+// asked to re-emit the whole file, which is why the schema path was hard-
+// skipped at 12KB — locking the system's own memory substrate out of its
+// own mutation surface entirely. The fix mirrors the TS leg: for a large
+// schema the LLM rewrites ONE model block and the replacement is spliced
+// back by byte offset; the assembled schema runs the unchanged gate chain
+// (additive check → prisma validate → db push → canary → debate).
+
+export interface PrismaSectionPlan {
+  /** The target model's name. */
+  blockName: string;
+  /** Prisma blocks are models or enums; the rotation targets models
+   * (the stated additive contract), enums appear in the outline only. */
+  blockKind: "model";
+  /** Byte offset of the block's `model` keyword (leading blank line
+   * survives the splice byte-identically). */
+  start: number;
+  /** Byte offset one past the block's closing brace. */
+  end: number;
+  bytes: number;
+  /** The block's own text [start, end) — what the LLM is shown. */
+  text: string;
+  /** One line per top-level schema block (models + enums), capped, with
+   * the target marked — the LLM sees the schema's true shape. */
+  outline: string;
+}
+
+/** The schema-gate's protected models — the loop may never even PROPOSE
+ * changes to these, so they are excluded from section rotation entirely
+ * (defense in depth: the additive gate still enforces this downstream,
+ * and prismaReplacementLooksLikeWholeFile rejects them in a replacement). */
+const PRISMA_PROTECTED_MODELS = new Set([
+  "Postmortem",
+  "Lesson",
+  "GitPushTarget",
+  "LlmConfig",
+  "Prophecy",
+  "SystemFlag",
+]);
+
+/** A protected-model block in a section replacement can only mean the
+ * model ignored the scope (or tried to edit its own memory) — reject. */
+const PRISMA_PROTECTED_MODEL_PATTERN =
+  /\bmodel\s+(Postmortem|Lesson|GitPushTarget|LlmConfig|Prophecy|SystemFlag)\s*\{/;
+
+interface PrismaBlock {
+  name: string;
+  kind: "model" | "enum";
+  start: number;
+  end: number;
+  bytes: number;
+  text: string;
+}
+
+/** Extract top-level `model X { ... }` / `enum X { ... }` blocks with a
+ * string/comment-aware brace matcher. Prisma blocks do not nest, but a
+ * naive indexOf("}") breaks on `@default("{}")` string literals and
+ * `// }` comments — both common in real schemas. */
+function extractPrismaBlocks(schema: string): PrismaBlock[] {
+  const blocks: PrismaBlock[] = [];
+  // $1 leading newline (excluded from the span), $2 kind, $3 name; the
+  // match ENDS at the opening brace so the span starts at the keyword.
+  const header = /(^|\n)[ \t]*(model|enum)[ \t]+([A-Za-z_][A-Za-z0-9_]*)[ \t]*\{/g;
+  for (let m = header.exec(schema); m !== null; m = header.exec(schema)) {
+    const openBrace = m.index + m[0].length - 1;
+    // Brace-match, skipping line comments, block comments and quoted
+    // strings — any of which may contain braces in a real schema.
+    let depth = 0;
+    let close = -1;
+    let i = openBrace;
+    while (i < schema.length) {
+      const c = schema[i];
+      if (c === "/" && schema[i + 1] === "/") {
+        const nl = schema.indexOf("\n", i);
+        if (nl === -1) break;
+        i = nl + 1;
+        continue;
+      }
+      if (c === "/" && schema[i + 1] === "*") {
+        const endC = schema.indexOf("*/", i + 2);
+        if (endC === -1) break;
+        i = endC + 2;
+        continue;
+      }
+      if (c === '"' || c === "'") {
+        const quote = c;
+        i++;
+        while (i < schema.length) {
+          if (schema[i] === "\\") {
+            i += 2;
+            continue;
+          }
+          if (schema[i] === quote) break;
+          i++;
+        }
+        i++;
+        continue;
+      }
+      if (c === "{") depth++;
+      else if (c === "}") {
+        depth--;
+        if (depth === 0) {
+          close = i;
+          break;
+        }
+      }
+      i++;
+    }
+    if (close === -1) break; // unbalanced — malformed schema, stop honestly
+    const name = m[3] ?? "";
+    const start = m.index + (m[1] ? m[1].length : 0); // skip the leading newline
+    const text = schema.slice(start, close + 1);
+    blocks.push({
+      name,
+      kind: m[2] === "enum" ? "enum" : "model",
+      start,
+      end: close + 1,
+      bytes: text.length,
+      text,
+    });
+    header.lastIndex = close + 1; // resume AFTER this block
+  }
+  return blocks;
+}
+
+/** Build the section-mutation plan for a large Prisma schema. Returns
+ * null when no eligible target exists (caller records an honest skip).
+ *
+ * Targets: NON-protected `model` blocks within the same [SECTION_MIN_BYTES,
+ * SECTION_MAX_BYTES] budget as the TS leg — output stays inside the proven
+ * envelope, and the replacement budget (1.5x) leaves room for appending
+ * ONE new model block after the target, which preserves the whole-file
+ * contract's second additive mode ("ADD a whole new model block"). */
+export function planPrismaSectionMutation(
+  schema: string,
+  seed: string
+): PrismaSectionPlan | null {
+  const blocks = extractPrismaBlocks(schema);
+  const eligible = blocks.filter(
+    (b) =>
+      b.kind === "model" &&
+      !PRISMA_PROTECTED_MODELS.has(b.name) &&
+      b.bytes >= SECTION_MIN_BYTES &&
+      b.bytes <= SECTION_MAX_BYTES
+  );
+  if (eligible.length === 0) return null;
+  const target = pickSection(
+    // Adapt to the TS section shape so the deterministic picker is shared.
+    eligible.map((b) => ({
+      name: b.name,
+      kind: b.kind,
+      parentClass: null,
+      start: b.start,
+      end: b.end,
+      bytes: b.bytes,
+      text: b.text,
+      exported: false,
+    })),
+    seed
+  );
+  if (!target) return null;
+
+  // Outline: every top-level block, capped; the target is force-included
+  // and marked, protected models are labeled so the LLM never touches them.
+  const lines: string[] = [];
+  const outlineBlocks = blocks.slice(0, MAX_OUTLINE_ENTRIES);
+  for (const b of outlineBlocks) {
+    const protectedMark = PRISMA_PROTECTED_MODELS.has(b.name) ? " [PROTECTED — never modify]" : "";
+    const targetMark = b.name === target.name && b.start === target.start ? "  ← TARGET (mutate ONLY this)" : "";
+    lines.push(`${b.kind} ${b.name} (${b.bytes}b)${protectedMark}${targetMark}`);
+  }
+  if (blocks.length > outlineBlocks.length) {
+    lines.push(`(+${blocks.length - outlineBlocks.length} more blocks omitted)`);
+  }
+  return {
+    blockName: target.name,
+    blockKind: "model",
+    start: target.start,
+    end: target.end,
+    bytes: target.bytes,
+    text: target.text,
+    outline: lines.join("\n"),
+  };
+}
+
+/** Replace [plan.start, plan.end) with the LLM's replacement. Everything
+ * before/after the span is byte-identical to the original — the splice
+ * itself is the mechanical "preserve the other 95%" gate. */
+export function splicePrismaSection(
+  original: string,
+  plan: PrismaSectionPlan,
+  replacement: string
+): string {
+  return original.slice(0, plan.start) + replacement + original.slice(plan.end);
+}
+
+/** Cheap whole-schema-echo detector for the Prisma leg: the #1 section-
+ * mode failure is the model re-emitting the WHOLE schema instead of one
+ * block. A datasource or generator block can never legitimately appear
+ * in a single-model replacement — and neither can a protected model. */
+export function prismaReplacementLooksLikeWholeFile(replacement: string): boolean {
+  if (PRISMA_PROTECTED_MODEL_PATTERN.test(replacement)) return true;
+  return /\b(datasource|generator)[ \t]+[A-Za-z_][A-Za-z0-9_]*[ \t]*\{/.test(replacement);
+}

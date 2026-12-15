@@ -42,10 +42,14 @@ import {
   spliceSection,
   sectionReplacementWithinBudget,
   replacementLooksLikeWholeFile,
+  planPrismaSectionMutation,
+  splicePrismaSection,
+  prismaReplacementLooksLikeWholeFile,
   WHOLE_FILE_MAX_BYTES,
   SECTION_MUTATION_MAX_FILE_BYTES,
   SECTION_MAX_BYTES,
   type SectionMutationPlan,
+  type PrismaSectionPlan,
   type CodeSection,
 } from "./section-mutation";
 import { autoProphecyAfterCycle, recordSelfProphecy, adjudicateSelfProphecies } from "../oracle/oracle-auto";
@@ -2676,6 +2680,9 @@ ${systemTail}`;
       pushed: false,
     };
     this.lastLessonIds = [];
+    /** Section-scoped schema plan — non-null when the schema is beyond
+     * the whole-file output envelope and a model block was picked. */
+    let schemaSection: PrismaSectionPlan | null = null;
 
     try {
       const original = readFileSync(filePath, "utf-8");
@@ -2687,10 +2694,39 @@ ${systemTail}`;
         transformSummary: null,
         branchNumber: thisN,
       };
-      if (original.length > 12000) {
-        result.reason = `Skipped (file too large: ${original.length}b)`;
-        this.log(`Skipped ${relPath} (${original.length}b — too large for LLM)`, "info");
-        return result;
+      if (original.length > WHOLE_FILE_MAX_BYTES) {
+        // Tiered ceiling — same construction as enhanceFile's file path
+        // (the schema IS a file with the same output-envelope physics: a
+        // 48KB schema is ~12k output tokens and truncates mid-model when
+        // the LLM re-emits the whole file). The old hard skip at 12KB
+        // locked the schema — the system's own memory substrate — out of
+        // its own mutation surface forever.
+        //   ≤ 12KB   → whole-file proposal (unchanged, proven path below)
+        //   ≤ 256KB  → SECTION-SCOPED proposal (planPrismaSectionMutation):
+        //              the LLM rewrites ONE non-protected model block
+        //              (300b-10kb), the replacement is spliced back by
+        //              byte offset, and the ASSEMBLED schema runs the
+        //              SAME gate chain (additive → validate → push →
+        //              canary → debate).
+        //   > 256KB  → skip (schema-gate cost guard; the schema is 48KB).
+        if (original.length > SECTION_MUTATION_MAX_FILE_BYTES) {
+          result.reason = `Skipped (schema too large: ${original.length}b > ${SECTION_MUTATION_MAX_FILE_BYTES}b — beyond even section-scoped mutation)`;
+          this.log(`Skipped ${relPath} (${original.length}b — exceeds the 256KB section-mode ceiling)`, "info");
+          return result;
+        }
+        // Seed varies per attempt (branch slot) and per schema sha, so
+        // successive cycles rotate through the schema's model blocks
+        // instead of hammering the same one.
+        schemaSection = planPrismaSectionMutation(original, `${sha16(original)}#${thisN}`);
+        if (!schemaSection) {
+          result.reason = "Skipped (no eligible model block: schema has no non-protected model within the 300b-10kb mutation budget)";
+          this.log(`Skipped ${relPath} (${original.length}b — no eligible model section within the section budget)`, "info");
+          return result;
+        }
+        this.log(
+          `Section-scoped schema mutation: ${relPath} (${(original.length / 1024).toFixed(1)}KB schema) → target model ${schemaSection.blockName} (${schemaSection.bytes}b)`,
+          "info"
+        );
       }
 
       // LLM gate check — same contract as the file path.
@@ -2711,6 +2747,27 @@ ${systemTail}`;
       this.lastLessonIds = schemaCtx.lessonIds;
       const schemaSystemTail = schemaCtx.systemBlocks.join("");
 
+      // Prompt shape follows the mutation mode: whole-file mode shows the
+      // full schema and asks for the complete file back; section mode
+      // shows the outline + ONE target model block and asks for that
+      // block back (output stays inside the proven envelope — the same
+      // physics that drove the file path's tiering).
+      const sectionMode = schemaSection !== null;
+      const outputFormat = sectionMode
+        ? `SECTION-SCOPED MODE (the full schema is ${original.length}b — beyond the output envelope, so you are shown ONE target model block plus an outline of the rest):
+- Output the COMPLETE target model block (from \`model ${schemaSection?.blockName} {\` through its closing \`}\`), with your additive changes inside it.
+- Reproduce every existing field of the target block BYTE-IDENTICALLY — only ADD lines (new nullable/defaulted fields).
+- Optionally append ONE new model block immediately after the target block (two blocks total in your output).
+- Never re-emit other blocks, the datasource, or the generator.
+- If there is NO genuinely useful additive change, output the target block unchanged.
+
+OUTPUT FORMAT:
+First a SHORT summary starting with "## Changes", then the replacement block(s) in a single \`\`\`prisma fenced block.`
+        : `If there is NO genuinely useful additive change to make, output the original schema unchanged.
+
+OUTPUT FORMAT:
+First a SHORT summary starting with "## Changes", then the COMPLETE schema in a single \`\`\`prisma fenced block.`;
+
       const system = `You are modifying the Prisma schema of a self-improving system — the schema IS the system's memory. This is the most dangerous file you can touch.
 
 THE CONTRACT (the gate enforces this mechanically — violations are auto-reverted):
@@ -2728,13 +2785,22 @@ A BAD schema mutation:
 - Adds a model nothing will ever read (dead weight)
 - Duplicates an existing model's purpose
 
-If there is NO genuinely useful additive change to make, output the original schema unchanged.
-
-OUTPUT FORMAT:
-First a SHORT summary starting with "## Changes", then the COMPLETE schema in a single \`\`\`prisma fenced block.
+${outputFormat}
 ${schemaSystemTail}`;
 
-      const user = `Current prisma/schema.prisma:\n\n\`\`\`prisma\n${original}\n\`\`\`\n\nPropose an additive-only improvement, or return it unchanged if none is genuinely useful.`;
+      const user = sectionMode
+        ? `prisma/schema.prisma outline (all blocks; the target is marked):
+
+${schemaSection?.outline}
+
+TARGET model block (mutate ONLY this):
+
+\`\`\`prisma
+${schemaSection?.text}
+\`\`\`
+
+Propose an additive-only improvement to this block (new nullable/defaulted fields, or one new model appended right after it), or return the block unchanged if none is genuinely useful.`
+        : `Current prisma/schema.prisma:\n\n\`\`\`prisma\n${original}\n\`\`\`\n\nPropose an additive-only improvement, or return it unchanged if none is genuinely useful.`;
 
       const schemaTaskId = `schema-cycle-${this.stats.cyclesCompleted + 1}`;
       const llmResult = await llmComplete({
@@ -2767,22 +2833,47 @@ ${schemaSystemTail}`;
         return result;
       }
 
-      const { summary: changeSummary, code: proposed } = extractSummaryAndCode(llmResult.content);
-      // D4 (corpus): schema attempts carry the same transform signal.
-      this.lastAttemptInfo.mutatedSha = proposed ? sha16(proposed) : null;
-      this.lastAttemptInfo.transformSummary = firstMeaningfulLine(changeSummary);
-      if (!proposed || proposed.trim().length === 0) {
+      const { summary: changeSummary, code: proposedRaw } = extractSummaryAndCode(llmResult.content);
+      if (!proposedRaw || proposedRaw.trim().length === 0) {
         result.reason = "LLM returned no schema";
         return result;
       }
-      if (proposed.trim() === original.trim()) {
+      // Section-mode scope guards (before any gate runs — an out-of-scope
+      // replacement must not burn the additive gate or the tribunal):
+      // the #1 failure is the model re-emitting the WHOLE schema (or a
+      // protected model) instead of the one target block.
+      if (schemaSection) {
+        if (prismaReplacementLooksLikeWholeFile(proposedRaw)) {
+          result.reason = "Rejected (section echo: replacement contains a datasource/generator/protected block — out-of-scope schema re-emitted)";
+          this.log(`Schema section echo rejected (${proposedRaw.length}b replacement for a ${schemaSection.bytes}b block)`, "warn");
+          return result;
+        }
+        if (!sectionReplacementWithinBudget(proposedRaw)) {
+          result.reason = `Rejected (replacement ${proposedRaw.length}b exceeds the section budget)`;
+          this.log(`Schema replacement over budget: ${proposedRaw.length}b`, "warn");
+          return result;
+        }
+      }
+      // Section mode: splice the replacement block back into the full
+      // schema — 95%+ of the assembled file is byte-identical BY
+      // CONSTRUCTION, and every downstream gate consumes the ASSEMBLED
+      // schema exactly as whole-file mode does. Whole-file mode: the
+      // candidate IS the proposal.
+      const candidate = schemaSection
+        ? splicePrismaSection(original, schemaSection, proposedRaw)
+        : proposedRaw;
+      // D4 (corpus): schema attempts carry the same transform signal —
+      // the assembled candidate is the actual artifact.
+      this.lastAttemptInfo.mutatedSha = sha16(candidate);
+      this.lastAttemptInfo.transformSummary = firstMeaningfulLine(changeSummary);
+      if (candidate.trim() === original.trim()) {
         result.reason = "No issues found";
         this.log(`No schema change proposed (LLM found nothing worth adding)`, "info");
         return result;
       }
       result.llmUsed = true;
-      result.newBytes = proposed.length;
-      result.diffBytes = Math.abs(proposed.length - original.length);
+      result.newBytes = candidate.length;
+      result.diffBytes = Math.abs(candidate.length - original.length);
 
       // ── DEBATE FIRST (audit 3, F2): the tribunal reviews the proposal
       // BEFORE anything is written. The old order (apply → canary → debate
@@ -2791,7 +2882,7 @@ ${schemaSystemTail}`;
       // rejected by applySchemaMutation's additive-only gate (removing the
       // just-added model reads as "destructive") — so a REJECTED proposal
       // stayed live until the next unrelated `git add -A` swept it in.
-      const debate = await this.debateGate(filePath, original, proposed, changeSummary);
+      const debate = await this.debateGate(filePath, original, candidate, changeSummary);
       if (!debate.approved) {
         if (debate.deferred) {
           // Tribunal unavailable — fail-closed, nothing was applied.
@@ -2814,7 +2905,7 @@ ${schemaSystemTail}`;
           actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
           role: "verification", activity: "schema_candidate_rejected",
           taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "craighckby-stack/V1",
-          inputHash: hashProvenanceText(original), outputHash: hashProvenanceText(proposed),
+          inputHash: hashProvenanceText(original), outputHash: hashProvenanceText(candidate),
           verificationStatus: "rejected",
           summary: `Schema proposal rejected by debate: ${debate.reason.slice(0, 240)}`,
           dedupeKey: `${schemaTaskId}:debate-rejected`,
@@ -2827,7 +2918,7 @@ ${schemaSystemTail}`;
       // push/canary) applySchemaMutation restores the ORIGINAL file and
       // re-pushes it internally, so the live DB and file never desync.
       this.log(`Schema gate: checking additive-only diff...`, "info");
-      const gate = await applySchemaMutation(proposed);
+      const gate = await applySchemaMutation(candidate);
       if (!gate.ok) {
         this.log(`Rejected schema mutation: ${gate.reason}`, "warn");
         await postmortemStore.recordFailure({
@@ -2836,7 +2927,7 @@ ${schemaSystemTail}`;
           filePath: relPath,
           failureType: "OTHER",
           symptom: `Schema gate rejected: ${gate.reason.slice(0, 160)}`,
-          evidence: `Proposal ${proposed.length}b vs original ${original.length}b. ${gate.reason}`,
+          evidence: `Proposal ${candidate.length}b vs original ${original.length}b. ${gate.reason}`,
           constraints: `The previous schema proposal was rejected by the additive-only gate. Only NEW models or NEW defaulted/nullable fields on non-protected models are allowed. Never remove, rename, or retype anything.`,
         });
         result.reason = `Rejected by schema gate (${gate.reason.slice(0, 80)})`;
@@ -2844,7 +2935,7 @@ ${schemaSystemTail}`;
           actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
           role: "verification", activity: "schema_candidate_rejected",
           taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "craighckby-stack/V1",
-          inputHash: hashProvenanceText(original), outputHash: hashProvenanceText(proposed),
+          inputHash: hashProvenanceText(original), outputHash: hashProvenanceText(candidate),
           verificationStatus: "rejected",
           summary: `Schema proposal rejected by additive schema gate: ${gate.reason.slice(0, 240)}`,
           dedupeKey: `${schemaTaskId}:schema-gate-rejected`,
@@ -2874,7 +2965,7 @@ ${schemaSystemTail}`;
         actorType: "loop", actorId: "loop-self-enhance", actorDisplay: "LOOP",
         role: "integration", activity: "schema_mutation_adopted",
         taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "craighckby-stack/V1",
-        inputHash: hashProvenanceText(original), outputHash: hashProvenanceText(proposed),
+        inputHash: hashProvenanceText(original), outputHash: hashProvenanceText(candidate),
         verificationStatus: "tested",
         summary: "LOOP applied the additive schema proposal after debate, Prisma validation, database push and canary checks passed.",
         dedupeKey: `${schemaTaskId}:schema-adopted`,
@@ -2885,7 +2976,7 @@ ${schemaSystemTail}`;
           role: "verification", activity: pushResult.pushed ? "artifact_commit_pushed" : "artifact_commit_local",
           taskId: schemaTaskId, artifactPath: "prisma/schema.prisma", repository: "craighckby-stack/V1",
           commitSha: pushResult.commitSha, inputHash: hashProvenanceText(original),
-          outputHash: hashProvenanceText(proposed), verificationStatus: "verified",
+          outputHash: hashProvenanceText(candidate), verificationStatus: "verified",
           summary: pushResult.pushed
             ? `Verified schema commit ${pushResult.commitSha} was pushed.`
             : `Verified schema commit ${pushResult.commitSha} exists locally; remote push is not confirmed.`,

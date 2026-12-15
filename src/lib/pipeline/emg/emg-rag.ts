@@ -143,16 +143,23 @@ function cosine(a: Map<string, number>, b: Map<string, number>): number {
   if (a.size === 0 || b.size === 0) {
     return 0;
   }
-  
-  const [small, large] = a.size < b.size ? [a, b] : [b, a];
   let dot = 0;
-  
-  for (const [term, weight] of small) {
-    const other = large.get(term);
-    if (other !== undefined) dot += weight * other;
+  let normA = 0;
+  for (const [term, weight] of a) {
+    const other = b.get(term);
+    if (other !== undefined) {
+      dot += weight * other;
+    }
+    normA += weight * weight;
   }
-  
-  return dot;
+  let normB = 0;
+  for (const [_, other] of b) {
+    normB += other * other;
+  }
+  if (normA === 0 || normB === 0) {
+    return 0;
+  }
+  return dot / Math.sqrt(normA * normB);
 }
 
 class EmgRagMemory {
