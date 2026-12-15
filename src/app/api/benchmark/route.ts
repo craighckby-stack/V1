@@ -4,6 +4,8 @@ import { buildBenchmarkReport } from "@/lib/pipeline/autonomous/benchmark";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+const INTERNAL_SERVER_ERROR_STATUS = 500;
+
 /**
  * GET /api/benchmark
  *
@@ -18,7 +20,6 @@ export const runtime = "nodejs";
  * `benchmark` console command renders this for the operator.
  */
 export async function GET() {
-  const INTERNAL_SERVER_ERROR_STATUS = 500;
   try {
     const report = await buildBenchmarkReport();
     if (!report) { // Handles both null and undefined more idiomatically
