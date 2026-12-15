@@ -1130,16 +1130,132 @@ function preCommitSecretGate(message: string): string | null {
 }
 
 /**
+ * Persist push-result fields onto the singleton GitPushTarget row
+ * (lastPushAt stamped on every call — attempts and outcomes alike).
+ * Module-scope so BOTH pushCurrentState and the shared success
+ * finalizer below record through the same path.
+ */
+const record = async (patch: { lastPushSha?: string | null; lastPushError?: string | null }) => {
+  await db.gitPushTarget.update({
+    where: { id: SINGLETON_ID },
+    data: {
+      lastPushAt: new Date(),
+      ...(patch.lastPushSha !== undefined ? { lastPushSha: patch.lastPushSha } : {}),
+      ...(patch.lastPushError !== undefined ? { lastPushError: patch.lastPushError } : {}),
+    },
+  }).catch(() => { /* non-fatal */ });
+};
+
+/**
+ * Push success finalization — shared by the normal success path and the
+ * divergence-heal retry path inside pushCurrentState. Records the push,
+ * verifies the remote ref actually moved (post-push read-back), resets
+ * the duress auth-failure counter and the push-failure circuit breaker.
+ *
+ * (BUGFIX, operator 2026-12-15): the divergence-heal path previously had
+ * NO success return — control fell through into the generic failure
+ * handler inside the push catch block, recording a FALSE lastPushError
+ * for a push that had actually LANDED, counting a circuit-breaker strike
+ * toward safe-mode (5 false strikes would falsely HALT the loop), and
+ * reporting pushed:false to callers (spurious retries). Both success
+ * paths now share this one implementation so they can never diverge.
+ */
+async function finalizePushSuccess(args: {
+  /** Known tip sha (null/undefined falls back to `git rev-parse HEAD`). */
+  commitSha: string | null | undefined;
+  pushBranch: string;
+  repo: string;
+  hadChanges: boolean;
+  /** True when this success came from the divergence rebase-retry heal. */
+  divergenceHealed?: boolean;
+  /** Env carrying the per-push auth header (for the authenticated ls-remote). */
+  pushEnv: NodeJS.ProcessEnv;
+}): Promise<PushOutcome> {
+  // Any successful push is also a positive network signal for the shared
+  // net tracker (clears an offline streak — see net-status.ts).
+  noteNetworkSuccess("push");
+  const headSha =
+    args.commitSha ??
+    execSync("git rev-parse HEAD", { cwd: PROJECT_ROOT, encoding: "utf-8", timeout: 5000 })
+      .trim()
+      .slice(0, 7);
+
+  // ── POST-PUSH READ-BACK (operator, 2026-12-03 — Bugs.md finding #16) ─
+  // The push command exiting 0 means GitHub accepted the pack — it does
+  // NOT prove the ref we targeted actually advanced to HEAD. Every
+  // OTHER read-back in this file (token tiers, PAT purge) is
+  // load-bearing; the push itself was the one write that trusted its
+  // own exit code. Query the exact refspec target and compare against
+  // local HEAD. A mismatch does NOT roll the push back (the command
+  // succeeded; the mutation already landed locally) — it records the
+  // discrepancy loudly so the operator/loop can see that the recorded
+  // lastPushSha is UNVERIFIED, and surfaces it in PushOutcome.
+  let remoteVerified: boolean | undefined;
+  let remoteHeadSha: string | undefined;
+  try {
+    const lsOut = execSync(`git ls-remote origin refs/heads/${args.pushBranch}`, {
+      cwd: PROJECT_ROOT,
+      encoding: "utf-8",
+      timeout: 20000,
+      stdio: "pipe",
+      env: args.pushEnv,
+    }).trim();
+    remoteHeadSha = lsOut ? lsOut.split(/\s+/)[0] : "";
+    const localFullSha = execSync("git rev-parse HEAD", {
+      cwd: PROJECT_ROOT,
+      encoding: "utf-8",
+      timeout: 5000,
+      stdio: "pipe",
+    }).trim();
+    remoteVerified =
+      Boolean(remoteHeadSha) && remoteHeadSha.toLowerCase() === localFullSha.toLowerCase();
+  } catch (verifyErr) {
+    // Read-back failure is NOT a push failure — log the gap, keep the
+    // success verdict honest (remoteVerified stays undefined = unknown).
+    const verifyMsg = verifyErr instanceof Error ? verifyErr.message : String(verifyErr);
+    console.warn(`[PUSH-TARGET] post-push read-back unavailable for ${args.pushBranch}: ${verifyMsg.slice(0, 160)}`);
+  }
+
+  await record({
+    lastPushSha: headSha,
+    lastPushError:
+      remoteVerified === false
+        ? `post-push read-back MISMATCH: remote ${args.pushBranch} at ${(remoteHeadSha ?? "?").slice(0, 12)}, local HEAD ${headSha} — verify manually`
+        : null,
+  });
+  // ── Duress anomaly detection (GRAFT 2) ── a successful push resets the
+  // consecutive-auth-failure counter. A single success clears the suspicion.
+  recordPushSuccess();
+  // ── Circuit breaker (audit 3, F8) ── a successful push also resets the
+  // consecutive-push-failure counter.
+  consecutivePushFailures = 0;
+  return {
+    pushed: true,
+    commitSha: headSha,
+    hadChanges: args.hadChanges,
+    repo: args.repo,
+    divergenceHealed: args.divergenceHealed,
+    remoteVerified,
+  };
+}
+
+/**
  * Commit (if dirty) and push the current live state to the configured target.
  * Auth is injected per-push via GIT_CONFIG_* env vars — the token is never
  * written to git config, remotes, or the command line.
  *
- * Divergence handling (audit 3): a fetch-first rejection (remote has
- * commits local doesn't) is NOT auto-merged anymore — the old `-s ours`
- * heal silently discarded the remote side's content while making history
- * look merged. A genuine divergence now refuses with a loud postmortem
- * and requires an operator decision; the push-failure circuit breaker
- * escalates to safe-mode if it persists.
+ * Divergence handling (audit 3 + 2026-12-10 seed heal): a fetch-first
+ * rejection (remote has commits local doesn't) is NOT auto-merged — the old
+ * `-s ours` heal silently discarded the remote side's content while making
+ * history look merged. For the SEED branch (the gemini-prefetch bot commits
+ * to it every 2h by design) local commits are rebased onto the remote tip
+ * and the push retried ONCE — the non-destructive counterpart: remote
+ * commits become ancestors, local commits replay verbatim, nothing is
+ * discarded. Any rebase conflict or retry failure aborts the rebase and
+ * refuses with a loud postmortem; the push-failure circuit breaker
+ * escalates to safe-mode if a genuine divergence persists. loop-NN branch
+ * divergences still refuse outright (their divergence is the stale-slot
+ * self-heal).
  */
 /**
  * Stage exactly what the caller is allowed to commit. With `paths`
@@ -1334,17 +1450,6 @@ export async function pushCurrentState(opts?: {
       `[PUSH-TARGET] TEST-GATE CRASH RECOVERY: restored original ${tgRecovery.filePath} (journal armed ${tgRecovery.armedAt ?? "unknown"}) before committing — an unverified candidate was live on disk`
     );
   }
-
-  const record = async (patch: { lastPushSha?: string | null; lastPushError?: string | null }) => {
-    await db.gitPushTarget.update({
-      where: { id: SINGLETON_ID },
-      data: {
-        lastPushAt: new Date(),
-        ...(patch.lastPushSha !== undefined ? { lastPushSha: patch.lastPushSha } : {}),
-        ...(patch.lastPushError !== undefined ? { lastPushError: patch.lastPushError } : {}),
-      },
-    }).catch(() => { /* non-fatal */ });
-  };
 
   try {
     // 0. Self-heal: ensure `origin` points at the configured repo (tokenless).
@@ -1572,8 +1677,8 @@ export async function pushCurrentState(opts?: {
           }
         }
         if (seedRetrySucceeded) {
-          // HEAD moved: refresh commitSha so the success path records
-          // the true tip (the read-back below verifies it independently).
+          // HEAD moved: refresh commitSha so the success record captures
+          // the true tip (the read-back verifies it independently).
           try {
             commitSha = execSync("git rev-parse HEAD", {
               cwd: PROJECT_ROOT,
@@ -1585,6 +1690,27 @@ export async function pushCurrentState(opts?: {
           console.warn(
             `[PUSH-TARGET] diverged push to ${pushBranch} — recovered by rebasing local commits onto origin/${pushBranch} and retrying once (gemini-prefetch interleaving unwedged)`
           );
+          // ── BUGFIX (operator, 2026-12-15): FALSE-FAILURE FALL-THROUGH ──
+          // This block previously had NO return: control fell past the
+          // else-refusal below into the generic failure handler at the end
+          // of the push catch — recording a FALSE lastPushError for a push
+          // that had actually LANDED, counting a circuit-breaker strike
+          // toward safe-mode (the gemini-prefetch bot commits to the seed
+          // branch every 2h, so heals are routine — 5 false strikes would
+          // falsely HALT the loop), skipping the duress/breaker resets,
+          // and telling callers pushed:false (spurious retries). Live
+          // proof: the 2026-12-15 04:41 push — the rebase+retry LANDED on
+          // the remote, yet lastPushError recorded the non-FF rejection.
+          // Return the REAL success outcome via the shared finalizer.
+          const healedOutcome = await finalizePushSuccess({
+            commitSha,
+            pushBranch,
+            repo: target.repo,
+            hadChanges: Boolean(commitSha),
+            divergenceHealed: true,
+            pushEnv,
+          });
+          return healedOutcome;
         } else {
         const divReason =
           `remote branch ${pushBranch} has diverged from local history — manual resolution required ` +
@@ -1673,65 +1799,17 @@ export async function pushCurrentState(opts?: {
       return { pushed: false, commitSha, hadChanges: Boolean(commitSha), repo: target.repo, error: `${stderr.slice(0, 300)}${hint}` };
     }
 
-    // 3. Success — record it. Any successful push is also a positive
-    // network signal for the shared net tracker (clears an offline
-    // streak — see net-status.ts).
-    noteNetworkSuccess("push");
-    const headSha =
-      commitSha ??
-      execSync("git rev-parse HEAD", { cwd: PROJECT_ROOT, encoding: "utf-8", timeout: 5000 })
-        .trim()
-        .slice(0, 7);
-
-    // ── POST-PUSH READ-BACK (operator, 2026-12-03 — Bugs.md finding #16) ─
-    // The push command exiting 0 means GitHub accepted the pack — it does
-    // NOT prove the ref we targeted actually advanced to HEAD. Every
-    // OTHER read-back in this file (token tiers, PAT purge) is
-    // load-bearing; the push itself was the one write that trusted its
-    // own exit code. Query the exact refspec target and compare against
-    // local HEAD. A mismatch does NOT roll the push back (the command
-    // succeeded; the mutation already landed locally) — it records the
-    // discrepancy loudly so the operator/loop can see that the recorded
-    // lastPushSha is UNVERIFIED, and surfaces it in PushOutcome.
-    let remoteVerified: boolean | undefined;
-    let remoteHeadSha: string | undefined;
-    try {
-      const lsOut = execSync(`git ls-remote origin refs/heads/${pushBranch}`, {
-        cwd: PROJECT_ROOT,
-        encoding: "utf-8",
-        timeout: 20000,
-        stdio: "pipe",
-        env: pushEnv,
-      }).trim();
-      remoteHeadSha = lsOut ? lsOut.split(/\s+/)[0] : "";
-      const localFullSha = execSync("git rev-parse HEAD", {
-        cwd: PROJECT_ROOT,
-        encoding: "utf-8",
-        timeout: 5000,
-        stdio: "pipe",
-      }).trim();
-      remoteVerified = Boolean(remoteHeadSha) && remoteHeadSha.toLowerCase() === localFullSha.toLowerCase();
-    } catch (verifyErr) {
-      // Read-back failure is NOT a push failure — log the gap, keep the
-      // success verdict honest (remoteVerified stays undefined = unknown).
-      const verifyMsg = verifyErr instanceof Error ? verifyErr.message : String(verifyErr);
-      console.warn(`[PUSH-TARGET] post-push read-back unavailable for ${pushBranch}: ${verifyMsg.slice(0, 160)}`);
-    }
-
-    await record({
-      lastPushSha: headSha,
-      lastPushError:
-        remoteVerified === false
-          ? `post-push read-back MISMATCH: remote ${pushBranch} at ${(remoteHeadSha ?? "?").slice(0, 12)}, local HEAD ${headSha} — verify manually`
-          : null,
+    // 3. Success — record it via the shared finalizer (read-back
+    // verification, duress reset, circuit-breaker reset — identical
+    // bookkeeping to the divergence-heal path above).
+    const pushOutcome = await finalizePushSuccess({
+      commitSha,
+      pushBranch,
+      repo: target.repo,
+      hadChanges: Boolean(commitSha),
+      pushEnv,
     });
-    // ── Duress anomaly detection (GRAFT 2) ── a successful push resets the
-    // consecutive-auth-failure counter. A single success clears the suspicion.
-    recordPushSuccess();
-    // ── Circuit breaker (audit 3, F8) ── a successful push also resets the
-    // consecutive-push-failure counter.
-    consecutivePushFailures = 0;
-    return { pushed: true, commitSha: headSha, hadChanges: Boolean(commitSha), repo: target.repo, remoteVerified };
+    return pushOutcome;
   } catch (err) {
     const msg = scrub((err as Error).message, target.token);
     // Network-class exceptions (git child failing to reach the network,
