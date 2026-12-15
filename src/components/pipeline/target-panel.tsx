@@ -89,8 +89,12 @@ export function TargetPanel({ open, onClose }: Props) {
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    fetch("/api/target/config")
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+    fetch("/api/target/config", { signal: controller.signal })
       .then((r) => {
+        clearTimeout(timeoutId);
         if (!r.ok) {
           throw new Error(`Failed to fetch target config: HTTP status ${r.status}`);
         }
@@ -101,11 +105,14 @@ export function TargetPanel({ open, onClose }: Props) {
         setPreset({ repo: d.config.repo, branch: d.config.branch ?? null });
       })
       .catch((error) => {
-        // Log the error with context instead of silently ignoring it
-        console.error("Error loading target configuration:", error instanceof Error ? error.message : "Unknown error");
+        if (error.name !== 'AbortError') {
+          console.error("Error loading target configuration:", error instanceof Error ? error.message : "Unknown error");
+        }
       });
     return () => {
       cancelled = true;
+      clearTimeout(timeoutId);
+      controller.abort();
     };
   }, [open]);
 

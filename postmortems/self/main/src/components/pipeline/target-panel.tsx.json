@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/target-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 9 → evolved 11), no behavioral signal, 4 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "22ee2a189e6e4e5ab95b20b05c9bed7244eab76545aaa52c3ac57e7c0fdacbe3",
   "hash": "f4ba33f7015e9a894a6c39c8bf7db57bc70e21993a33b2a802a117c75f7cb7b1",
   "lastAttemptAt": "2026-12-15T11:14:46.747Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-15T16:13:41.906Z",
   "createdAt": "2026-11-23T03:29:46.441Z",
-  "updatedAt": "2026-12-15T11:14:46.747Z",
+  "updatedAt": "2026-12-15T16:13:41.906Z",
   "schema": 2
 }
