@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/autonomous/survival-weights.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: [FILE_TOO_LARGE] Refactored code exceeds the maximum allowed size of 18000 bytes. Current size: 23207 bytes.",
+  "evidence": "Original: 22233 bytes, Refactored: 22358 bytes. Errors: [FILE_TOO_LARGE] Refactored code exceeds the maximum allowed size of 18000 bytes. Current size: 23207 bytes.",
+  "constraints": "The previous refactor of src/lib/pipeline/autonomous/survival-weights.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "7ad40dddeb4a009b9fb2b392321ab4a62944306ea2310339d2d48c3edcf147af",
+  "hash": "9d6db085a06553374b59d45ed99387a8670583ada643fe2af5ea5c75dbc7f9bd",
+  "lastAttemptAt": "2026-12-16T09:54:24.887Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-16T09:54:24.888Z",
+  "updatedAt": "2026-12-16T09:54:24.888Z",
+  "schema": 2
+}
