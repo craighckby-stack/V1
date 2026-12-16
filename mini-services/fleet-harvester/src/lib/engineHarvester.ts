@@ -64,7 +64,6 @@ export function scoreEngineFilePath(filePath: string, size?: number): number {
   }
 
   const pathParts = clean.split('/');
-  
   const fileName = pathParts.pop();
 
   if (!fileName) {
@@ -91,13 +90,11 @@ export function scoreEngineFilePath(filePath: string, size?: number): number {
     score += 12;
   }
 
-  // Prefer substantive files (> 1.5KB) over tiny helpers
   if (numericSize !== undefined) {
     if (numericSize >= 2000) score += 18;
     else if (numericSize >= 600) score += 8;
   }
 
-  // Depth is the number of directory separators remaining in pathParts
   const depth = pathParts.length;
   score -= Math.max(0, depth - 3) * 3;
 
