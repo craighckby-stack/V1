@@ -73,6 +73,7 @@ import {
 import { buildArchContext } from "./arch-context";
 import { buildProvenanceDigestForPrompt } from "./provenance-digest";
 import { buildMutationPolicyBlock } from "./mutation-policy";
+import { buildSurvivalPriorsBlock } from "./survival-weights";
 import { getGraftHints, markInjected as markGraftInjected, type GraftCandidate } from "./graft-ledger";
 
 export interface EnhanceContext {
@@ -241,6 +242,19 @@ export async function buildEnhanceContext(
     /* best-effort */
   }
 
+  // ── 3.25 SURVIVAL PRIORS (Phase 1: lifetime class survival + this
+  //    file's own record — the MaxEnt proxy read path). Mode-agnostic:
+  //    every mutation has a file class. Fail-soft, budget-capped in the
+  //    module, prior-not-command framing (same contract as the policy
+  //    block). Cached across calls (5-min TTL in survival-weights).
+  let survivalBlock = "";
+  try {
+    survivalBlock = await buildSurvivalPriorsBlock(relPath);
+  } catch (error) {
+    console.error(`Failed to build survival priors for ${relPath}:`, error);
+    /* a prior, not a gate */
+  }
+
   // ── 3.75 MUTATION POLICY (learned transform-family prior) ────────
   let policyBlock = "";
   if (mode === "refactor") {
@@ -287,6 +301,7 @@ export async function buildEnhanceContext(
   //   1. operating constraints (promoted procedures, always-on)
   //   2. postmortem (the active per-file constraint)
   //   3. provenance (the loop's wider history)
+  //   3.25 survival priors (lifetime class survival — Phase 1)
   //   3.5 mutation policy (learned transform prior) — refactor only
   //   4. rejected transforms (the exhausted space)
   //   5. ancestral (cross-file wisdom)
@@ -296,6 +311,7 @@ export async function buildEnhanceContext(
   if (operatingBlock) systemBlocks.push(operatingBlock);
   if (postmortemBlock) systemBlocks.push(postmortemBlock);
   if (provenanceBlock) systemBlocks.push(provenanceBlock);
+  if (survivalBlock) systemBlocks.push(survivalBlock);
   if (policyBlock) systemBlocks.push(policyBlock);
   if (rejectedBlock) systemBlocks.push(rejectedBlock);
   if (ancestralBlock) systemBlocks.push(ancestralBlock);

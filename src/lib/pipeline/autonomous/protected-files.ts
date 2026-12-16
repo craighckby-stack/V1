@@ -174,6 +174,17 @@ export const PROTECTED_FILES = new Set([
   // the ESTIMATOR (this file) is protected: the thing being measured
   // must not rewrite the ruler.
   "src/lib/pipeline/autonomous/mutation-policy.ts",
+  // Survival weights (Phase 1, 2026-12-16) — the MaxEnt-IRL proxy's
+  // ESTIMATOR: lifetime file-class survival log-odds (ProvenanceEvent)
+  // + failure-mode dedup clusters (Postmortem symptoms). It injects a
+  // priors block into every proposal prompt and feeds the distiller's
+  // digest. Same rule as mutation-policy: the PARAMETERS are learned
+  // from tables the loop writes through gates; the ESTIMATOR (this
+  // file) is protected — the thing being measured must not rewrite the
+  // ruler. A corrupted version could fabricate class rates ("always
+  // survive on api-routes"), hide the dedup (keep lessons generic), or
+  // launder a hotspot's history into a fake prior.
+  "src/lib/pipeline/autonomous/survival-weights.ts",
   // Curiosity drive + health metrics — the loop's EXTERNAL objective
   // signal (codebase health snapshots) AND the behavior change that
   // reads it (the curiosity bonus in the bandit). Same category as

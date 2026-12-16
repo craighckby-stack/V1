@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/components/pipeline/efficacy-panel.tsx",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: [FILE_TOO_LARGE] Refactored code exceeds the maximum allowed size of 18000 bytes. Current size: 22293 bytes.",
+  "evidence": "Original: 22208 bytes, Refactored: 22204 bytes. Errors: [FILE_TOO_LARGE] Refactored code exceeds the maximum allowed size of 18000 bytes. Current size: 22293 bytes.",
+  "constraints": "The previous refactor of src/components/pipeline/efficacy-panel.tsx did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "7a6dc1c4d43e6e95fc54e55c065649e1672040ed2bbf63673efff125a21475c0",
+  "hash": "23d579511f4cb7571087cd2e5d9259d26a5bd6e4eb2cf6f42c5c8d6084396559",
+  "lastAttemptAt": "2026-12-16T09:01:48.302Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-16T09:01:48.303Z",
+  "updatedAt": "2026-12-16T09:01:48.303Z",
+  "schema": 2
+}

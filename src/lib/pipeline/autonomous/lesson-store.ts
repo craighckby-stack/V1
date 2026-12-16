@@ -53,6 +53,7 @@ import { db } from "@/lib/db";
 import { llmComplete, llmCooldownMs } from "../llm/agent-llm";
 import { getMetaInt, getMetaFloat } from "./meta-params";
 import { getCorpusDigest } from "./mutation-corpus";
+import { getSurvivalWeights, formatFailureModeClustersBlock } from "./survival-weights";
 import { getNamedPatterns } from "./dreamer";
 import { exportLessonsMarkdown } from "./lessons-markdown";
 import { getFleetDigest } from "./githistory-corpus";
@@ -370,7 +371,7 @@ async function buildHistoryDigest(): Promise<string> {
     // autonomous loop's self-education. Sandbox scars (gauntlet auto/manual
     // on external repos) never feed it — only the system's own
     // "autonomous"-source failures (the self-loop + [TARGET] flow) do.
-    const [byType, hotFiles, resolved, total, corpusDigest] = await Promise.all([
+    const [byType, hotFiles, resolved, total, corpusDigest, survival] = await Promise.all([
       db.postmortem.groupBy({ by: ["failureType"], _count: { _all: true }, where: { status: "active", source: "autonomous" } }),
       db.postmortem.findMany({
         where: { status: "active", source: "autonomous" },
@@ -381,6 +382,7 @@ async function buildHistoryDigest(): Promise<string> {
       db.postmortem.count({ where: { status: "resolved", source: "autonomous" } }),
       db.postmortem.count({ where: { source: "autonomous" } }),
       getCorpusDigest(),
+      getSurvivalWeights(),
     ]);
     const typeLines = byType
       .map((t: { failureType: string; _count: { _all: number } }) => `${t.failureType}: ${t._count._all}`)
@@ -397,6 +399,22 @@ async function buildHistoryDigest(): Promise<string> {
       hotLines || "(none)",
     ];
     if (corpusDigest) sections.push(corpusDigest);
+    // Phase 1 (2026-12-16): the survival tables — root-cause clusters
+    // (the failure-classification dedup) + where work survives by file
+    // class. The distiller sees SPECIFIC causes ("TS2345 argument
+    // mismatches, 47 scars") instead of the useless aggregate
+    // ("COMPILE_ERROR: 275"), and the class survival ranking grounds
+    // risk-weighing in lifetime gate evidence.
+    const clustersBlock = formatFailureModeClustersBlock(survival);
+    if (clustersBlock) sections.push(clustersBlock);
+    const speakable = survival.classes.filter((c) => !c.deferred);
+    if (speakable.length >= 2 && survival.globalBaseline.adoptionRate !== null) {
+      sections.push(
+        `Where proposals survive (lifetime adoption by file class, ${survival.verdictsSpan.resolvable} verdicts): ` +
+          speakable.map((c) => `${c.fileClass} ${(c.adoptionRate * 100).toFixed(0)}% (${c.passed}/${c.attempts})`).join(", ") +
+          ` — loop-wide ${(survival.globalBaseline.adoptionRate * 100).toFixed(0)}%. Weigh transform risk by class.`
+      );
+    }
     const named = getNamedPatterns();
     if (named) {
       sections.push(`Recurring transforms (named by the idle-time dreamer — an interpretation of the corpus, not a fact):\n${named}`);
