@@ -6,6 +6,7 @@ import { OraclePanel } from "@/components/pipeline/oracle-panel";
 import { TargetPanel } from "@/components/pipeline/target-panel";
 import { executeTargetCommand } from "@/lib/console-commands";
 import { SelfModelPanel } from "@/components/pipeline/self-model-panel";
+import { EfficacyPanel } from "@/components/pipeline/efficacy-panel";
 import { DefensePanel } from "@/components/pipeline/defense-panel";
 import { BranchesPanel } from "@/components/pipeline/branches-panel";
 import { MergeBackPanel } from "@/components/pipeline/merge-back-panel";
@@ -356,6 +357,11 @@ export default function Home() {
   // Self-model panel (audit 7): the loop's measured self-knowledge —
   // bandit scores, calibration curve, Brier verdict. Same modal pattern.
   const [selfModelOpen, setSelfModelOpen] = useState(false);
+  // Efficacy panel (Phase 0, Learning Efficacy Milestone): read-only
+  // telemetry answering "does accumulated experience help" — lesson
+  // ablation split, repeat-failure rate, adoption survival, lesson
+  // population health. Same modal pattern as SelfModelPanel.
+  const [efficacyOpen, setEfficacyOpen] = useState(false);
   // Defense panel: duress/safe-mode + red-team + secret-scan. The panel
   // owns its own polling like OraclePanel. See docs/CONCEPTS-GRAFTED.md.
   const [defenseOpen, setDefenseOpen] = useState(false);
@@ -1063,7 +1069,7 @@ export default function Home() {
   // typed/pasted key lands in the terminal, not the key field. Same for
   // Oracle / Defense / Branches / Config panels.
   const anyPanelOpen =
-    configOpen || geminiOpen || nvidiaOpen || oracleOpen || defenseOpen || branchesOpen || mergeBackOpen || selfModelOpen || targetOpen;
+    configOpen || geminiOpen || nvidiaOpen || oracleOpen || defenseOpen || branchesOpen || mergeBackOpen || selfModelOpen || targetOpen || efficacyOpen;
 
   // Focus input on click anywhere — but NOT while any modal panel is open
   // (the panel's inputs need the click to land + keep focus), and NOT when
@@ -1103,6 +1109,8 @@ export default function Home() {
         setOracleOpen(false);
       } else if (selfModelOpen) {
         setSelfModelOpen(false);
+      } else if (efficacyOpen) {
+        setEfficacyOpen(false);
       } else if (defenseOpen) {
         setDefenseOpen(false);
       } else if (branchesOpen) {
@@ -1115,7 +1123,7 @@ export default function Home() {
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [anyPanelOpen, configOpen, nvidiaOpen, geminiOpen, oracleOpen, defenseOpen, branchesOpen, mergeBackOpen, selfModelOpen, targetOpen]);
+  }, [anyPanelOpen, configOpen, nvidiaOpen, geminiOpen, oracleOpen, defenseOpen, branchesOpen, mergeBackOpen, selfModelOpen, targetOpen, efficacyOpen]);
 
   /** Append output lines to the unified console stream. */
   function emitOutput(lines: string[]) {
@@ -3754,6 +3762,13 @@ export default function Home() {
             active={selfModelOpen}
           />
           <HeaderBtn
+            label="EFFICACY"
+            onClick={() => setEfficacyOpen(true)}
+            title="Efficacy — does accumulated experience measurably help? (lesson ablation split, repeat-failure rate, adoption survival)"
+            dialog
+            active={efficacyOpen}
+          />
+          <HeaderBtn
             label="DEFENSE"
             onClick={() => setDefenseOpen(true)}
             title="Defense — duress · red-team · secret-scan (concepts grafted from your GitHub repos)"
@@ -4571,6 +4586,7 @@ export default function Home() {
       <OraclePanel open={oracleOpen} onClose={() => setOracleOpen(false)} />
       <TargetPanel open={targetOpen} onClose={() => setTargetOpen(false)} />
       <SelfModelPanel open={selfModelOpen} onClose={() => setSelfModelOpen(false)} />
+      <EfficacyPanel open={efficacyOpen} onClose={() => setEfficacyOpen(false)} />
       <DefensePanel open={defenseOpen} onClose={() => setDefenseOpen(false)} />
       <BranchesPanel open={branchesOpen} onClose={() => setBranchesOpen(false)} />
       <MergeBackPanel open={mergeBackOpen} onClose={() => setMergeBackOpen(false)} />

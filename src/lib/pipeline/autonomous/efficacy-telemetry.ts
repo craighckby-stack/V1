@@ -50,17 +50,12 @@
 import { db } from "@/lib/db";
 
 type CorpusDelegate = typeof db.mutationCorpus | undefined;
-type PostmortemDelegate = typeof db.postmortem | undefined;
 type LessonDelegate = typeof db.lesson | undefined;
 
 /** Same fail-soft delegate pattern as mutation-corpus.ts (client
  *  predates the model until the process restarts). */
 function corpus(): CorpusDelegate {
   const d = (db as unknown as { mutationCorpus?: CorpusDelegate }).mutationCorpus;
-  return typeof d?.findMany === "function" ? d : undefined;
-}
-function postmortems(): PostmortemDelegate {
-  const d = (db as unknown as { postmortem?: PostmortemDelegate }).postmortem;
   return typeof d?.findMany === "function" ? d : undefined;
 }
 function lessons(): LessonDelegate {
@@ -219,7 +214,6 @@ function parseInjectedIds(raw: string): string[] | null {
 export async function computeEfficacyTelemetry(): Promise<EfficacyTelemetry | null> {
   const c = corpus();
   if (!c) return null;
-  const pm = postmortems();
   const ls = lessons();
   const now = Date.now();
   const recentCutoff = now - RECENT_WINDOW_DAYS * DAY_MS;
