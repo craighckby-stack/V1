@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/components/pipeline/efficacy-panel.tsx",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Section replacement truncated: parse error at end of output: '}' expected.",
+  "evidence": "Section EfficacyTelemetryPayload: original 615b, replacement 514b. The LLM hit its output token limit before finishing the section.",
+  "constraints": "The previous section-scoped refactor of src/components/pipeline/efficacy-panel.tsx (section EfficacyTelemetryPayload) was truncated. Make smaller, more targeted changes within the section.",
+  "attempts": 2,
+  "parentHash": "0566033bd705c742f9ee9f31a4671fa3eaa15c9442bfd097d73f26be642e554b",
+  "hash": "2964fc36208ecda122eaa9b81b55289d5c57fc8c97a616f9ee0beaa078c1acff",
+  "lastAttemptAt": "2026-12-17T03:12:13.240Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-16T09:10:58.292Z",
+  "updatedAt": "2026-12-17T03:12:13.240Z",
+  "schema": 2
+}

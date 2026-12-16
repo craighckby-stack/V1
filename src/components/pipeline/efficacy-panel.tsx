@@ -93,6 +93,35 @@ interface LessonPopulation {
   medianActiveLapseCount: number | null;
 }
 
+interface ClassSurvivalCell {
+  fileClass: string;
+  attempts: number;
+  passed: number;
+  adoptionRate: number;
+  logOddsVsBaseline: number;
+  deferred: boolean;
+}
+
+interface FailureModeCluster {
+  id: string;
+  mode: string;
+  label: string;
+  scars: number;
+  distinctFiles: number;
+  totalAttempts: number;
+  chronicFile: string | null;
+  chronicFileAttempts: number;
+}
+
+interface SurvivalWeights {
+  classes: ClassSurvivalCell[];
+  globalBaseline: { attempts: number; passed: number; adoptionRate: number | null };
+  verdictsSpan: { rows: number; resolvable: number; from: string | null; to: string | null };
+  failureModes: FailureModeCluster[];
+  scarDedup: { activeScars: number; distinctModes: number; failureTypeCount: number };
+  generatedAt: string;
+}
+
 interface EfficacyTelemetryPayload {
   ok: boolean;
   reason?: string;
@@ -107,6 +136,7 @@ interface EfficacyTelemetryPayload {
   lessonSplit: LessonArmSplit;
   repeatFailure: RepeatFailure;
   survival: AdoptionSurvival;
+  survivalWeights: SurvivalWeights;
   lessonPopulation: LessonPopulation;
   passRateContext: {
     overallPassRate: number | null;
@@ -194,6 +224,7 @@ export function EfficacyPanel({ open, onClose }: Props) {
   const split = data?.lessonSplit;
   const repeat = data?.repeatFailure;
   const survival = data?.survival;
+  const sw = data?.survivalWeights;
   const pop = data?.lessonPopulation;
   const ctx = data?.passRateContext;
 
@@ -428,10 +459,60 @@ export function EfficacyPanel({ open, onClose }: Props) {
               </div>
             </div>
 
-            {/* 4. LESSON POPULATION */}
+            {/* 4. SURVIVAL WEIGHTS — the Phase 1 MaxEnt proxy */}
             <div style={{ marginBottom: "12px", padding: "8px", border: `1px solid ${DIM_COLOR}` }}>
               <div style={{ color: DIM_COLOR, marginBottom: "6px" }}>
-                4. LESSON POPULATION — why the arms look the way they do
+                4. SURVIVAL WEIGHTS — where work survives + what actually kills it (Phase 1: lifetime verdicts, not the starved window)
+              </div>
+              {sw && sw.verdictsSpan.resolvable > 0 ? (
+                <>
+                  <div style={{ marginBottom: "6px" }}>
+                    <span style={{ color: DIM_COLOR }}>class adoption (lifetime, {sw.verdictsSpan.resolvable} verdicts): </span>
+                    {sw.classes.filter((c) => !c.deferred).map((c) => (
+                      <span key={c.fileClass} style={{ marginRight: "10px" }}>
+                        <span style={{ color: PROMPT_COLOR }}>{c.fileClass}</span>{" "}
+                        <span
+                          style={{
+                            color: c.logOddsVsBaseline > 0.15 ? GOOD_COLOR : c.logOddsVsBaseline < -0.15 ? WARN_COLOR : ACCENT_COLOR,
+                            fontWeight: "bold",
+                          }}
+                        >
+                          {pct(c.adoptionRate, 0)}
+                        </span>
+                        <span style={{ color: DIM_COLOR }}> ({c.passed}/{c.attempts})</span>
+                      </span>
+                    ))}
+                  </div>
+                  {sw.scarDedup.activeScars > 0 && (
+                    <div style={{ marginBottom: "6px" }}>
+                      <span style={{ color: DIM_COLOR }}>failure dedup: </span>
+                      <span style={{ color: PROMPT_COLOR }}>
+                        {sw.scarDedup.activeScars} active scars → {sw.scarDedup.distinctModes} real root causes
+                      </span>
+                      <span style={{ color: DIM_COLOR }}> ({sw.scarDedup.failureTypeCount} coarse failureTypes compressed)</span>
+                    </div>
+                  )}
+                  {sw.failureModes.slice(0, 6).map((m) => (
+                    <div key={m.id} style={{ fontSize: "11px", display: "flex", gap: "8px" }}>
+                      <span style={{ color: PROMPT_COLOR, minWidth: "260px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {m.label}
+                      </span>
+                      <span style={{ color: DIM_COLOR }}>
+                        {m.scars} scars / {m.distinctFiles} files / {m.totalAttempts} repeat-attempts
+                        {m.chronicFile && m.chronicFileAttempts >= 10 ? ` — chronic: ${m.chronicFile.split("/").pop()} (${m.chronicFileAttempts})` : ""}
+                      </span>
+                    </div>
+                  ))}
+                </>
+              ) : (
+                <div style={{ color: DIM_COLOR }}>no lifetime verdict data — the ProvenanceEvent layer is empty.</div>
+              )}
+            </div>
+
+            {/* 5. LESSON POPULATION */}
+            <div style={{ marginBottom: "12px", padding: "8px", border: `1px solid ${DIM_COLOR}` }}>
+              <div style={{ color: DIM_COLOR, marginBottom: "6px" }}>
+                5. LESSON POPULATION — why the arms look the way they do
               </div>
               {pop && (
                 <>

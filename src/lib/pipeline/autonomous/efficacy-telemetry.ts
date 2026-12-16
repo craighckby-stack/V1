@@ -48,6 +48,7 @@
  */
 
 import { db } from "@/lib/db";
+import { getSurvivalWeights, type SurvivalWeights } from "./survival-weights";
 
 type CorpusDelegate = typeof db.mutationCorpus | undefined;
 type LessonDelegate = typeof db.lesson | undefined;
@@ -167,6 +168,10 @@ export interface EfficacyTelemetry {
   lessonSplit: LessonArmSplit;
   repeatFailure: RepeatFailure;
   survival: AdoptionSurvival;
+  /** Phase 1: the survival-weights tables (class survival log-odds +
+   *  failure-mode dedup clusters) — the MaxEnt proxy, surfaced for the
+   *  operator and recorded as the Phase 3 A/B baseline context. */
+  survivalWeights: SurvivalWeights;
   lessonPopulation: LessonPopulation;
   /** Headline context from the existing trend module (same corpus). */
   passRateContext: {
@@ -436,7 +441,12 @@ export async function computeEfficacyTelemetry(): Promise<EfficacyTelemetry | nu
       population.medianActiveLapseCount = median(activeLapses);
     }
 
-    // ── 5. PASS-RATE CONTEXT (reuse the existing trend computation) ─
+    // ── 5. SURVIVAL WEIGHTS (Phase 1 — the MaxEnt proxy tables) ─────
+    // Fail-soft: an unreadable layer degrades internally; only a total
+    // failure yields the empty-tables shape (classes: [], modes: []).
+    const survivalWeights = await getSurvivalWeights();
+
+    // ── 6. PASS-RATE CONTEXT (reuse the existing trend computation) ─
     let overallPassRate: number | null = null;
     let trend: EfficacyTelemetry["passRateContext"]["trend"] = null;
     try {
@@ -457,6 +467,7 @@ export async function computeEfficacyTelemetry(): Promise<EfficacyTelemetry | nu
       lessonSplit,
       repeatFailure,
       survival,
+      survivalWeights,
       lessonPopulation: population,
       passRateContext: { overallPassRate, trend },
       generatedAt: new Date().toISOString(),
