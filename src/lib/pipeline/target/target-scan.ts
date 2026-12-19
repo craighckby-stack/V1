@@ -228,7 +228,7 @@ export function scanTargetContent(relPath: string, text: string): TargetFinding[
 
   // --- Line Scan for Comments (Heuristic) ---
   for (let i = 0; i < linesLength; i++) {
-    if (/(\/\/|\/\*|\*).*\b(TODO|FIXME|HACK)\b/.test(lines[i])) {
+    if (/(\/\/|\/\*|\*)\s*.*\b(TODO|FIXME|HACK)\b/.test(lines[i])) {
       const lineNum = i + 1;
       const key = `todo-comment:${lineNum}`;
       if (!seen.has(key)) {
@@ -276,7 +276,6 @@ export function isMutableTargetPath(relPath: string, strict = false): boolean {
   // repo is protected (page.tsx, db.ts, pipeline/core/**, api routes…),
   // target mode refuses it too. Cheap, conservative, and it means the
   // mutation guard can never be the first place a proposal dies.
-  // strict=true pins the LISTS even while the operator toggle is engaged.
   if (strict ? isProtectedPathStrict(p) : isProtectedPath(p)) return false;
   return true;
 }
