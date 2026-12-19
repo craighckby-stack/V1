@@ -219,8 +219,9 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   
   const workerIndexPath = "mini-services/loop-worker/index.ts";
 
+  let child: ReturnType<typeof spawn> | undefined;
   try {
-    const child = spawn(
+    child = spawn(
       "bun",
       [workerIndexPath],
       {
@@ -240,14 +241,6 @@ export async function ensureWorkerRunning(): Promise<boolean> {
   } catch (error) {
     console.error("Failed to spawn loop worker:", error);
     spawnGuard.isSpawning = false;
-    return false;
-  } finally {
-    // AUDIT FIX: close the parent's copy of the log fd. The child dups
-    // its own copy inside spawn(), so the parent's is dead weight once
-    // spawn returns (or throws). The old comment admitted the leak
-    // ("file descriptor leak remains if spawn succeeded but health check
-    // failed") — a flapping worker with a 1/10s respawn budget was
-    // slowly exhausting the fd table.
     if (outFd !== undefined) {
       try {
         (await import("fs")).closeSync(outFd);
@@ -255,9 +248,7 @@ export async function ensureWorkerRunning(): Promise<boolean> {
         /* already closed or invalid — nothing to do */
       }
     }
-    // NOTE: isSpawning intentionally stays TRUE here — the guard must
-    // cover the spawn AND the boot-probe loop below (double-spawn race,
-    // 2026-12-09 audit). It is released right before returning.
+    return false;
   }
 
   // Wait up to ~5s for boot (pipeline import graph: Prisma + TS compiler
@@ -285,8 +276,9 @@ export async function ensureWorkerRunning(): Promise<boolean> {
         workerUp = true;
         break;
       }
-    } catch {
+    } catch (error) {
       clearTimeout(probeTimeoutId);
+      console.error(`Worker health check failed (attempt ${attempt + 1}/${MAX_BOOT_ATTEMPTS}):`, error);
     }
     // Inter-probe gap: a cold boot takes 1-5s — give it room before the
     // next attempt (total worst-case wait ≈ 10 × (500ms timeout + gap)).
