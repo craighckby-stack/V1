@@ -83,6 +83,7 @@ export async function POST(req: Request) {
   } catch (err) {
     if (err instanceof SyntaxError) {
       // JSON parsing failed (e.g., malformed body)
+      console.error("[api/autofork:POST] Invalid JSON request body:", err);
       return NextResponse.json(
         { error: "Failed to parse request body: body must be valid JSON." },
         BAD_REQUEST_RESPONSE,
@@ -90,7 +91,7 @@ export async function POST(req: Request) {
     }
     // Handle other potential errors during request reading or processing
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/autofork:POST]", err);
+    console.error("[api/autofork:POST] Unexpected error:", err);
     return NextResponse.json(
       { error: "internal error — see server log" },
       { status: INTERNAL_SERVER_ERROR_STATUS },
