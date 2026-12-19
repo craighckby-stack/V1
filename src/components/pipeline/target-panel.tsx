@@ -90,7 +90,10 @@ export function TargetPanel({ open, onClose }: Props) {
     if (!open) return;
     let cancelled = false;
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
+    const timeoutId = setTimeout(() => {
+      cancelled = true;
+      controller.abort();
+    }, 5000);
 
     fetch("/api/target/config", { signal: controller.signal })
       .then((r) => {
@@ -101,12 +104,22 @@ export function TargetPanel({ open, onClose }: Props) {
         return r.json();
       })
       .then((d: { ok?: boolean; config?: { repo?: string; branch?: string | null } } | null) => {
-        if (cancelled || !d?.config?.repo) return;
-        setPreset({ repo: d.config.repo, branch: d.config.branch ?? null });
+        if (cancelled) return;
+        const cfg = d?.config;
+        if (!cfg?.repo || typeof cfg.repo !== "string" || cfg.repo.trim() === "") {
+          console.warn("Invalid target config: missing or empty repo");
+          return;
+        }
+        console.info(`Target config loaded: repo=${cfg.repo}${cfg.branch ? `, branch=${cfg.branch}` : ""}`);
+        setPreset({ repo: cfg.repo, branch: cfg.branch ?? null });
       })
       .catch((error) => {
-        if (error.name !== 'AbortError') {
-          console.error("Error loading target configuration:", error instanceof Error ? error.message : "Unknown error");
+        if (error.name === "AbortError") {
+          console.warn("Target config fetch aborted after 5 s timeout");
+        } else if (error instanceof Error) {
+          console.error("Error loading target configuration:", error.message);
+        } else {
+          console.error("Error loading target configuration:", "Unknown error");
         }
       });
     return () => {
