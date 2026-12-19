@@ -24,7 +24,7 @@
  * THE CONTRACT
  *   markOperatorTouch()   → writes now() to disk. Called from the
  *                           runtime's start() / stop() / updateConfig()
-                           methods (and ONLY from there). Best-effort,
+ *                           methods (and ONLY from there). Best-effort,
  *                           never throws — the in-memory state is the
  *                           live source.
  *   readOperatorTouch()   → null when absent, unreadable, or torn.
@@ -119,7 +119,7 @@ export function markOperatorTouch(by: string, now: Date = new Date()): void {
   }
 
   // Input validation: ensure 'now' is a valid date if provided
-  const finalNow = Date.parse(now.toISOString()) ? now : new Date();
+  const finalNow = now; // already a Date; no need to parse
 
   try {
     // Ensure directory exists for atomic write to succeed reliably on first run.
@@ -175,7 +175,7 @@ export function getOperatorTouchAge(_now: Date = new Date()): number | null {
   if (!state) return null;
 
   // Use Date.now() directly if 'now' is invalid, avoiding redundant/risky ISO parsing.
-  const nowTime = Date.parse(_now.toISOString()) ? _now.getTime() : Date.now();
+  const nowTime = Date.now();
   const lastTouchTime = Date.parse(state.at);
 
   return nowTime - lastTouchTime;

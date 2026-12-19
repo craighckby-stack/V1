@@ -75,6 +75,7 @@ import { gateMutation, MutationGateResult } from "./mutation-guard";
 import { evaluateAstDiff, AstDiffResult, AstDiffViolation } from "./ast-diff-gate";
 import { validateStructure, StructureResult } from "../autonomous/structural-validator";
 import { syntaxCheck, typecheckRefactor } from "../autonomous/in-memory-typecheck";
+import { recordHazardScan } from "../red-team/hazard-ledger";
 import { PROJECT_ROOT } from "./paths";
 import { spawnSync } from "node:child_process";
 
@@ -459,6 +460,21 @@ export async function runGateChain(input: GateChainInput): Promise<GateChainResu
       if (policy.stopOnFirstFailure) return result;
     }
   }
+
+  // 7. HAZARD TELEMETRY (grafted 2026-12-19 from dalek-caan-engine's
+  //    hazard-ledger; the twin's P8-P10 policy) — reward-hacking /
+  //    resource-seeking / replication patterns are AUDITED as non-blocking
+  //    telemetry, never rejected on suspicion. Diff-scoped (newly-
+  //    introduced only), fire-and-forget, cannot affect the verdict above.
+  //    The dangerous quadrant it makes visible: a hazard that shipped in
+  //    an ACCEPTED mutation.
+  void recordHazardScan({
+    filePath,
+    originalCode,
+    evolvedCode,
+    mutationAccepted: result.ok,
+    path: policy === SELF_PATH_POLICY ? "self" : "remote",
+  });
 
   return result;
 }

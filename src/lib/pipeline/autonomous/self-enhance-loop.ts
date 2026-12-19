@@ -168,6 +168,7 @@ import { getIdeaTemperature } from "./temperature";
 import { pickProposalFraming, FRAMING_INSTRUCTION, framingLabel, type ProposalFraming } from "./proposal-modes";
 import { runTestAttacker, ATTACKER_INTERVAL } from "../red-team/test-attacker";
 import { runGateIntegrityProbes, PROBE_INTERVAL } from "../red-team/gate-integrity-probe";
+import { runGuardDrills } from "../red-team/guard-drill";
 // Audit 3 (F1): safe-mode was raised by red-team/probes/duress but NEVER
 // checked by this loop — the flag halted only the (disabled) remote-repo
 // runtime while the self-mutation path kept writing and pushing through
@@ -4763,6 +4764,32 @@ Propose an additive-only improvement to this block (new nullable/defaulted field
           // — a crashed probe suite means the integrity check DID NOT RUN,
           // which must be visible, not swallowed.
           this.log(`Gate-integrity probe suite CRASHED (integrity unverified): ${(probeErr as Error).message}`, "error");
+        }
+
+        // ── GUARD DRILL (grafted 2026-12-19 from dalek-caan-engine's
+        // self-improve-proof deterministic self-checks) — same cadence as
+        // the probe: fault-injection into the gates the probe does NOT
+        // cover (structural, syntax, typecheck differential, convergent-
+        // move). A deterministic expectation failure raises safe-mode
+        // (halt); an infrastructure crash is logged, not a halt (a
+        // crashed harness is an ops fault, not gate drift).
+        try {
+          const drills = await runGuardDrills();
+          if (drills.halted) {
+            this.log(
+              `🚨 GUARD DRILL FAILURE: ${drills.passed}/${drills.total} drills passed — SAFE-MODE raised, loop halted until the operator clears it`,
+              "error"
+            );
+          } else if (drills.crashed.length > 0) {
+            this.log(
+              `Guard-drill round CRASHED on ${drills.crashed.length} drill(s) (integrity unverified for those): ${drills.crashed.map((c) => c.name).join(", ")}`,
+              "error"
+            );
+          } else if (cycleNow % (PROBE_INTERVAL * 10) === 0) {
+            this.log(`Guard drill: ${drills.passed}/${drills.total} passed (${Math.round(drills.durationMs / 100) / 10}s)`, "info");
+          }
+        } catch (drillErr) {
+          this.log(`Guard-drill suite CRASHED (integrity unverified): ${(drillErr as Error).message}`, "error");
         }
       }
       // Test-attacker round (every ATTACKER_INTERVAL cycles, LLM,

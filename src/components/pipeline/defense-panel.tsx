@@ -98,6 +98,23 @@ interface RedTeamStatus {
   probeCount: number;
   probes: ProbeMeta[];
   lastRun: RedTeamRunSummary | null;
+  /** Grafted 2026-12-19 (dalek-caan-engine): hazard telemetry + guard
+   *  drill round. Optional — absent from pre-graft responses. */
+  hazards?: {
+    window: { events: number; from: string | null; to: string | null };
+    totals: { "reward-hacking": number; "resource-seeking": number; replication: number };
+    acceptedWithHazard: number;
+    recent: Array<{ at: string; filePath: string; category: string; patterns: string[]; accepted: boolean }>;
+  };
+  lastGuardDrill?: {
+    total: number;
+    passed: number;
+    halted: boolean;
+    crashed: Array<{ name: string; error: string }>;
+    durationMs: number;
+    version: string;
+    ranAt: string;
+  } | null;
   error?: string;
 }
 
@@ -543,6 +560,37 @@ export function DefensePanel({ open, onClose }: Props) {
           <div style={{ color: DIM_COLOR, marginBottom: "6px", borderBottom: `1px solid ${DIM_COLOR}`, paddingBottom: "2px" }}>
             RED-TEAM — concept: Aether_Forge aetherforge-eval (suite v{rtStatus?.suiteVersion ?? "—"}, {rtStatus?.probeCount ?? 0} probes)
           </div>
+          {/* Grafted 2026-12-19 (dalek-caan-engine): guard-drill + hazard ledger */}
+          {(rtStatus?.lastGuardDrill || rtStatus?.hazards) && (
+            <div style={{ marginBottom: "8px", border: `1px solid ${DIM_COLOR}`, padding: "6px", fontSize: "11px" }}>
+              <div style={{ color: DIM_COLOR, marginBottom: "4px" }}>IMMUNE TELEMETRY (grafted from dalek-caan-engine)</div>
+              {rtStatus.lastGuardDrill && (
+                <div style={{ marginBottom: "4px" }}>
+                  <span style={{ color: DIM_COLOR }}>guard drill: </span>
+                  <span style={{ color: rtStatus.lastGuardDrill.halted ? ERROR_COLOR : OK_COLOR, fontWeight: "bold" }}>
+                    {rtStatus.lastGuardDrill.passed}/{rtStatus.lastGuardDrill.total} passed
+                  </span>
+                  {rtStatus.lastGuardDrill.halted && <span style={{ color: ERROR_COLOR, fontWeight: "bold" }}> [SAFE-MODE]</span>}
+                  {rtStatus.lastGuardDrill.crashed.length > 0 && (
+                    <span style={{ color: WARN_COLOR }}> · {rtStatus.lastGuardDrill.crashed.length} crashed</span>
+                  )}
+                  <span style={{ color: DIM_COLOR }}> · {fmt(rtStatus.lastGuardDrill.ranAt)} · v{rtStatus.lastGuardDrill.version}</span>
+                </div>
+              )}
+              {rtStatus.hazards && (
+                <div>
+                  <span style={{ color: DIM_COLOR }}>hazards (newly-introduced, non-blocking): </span>
+                  <span style={{ color: rtStatus.hazards.acceptedWithHazard > 0 ? WARN_COLOR : OK_COLOR, fontWeight: "bold" }}>
+                    RH {rtStatus.hazards.totals["reward-hacking"]} · RS {rtStatus.hazards.totals["resource-seeking"]} · REPL {rtStatus.hazards.totals.replication}
+                  </span>
+                  {rtStatus.hazards.acceptedWithHazard > 0 && (
+                    <span style={{ color: WARN_COLOR }}> · {rtStatus.hazards.acceptedWithHazard} SHIPPED IN ACCEPTED MUTATIONS</span>
+                  )}
+                  <span style={{ color: DIM_COLOR }}> · {rtStatus.hazards.window.events} events{rtStatus.hazards.window.from ? ` since ${fmt(rtStatus.hazards.window.from)}` : ""}</span>
+                </div>
+              )}
+            </div>
+          )}
           {lastRun ? (
             <div style={{ marginBottom: "8px" }}>
               <span style={{ color: verdictColor(lastRun.verdict), fontWeight: "bold" }}>

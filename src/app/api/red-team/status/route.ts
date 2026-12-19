@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { RED_TEAM_PROBES, RED_TEAM_SUITE_VERSION } from "@/lib/pipeline/red-team/red-team-suite";
 import { getLastRedTeamRun } from "@/lib/pipeline/red-team/red-team-runner";
+import { getHazardSummary } from "@/lib/pipeline/red-team/hazard-ledger";
+import { getLastGuardDrillRound, readLastGuardDrillFromProvenance } from "@/lib/pipeline/red-team/guard-drill";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -45,12 +47,24 @@ export async function GET() {
   try {
     const lastRun = await getLastRedTeamRun();
 
+    // Grafted 2026-12-19 (dalek-caan-engine): behavioral-hazard telemetry
+    // + the guard-drill round. Additive keys — never a gate, read side only.
+    // The drill runs in the loop-worker process, so this server's memory
+    // cache is always null — the durable provenance row is the real source.
+    const [hazards, provenanceDrill] = await Promise.all([
+      getHazardSummary(),
+      readLastGuardDrillFromProvenance(),
+    ]);
+    const lastGuardDrill = getLastGuardDrillRound() ?? provenanceDrill;
+
     return NextResponse.json({
       ok: true,
       suiteVersion: RED_TEAM_SUITE_VERSION,
       probeCount: RED_TEAM_PROBES.length,
       probes,
       lastRun,
+      hazards,
+      lastGuardDrill,
     });
   } catch (err) {
     const errorMessage = err instanceof Error ? err.message : String(err);

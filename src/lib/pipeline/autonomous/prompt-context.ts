@@ -74,6 +74,7 @@ import { buildArchContext } from "./arch-context";
 import { buildProvenanceDigestForPrompt } from "./provenance-digest";
 import { buildMutationPolicyBlock } from "./mutation-policy";
 import { buildSurvivalPriorsBlock } from "./survival-weights";
+import { sanitizeExternalForPrompt } from "../red-team/prompt-scrub";
 import { getGraftHints, markInjected as markGraftInjected, type GraftCandidate } from "./graft-ledger";
 
 export interface EnhanceContext {
@@ -165,7 +166,10 @@ export async function buildEnhanceContext(
         (async () => {
           if (mode === "refactor") {
             const engineHits = searchEngines(ancestralKeyword, priorArtLimit);
-            return formatPriorArtBlock(engineHits);
+            // Prior-art hits carry foreign repo/commit content — scrub
+            // injection tokens before the block is framed (see the graft
+            // note in formatGraftHintsBlock above).
+            return sanitizeExternalForPrompt(formatPriorArtBlock(engineHits), 2400);
           }
           return "";
         })()
@@ -330,19 +334,24 @@ export async function buildEnhanceContext(
  *  the loop's autonomy: hints, not orders. */
 function formatGraftHintsBlock(hints: GraftCandidate[]): string {
   const lines = hints.map((h, i) => {
+    // External content — scrub injection tokens (role-tag spoofing,
+    // chat-template markers, control/zero-width chars) before it rides
+    // the proposal prompt. (Grafted 2026-12-19 from dalek-caan-engine's
+    // prompt-scrub; delimiter neutralization deliberately NOT ported —
+    // the loop's own `---` framing must survive.)
     const evidenceLines = h.evidence
       .slice(0, 2)
-      .map((e) => `${e.path} — ${e.why}`);
+      .map((e) => `${sanitizeExternalForPrompt(e.path, 160)} — ${sanitizeExternalForPrompt(e.why, 240)}`);
     
     const citesBlock = evidenceLines.length > 0 
       ? `\n   evidence: ${evidenceLines.join("; ")}` 
       : "";
 
     const hintTargets = h.targetHints.length > 0 
-      ? ` (may apply to: ${h.targetHints.join(", ")})` 
+      ? ` (may apply to: ${h.targetHints.map((t) => sanitizeExternalForPrompt(t, 60)).join(", ")})` 
       : "";
       
-    return `${i + 1}. [${h.systemId}] ${h.lesson}${hintTargets}${citesBlock}`;
+    return `${i + 1}. [${sanitizeExternalForPrompt(h.systemId, 80)}] ${sanitizeExternalForPrompt(h.lesson, 600)}${hintTargets}${citesBlock}`;
   });
   
   return (

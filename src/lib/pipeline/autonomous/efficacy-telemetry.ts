@@ -162,7 +162,7 @@ export interface EfficacyTelemetry {
      *  could not even get a proposal out. */
     starvedAttempts: number;
     /** starved/(all rows) — the loop's hands-tied share. */
-    starvationShare: number;
+    starvationShare: number | null;
     byOutcome: Array<{ outcome: string; count: number }>;
   };
   lessonSplit: LessonArmSplit;
