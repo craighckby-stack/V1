@@ -59,7 +59,7 @@ export interface CrashBudgetState {
   crashWall: boolean;
 }
 
-/** Validates crash budget state structure. Throws if invalid. */
+/** Validates crash budget state structure and logical consistency. Throws if invalid. */
 function validateCrashBudgetState(s: CrashBudgetState): void {
   if (!s) {
     throw new Error("Crash budget state cannot be null or undefined");
@@ -76,6 +76,14 @@ function validateCrashBudgetState(s: CrashBudgetState): void {
     throw new Error(
       `Invalid crash budget state: ${JSON.stringify(s)}. Expected object with count (number >= 0), lastClass (string), at (string), and crashWall (boolean)`
     );
+  }
+
+  // Logical consistency checks
+  if (s.count > 0 && s.lastClass === "") {
+    throw new Error("Crash budget state error: count > 0 requires a non‑empty lastClass");
+  }
+  if (s.crashWall && s.count < 3) {
+    throw new Error("Crash budget state error: crashWall true requires count >= 3");
   }
 }
 
