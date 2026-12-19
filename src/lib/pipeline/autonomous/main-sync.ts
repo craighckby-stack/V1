@@ -113,6 +113,20 @@ function getHeadBranchSync(): string | null {
   }
 }
 
+export function getAutoSyncStatus(): {
+  started: boolean;
+  inFlight: boolean;
+  targetBranch: string | null;
+  headBranch: string | null;
+} {
+  return {
+    started,
+    inFlight,
+    targetBranch: getStoredTargetSync()?.branch ?? null,
+    headBranch: getHeadBranchSync(),
+  };
+}
+
 async function tick(): Promise<void> {
   if (inFlight) return;
   inFlight = true;
