@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/api/github-helpers.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/autonomous/efficacy-telemetry.ts(462,7): error TS2322: Type '{ resolvableAttempts: number; starvedAttempts: number; starvationShare: number | null; byOutcome: { outcome: string; count: number; }[]; }' is not assignable to type '{ resolvableAttempts: number; starvedAttempts: number; starvationShare: number; byOutcome: { outcome: string; count: number; }[]; }'.\n  Types of property 'starvationShare' are incompatible.\n    Type 'number | null' is not assignable to type 'number'.\n      Type 'null' is not assignable to type 'number'.",
@@ -12,8 +12,8 @@
   "parentHash": "12349f33f0683b818d495e9275ffeb875b6aaf606dbfa427f8d79b5b15931799",
   "hash": "df89190a2a65552192974de6d2320af551d0cb6f895ea5d607bc33de90139f38",
   "lastAttemptAt": "2026-12-16T05:18:52.271Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-22T16:25:34.196Z",
   "createdAt": "2026-11-23T03:29:46.334Z",
-  "updatedAt": "2026-12-16T05:18:52.271Z",
+  "updatedAt": "2026-12-22T16:25:34.196Z",
   "schema": 2
 }
