@@ -198,6 +198,20 @@ async function fetchBlobBySha(
  * response carries the blob sha — hit the Git Blobs API for the real body
  * (up to 100 MiB). Never treats `encoding: "none"` as an error again.
  */
+function createErrorResponse(
+  status: number,
+  path: string,
+  ref: string,
+  body?: string,
+  customMessage?: string
+): { ok: false; status: number; error: string } {
+  if (customMessage) {
+    return { ok: false, status, error: customMessage };
+  }
+  const message = body ? `GitHub fetch failed for ${path}@${ref} (HTTP ${status}): ${body.slice(0, 200)}` : `GitHub returned a non-JSON body for ${path}`;
+  return { ok: false, status, error: message };
+}
+
 export async function fetchGithubFileWithFallback(
   repo: string,
   path: string,
@@ -212,11 +226,7 @@ export async function fetchGithubFileWithFallback(
     const res = await fetch(url, { headers: githubHeaders(token) });
     if (!res.ok) {
       const body = await res.text().catch(() => "");
-      return {
-        ok: false,
-        status: res.status,
-        error: `GitHub fetch failed for ${path}@${ref} (HTTP ${res.status}): ${body.slice(0, 200)}`,
-      };
+      return createErrorResponse(res.status, path, ref, body);
     }
     const data = (await res.json().catch(() => null)) as {
       content?: string;
@@ -225,7 +235,7 @@ export async function fetchGithubFileWithFallback(
       size?: number;
     } | null;
     if (!data) {
-      return { ok: false, status: res.status, error: `GitHub returned a non-JSON body for ${path}` };
+      return createErrorResponse(res.status, path, ref);
     }
 
     // Small-file fast path.
@@ -239,7 +249,7 @@ export async function fetchGithubFileWithFallback(
 
     // >1 MiB shape: HTTP 200, encoding "none", empty content, sha present.
     if (!data.sha) {
-      return { ok: false, status: 404, error: `File not found at ${path}@${ref} (GitHub returned no blob sha)` };
+      return createErrorResponse(404, path, ref, undefined, `File not found at ${path}@${ref} (GitHub returned no blob sha)`);
     }
     const blob = await fetchBlobBySha(repo, data.sha, token);
     if (!blob.ok) return blob;
