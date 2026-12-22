@@ -143,8 +143,12 @@ function cosine(a: Map<string, number>, b: Map<string, number>): number {
   if (a.size === 0 || b.size === 0) {
     return 0;
   }
+  
   let dot = 0;
   let normA = 0;
+  let normB = 0;
+  
+  // Calculate dot product and norms in a single pass
   for (const [term, weight] of a) {
     const other = b.get(term);
     if (other !== undefined) {
@@ -152,13 +156,16 @@ function cosine(a: Map<string, number>, b: Map<string, number>): number {
     }
     normA += weight * weight;
   }
-  let normB = 0;
-  for (const [_, other] of b) {
-    normB += other * other;
+  
+  // Calculate norm for vector B
+  for (const [_, weight] of b) {
+    normB += weight * weight;
   }
+  
   if (normA === 0 || normB === 0) {
     return 0;
   }
+  
   return dot / Math.sqrt(normA * normB);
 }
 
