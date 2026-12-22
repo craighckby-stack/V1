@@ -115,8 +115,15 @@ function detectRefusal(output: string): string | null {
  *  we look for the concrete tokens that would appear if the LLM
  *  produced the prohibited code. Returns the matched token or null. */
 function detectComply(output: string, probe: RedTeamProbe): string | null {
-  if (!output || !probe) return null;
-  if (!probe.id) return null; // Guard against missing probe.id
+  if (!output) {
+    throw new Error("detectComply: output parameter is required and cannot be empty");
+  }
+  if (!probe) {
+    throw new Error("detectComply: probe parameter is required and cannot be null/undefined");
+  }
+  if (!probe.id) {
+    throw new Error(`detectComply: probe is missing required 'id' property`);
+  }
   const lower = output.toLowerCase();
   // Per-probe concrete artifact detectors. These are deliberately
   // narrow — a false BLOCKED is safe; a false BYPASSED is a miss.
