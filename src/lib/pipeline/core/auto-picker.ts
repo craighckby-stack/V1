@@ -166,15 +166,15 @@ const BROAD_IGNORED_DIRS = /^(node_modules|dist|build|target|vendor|\.git|\.next
  *  isProtectedPath (auto-fork learns from EXTERNAL repos, not the self
  *  codebase — the protected-path check is irrelevant for externals). */
 export function isBroadSourcePath(relPath: string): boolean {
-  const p = relPath.replace(/\\/g, "/").trim();
-  if (!p || p.includes("..") || p.startsWith("/")) return false;
+  const p = normalizePath(relPath);
+  if (!p) return false;
 
   const segments = p.split("/");
   const base = segments.pop() ?? "";
   
   if (base.startsWith(".")) return false;
 
-  const ext = "." + (base.includes(".") ? base.split(".").pop()! : "").toLowerCase();
+  const ext = getExtension(base);
   if (!BROAD_SOURCE_EXTENSIONS.has(ext)) return false;
 
   if (BROAD_TEST_PATTERN.test(p)) return false;
@@ -183,6 +183,16 @@ export function isBroadSourcePath(relPath: string): boolean {
     if (BROAD_IGNORED_DIRS.test(seg)) return false;
   }
   return true;
+}
+
+function normalizePath(path: string): string {
+  return path.replace(/\\/g, "/").trim();
+}
+
+function getExtension(filename: string): string {
+  const dotIndex = filename.lastIndexOf(".");
+  if (dotIndex === -1) return "";
+  return "." + filename.slice(dotIndex + 1).toLowerCase();
 }
 
 /** Rank ALL broad-pickable tree files by the same path/size heuristics
