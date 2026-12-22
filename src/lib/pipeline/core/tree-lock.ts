@@ -25,7 +25,7 @@
  *
  *   - Acquire: exclusive-create (flag: "wx") with a JSON owner record
  *     {token, pid, holder, acquiredAt}. EEXIST → someone holds it.
- *   - Stale-lock breaking: the primary crash signal is holder-PID
+ *   - Stale-lock breaking: the primary crash signal is holder-pid
  *     LIVENESS (`process.kill(pid, 0)` — ESRCH means the holder died,
  *     EPERM means it exists under another uid). A crashed holder's lock
  *     is broken immediately by the next waiter; no human intervention.
@@ -237,7 +237,16 @@ export async function withTreeLock<T>(fn: () => Promise<T> | T): Promise<T> {
 
     for (;;) {
       fileToken = tryAcquireFileLock();
-      if (fileToken) break;
+      if (fileToken) {
+        // Verify the lock is still ours after acquisition (race condition fix)
+        const currentContent = getLockContent();
+        if (currentContent && currentContent.token === fileToken && currentContent.pid === process.pid) {
+          break;
+        }
+        // If not ours, release and continue
+        if (fileToken) releaseFileLock(fileToken);
+        fileToken = null;
+      }
       
       const content = getLockContent();
       lastContent = content;
