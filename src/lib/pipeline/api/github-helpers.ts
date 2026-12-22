@@ -171,13 +171,15 @@ async function fetchBlobBySha(
     encoding?: string;
     size?: number;
   } | null;
-  if (!data || data.encoding !== "base64" || typeof data.content !== "string") {
+  
+  if (!data || !data.content || data.encoding !== "base64" || typeof data.content !== "string") {
     return {
       ok: false,
       status: res.status,
-      error: `GitHub blob API returned unexpected shape for ${sha} (encoding: ${data?.encoding ?? "missing"})`,
+      error: `GitHub blob API returned unexpected shape for ${sha} (encoding: ${data?.encoding ?? "missing"}, content: ${data?.content ? "present" : "missing"})`,
     };
   }
+  
   const decodedBytes = data.size ?? Buffer.byteLength(data.content, "base64") * 0.75;
   if (decodedBytes > MAX_DECODED_BYTES) {
     return {
