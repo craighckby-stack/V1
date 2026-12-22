@@ -74,15 +74,7 @@ function isExported(node: ts.Node): boolean {
 
 function declarationName(node: ts.Node): string | null {
   if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node) || ts.isStringLiteral(node)) {
-    if (ts.isIdentifier(node)) {
-      return node.text;
-    }
-    if (ts.isPrivateIdentifier(node)) {
-      return node.text;
-    }
-    if (ts.isStringLiteral(node)) {
-      return node.text;
-    }
+    return node.text;
   }
   return null;
 }
