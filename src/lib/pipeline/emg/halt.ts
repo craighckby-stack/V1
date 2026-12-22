@@ -182,4 +182,28 @@ export class SelfStoppingGovernor {
     this.saturatedTreeHash = null;
     this.lastFilePath = undefined;
   }
+
+  /**
+   * Helper method to check if the current cycle has reached the maximum allowed cycles
+   * @returns true if current cycle >= max cycles, false otherwise
+   */
+  public hasReachedCycleLimit(): boolean {
+    return this.currentCycle >= this.maxCycles;
+  }
+
+  /**
+   * Get the normalized code difference for diagnostic purposes
+   * @param originalCode The original code string
+   * @param proposedCode The proposed code string
+   * @returns An object containing normalized versions and whether they match
+   */
+  public getNormalizedCodeDiff(originalCode: string, proposedCode: string) {
+    const normOriginal = normalizeCode(originalCode);
+    const normProposed = normalizeCode(proposedCode);
+    return {
+      normalizedOriginal: normOriginal,
+      normalizedProposed: normProposed,
+      isIdentical: normOriginal === normProposed
+    };
+  }
 }
