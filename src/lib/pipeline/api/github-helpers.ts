@@ -75,6 +75,10 @@ export function repoApiBase(repo: string): string {
     throw new Error(`Repository path components are empty in "${repo}". Expected non-empty owner and repo name.`);
   }
   
+  if (parts.length < 2) {
+    throw new Error(`Repository path "${repo}" does not contain both owner and repository name.`);
+  }
+  
   return `repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
 }
 
