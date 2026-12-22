@@ -116,11 +116,11 @@ function isLikelySecretToken(s: string): boolean {
   return SECRET_PATTERNS.some(pattern => pattern.test(s));
 }
 
-function getEntropyContext(inner: string): string {
-    if (isLikelyEnvVarOrPath(inner)) return "Likely environment variable or file path";
-    if (isLikelySecretToken(inner)) return "Known secret pattern match";
-    if (/^[a-z]+$/i.test(inner)) return "Purely alphabetic string";
-    if (/^[0-9]+$/i.test(inner)) return "Purely numeric string";
+function getEntropyContext(_m: string): string {
+    if (isLikelyEnvVarOrPath(_m)) return "Likely environment variable or file path";
+    if (isLikelySecretToken(_m)) return "Known secret pattern match";
+    if (/^[a-z]+$/i.test(_m)) return "Purely alphabetic string";
+    if (/^[0-9]+$/i.test(_m)) return "Purely numeric string";
     return "General high-entropy string";
 }
 
