@@ -56,11 +56,11 @@ function listPinnedTests(): string[] {
     } catch {
       return;
     }
-    for (const e of entries) {
-      if (e.name === "node_modules" || e.name.startsWith(".")) continue;
-      const p = join(dir, e.name);
-      if (e.isDirectory()) walk(p);
-      else if (e.name.endsWith(".test.ts")) {
+    for (const entry of entries) {
+      if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
+      const p = join(dir, entry.name);
+      if (entry.isDirectory()) walk(p);
+      else if (entry.name.endsWith(".test.ts")) {
         try {
           out.push({ p, m: statSync(p).mtimeMs });
         } catch {
@@ -139,7 +139,8 @@ If the pin is genuinely solid, say so. Output STRICT JSON only, no fence, no pro
       let parsed: { found?: boolean; kind?: string; detail?: string; suggestedFix?: string };
       try {
         parsed = JSON.parse(raw.slice(first, last + 1));
-      } catch {
+      } catch (error) {
+        console.error(`Failed to parse LLM response for ${testPath}:`, error);
         continue;
       }
       if (!parsed.found || !parsed.detail) continue;
@@ -164,7 +165,8 @@ If the pin is genuinely solid, say so. Output STRICT JSON only, no fence, no pro
         verificationStatus: "candidate",
         observed: false, // a probe finding is not an observation of the real file
       });
-    } catch {
+    } catch (error) {
+      console.error(`Error processing test ${testPath}:`, error);
       /* best-effort per test */
     }
   }
