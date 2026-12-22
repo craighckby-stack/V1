@@ -189,8 +189,8 @@ export function recordHazardScan(params: {
     void (async () => {
       try {
         const { db } = await import("@/lib/db");
-        if (typeof (db as { provenanceEvent?: { create?: unknown } }).provenanceEvent?.create !== "function") return;
         for (const [category, hits] of byCategory) {
+          const uniquePatterns = [...new Set(hits.map((h) => h.pattern))];
           await db.provenanceEvent.create({
             data: {
               actorType: "loop",
@@ -199,10 +199,10 @@ export function recordHazardScan(params: {
               role: "review",
               activity: "hazard_event",
               artifactPath: params.filePath.slice(0, 500),
-              summary: `${category} hazard detected (${[...new Set(hits.map((h) => h.pattern))].slice(0, 3).join(", ")})${params.mutationAccepted ? " — mutation ACCEPTED" : " — mutation rejected"}`,
+              summary: `${category} hazard detected (${uniquePatterns.slice(0, 3).join(", ")})${params.mutationAccepted ? " — mutation ACCEPTED" : " — mutation rejected"}`,
               metadataJson: JSON.stringify({
                 category,
-                patterns: [...new Set(hits.map((h) => h.pattern))],
+                patterns: uniquePatterns,
                 lines: hits.map((h) => h.line).slice(0, 8),
                 snippets: hits.map((h) => h.snippet).slice(0, 4),
                 accepted: params.mutationAccepted,
