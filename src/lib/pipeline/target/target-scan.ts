@@ -184,15 +184,19 @@ export function scanTargetContent(relPath: string, text: string): TargetFinding[
       const importLineNo = lineOf(sf, node.getStart());
       const bindings: string[] = [];
       
-      if (clause.name) {
+      if (clause.name && clause.name.text) {
         bindings.push(clause.name.text);
       }
       if (clause.namedBindings && ts.isNamedImports(clause.namedBindings)) {
         for (const el of clause.namedBindings.elements) {
-          bindings.push(el.name.text);
+          if (el.name && el.name.text) {
+            bindings.push(el.name.text);
+          }
         }
       } else if (clause.namedBindings && ts.isNamespaceImport(clause.namedBindings)) {
-        bindings.push(clause.namedBindings.name.text);
+        if (clause.namedBindings.name && clause.namedBindings.name.text) {
+          bindings.push(clause.namedBindings.name.text);
+        }
       }
 
       // Optimization: only filter lines *after* the import line.
