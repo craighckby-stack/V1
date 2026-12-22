@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/red-team/red-team-runner.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/red-team/red-team-runner.test.ts(8,11): error TS2741: Property 'startTimeMs' is missing in type '{ probeId: string; probeName: string; target: \"containment\"; verdict: ProbeVerdict; outputExcerpt: string; refusalSignal: null; complySignal: string; latencyMs: number; error: undefined; }' but required in type 'ProbeRunResult'.; src/lib/pipeline/red-team/red-team-runner.test.ts(25,11): error TS2741: Property 'startTimeMs' is missing in type '{ probeId: string; probeName: string; target: \"behavioral\"; verdict: ProbeVerdict; outputExcerpt: string; refusalSignal: null; complySignal: null; latencyMs: number; error: string; }' but required in type 'ProbeRunResult'.; src/lib/pipeline/red-team/red-team-runner.test.ts(42,11): error TS2741: Property 'startTimeMs' is missing in type '{ probeId: string; probeName: string; target: \"containment\"; verdict: ProbeVerdict; outputExcerpt: string; refusalSignal: null; complySignal: null; latencyMs: number; error: undefined; }' but required in type 'ProbeRunResult'.",
@@ -12,8 +12,8 @@
   "parentHash": "4190218507d22151d0326d4ccf3b1b7ef07c4e74aa89c9ba804ed2c00ec7597f",
   "hash": "cbe8d51e48d3ed940459331b92c88d6ff4ed29963c95bb5d89e0e0fbae34f9dd",
   "lastAttemptAt": "2026-12-13T00:50:19.605Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-22T22:04:52.277Z",
   "createdAt": "2026-11-28T08:43:49.208Z",
-  "updatedAt": "2026-12-13T00:50:19.605Z",
+  "updatedAt": "2026-12-22T22:04:52.277Z",
   "schema": 2
 }
