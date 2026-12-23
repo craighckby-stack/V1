@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/pipeline/auto/pick/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/pipeline/auto/pick/route.ts(195,41): error TS2322: Type 'TargetFinding[] | undefined' is not assignable to type 'TargetFinding[]'.\n  Type 'undefined' is not assignable to type 'TargetFinding[]'.",
@@ -12,8 +12,8 @@
   "parentHash": "ff17b72a999cdff3134acff27c28743f0ca3c098208d9e91e188a5a6cfb505a5",
   "hash": "adc8f5621e8c426d7ae18b346a0542a1457770baf119f1722d0391c0284fd6b1",
   "lastAttemptAt": "2026-12-12T02:28:52.294Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-23T16:16:25.939Z",
   "createdAt": "2026-11-30T06:52:32.634Z",
-  "updatedAt": "2026-12-12T02:28:52.294Z",
+  "updatedAt": "2026-12-23T16:16:25.939Z",
   "schema": 2
 }
