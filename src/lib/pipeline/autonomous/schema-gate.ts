@@ -123,7 +123,7 @@ function fieldNames(body: string): Set<string> {
   // Process lines between the first (header) and the last (footer)
   for (let i = 1; i < lines.length - 1; i++) {
     const line = lines[i];
-    if (!line || line.startsWith("//") || line.startsWith("///") || line.startsWith("@@")) continue;
+    if (!line?.trim() || line.startsWith("//") || line.startsWith("///") || line.startsWith("@@")) continue;
     const m = line.trim().match(/^([A-Za-z_][A-Za-z0-9_]*)\s+/);
     if (m) out.add(m[1]);
   }
