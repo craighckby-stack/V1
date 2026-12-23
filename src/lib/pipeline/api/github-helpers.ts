@@ -180,7 +180,7 @@ async function fetchBlobBySha(
     return {
       ok: false,
       status: res.status,
-      error: `GitHub blob API returned unexpected shape for ${sha} (encoding: ${data?.encoding ?? "missing"}, content: ${data?.content ? "present" : "missing"})`,
+      error: `GitHub blob API returned unexpected shape for ${sha} (encoding: ${data?.encoding}, content: ${data?.content ? "present" : "missing"})`,
     };
   }
   
