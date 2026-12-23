@@ -274,8 +274,7 @@ export function pickNextSystemToStudy(
   }
 
   let bestSystem = menu[0];
-  // Initialize bestTimestamp based on the first element, handling null/undefined safely
-  let bestTimestamp: Date | null = lastStudied.get(bestSystem.id) ?? null;
+  let bestTimestamp = lastStudied.get(bestSystem.id) ?? null;
 
   for (let i = 1; i < menu.length; i++) {
     const currentSystem = menu[i];
