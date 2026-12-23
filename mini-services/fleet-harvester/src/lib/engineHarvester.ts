@@ -111,8 +111,8 @@ export function selectEngineTreePaths(treeNodes: GitTreeNode[], maxPerRepo = 12)
   if (!Array.isArray(treeNodes)) {
     throw new Error('Input treeNodes must be an array of GitTreeNode, received non-array input.');
   }
-  if (maxPerRepo < 0) {
-    throw new Error('maxPerRepo must be a non-negative number');
+  if (!Number.isInteger(maxPerRepo) || maxPerRepo < 0) {
+    throw new Error('maxPerRepo must be a non-negative integer');
   }
 
   const scored = treeNodes
@@ -120,10 +120,12 @@ export function selectEngineTreePaths(treeNodes: GitTreeNode[], maxPerRepo = 12)
       node &&
       node.type === 'blob' &&
       typeof node.path === 'string' &&
-      node.path.length > 0
+      node.path.length > 0 &&
+      node.size !== undefined &&
+      node.size > 0
     )
     .map(node => {
-      const score = scoreEngineFilePath(node.path, node.size ?? 0);
+      const score = scoreEngineFilePath(node.path, node.size);
       return { node, score };
     })
     .filter(item => item.score >= 40)
