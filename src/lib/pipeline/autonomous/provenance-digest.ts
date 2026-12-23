@@ -229,3 +229,58 @@ export async function buildProvenanceDigestForPrompt(filePath: string): Promise<
     return "";
   }
 }
+
+/**
+ * Extracts key statistics from the provenance data without building the full digest string.
+ * This allows callers to check if there's any history before building the potentially expensive digest string.
+ * 
+ * @param filePath - The project-relative POSIX path to the file
+ * @returns An object with statistics about the file's provenance, or null if there's no data
+ */
+export async function getProvenanceDigestStats(filePath: string): Promise<{
+  hasAttempts: boolean;
+  hasGitHistory: boolean;
+  lastAttemptOutcome?: string;
+  lastAttemptCycle?: number;
+  operatorCommits: number;
+  loopCommits: number;
+} | null> {
+  if (!filePath || typeof filePath !== 'string') {
+    console.error("[ProvenanceDigest] Invalid filePath provided. Failing soft.");
+    return null;
+  }
+
+  try {
+    // Gather both sources in parallel — neither blocks the other.
+    const [gitLog, attempts] = await Promise.all([
+      gitLogForFile(PROJECT_ROOT, filePath, GIT_LOG_TAKE),
+      getRecentAttemptsForFile(filePath, ATTEMPTS_TAKE),
+    ]);
+
+    // Ensure results are arrays before proceeding. If not, fail soft.
+    if (!Array.isArray(gitLog) || !Array.isArray(attempts)) {
+        return null;
+    }
+
+    // No data at all → no stats
+    if (gitLog.length === 0 && attempts.length === 0) return null;
+
+    const operatorCommits = gitLog.filter((c) => classifyCommitActor(c.message) === "operator").length;
+    const loopCommits = gitLog.filter((c) => classifyCommitActor(c.message) === "loop").length;
+    
+    return {
+      hasAttempts: attempts.length > 0,
+      hasGitHistory: gitLog.length > 0,
+      lastAttemptOutcome: attempts.length > 0 ? attempts[0].gateOutcome : undefined,
+      lastAttemptCycle: attempts.length > 0 ? attempts[0].cycleNumber : undefined,
+      operatorCommits,
+      loopCommits,
+    };
+  } catch (error) {
+    // Fail-soft: any error → null. Log the error context for debugging
+    // without crashing the pipeline, adhering strictly to the contract.
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error(`[ProvenanceDigest] Failed to get provenance stats for ${filePath}. Failing soft. Error: ${errorMessage}`);
+    return null;
+  }
+}
