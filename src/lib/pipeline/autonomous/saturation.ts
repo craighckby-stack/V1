@@ -229,6 +229,27 @@ export interface FileSaturation {
   enhancementsThisPass: number;
 }
 
+/**
+ * Helper function to check if a file is currently locked out
+ */
+export function isFileLocked(file: FileSaturation): boolean {
+  return file.lockedOut;
+}
+
+/**
+ * Helper function to check if a file is eligible for enhancement
+ */
+export function canEnhanceFile(file: FileSaturation): boolean {
+  return !file.lockedOut;
+}
+
+/**
+ * Helper function to reset the per-pass enhancements counter
+ */
+export function resetFileForPass(file: FileSaturation): void {
+  file.enhancementsThisPass = 0;
+}
+
 /** The full saturation state, keyed by repo-relative file path. Exposed
  *  by the status API so the UI can render the lockout panel. */
 export type SaturationMap = Record<string, FileSaturation>;
