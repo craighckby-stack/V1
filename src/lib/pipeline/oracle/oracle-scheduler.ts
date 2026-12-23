@@ -49,6 +49,7 @@ interface SchedulerState {
   lastJudgedCount: number;
   ticks: number;
   booted: boolean;
+  paused: boolean;
 }
 
 const g = globalThis as unknown as {
@@ -71,6 +72,7 @@ function sched(): SchedulerState {
       lastJudgedCount: 0,
       ticks: 0,
       booted: false,
+      paused: false,
     };
   }
   return g.__oracleScheduler;
@@ -118,6 +120,11 @@ export function isSchedulerActiveSinceBoot(): boolean {
 /** Checks if the scheduler is booted and currently running a tick. */
 export function isSchedulerBootedAndRunning(): boolean {
     return isSchedulerRunningAndBooted();
+}
+
+/** Checks if the scheduler is currently paused. */
+export function isSchedulerPaused(): boolean {
+    return sched().paused;
 }
 
 /** One scheduler tick. Exported for manual testing via the terminal
@@ -311,6 +318,61 @@ export function isSchedulerStalled(): boolean {
   const now = Date.now();
   // Consider stalled if last tick was more than 2 intervals ago
   return (now - s.lastTickAt) > (TICK_MS * 2);
+}
+
+/** Pause the scheduler without losing its state. */
+export function pauseOracleScheduler(): void {
+  const s = sched();
+  if (!s.booted || s.paused) return;
+  
+  clearExistingTimers();
+  s.paused = true;
+  
+  emitOracleEvent(
+    "Oracle scheduler paused",
+    "info",
+    "scheduler",
+  );
+}
+
+/** Resume a paused scheduler. */
+export function resumeOracleScheduler(): void {
+  const s = sched();
+  if (!s.booted || !s.paused) return;
+  
+  // Check for valid TICK_MS before proceeding
+  if (typeof TICK_MS !== 'number' || TICK_MS <= 0) {
+    emitOracleEvent(
+      `Cannot resume scheduler: TICK_MS (${TICK_MS}) must be a positive number.`,
+      "error",
+      "scheduler",
+    );
+    return;
+  }
+  
+  const timer = setInterval(() => {
+    oracleSchedulerTick().catch((err) => {
+      // A background bookkeeper must never crash the process.
+      const error = err instanceof Error ? err : new Error(`Unhandled error in scheduler tick: ${String(err)}`);
+      emitOracleEvent(
+        `Oracle scheduler tick error: ${error.message}`,
+        "error",
+        "scheduler",
+      );
+    });
+  }, TICK_MS);
+
+  // Never keep the process alive just for the scheduler.
+  if (typeof timer.unref === "function") timer.unref();
+  s.timer = timer;
+  g.__oracleSchedulerTimer = timer;
+  s.paused = false;
+  
+  emitOracleEvent(
+    `Oracle scheduler resumed — auto-evaluating due prophecies every ${INTERVAL_MINUTES} min`,
+    "info",
+    "scheduler",
+  );
 }
 
 // Boot on first import (any oracle API route bootstraps this).
