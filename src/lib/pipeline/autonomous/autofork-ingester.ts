@@ -367,19 +367,24 @@ export async function getAutoForkStatus(): Promise<{
     })()
   ]);
 
-  const ingestedFiles = Object.keys(manifest || {}).length;
+  const ingestedFiles = manifest ? Object.keys(manifest).length : 0;
 
-  const { candidateLessons, bySystemMap } = (dbLessons || []).reduce(
-    (acc, lesson) => {
+  const bySystemMap = new Map<string, number>();
+  let candidateLessons = 0;
+
+  if (dbLessons) {
+    for (const lesson of dbLessons) {
       const sys = lesson.system ?? "unknown";
-      acc.bySystemMap.set(sys, (acc.bySystemMap.get(sys) ?? 0) + 1);
+      bySystemMap.set(sys, (bySystemMap.get(sys) ?? 0) + 1);
       if (lesson.active) {
-        acc.candidateLessons++;
+        candidateLessons++;
       }
-      return acc;
-    },
-    { candidateLessons: 0, bySystemMap: new Map<string, number>() }
-  );
+    }
+  }
+
+  const bySystem = Array.from(bySystemMap.entries())
+    .map(([system, lessons]) => ({ system, lessons }))
+    .sort((a, b) => b.lessons - a.lessons);
 
   return {
     configured: allSeeds.length > 0,
@@ -388,8 +393,6 @@ export async function getAutoForkStatus(): Promise<{
     seeds: allSeeds.map((s) => ({ repo: s.repo, enabled: s.enabled !== false, reason: s.reason })),
     ingestedFiles,
     candidateLessons,
-    bySystem: Array.from(bySystemMap.entries())
-      .map(([system, lessons]) => ({ system, lessons }))
-      .sort((a, b) => b.lessons - a.lessons),
+    bySystem,
   };
 }
