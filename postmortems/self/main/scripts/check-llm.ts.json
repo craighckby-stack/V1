@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "scripts/check-llm.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/scripts/check-llm.ts:25:10 'isConfigValid' is defined but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "00665b7a00462e2f9565bf35521a7783c823fa8bcdfcec3999a371741ef15f13",
   "hash": "ee4ef408fa21ab036b62726fb8fef1429d04f7ce66e7ea41438964629bb54111",
   "lastAttemptAt": "2026-12-19T11:42:33.433Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-23T16:19:08.225Z",
   "createdAt": "2026-11-23T20:41:26.451Z",
-  "updatedAt": "2026-12-19T11:42:33.433Z",
+  "updatedAt": "2026-12-23T16:19:08.225Z",
   "schema": 2
 }

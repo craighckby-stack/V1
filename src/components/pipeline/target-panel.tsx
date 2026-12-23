@@ -105,10 +105,15 @@ export function TargetPanel({ open, onClose }: Props) {
       })
       .then((d: { ok?: boolean; config?: { repo?: string; branch?: string | null } } | null) => {
         if (cancelled) return;
+        if (!d || typeof d !== 'object') {
+          throw new Error('Invalid target config: response is not an object');
+        }
         const cfg = d?.config;
-        if (!cfg?.repo || typeof cfg.repo !== "string" || cfg.repo.trim() === "") {
-          console.warn("Invalid target config: missing or empty repo");
-          return;
+        if (!cfg || typeof cfg !== 'object') {
+          throw new Error('Invalid target config: missing config object');
+        }
+        if (!cfg.repo || typeof cfg.repo !== "string" || cfg.repo.trim() === "") {
+          throw new Error('Invalid target config: missing or empty repo');
         }
         console.info(`Target config loaded: repo=${cfg.repo}${cfg.branch ? `, branch=${cfg.branch}` : ""}`);
         setPreset({ repo: cfg.repo, branch: cfg.branch ?? null });
