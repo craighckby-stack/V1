@@ -68,9 +68,13 @@ export function OracleTaskFeedPanel() {
       const data = await response.json();
       
       // Validate API response structure and extract tasks safely
-      const rawTasks = data?.tasks;
-      if (typeof rawTasks !== 'object' || rawTasks === null || !Array.isArray(rawTasks)) {
+      if (!data || typeof data !== 'object' || !('tasks' in data)) {
         throw new Error("API response validation failed: Expected an object containing a 'tasks' array.");
+      }
+      
+      const rawTasks = data.tasks;
+      if (!Array.isArray(rawTasks)) {
+        throw new Error("API response validation failed: 'tasks' property should be an array.");
       }
 
       // Safely assert tasks array and filter
