@@ -105,12 +105,9 @@ function parseTestOutput(output: string): { testCount: number; testFail: number 
     return { testCount, testFail };
   }
   // Fallback: pass + fail
-  if (passMatch || failMatch) {
-    const pass = passMatch ? parseInt(passMatch[1], 10) : 0;
-    const fail = failMatch ? parseInt(failMatch[1], 10) : 0;
-    return { testCount: pass + fail, testFail: fail };
-  }
-  return null;
+  const pass = passMatch ? parseInt(passMatch[1], 10) : 0;
+  const fail = failMatch ? parseInt(failMatch[1], 10) : 0;
+  return { testCount: pass + fail, testFail: fail };
 }
 
 /** Count tsc errors from `tsc --noEmit` output.
