@@ -225,7 +225,7 @@ export async function POST(req: Request) {
         blobSha: winRes.file.blobSha,
         content: winRes.file.content,
         score: decision.score,
-        findings: decision.summary.map((s) => ({ kind: s.kind, count: s.count })),
+        findings: decision.summary?.map((s) => ({ kind: s.kind, count: s.count })) ?? [],
         fallback: decision.fallback,
         reason: decision.reason,
       },
