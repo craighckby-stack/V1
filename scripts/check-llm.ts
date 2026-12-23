@@ -18,19 +18,6 @@ function validateConfigFields(row: {
 }
 
 /**
- * Checks if the LLM configuration row contains all necessary, non-empty, and valid fields.
- * @param row The LLM configuration record.
- * @returns {boolean} True if all essential fields are present and valid.
- */
-function isConfigValid(row: {
-  geminiModel?: string;
-  geminiApiKey?: string;
-  lastError?: string | null;
-}): boolean {
-  return validateConfigFields(row);
-}
-
-/**
  * Checks specifically if required fields are missing (null/undefined/empty string) without validating structure.
  * @param row The LLM configuration record.
  * @returns {boolean} True if any essential field is missing or empty.
@@ -78,7 +65,7 @@ async function checkLLMConfig() {
     return;
   }
 
-  if (isConfigValid(row)) {
+  if (validateConfigFields(row)) {
     console.log("configured:", true);
     // Narrowed payload to essential configuration details
     console.log("model:", row.geminiModel, "hasKey:", !!row.geminiApiKey, "lastError:", row.lastError);

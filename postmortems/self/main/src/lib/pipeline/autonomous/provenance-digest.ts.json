@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/provenance-digest.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The architecture reviewer supports the refactor, but the security reviewer identifies critical vulnerabilities—path traversal via unvalidated filePath, potential command injection in gitLogForFile, leakage of internal paths through error logging, and DoS risk from unbounded string manipulation. These issues must be resolved before the change can be approved.",
@@ -12,8 +12,8 @@
   "parentHash": "7f006a981aeaa880422fb60f9964ca578a9e7e07885e3a63c6c8604e3d54ce55",
   "hash": "d0abfe56c56d4977432ef09245a176f6fe851f4bf4ed0e5b94fd2640ffb3c540",
   "lastAttemptAt": "2026-12-19T10:50:39.141Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-23T16:18:09.354Z",
   "createdAt": "2026-11-23T03:29:46.231Z",
-  "updatedAt": "2026-12-19T10:50:39.141Z",
+  "updatedAt": "2026-12-23T16:18:09.354Z",
   "schema": 2
 }
