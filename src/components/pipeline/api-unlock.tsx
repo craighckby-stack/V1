@@ -192,9 +192,16 @@ export function ApiUnlock() {
       if (ok) setHasKey(true);
     });
 
-    Promise.allSettled([healthzPromise, keyFetchPromise]).then(() => {
+    Promise.allSettled([healthzPromise, keyFetchPromise]).then((results) => {
       // Log state after async operations complete
       logUnlockState();
+      
+      // Handle any errors from the promises
+      results.forEach(result => {
+        if (result.status === 'rejected') {
+          console.error('ApiUnlock async operation failed:', result.reason);
+        }
+      });
     });
 
 
