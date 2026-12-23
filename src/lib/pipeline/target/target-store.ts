@@ -272,7 +272,7 @@ export async function recordTargetRun(rec: TargetRunRecord): Promise<void> {
       const dataToStore: TargetRunRecord = {
         ...rec,
         at: rec.at, // Preserve original 'at' from input record
-        reason: rec.reason || `run ${rec.status}`, // Use provided reason or default
+        reason: `run ${rec.status}`, // Default reason based on status
       };
       
       if (existing) {
