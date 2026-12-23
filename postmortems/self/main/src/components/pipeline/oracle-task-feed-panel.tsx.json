@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/oracle-task-feed-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/components/pipeline/oracle-task-feed-panel.tsx(28,60): error TS2304: Cannot find name 'AlertTriangle'.",
@@ -12,8 +12,8 @@
   "parentHash": "273a721db47cc77ecc9d1faf6adda60e729ed7c7fc916da524db312826787d0b",
   "hash": "3d35dcf6b52c4a143b5bed58e2d130369d1e1c30329cca6a6c30ef8703c6fc87",
   "lastAttemptAt": "2026-12-19T10:57:28.853Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-23T05:42:18.749Z",
   "createdAt": "2026-11-23T03:29:46.450Z",
-  "updatedAt": "2026-12-19T10:57:28.853Z",
+  "updatedAt": "2026-12-23T05:42:18.749Z",
   "schema": 2
 }
