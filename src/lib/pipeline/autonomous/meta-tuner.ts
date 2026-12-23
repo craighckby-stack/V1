@@ -159,6 +159,8 @@ const tunerMemory: MetaTunerMemory = (() => {
 function nextProposal(): { key: string; from: number; to: number; dir: 1 | -1 } | null {
   for (const t of TUNABLES) {
     if (t.tuneBy && t.tuneBy !== "ab") continue; // stagnation-tuned: not ours to A/B
+    if (t.valueType === undefined) continue; // Skip if valueType is undefined
+    
     const from = valueMirror.get(t.key) ?? t.seed;
 
     if (from === undefined) continue; // Skip if we don't have a mirrored value for this tunable
