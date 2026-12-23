@@ -106,7 +106,7 @@ export function TargetPanel({ open, onClose }: Props) {
       .then((d: { ok?: boolean; config?: { repo?: string; branch?: string | null } } | null) => {
         if (cancelled) return;
         const cfg = d?.config;
-        if (!cfg?.repo || typeof cfg.repo !== "string" || cfg.repo.trim() === "") {
+        if (!cfg?.repo || cfg.repo.trim() === "") {
           console.warn("Invalid target config: missing or empty repo");
           return;
         }
@@ -116,10 +116,8 @@ export function TargetPanel({ open, onClose }: Props) {
       .catch((error) => {
         if (error.name === "AbortError") {
           console.warn("Target config fetch aborted after 5 s timeout");
-        } else if (error instanceof Error) {
-          console.error("Error loading target configuration:", error.message);
         } else {
-          console.error("Error loading target configuration:", "Unknown error");
+          console.error("Error loading target configuration:", error.message);
         }
       });
     return () => {
