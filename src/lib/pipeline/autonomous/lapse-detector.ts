@@ -151,3 +151,61 @@ export async function recordLessonLapse(
   }
   return out;
 }
+
+/**
+ * Retrieve lessons with high lapse counts (>= minLapseCount).
+ * Useful for identifying lessons that need rephrasing or promotion.
+ * 
+ * @param minLapseCount The minimum lapse count to filter by (default: 3)
+ * @param limit Maximum number of lessons to return (default: 50)
+ * @returns Array of lessons with high lapse counts
+ */
+export async function getLapsedLessons(
+  minLapseCount: number = 3,
+  limit: number = 50
+): Promise<Array<{
+  id: string;
+  content: string;
+  lapseCount: number;
+  lastLapseFile: string | null;
+  lastLapseAt: Date | null;
+}>> {
+  if (minLapseCount < 0) {
+    throw new Error("minLapseCount must be a non-negative number");
+  }
+  if (limit <= 0) {
+    throw new Error("limit must be a positive number");
+  }
+  
+  const l = lessons();
+  if (!l) {
+    console.warn("Database delegate not available for getLapsedLessons");
+    return [];
+  }
+  
+  try {
+    return await l.findMany({
+      where: {
+        active: true,
+        lapseCount: {
+          gte: minLapseCount,
+        },
+      },
+      orderBy: {
+        lapseCount: 'desc',
+      },
+      take: limit,
+      select: {
+        id: true,
+        content: true,
+        lapseCount: true,
+        lastLapseFile: true,
+        lastLapseAt: true,
+      },
+    });
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error(`Failed to retrieve lapsed lessons: ${errorMessage}`);
+    return [];
+  }
+}
