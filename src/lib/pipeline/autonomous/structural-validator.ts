@@ -136,7 +136,7 @@ export function validateStructure(
 /**
  * Extract the set of top-level exported names from a TS/JS source file.
  * Catches `export function X`, `export class X`, `export const X`,
- * `export interface X`, `export type X`, `export { X, Y }`, `export default`.
+ * `export interface X`, `export type X`, `export enum X`, `export default`.
  * "export default" is included as the literal string "default" only if it's a default export.
  */
 function extractTopLevelExports(code: string): Set<string> {
@@ -152,6 +152,9 @@ function extractTopLevelExports(code: string): Set<string> {
 
   for (const line of lines) {
     const trimmed = line.trim();
+    
+    // Skip empty lines to prevent potential issues
+    if (!trimmed) continue;
     
     // 1. Check for named exports
     let m = trimmed.match(namedExportRe);
@@ -179,7 +182,7 @@ function extractTopLevelExports(code: string): Set<string> {
       for (const name of braceMatch[1].split(",")) {
         const trimmedName = name.trim().split(/\s+as\s+/)[0];
         // Ensure the extracted name is a valid identifier and not empty
-        if (trimmedName && trimmedName.length > 0 && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(trimmedName)) {
+        if (trimmedName && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(trimmedName)) {
             exports.add(trimmedName);
         }
       }
