@@ -80,6 +80,11 @@ function lineDiff(a: string, b: string): DiffResult {
       for (let i = 0; i < n; i++) rows.push({ kind: "del", text: midA[i] });
   } else {
       // DP table size is (n+1) x (m+1)
+      // Early exit if the diff would be too large
+      if (n + m > MAX_DIFF_LINES) {
+        return { diff: null, isTooLarge: true };
+      }
+      
       const dp = new Int32Array((n + 1) * (m + 1));
       
       // Fill DP table (bottom-up approach for easier traceback indexing later)
