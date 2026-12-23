@@ -185,8 +185,8 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
     // Check for known secret patterns
     for (const pattern of SECRET_PATTERNS) {
       const matches = sanitized.match(pattern);
-      if (matches) {
-        for (const match of matches!) {
+      if (matches && matches.length > 0) {
+        for (const match of matches) {
           violations.push(
             `Detected known secret signature: ${match.slice(0, 6)}... (length: ${match.length})`
           );
@@ -198,8 +198,8 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
     // Check for PII patterns
     for (const pii of PII_PATTERNS) {
       const matches = sanitized.match(pii);
-      if (matches) {
-        for (const match of matches!) {
+      if (matches && matches.length > 0) {
+        for (const match of matches) {
           violations.push(`Detected PII leak: ${match.slice(0, 3)}***`);
           sanitized = sanitized.replace(match, "[REDACTED_PII]");
         }
@@ -210,8 +210,8 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
     // Use the *current* state of sanitized code to find literals, as secrets/PII might have been redacted.
     const stringLiterals = sanitized.match(/["']([A-Za-z0-9_\-+/=]{24,})["']/g);
     
-    if (stringLiterals) {
-      for (const literal of stringLiterals!) {
+    if (stringLiterals && stringLiterals.length > 0) {
+      for (const literal of stringLiterals) {
         const inner = literal.slice(1, -1);
         
         // Skip redaction for fixture files — deterministic test data.

@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "mini-services/fleet-harvester/src/lib/engineHarvester.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security reviewer finds no security concerns; the architecture reviewer opposes because the changes introduce case‑sensitive matching bugs, increase latency, and modify matching semantics without clear benefit, risking correctness regressions. These non‑security issues are significant enough to require a rewrite to preserve correctness and performance goals.",
@@ -12,8 +12,8 @@
   "parentHash": "403da12136d48f85edd0cd92100ba4cf7956f2e6bddf5805bd32ede7d19673cf",
   "hash": "47972b45a48d09c3aaedd219fa47f4e158a5284f327ae6e283760a375a595e02",
   "lastAttemptAt": "2026-12-19T11:21:48.270Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-23T05:05:24.962Z",
   "createdAt": "2026-11-23T03:29:46.547Z",
-  "updatedAt": "2026-12-19T11:21:48.270Z",
+  "updatedAt": "2026-12-23T05:05:24.962Z",
   "schema": 2
 }
