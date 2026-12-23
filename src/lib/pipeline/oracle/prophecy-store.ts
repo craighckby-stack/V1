@@ -22,22 +22,8 @@ export async function createProphecy(input: {
   historySnapshot?: string | null;
   domain?: string | null;
 }): Promise<ProphecyRow | null> {
-  // Input validation - check required fields and confidence range
-  if (!input.claim?.trim()) {
-    throw new Error("createProphecy validation failed: Missing or empty claim.");
-  }
-  if (!input.rationale?.trim()) {
-    throw new Error("createProphecy validation failed: Missing or empty rationale.");
-  }
-  if (!input.falsifiabilityCriterion?.trim()) {
-    throw new Error("createProphecy validation failed: Missing or empty falsifiabilityCriterion.");
-  }
-  if (typeof input.confidence !== 'number' || input.confidence < 0 || input.confidence > 1) {
-    throw new Error(`createProphecy validation failed: Invalid confidence value (${input.confidence}). Must be in [0, 1].`);
-  }
-  if (!(input.evaluateBy instanceof Date) || isNaN(input.evaluateBy.getTime())) {
-    throw new Error("createProphecy validation failed: Invalid evaluateBy date provided.");
-  }
+  // Validate input using helper function
+  validateProphecyInput(input);
 
   if (!db) {
     console.error("Database connection (db) is not initialized in createProphecy. Cannot create prophecy.");
@@ -64,6 +50,33 @@ export async function createProphecy(input: {
     const inputContext = JSON.stringify(input).length < 2048 ? JSON.stringify(input) : '[Input too large to log]';
     console.error(`Database error in createProphecy for claim "${claimSnippet}": DB operation failed. Full input context: ${inputContext}. Error: ${errorMessage}`);
     return null;
+  }
+}
+
+function validateProphecyInput(input: {
+  claim: string;
+  confidence: number;
+  rationale: string;
+  falsifiabilityCriterion: string;
+  evaluateBy: Date;
+  contextSha?: string | null;
+  historySnapshot?: string | null;
+  domain?: string | null;
+}): void {
+  if (!input.claim?.trim()) {
+    throw new Error("createProphecy validation failed: Missing or empty claim.");
+  }
+  if (!input.rationale?.trim()) {
+    throw new Error("createProphecy validation failed: Missing or empty rationale.");
+  }
+  if (!input.falsifiabilityCriterion?.trim()) {
+    throw new Error("createProphecy validation failed: Missing or empty falsifiabilityCriterion.");
+  }
+  if (typeof input.confidence !== 'number' || input.confidence < 0 || input.confidence > 1) {
+    throw new Error(`createProphecy validation failed: Invalid confidence value (${input.confidence}). Must be in [0, 1].`);
+  }
+  if (!(input.evaluateBy instanceof Date) || isNaN(input.evaluateBy.getTime())) {
+    throw new Error("createProphecy validation failed: Invalid evaluateBy date provided.");
   }
 }
 
