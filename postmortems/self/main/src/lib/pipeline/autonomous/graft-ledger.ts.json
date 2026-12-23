@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/graft-ledger.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): prev",
@@ -12,8 +12,8 @@
   "parentHash": "52fe2117d6d6e0451491b54ee9a2f658ccccacce34505c1194bc712eca162644",
   "hash": "ec3186a0c6c120d9dd6c5d1c64792747451bc99e0aab83092a015bb87f74884b",
   "lastAttemptAt": "2026-12-13T00:46:20.329Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-23T05:24:39.898Z",
   "createdAt": "2026-12-01T10:39:44.624Z",
-  "updatedAt": "2026-12-13T00:46:20.329Z",
+  "updatedAt": "2026-12-23T05:24:39.898Z",
   "schema": 2
 }

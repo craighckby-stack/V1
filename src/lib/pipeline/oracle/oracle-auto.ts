@@ -170,13 +170,13 @@ function currentHeadSha(): string | null {
  * Prophecy model has no dedicated columns for this — reusing the
  * free-text field avoids a schema migration).
  */
-export async function recordSelfProphecy(input: {
+function validateSelfProphecyInput(input: {
   filePath: string;
   confidence: number;
   reason: string;
   mode: "refactor" | "visual-polish";
   cycleNumber: number;
-}): Promise<void> {
+}): void {
   if (input.mode !== "refactor" && input.mode !== "visual-polish") {
     emitOracleEvent(
       "recordSelfProphecy error: mode must be 'refactor' or 'visual-polish'",
@@ -234,6 +234,17 @@ export async function recordSelfProphecy(input: {
     );
     return;
   }
+}
+
+export async function recordSelfProphecy(input: {
+  filePath: string;
+  confidence: number;
+  reason: string;
+  mode: "refactor" | "visual-polish";
+  cycleNumber: number;
+}): Promise<void> {
+  validateSelfProphecyInput(input);
+  
   try {
     const claim =
       `The ${input.mode} mutation attempt on ${input.filePath} at cycle ` +
