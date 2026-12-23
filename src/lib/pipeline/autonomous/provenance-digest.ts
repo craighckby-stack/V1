@@ -101,6 +101,14 @@ function getCommitSummary(message: string): string {
     return firstLine.slice(0, MAX_OPERATOR_MSG_LENGTH);
 }
 
+/** Determines if a file is truly fresh with no git history and no mutation corpus attempts. */
+function isFreshFile(gitLog: unknown[], attempts: unknown[]): boolean {
+    return Array.isArray(gitLog) && 
+           Array.isArray(attempts) && 
+           gitLog.length === 0 && 
+           attempts.length === 0;
+}
+
 /** Build the provenance digest block for the enhance prompt. Returns
  *  "" on any error or when there's no provenance data (a fresh file the
  *  loop has never touched + no git history → no block, no cost). The
@@ -122,6 +130,11 @@ export async function buildProvenanceDigestForPrompt(filePath: string): Promise<
       gitLogForFile(PROJECT_ROOT, filePath, GIT_LOG_TAKE),
       getRecentAttemptsForFile(filePath, ATTEMPTS_TAKE),
     ]);
+
+    // Early return for fresh files with no history
+    if (isFreshFile(gitLog, attempts)) {
+      return "";
+    }
 
     // Ensure results are arrays before proceeding. If not, fail soft.
     if (!Array.isArray(gitLog) || !Array.isArray(attempts)) {
