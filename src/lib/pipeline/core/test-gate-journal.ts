@@ -180,3 +180,25 @@ export function recoverCrashedTestGate(): CrashRecovery {
     return { recovered: false, alreadyIntact: false, error: "journal unreadable/corrupt — cleared" };
   }
 }
+
+/** Safely read the current journal entry without triggering recovery logic.
+ *  Useful for diagnostics and testing. Returns undefined if no journal exists
+ *  or if it's corrupt. */
+export function getJournalEntry(): TestGateJournal | undefined {
+  if (!existsSync(JOURNAL_PATH)) {
+    return undefined;
+  }
+  
+  try {
+    const raw = readFileSync(JOURNAL_PATH, "utf-8");
+    const entry = JSON.parse(raw) as TestGateJournal;
+    
+    if (!isJournalEntryValid(entry)) {
+      return undefined;
+    }
+    
+    return entry;
+  } catch {
+    return undefined;
+  }
+}
