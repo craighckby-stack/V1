@@ -11,10 +11,24 @@ export const runtime = "nodejs";
  * memory entry (clean patterns, failure diagnoses, etc.).
  */
 export async function GET() {
-  if (!emgRagInstance) {
-    console.error("Memory service is not initialized. Cannot serve memory entries.");
+  // Retry mechanism for initialization with exponential backoff
+  const maxRetries = 3;
+  const baseDelayMs = 100;
+  let retryCount = 0;
+  let ragInstance = emgRagInstance;
+  
+  // Check if instance is available, with retries for transient initialization issues
+  while (!ragInstance && retryCount < maxRetries) {
+    const delay = baseDelayMs * Math.pow(2, retryCount);
+    await new Promise(resolve => setTimeout(resolve, delay));
+    ragInstance = emgRagInstance;
+    retryCount++;
+  }
+  
+  if (!ragInstance) {
+    console.error("Memory service failed to initialize after multiple attempts.");
     return NextResponse.json(
-      { error: "Memory service is not properly initialized. Check service startup logs." },
+      { error: "Memory service is not properly initialized and failed to start. Please check service startup logs." },
       { status: 503 }
     );
   }
@@ -22,7 +36,7 @@ export async function GET() {
   try {
     // Run retrieval. We rely on the caller/service to ensure seeding if necessary, 
     // rather than assuming getAll() handles it internally to reduce latency risk.
-    const entriesResult = await emgRagInstance.getAll();
+    const entriesResult = await ragInstance.getAll();
     
     const entries = Array.isArray(entriesResult) ? entriesResult : [];
     return NextResponse.json({ entries: entries });
