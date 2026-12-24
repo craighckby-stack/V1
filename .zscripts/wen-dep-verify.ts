@@ -21,68 +21,108 @@ const tokenHolder: { token: string | null } = { token: null };
 
 const IMPORT_RE = /(?:import[\s\S]*?from\s*|export[\s\S]*?from\s*|import\s*\(\s*)['"]([^'"]+)['"]/g;
 
-function wsl(p: string): string {
-  // Map a wEn path to our local mirror path (within src/)
-  const rel = p.replace(/^src\//, "").replace(/^@\/lib\//, "lib/").replace(/^@\/app\//, "app/").replace(/^@\/components\//, "components/");
-  return join(ROOT, rel);
-}
-
-async function fetchInto(wPath: string): Promise<string | null> {
-  // Try extension variants for extensionless specifiers
-  const variants = /\.(ts|tsx)$/.test(wPath) ? [wPath] : [wPath + ".ts", wPath + "/index.ts", wPath + ".tsx", wPath];
-  for (const v of variants) {
-    if (fetched.has(v)) return wsl(v);
-    if (budget <= 0) return null;
-    budget -= 1;
-    fetched.add(v);
-    const res = await fetchTargetFile(REPO, v, "main", tokenHolder.token);
-    if (!res.ok) continue;
-    const local = wsl(v);
-    mkdirSync(local.split("/").slice(0, -1).join("/"), { recursive: true });
-    writeFileSync(local, res.file.content);
-    return local;
+class DependencyVerificationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DependencyVerificationError";
   }
-  return null;
 }
 
-async function walkImports(localPath: string, depth: number): Promise<void> {
-  if (depth > 6) return;
-  const src = (await import("fs")).readFileSync(localPath, "utf8");
-  for (const m of src.matchAll(IMPORT_RE)) {
-    const spec = m[1];
-    let resolved: string | null = null;
-    if (spec.startsWith("@/")) {
-      const wPath = "src/" + spec.slice(2);
-      resolved = await fetchInto(wPath);
-      if (resolved) await walkImports(resolved, depth + 1);
-    } else if (spec.startsWith(".") || spec.startsWith("../")) {
-      // resolve relative to the importing file's wEn path
-      const wPathDir = fetchedPathToLocalDir(localPath); // local dir
-      const abs = join(wPathDir, spec);
-      // try ts extension variants
-      for (const ext of [".ts", "/index.ts", ".tsx", ""]) {
-        const wEnPath = localToWEn(abs + ext);
-        if (!wEnPath) continue;
-        resolved = await fetchInto(wEnPath);
-        if (resolved) { await walkImports(resolved, depth + 1); break; }
+class PathResolver {
+  private root: string;
+  
+  constructor(root: string) {
+    this.root = root;
+  }
+  
+  wsl(p: string): string {
+    // Map a wEn path to our local mirror path (within src/)
+    const rel = p.replace(/^src\//, "").replace(/^@\/lib\//, "lib/").replace(/^@\/app\//, "app/").replace(/^@\/components\//, "components/");
+    return join(this.root, rel);
+  }
+  
+  fetchedPathToLocalDir(localPath: string): string {
+    return localPath.split("/").slice(0, -1).join("/");
+  }
+  
+  localToWEn(absLocal: string): string | null {
+    const norm = absLocal.replace(/\\/g, "/");
+    const idx = norm.indexOf("/wen-depcheck/src/");
+    if (idx === -1) return null;
+    const rel = norm.slice(idx + "/wen-depcheck/src/".length);
+    return rel.startsWith("lib/") || rel.startsWith("app/") || rel.startsWith("components/") ? "src/" + rel : rel;
+  }
+}
+
+class ImportWalker {
+  private pathResolver: PathResolver;
+  private fetched: Set<string>;
+  private budget: number;
+  private token: string | null;
+  private repo: string;
+  
+  constructor(
+    pathResolver: PathResolver,
+    fetched: Set<string>,
+    budget: number,
+    token: string | null,
+    repo: string
+  ) {
+    this.pathResolver = pathResolver;
+    this.fetched = fetched;
+    this.budget = budget;
+    this.token = token;
+    this.repo = repo;
+  }
+  
+  async fetchInto(wPath: string): Promise<string | null> {
+    // Try extension variants for extensionless specifiers
+    const variants = /\.(ts|tsx)$/.test(wPath) ? [wPath] : [wPath + ".ts", wPath + "/index.ts", wPath + ".tsx", wPath];
+    for (const v of variants) {
+      if (this.fetched.has(v)) return this.pathResolver.wsl(v);
+      if (this.budget <= 0) return null;
+      this.budget -= 1;
+      this.fetched.add(v);
+      const res = await fetchTargetFile(this.repo, v, "main", this.token);
+      if (!res.ok) continue;
+      const local = this.pathResolver.wsl(v);
+      mkdirSync(local.split("/").slice(0, -1).join("/"), { recursive: true });
+      writeFileSync(local, res.file.content);
+      return local;
+    }
+    return null;
+  }
+  
+  async walkImports(localPath: string, depth: number): Promise<void> {
+    if (depth > 6) return;
+    const src = (await import("fs")).readFileSync(localPath, "utf8");
+    for (const m of src.matchAll(IMPORT_RE)) {
+      const spec = m[1];
+      let resolved: string | null = null;
+      if (spec.startsWith("@/")) {
+        const wPath = "src/" + spec.slice(2);
+        resolved = await this.fetchInto(wPath);
+        if (resolved) await this.walkImports(resolved, depth + 1);
+      } else if (spec.startsWith(".") || spec.startsWith("../")) {
+        // resolve relative to the importing file's wEn path
+        const wPathDir = this.pathResolver.fetchedPathToLocalDir(localPath); // local dir
+        const abs = join(wPathDir, spec);
+        // try ts extension variants
+        for (const ext of [".ts", "/index.ts", ".tsx", ""]) {
+          const wEnPath = this.pathResolver.localToWEn(abs + ext);
+          if (!wEnPath) continue;
+          resolved = await this.fetchInto(wEnPath);
+          if (resolved) { await this.walkImports(resolved, depth + 1); break; }
+        }
+      } else if (!spec.startsWith("node:") && !spec.startsWith("next") && !spec.startsWith("react")) {
+        external.add(spec);
       }
-    } else if (!spec.startsWith("node:") && !spec.startsWith("next") && !spec.startsWith("react")) {
-      external.add(spec);
     }
   }
 }
 
-function fetchedPathToLocalDir(localPath: string): string {
-  return localPath.split("/").slice(0, -1).join("/");
-}
-
-function localToWEn(absLocal: string): string | null {
-  const norm = absLocal.replace(/\\/g, "/");
-  const idx = norm.indexOf("/wen-depcheck/src/");
-  if (idx === -1) return null;
-  const rel = norm.slice(idx + "/wen-depcheck/src/".length);
-  return rel.startsWith("lib/") || rel.startsWith("app/") || rel.startsWith("components/") ? "src/" + rel : rel;
-}
+const pathResolver = new PathResolver(ROOT);
+const importWalker = new ImportWalker(pathResolver, fetched, budget, tokenHolder.token, REPO);
 
 async function main() {
   tokenHolder.token = await resolveTargetToken();
@@ -93,7 +133,7 @@ async function main() {
   for (const e of ENTRY) {
     // Entry files exist only on their own wEn branches — we already hold
     // their cleaned local copies; seed the walk from them directly.
-    const local = wsl(e);
+    const local = pathResolver.wsl(e);
     mkdirSync(local.split("/").slice(0, -1).join("/"), { recursive: true });
     const localCopy = e.includes("auto-test-core")
       ? "/home/z/my-project/.zscripts/wen-harvest/refactor_auto-test-standalone__src_lib_v1_auto-test-core.ts"
@@ -101,7 +141,7 @@ async function main() {
     writeFileSync(local, (await import("fs")).readFileSync(localCopy, "utf8"));
     fetched.add(e);
     entryLocals.push(local);
-    await walkImports(local, 0);
+    await importWalker.walkImports(local, 0);
   }
 
   // Stub external npm packages + next/server etc.
