@@ -9,11 +9,48 @@ Usage:
 import argparse
 import sys
 from pathlib import Path
+from typing import List, Type, Optional
 
 from validation import DOCXSchemaValidator, PPTXSchemaValidator, RedliningValidator
 
 
-def main():
+def validate_file_extension(file_path: Path) -> bool:
+    """Validate that the file has a supported extension."""
+    return file_path.suffix.lower() in [".docx", ".pptx", ".xlsx"]
+
+
+def get_validators_for_file_type(file_extension: str) -> List[Type]:
+    """Get the appropriate validators for a given file type."""
+    match file_extension:
+        case ".docx":
+            return [DOCXSchemaValidator, RedliningValidator]
+        case ".pptx":
+            return [PPTXSchemaValidator]
+        case _:
+            return []
+
+
+def select_validators(unpacked_dir: Path, original_file: Path, verbose: bool) -> bool:
+    """Select and run the appropriate validators for the file type."""
+    if not validate_file_extension(original_file):
+        print(f"Error: {original_file} must be a .docx, .pptx, or .xlsx file")
+        return False
+
+    validators = get_validators_for_file_type(original_file.suffix.lower())
+    if not validators:
+        print(f"Error: Validation not supported for file type {original_file.suffix}")
+        return False
+
+    success = True
+    for validator_class in validators:
+        validator = validator_class(unpacked_dir, original_file, verbose=verbose)
+        if not validator.validate():
+            success = False
+
+    return success
+
+
+def main() -> None:
     parser = argparse.ArgumentParser(description="Validate Office document XML files")
     parser.add_argument(
         "unpacked_dir",
@@ -35,30 +72,14 @@ def main():
     # Validate paths
     unpacked_dir = Path(args.unpacked_dir)
     original_file = Path(args.original)
-    file_extension = original_file.suffix.lower()
+    
     if not unpacked_dir.is_dir():
         sys.exit(f"Error: {unpacked_dir} is not a directory")
     if not original_file.is_file():
         sys.exit(f"Error: {original_file} is not a file")
-    if file_extension not in [".docx", ".pptx", ".xlsx"]:
-        sys.exit(f"Error: {original_file} must be a .docx, .pptx, or .xlsx file")
 
     # Run validations
-    match file_extension:
-        case ".docx":
-            validators = [DOCXSchemaValidator, RedliningValidator]
-        case ".pptx":
-            validators = [PPTXSchemaValidator]
-        case _:
-            print(f"Error: Validation not supported for file type {file_extension}")
-            sys.exit(1)
-
-    # Run validators
-    success = True
-    for V in validators:
-        validator = V(unpacked_dir, original_file, verbose=args.verbose)
-        if not validator.validate():
-            success = False
+    success = select_validators(unpacked_dir, original_file, args.verbose)
 
     if success:
         print("All validations PASSED!")
