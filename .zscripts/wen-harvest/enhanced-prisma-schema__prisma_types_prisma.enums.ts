@@ -23,7 +23,6 @@ model Session {
   rejections        RejectionRecord[]
   healthChecks      HealthSnapshot[]
   createdAt         DateTime          @default(now())
-  updatedAtAt       DateTime          @updatedAt
 
   @@index([status])
   @@index([branch])
