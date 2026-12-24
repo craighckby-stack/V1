@@ -2,7 +2,7 @@
   "targetRepo": "craighckby-stack/V1",
   "branch": "main",
   "filePath": ".zscripts/wen-dep-verify.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "AST_SYMBOL_DROPPED",
   "symptom": "AST gate rejected: Dropped 3 original symbol(s): REPO, ROOT, FETCH_BUDGET",
@@ -12,8 +12,8 @@
   "parentHash": "052c8be0d5a5b482b1d037f61fc1f51dc92f0455ea4d833d385ca9f177cf0173",
   "hash": "04864fcfcd4f6db4509af01dead57a9b21cf57d13927cba930c9185f35a79eda",
   "lastAttemptAt": "2026-12-24T16:10:53.489Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-24T16:32:18.441Z",
   "createdAt": "2026-12-24T06:14:47.531Z",
-  "updatedAt": "2026-12-24T16:10:53.489Z",
+  "updatedAt": "2026-12-24T16:32:18.441Z",
   "schema": 2
 }

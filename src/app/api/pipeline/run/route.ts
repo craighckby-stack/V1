@@ -85,57 +85,12 @@ export async function POST(req: Request) {
     // the response so the API boundary tells the truth about whether the
     // audit row landed (console.warn alone was invisible to clients — a
     // quiet fake-success residue).
-    let persisted = true;
-    let persistError: string | null = null;
-    try {
-      await db.pipelineRun.create({
-        data: {
-          pipelineId: report.id,
-          targetRepo: fullConfig.targetRepo,
-          targetBranch: fullConfig.targetBranch,
-          evolutionBranch: fullConfig.evolutionBranch,
-          filePath: fullConfig.filePath,
-          userPrompt: fullConfig.userPrompt,
-          siphonSourceId: fullConfig.siphonSourceId,
-          status: report.status,
-          astScore: report.astDiffResult.astScore,
-          consensus: report.reviewVerdict.consensus,
-          proofHash: report.proofCommitHash,
-          // audit 3 — unbounded DB growth + 400KB/run: cap the stored code
-          // blobs at 20KB each (the full code lives in git history anyway).
-          originalCode: report.originalCode.slice(0, 20000),
-          evolvedCode: report.evolvedCode.slice(0, 20000),
-          sanitizerClean: report.sanitizerResult.clean,
-          violations: JSON.stringify(report.sanitizerResult.violations),
-          triggeredBy: fullConfig.triggeredBy ?? "manual",
-        },
-      });
-    } catch (dbErr) {
-      persisted = false;
-      persistError = (dbErr as Error).message.slice(0, 200);
-      console.warn("[/api/pipeline/run] DB persist failed:", persistError);
-    }
+    const { persisted, persistError } = await persistPipelineRun(report, fullConfig);
 
     // audit 3 — unbounded DB growth (the SQLite file was 178MB with no
     // pruning): keep only the newest 25 PipelineRun rows, delete the rest.
     // Best-effort by design — a prune failure must never fail the request.
-    try {
-      const keep = await db.pipelineRun.findMany({
-        orderBy: { createdAt: "desc" },
-        take: 25,
-        select: { id: true },
-      });
-      if (keep.length > 0) {
-        await db.pipelineRun.deleteMany({
-          where: { id: { notIn: keep.map((k) => k.id) } },
-        });
-      }
-    } catch (pruneErr) {
-      console.warn(
-        "[/api/pipeline/run] prune failed (non-fatal):",
-        (pruneErr as Error).message
-      );
-    }
+    await pruneOldPipelineRuns();
 
     return NextResponse.json({ ...report, persisted, ...(persistError ? { persistError } : {}) });
   } catch (err) {
@@ -145,6 +100,62 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { error: "internal error — see server log" },
       { status: 500 }
+    );
+  }
+}
+
+async function persistPipelineRun(report: PipelineExecutionReport, config: PipelineConfig) {
+  let persisted = true;
+  let persistError: string | null = null;
+  
+  try {
+    await db.pipelineRun.create({
+      data: {
+        pipelineId: report.id,
+        targetRepo: config.targetRepo,
+        targetBranch: config.targetBranch,
+        evolutionBranch: config.evolutionBranch,
+        filePath: config.filePath,
+        userPrompt: config.userPrompt,
+        siphonSourceId: config.siphonSourceId,
+        status: report.status,
+        astScore: report.astDiffResult.astScore,
+        consensus: report.reviewVerdict.consensus,
+        proofHash: report.proofCommitHash,
+        // audit 3 — unbounded DB growth + 400KB/run: cap the stored code
+        // blobs at 20KB each (the full code lives in git history anyway).
+        originalCode: report.originalCode.slice(0, 20000),
+        evolvedCode: report.evolvedCode.slice(0, 20000),
+        sanitizerClean: report.sanitizerResult.clean,
+        violations: JSON.stringify(report.sanitizerResult.violations),
+        triggeredBy: config.triggeredBy ?? "manual",
+      },
+    });
+  } catch (dbErr) {
+    persisted = false;
+    persistError = (dbErr as Error).message.slice(0, 200);
+    console.warn("[/api/pipeline/run] DB persist failed:", persistError);
+  }
+  
+  return { persisted, persistError };
+}
+
+async function pruneOldPipelineRuns() {
+  try {
+    const keep = await db.pipelineRun.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 25,
+      select: { id: true },
+    });
+    if (keep.length > 0) {
+      await db.pipelineRun.deleteMany({
+        where: { id: { notIn: keep.map((k) => k.id) } },
+      });
+    }
+  } catch (pruneErr) {
+    console.warn(
+      "[/api/pipeline/run] prune failed (non-fatal):",
+      (pruneErr as Error).message
     );
   }
 }
