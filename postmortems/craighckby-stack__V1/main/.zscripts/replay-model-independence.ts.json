@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": ".zscripts/replay-model-independence.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "AST_SYMBOL_DROPPED",
+  "symptom": "AST gate rejected: Dropped 3 original symbol(s): IDEA_TEMPERATURE, MAX_FAIL_FILES, MAX_PASS_CONTROLS",
+  "evidence": "AST score: 72/100\nSymbol map: orig=55 proposed=53 retained=52\nMissing symbols: IDEA_TEMPERATURE (const), MAX_FAIL_FILES (const), MAX_PASS_CONTROLS (const)\nViolation [high] AST_SYMBOL_DROPPED: Dropped 3 original symbol(s): IDEA_TEMPERATURE, MAX_FAIL_FILES, MAX_PASS_CONTROLS\nReview consensus: REJECTED\nSecurity findings: \nLead summary: Review skipped: AST gate failed (score 72/100) — structurally-broken proposal.",
+  "constraints": "Preserve EVERY symbol from the original file. The following were dropped last time and MUST appear in the output:\n  - IDEA_TEMPERATURE (const)\n  - MAX_FAIL_FILES (const)\n  - MAX_PASS_CONTROLS (const)\nDo NOT remove, rename, or merge any function, class, method, interface, type, or const.",
+  "attempts": 1,
+  "parentHash": "b2c5dd3d604d3ff2502e71acaad6adf7cef620a61371a9823196d3ff5488b788",
+  "hash": "b96a3a86fe79745a6ecc98e5b60b0d59db03d1461ff6e2d0c838b8fb11f4ffda",
+  "lastAttemptAt": "2026-12-24T06:13:19.460Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-24T06:13:19.461Z",
+  "updatedAt": "2026-12-24T06:13:19.461Z",
+  "schema": 2
+}

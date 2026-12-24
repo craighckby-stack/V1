@@ -70,6 +70,8 @@ const SYNC_INTERVAL_MS = 15 * 60_000;
 const FIRST_TICK_DELAY_MS = 120_000;
 /** Bounded fetch — a hung network must never wedge a tick past ~1 min. */
 const FETCH_TIMEOUT_MS = 45_000;
+/** Bounded rev-list count — a hung git command must never wedge a tick. */
+const REV_COUNT_TIMEOUT_MS = 10_000;
 
 let started = false;
 let inFlight = false;
@@ -93,12 +95,13 @@ function revCount(spec: string): number | null {
       execSync(`git rev-list --count ${spec}`, {
         cwd: PROJECT_ROOT,
         encoding: "utf-8",
-        timeout: 10_000,
+        timeout: REV_COUNT_TIMEOUT_MS,
         stdio: "pipe",
       }).trim(),
       10,
     );
-  } catch {
+  } catch (err) {
+    console.warn(`[MAIN-SYNC] rev-list failed for '${spec}': ${err instanceof Error ? err.message : String(err)}`);
     return null; // ref missing (fresh remote) or git wedged — treat as unknown
   }
 }
@@ -108,9 +111,24 @@ function getHeadBranchSync(): string | null {
     return execSync("git rev-parse --abbrev-ref HEAD", {
       cwd: PROJECT_ROOT, encoding: "utf-8", timeout: 5000, stdio: "pipe",
     }).trim();
-  } catch {
+  } catch (err) {
+    console.warn(`[MAIN-SYNC] HEAD branch check failed: ${err instanceof Error ? err.message : String(err)}`);
     return null;
   }
+}
+
+function isHeadOnTargetBranch(targetBranch: string): boolean {
+  const headBranch = getHeadBranchSync();
+  if (!headBranch || headBranch !== targetBranch) {
+    if (headBranch) {
+      console.warn(
+        `[MAIN-SYNC] skipped — HEAD is on '${headBranch}', seed branch is '${targetBranch}' ` +
+        "(refusing to push a non-seed HEAD onto the seed)"
+      );
+    }
+    return false;
+  }
+  return true;
 }
 
 export function getAutoSyncStatus(): {
@@ -142,22 +160,15 @@ async function tick(): Promise<void> {
       // the live checkout is on some other branch, refusing is the only
       // safe move — an operator mid-inspection must not get their detached
       // HEAD pushed onto main.
-      const headBranch = getHeadBranchSync();
-      if (!headBranch || headBranch !== target.branch) {
-        if (headBranch) {
-          console.warn(
-            `[MAIN-SYNC] skipped — HEAD is on '${headBranch}', seed branch is '${target.branch}' ` +
-            "(refusing to push a non-seed HEAD onto the seed)"
-          );
-        }
+      if (!isHeadOnTargetBranch(target.branch)) {
         return;
       }
 
       // Bounded fetch to refresh remote-tracking refs.
       try {
         execSync("git fetch origin", { cwd: PROJECT_ROOT, timeout: FETCH_TIMEOUT_MS, stdio: "pipe" });
-      } catch {
-        console.warn("[MAIN-SYNC] fetch failed (offline or slow?) — tick skipped, commits ride the next tick");
+      } catch (err) {
+        console.warn(`[MAIN-SYNC] fetch failed: ${err instanceof Error ? err.message : String(err)} — tick skipped, commits ride the next tick`);
         return;
       }
 
