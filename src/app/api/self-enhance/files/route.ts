@@ -81,9 +81,9 @@ export async function GET() {
       enhanceableCount: files.filter((f) => !f.protectedFile).length,
       files,
     });
-  } catch (err) {
+  } catch {
     // audit 2026-12-10: full detail server-side, fixed message to the client.
-    console.error("[api/self-enhance/files]", err);
+    console.error("[api/self-enhance/files] internal error occurred");
     return NextResponse.json(
       { error: "internal error — see server log" },
       { status: 500 }
