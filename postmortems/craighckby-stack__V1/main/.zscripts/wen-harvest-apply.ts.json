@@ -2,7 +2,7 @@
   "targetRepo": "craighckby-stack/V1",
   "branch": "main",
   "filePath": ".zscripts/wen-harvest-apply.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "AST_SYMBOL_DROPPED",
   "symptom": "AST gate rejected: Dropped 5 original symbol(s): REPO, EVOLUTION_BRANCH, BASE, H, r",
@@ -12,8 +12,8 @@
   "parentHash": "20e60783ac079a0aeab94b25a025ee3bda89f7d9c3b4d5a8edd8ca05927b1729",
   "hash": "1a0aa7dad16727b85077dd80560ee9a1debd9cd7511848228a9edb687b8bd084",
   "lastAttemptAt": "2026-12-24T16:11:18.475Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-24T16:32:44.477Z",
   "createdAt": "2026-12-24T06:17:01.773Z",
-  "updatedAt": "2026-12-24T16:11:18.475Z",
+  "updatedAt": "2026-12-24T16:32:44.477Z",
   "schema": 2
 }
