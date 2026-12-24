@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": "src/app/api/branches/route.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "ZERO_DIFF_SATURATION",
+  "symptom": "0-diff saturation: no semantic change produced",
+  "evidence": "Halt reason: ZERO_DIFF_SATURATION",
+  "constraints": "The last attempt produced no semantic change (0-diff saturation). Make a real, meaningful refactor this time.\nAdd type annotations, extract constants, modularize — but preserve all public symbols.",
+  "attempts": 1,
+  "parentHash": "36b4b938a7613574382e4a672e6c549d681ff63deaa83487f081ec584029d983",
+  "hash": "0de8c198e90af958aaed84aa092e011b706e8c0037b688801fd09ab96ae7d800",
+  "lastAttemptAt": "2026-12-24T14:35:43.294Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-24T14:35:43.295Z",
+  "updatedAt": "2026-12-24T14:35:43.295Z",
+  "schema": 2
+}

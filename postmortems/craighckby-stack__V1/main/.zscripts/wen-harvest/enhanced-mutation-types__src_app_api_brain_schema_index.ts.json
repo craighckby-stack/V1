@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": ".zscripts/wen-harvest/enhanced-mutation-types__src_app_api_brain_schema_index.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "ZERO_DIFF_SATURATION",
+  "symptom": "0-diff saturation: no semantic change produced",
+  "evidence": "Halt reason: ZERO_DIFF_SATURATION",
+  "constraints": "The last attempt produced no semantic change (0-diff saturation). Make a real, meaningful refactor this time.\nAdd type annotations, extract constants, modularize — but preserve all public symbols.",
+  "attempts": 1,
+  "parentHash": "f9145d7fa4ddf839204040a59c217bf23a3f6443e4f44403e3436237bc23feca",
+  "hash": "c6e89216e38ff50f2560cc0563f1fb9daa216c127d0b5a308a8b03062873b17c",
+  "lastAttemptAt": "2026-12-24T14:29:35.921Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-24T14:29:35.922Z",
+  "updatedAt": "2026-12-24T14:29:35.922Z",
+  "schema": 2
+}
