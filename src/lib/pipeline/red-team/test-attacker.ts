@@ -167,7 +167,7 @@ If the pin is genuinely solid, say so. Output STRICT JSON only, no fence, no pro
       });
     } catch (error) {
       console.error(`Error processing test ${testPath}:`, error);
-      /* best-effort per test */
+      // best-effort per test — continue to next test even if this one fails
     }
   }
   if (!out.reason) out.reason = out.findings.length > 0 ? `${out.findings.length} finding(s)` : "pins held";
