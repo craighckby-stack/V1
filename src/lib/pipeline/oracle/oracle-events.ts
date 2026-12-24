@@ -26,7 +26,7 @@
  *      sequence). The page.tsx poller uses the same dedup approach it
  *      uses for loop logs: once a key is seen, it's never re-added.
  *
-   4. NO PERSISTENCE: events survive within a server process's
+ *   4. NO PERSISTENCE: events survive within a server process's
  *      lifetime only. A restart clears them — acceptable, because the
  *      prophecies themselves live in the DB and re-appear via the
  *      /api/oracle/prophecies poll.
