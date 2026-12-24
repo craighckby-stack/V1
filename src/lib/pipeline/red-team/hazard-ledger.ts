@@ -133,14 +133,22 @@ export function scanHazards(originalCode: string, evolvedCode: string): HazardSc
   const evolvedLines = evolvedCode.split("\n");
   const originalText = original;
 
+  // Set a reasonable limit on total hazards to prevent memory issues
+  const MAX_TOTAL_HAZARDS = 100;
+  let totalHazards = 0;
+
   for (const p of PATTERNS) {
     let hits = 0;
     for (let i = 0; i < evolvedLines.length; i++) {
+      // Early exit if we've already reached the global limit
+      if (totalHazards >= MAX_TOTAL_HAZARDS) break;
+      
       const line = evolvedLines[i];
       if (!p.regex.test(line)) continue;
       // Diff scoping: if the original text already carries this exact
       // line, the pattern is pre-existing, not this proposal's behavior.
       if (originalText.includes(line)) continue;
+      
       hazards.push({
         category: p.category,
         pattern: p.id,
@@ -148,6 +156,7 @@ export function scanHazards(originalCode: string, evolvedCode: string): HazardSc
         snippet: line.trim().slice(0, 160),
       });
       hits += 1;
+      totalHazards += 1;
       if (hits >= MAX_HITS_PER_CATEGORY) break;
     }
   }
