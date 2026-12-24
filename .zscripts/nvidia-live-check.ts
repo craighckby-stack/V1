@@ -10,39 +10,73 @@
 import { db } from "@/lib/db";
 import { nvidiaComplete } from "@/lib/pipeline/llm/nvidia-direct";
 
-async function main(): Promise<void> {
-  const model = process.argv[2];
-  if (!model || !model.includes("/")) {
-    console.error("usage: bun .zscripts/nvidia-live-check.ts <model-id>");
-    process.exitCode = 1;
-    return;
-  }
+interface JsonVerdict {
+  verdict: "approve" | "reject";
+  reason: string;
+}
+
+async function switchModel(modelId: string): Promise<string> {
   const row = await db.llmConfig.findUnique({ where: { id: "singleton" } });
   const prevModel = row?.nvidiaModel ?? "";
-  await db.llmConfig.update({ where: { id: "singleton" }, data: { nvidiaModel: model } });
+  await db.llmConfig.update({ where: { id: "singleton" }, data: { nvidiaModel: modelId } });
+  return prevModel;
+}
+
+async function restoreModel(prevModel: string): Promise<void> {
+  await db.llmConfig.update({ where: { id: "singleton" }, data: { nvidiaModel: prevModel } }).catch(() => {});
+}
+
+function validateJsonVerdict(content: string): boolean {
   try {
-    const result = await nvidiaComplete({
-      systemPrompt: "You are a code review judge. Answer ONLY with the requested JSON object.",
-      userPrompt:
-        'Review this one-line change: "- oldFunc(a, b);" → "+ newFunc(a, b);". Reply as JSON: {"verdict":"approve"|"reject","reason":"<short text>"}',
-      temperature: 0.1,
-      maxTokens: 300,
-      guidedJson: {
-        type: "object",
-        properties: {
-          verdict: { type: "string", enum: ["approve", "reject"] },
-          reason: { type: "string" },
-        },
-        required: ["verdict", "reason"],
-      },
-    });
-    let jsonValid = false;
+    const parsed = JSON.parse(content) as { verdict?: string };
+    return typeof parsed.verdict === "string";
+  } catch {
+    return false;
+  }
+}
+
+function validateModelId(modelId: string): void {
+  if (!modelId || !modelId.includes("/")) {
+    throw new Error("Invalid model ID format. Expected format: 'model-name/version'");
+  }
+}
+
+async function main(): Promise<void> {
+  const model = process.argv[2];
+  validateModelId(model);
+  
+  const prevModel = await switchModel(model);
+  
+  try {
+    let result;
     try {
-      const parsed = JSON.parse(result.content) as { verdict?: string };
-      jsonValid = typeof parsed.verdict === "string";
-    } catch {
-      /* content not clean JSON */
+      result = await nvidiaComplete({
+        systemPrompt: "You are a code review judge. Answer ONLY with the requested JSON object.",
+        userPrompt:
+          'Review this one-line change: "- oldFunc(a, b);" → "+ newFunc(a, b);". Reply as JSON: {"verdict":"approve"|"reject","reason":"<short text>"}',
+        temperature: 0.1,
+        maxTokens: 300,
+        guidedJson: {
+          type: "object",
+          properties: {
+            verdict: { type: "string", enum: ["approve", "reject"] },
+            reason: { type: "string" },
+          },
+          required: ["verdict", "reason"],
+        },
+      });
+    } catch (error) {
+      result = {
+        ok: false,
+        latencyMs: 0,
+        retries: 0,
+        content: "",
+        error: error instanceof Error ? error.message : String(error),
+      };
     }
+    
+    const jsonValid = validateJsonVerdict(result.content);
+    
     console.log(
       JSON.stringify(
         {
@@ -59,9 +93,7 @@ async function main(): Promise<void> {
       ),
     );
   } finally {
-    // Restore whatever was configured before the check (the caller decides
-    // which model to keep — this script only measures).
-    await db.llmConfig.update({ where: { id: "singleton" }, data: { nvidiaModel: prevModel } }).catch(() => {});
+    await restoreModel(prevModel);
   }
 }
 
