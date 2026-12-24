@@ -78,7 +78,7 @@ export const BORED_THRESHOLD = 0.08;
 
 /** Maximum curiosity bonus (caps the nudge so it can't overwhelm the
  *  bandit's other terms). Sits below the exhaustion penalty (0.35) so
- *  a finished file is never un-sinked by curiosity alone. */
+ *  a finished file is never un-sunk by curiosity alone. */
 export const MAX_CURIOSITY_BONUS = 0.25;
 
 /** Uncertainty scale: how aggressively low-confidence files are boosted.
@@ -232,4 +232,20 @@ export async function computeCuriosityState(): Promise<CuriosityState> {
     healthTrend,
     reason: `curiosity drive FIRING — Brier ${brierScore.toFixed(3)} ≤ ${BORED_THRESHOLD} (overconfident) AND health flat/worsening (Δ tests ${d.testCount >= 0 ? "+" : ""}${d.testCount}, Δ tsc ${d.tscErrors >= 0 ? "+" : ""}${d.tscErrors}, Δ lint ${d.lintErrors >= 0 ? "+" : ""}${d.lintErrors}) — boosting low-confidence files`,
   };
+}
+
+/**
+ * Returns a concise, human-readable summary of the curiosity drive's state.
+ * Useful for debugging, monitoring, and logging without exposing internal implementation details.
+ */
+export function getCuriosityStateSummary(state: CuriosityState): string {
+  if (!state.enabled) {
+    return "Curiosity drive: disabled";
+  }
+  
+  if (!state.firing) {
+    return `Curiosity drive: enabled but dormant (${state.reason})`;
+  }
+  
+  return `Curiosity drive: FIRING (${state.reason})`;
 }

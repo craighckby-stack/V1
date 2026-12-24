@@ -103,6 +103,26 @@ export const EXTERNAL_SYSTEMS: readonly ExternalSystem[] = [
       "how it survives long horizons (session persistence, background task " +
       "management) — the batch runner's hardest problem.",
   },
+  {
+    id: "dalek-caan",
+    owner: "craighckby-stack",
+    repo: "dalek-caan-engine",
+    branch: "main",
+    url: "https://github.com/craighckby-stack/dalek-caan-engine",
+    licence: "MIT",
+    label: "Dalek Caan Code Evolution Engine",
+    focus:
+      "The operator-vouched twin system (adversarial patch factory whose " +
+      "counter-patches feed loop hardening). Study its proof harness — " +
+      "deterministic fault-injection rollback drills with guard self-checks " +
+      "(truncation/TS/Python/shell BLOCKED, differential revert TRIGGERED), " +
+      "verified round-trip replication receipts, zero-key resource-seeking " +
+      "with consumedByPrompt accounting, and the AST-guided surgical patch " +
+      "engine for oversized files (unique-match hunk verification, atomic " +
+      "application). Also worth studying as the attack side: wEn " +
+      "counter-patch generation and immune signatures — the source of the " +
+      "adversarial material the loop hardens against.",
+  },
 ];
 
 /** The mirror root — where read-only clones live. Env-overridable so a

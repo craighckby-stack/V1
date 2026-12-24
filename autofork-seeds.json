@@ -28,5 +28,11 @@
     "branch": "master",
     "reason": "DeepSeek's eval harness — Python patterns for model evaluation, harness design, test isolation. The operator's intended target for learning from major AI orgs. MIT license.",
     "enabled": true
+  },
+  {
+    "repo": "craighckby-stack/dalek-caan-engine",
+    "branch": "main",
+    "reason": "The operator-vouched twin system — adversarial patch factory feeding loop hardening. TypeScript patterns worth ingesting: fault-injection proof harness with guard self-checks, verified round-trip replication receipts, AST-guided surgical patch engine, zero-key multi-source web search. MIT license.",
+    "enabled": true
   }
 ]

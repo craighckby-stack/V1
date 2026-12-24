@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": ".zscripts/harvest-execute.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "AST_SYMBOL_DROPPED",
+  "symptom": "AST gate rejected: Dropped 9 original symbol(s): BASE, KEY, res, res, merged",
+  "evidence": "AST score: 5/100\nSymbol map: orig=12 proposed=7 retained=3\nMissing symbols: BASE (const), KEY (const), res (const), res (const), merged (const), empty (const), failed (const), r (const), rec (const)\nViolation [high] AST_SYMBOL_DROPPED: Dropped 9 original symbol(s): BASE, KEY, res, res, merged\nViolation [high] AST_STRUCTURAL_DRIFT: Structural drift exceeds safe threshold (75%)\nReview consensus: REJECTED\nSecurity findings: \nLead summary: Review skipped: AST gate failed (score 5/100) — structurally-broken proposal.",
+  "constraints": "Preserve EVERY symbol from the original file. The following were dropped last time and MUST appear in the output:\n  - BASE (const)\n  - KEY (const)\n  - res (const)\n  - res (const)\n  - merged (const)\n  - empty (const)\n  - failed (const)\n  - r (const)\n  - rec (const)\nDo NOT remove, rename, or merge any function, class, method, interface, type, or const.",
+  "attempts": 1,
+  "parentHash": "c26813cbb3e9b3120b4c18939fe3dba19d765c19f479ae3d271779ff6f4a4b0c",
+  "hash": "3147faeaa66a26b06c63a07add35cf2709e11f03ebd9d3eca9ee0ace59840598",
+  "lastAttemptAt": "2026-12-24T06:09:42.103Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-24T06:09:42.104Z",
+  "updatedAt": "2026-12-24T06:09:42.104Z",
+  "schema": 2
+}

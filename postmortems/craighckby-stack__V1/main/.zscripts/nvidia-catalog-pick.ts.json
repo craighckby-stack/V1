@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": ".zscripts/nvidia-catalog-pick.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "ZERO_DIFF_SATURATION",
+  "symptom": "0-diff saturation: no semantic change produced",
+  "evidence": "Halt reason: ZERO_DIFF_SATURATION",
+  "constraints": "The last attempt produced no semantic change (0-diff saturation). Make a real, meaningful refactor this time.\nAdd type annotations, extract constants, modularize — but preserve all public symbols.",
+  "attempts": 1,
+  "parentHash": "4fbf97d45c4c6bfc508337686da6fabdb3b1072647ce926c24a1fa7df1abe078",
+  "hash": "b2c5dd3d604d3ff2502e71acaad6adf7cef620a61371a9823196d3ff5488b788",
+  "lastAttemptAt": "2026-12-24T06:09:57.027Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-24T06:09:57.028Z",
+  "updatedAt": "2026-12-24T06:09:57.028Z",
+  "schema": 2
+}
