@@ -99,6 +99,201 @@ async function ghJson<T>(url: string, token: string): Promise<{ ok: true; data: 
   }
 }
 
+class BranchReport {
+  branch: string;
+  lastCommitAt: string | null;
+  treeFiles: number;
+  treeTruncated: boolean;
+  codeFiles: number;
+  mutableFiles: number;
+  guardExcludedFiles: number;
+  probed: number;
+  filesWithFindings: number;
+  byKind: Record<string, number>;
+  topFiles: Array<{ path: string; findings: number; mutable: boolean }>;
+  scanned: FileScanResult[];
+  addedVsDefault: string[];
+  removedVsDefault: string[];
+  error?: string;
+
+  constructor(branch: string, lastCommitAt: string | null) {
+    this.branch = branch;
+    this.lastCommitAt = lastCommitAt;
+    this.treeFiles = 0;
+    this.treeTruncated = false;
+    this.codeFiles = 0;
+    this.mutableFiles = 0;
+    this.guardExcludedFiles = 0;
+    this.probed = 0;
+    this.filesWithFindings = 0;
+    this.byKind = {};
+    this.topFiles = [];
+    this.scanned = [];
+    this.addedVsDefault = [];
+    this.removedVsDefault = [];
+  }
+}
+
+class FileScanner {
+  private report: BranchReport;
+  private token: string;
+  private repo: string;
+  private defaultBranch: string;
+  private defaultPaths: Set<string>;
+
+  constructor(report: BranchReport, token: string, repo: string, defaultBranch: string, defaultPaths: Set<string>) {
+    this.report = report;
+    this.token = token;
+    this.repo = repo;
+    this.defaultBranch = defaultBranch;
+    this.defaultPaths = defaultPaths;
+  }
+
+  async scanBranch() {
+    const treeRes = await listTargetTree(this.repo, this.report.branch, this.token);
+    if (!treeRes.ok) {
+      this.report.error = treeRes.error;
+      return;
+    }
+    
+    this.report.treeFiles = treeRes.tree.files.length;
+    this.report.treeTruncated = treeRes.tree.truncated;
+    const branchPaths = new Set(treeRes.tree.files.map((f) => f.path));
+    this.report.addedVsDefault = treeRes.tree.files.map((f) => f.path).filter((p) => !this.defaultPaths.has(p)).sort();
+    this.report.removedVsDefault = [...this.defaultPaths].filter((p) => !branchPaths.has(p)).sort();
+
+    const codeFiles = treeRes.tree.files.filter((f) => CODE_EXT_REGEX.test(f.path) && f.size <= MAX_TARGET_FILE_BYTES);
+    this.report.codeFiles = codeFiles.length;
+    const mutable = codeFiles.filter((f) => isMutableTargetPath(f.path));
+    const guardExcluded = codeFiles.filter((f) => !isMutableTargetPath(f.path));
+    this.report.mutableFiles = mutable.length;
+    this.report.guardExcludedFiles = guardExcluded.length;
+
+    const probeList: Array<{ path: string; size: number; mutable: boolean }> = [
+      ...mutable.map((f) => ({ path: f.path, size: f.size, mutable: true })),
+      ...guardExcluded.map((f) => ({ path: f.path, size: f.size, mutable: false })),
+    ];
+    const cap = MAX_MUTABLE_PROBES_PER_BRANCH + MAX_GUARD_EXCLUDED_PROBES_PER_BRANCH;
+    const toProbe = probeList.slice(0, cap);
+
+    for (const cand of toProbe) {
+      if (fetchBudget <= 0) {
+        this.report.error = "global fetch budget exhausted — report covers a partial sweep";
+        break;
+      }
+      fetchBudget -= 1;
+      this.report.probed += 1;
+      const res = await fetchTargetFile(this.repo, cand.path, this.report.branch, this.token);
+      if (!res.ok) {
+        this.report.scanned.push({ path: cand.path, size: cand.size, mutable: cand.mutable, findings: [], error: res.error });
+        continue;
+      }
+      const findings = scanTargetContent(cand.path, res.file.content);
+      this.report.scanned.push({ path: cand.path, size: cand.size, mutable: cand.mutable, findings });
+      for (const f of findings) {
+        this.report.byKind[f.kind] = (this.report.byKind[f.kind] ?? 0) + 1;
+      }
+      if (findings.length > 0) this.report.filesWithFindings += 1;
+    }
+  }
+}
+
+class ReportGenerator {
+  private reports: BranchReport[];
+  private repoInfo: any;
+  private repo: string;
+  private defaultBranch: string;
+
+  constructor(reports: BranchReport[], repoInfo: any, repo: string, defaultBranch: string) {
+    this.reports = reports;
+    this.repoInfo = repoInfo;
+    this.repo = repo;
+    this.defaultBranch = defaultBranch;
+  }
+
+  generateConsoleReport() {
+    for (const r of this.reports) {
+      console.log(`\n--- branch: ${r.branch} (last commit ${r.lastCommitAt ?? "?"}) ---`);
+      if (r.error) console.log(`  NOTE: ${r.error}`);
+      console.log(`  tree: ${r.treeFiles} files${r.treeTruncated ? " (TRUNCATED)" : ""} · code files ≤100KB: ${r.codeFiles}`);
+      console.log(`  mutable candidates: ${r.mutableFiles} · guard-excluded (still scanned): ${r.guardExcludedFiles}`);
+      console.log(`  probed this sweep: ${r.probed}/${r.codeFiles} · files with findings: ${r.filesWithFindings}`);
+      if (r.addedVsDefault.length > 0 || r.removedVsDefault.length > 0) {
+        console.log(`  structural delta vs ${this.defaultBranch}: +${r.addedVsDefault.length} / -${r.removedVsDefault.length} files`);
+        for (const p of r.addedVsDefault.slice(0, 6)) console.log(`    + ${p}`);
+        if (r.addedVsDefault.length > 6) console.log(`    + … ${r.addedVsDefault.length - 6} more`);
+        for (const p of r.removedVsDefault.slice(0, 4)) console.log(`    − ${p}`);
+        if (r.removedVsDefault.length > 4) console.log(`    − … ${r.removedVsDefault.length - 4} more`);
+      } else {
+        console.log(`  structural delta vs ${this.defaultBranch}: none (tree identical)`);
+      }
+      const kinds = Object.entries(r.byKind).sort((a, b) => (TARGET_KIND_PRIORITY[a[0] as TargetTaskKind] ?? 99) - (TARGET_KIND_PRIORITY[b[0] as TargetTaskKind] ?? 99));
+      if (kinds.length === 0) {
+        console.log(`  findings: NONE (clean sweep${r.probed < r.codeFiles ? ` — partial, ${r.probed}/${r.codeFiles} probed` : ""})`);
+      } else {
+        console.log(`  findings by kind: ${kinds.map(([k, n]) => `${k}=${n}`).join(" · ")}`);
+        const topFiles = [...r.scanned]
+          .filter((s) => s.findings.length > 0)
+          .sort((a, b) => b.findings.length - a.findings.length)
+          .slice(0, 8);
+        for (const f of topFiles) {
+          console.log(`    ${f.path} — ${f.findings.length} finding(s)${f.mutable ? "" : " [guard-excluded]"}`);
+          for (const fd of f.findings.slice(0, 3)) {
+            console.log(`      L${fd.line} (${fd.kind}) ${fd.evidence}`);
+          }
+        }
+      }
+    }
+
+    // Repo-wide summary
+    const totals: Record<string, number> = {};
+    let totalFindings = 0;
+    let totalProbed = 0;
+    for (const r of this.reports) {
+      totalProbed += r.probed;
+      for (const [k, n] of Object.entries(r.byKind)) {
+        totals[k] = (totals[k] ?? 0) + n;
+        totalFindings += n;
+      }
+    }
+    console.log(`\n=== REPO-WIDE SUMMARY ===`);
+    console.log(`branches analysed: ${this.reports.length} · files probed: ${totalProbed} (budget ${MAX_TOTAL_FETCHES})`);
+    if (totalFindings === 0) {
+      console.log(`TOTAL findings: 0 — every probed file is clean under the gauntlet's detectors.`);
+    } else {
+      console.log(`TOTAL findings: ${totalFindings}`);
+      for (const [k, n] of Object.entries(totals).sort((a, b) => (TARGET_KIND_PRIORITY[a[0] as TargetTaskKind] ?? 99) - (TARGET_KIND_PRIORITY[b[0] as TargetTaskKind] ?? 99))) {
+        console.log(`  ${k}: ${n}`);
+      }
+    }
+  }
+
+  generateJsonReport() {
+    const branches = this.reports.map(r => r.branch);
+    const totals: Record<string, number> = {};
+    let totalFindings = 0;
+    let totalProbed = 0;
+    for (const r of this.reports) {
+      totalProbed += r.probed;
+      for (const [k, n] of Object.entries(r.byKind)) {
+        totals[k] = (totals[k] ?? 0) + n;
+        totalFindings += n;
+      }
+    }
+    
+    writeFileSync(new URL("./wen-scan-report.json", import.meta.url), JSON.stringify({ 
+      repo: this.repo, 
+      repoInfo: this.repoInfo, 
+      branches, 
+      reports: this.reports, 
+      totals, 
+      totalFindings, 
+      probed: totalProbed 
+    }, null, 2));
+    console.log(`\nfull JSON: .zscripts/wen-scan-report.json`);
+  }
+}
+
 async function main(): Promise<void> {
   console.log(`=== TARGET ANALYSIS (read-only): ${REPO} ===\n`);
 
@@ -153,130 +348,17 @@ async function main(): Promise<void> {
   const defaultPaths = new Set<string>(defaultTree.ok ? defaultTree.tree.files.map((f) => f.path) : []);
   const reports: BranchReport[] = [];
   for (const branch of branches) {
-    const report: BranchReport = {
-      branch: branch.name,
-      lastCommitAt: branch.lastCommitAt,
-      treeFiles: 0,
-      treeTruncated: false,
-      codeFiles: 0,
-      mutableFiles: 0,
-      guardExcludedFiles: 0,
-      probed: 0,
-      filesWithFindings: 0,
-      byKind: {},
-      topFiles: [],
-      scanned: [],
-      addedVsDefault: [],
-      removedVsDefault: [],
-    };
-
-    const treeRes = await listTargetTree(REPO, branch.name, token);
-    if (!treeRes.ok) {
-      report.error = treeRes.error;
-      reports.push(report);
-      console.log(`--- ${branch.name}: tree failed — ${treeRes.error}`);
-      continue;
-    }
-    report.treeFiles = treeRes.tree.files.length;
-    report.treeTruncated = treeRes.tree.truncated;
-    const branchPaths = new Set(treeRes.tree.files.map((f) => f.path));
-    report.addedVsDefault = treeRes.tree.files.map((f) => f.path).filter((p) => !defaultPaths.has(p)).sort();
-    report.removedVsDefault = [...defaultPaths].filter((p) => !branchPaths.has(p)).sort();
-
-    const codeFiles = treeRes.tree.files.filter((f) => CODE_EXT_REGEX.test(f.path) && f.size <= MAX_TARGET_FILE_BYTES);
-    report.codeFiles = codeFiles.length;
-    const mutable = codeFiles.filter((f) => isMutableTargetPath(f.path));
-    const guardExcluded = codeFiles.filter((f) => !isMutableTargetPath(f.path));
-    report.mutableFiles = mutable.length;
-    report.guardExcludedFiles = guardExcluded.length;
-
-    const probeList: Array<{ path: string; size: number; mutable: boolean }> = [
-      ...mutable.map((f) => ({ path: f.path, size: f.size, mutable: true })),
-      ...guardExcluded.map((f) => ({ path: f.path, size: f.size, mutable: false })),
-    ];
-    const cap = MAX_MUTABLE_PROBES_PER_BRANCH + MAX_GUARD_EXCLUDED_PROBES_PER_BRANCH;
-    const toProbe = probeList.slice(0, cap);
-
-    for (const cand of toProbe) {
-      if (fetchBudget <= 0) {
-        report.error = "global fetch budget exhausted — report covers a partial sweep";
-        break;
-      }
-      fetchBudget -= 1;
-      report.probed += 1;
-      const res = await fetchTargetFile(REPO, cand.path, branch.name, token);
-      if (!res.ok) {
-        report.scanned.push({ path: cand.path, size: cand.size, mutable: cand.mutable, findings: [], error: res.error });
-        continue;
-      }
-      const findings = scanTargetContent(cand.path, res.file.content);
-      report.scanned.push({ path: cand.path, size: cand.size, mutable: cand.mutable, findings });
-      for (const f of findings) {
-        report.byKind[f.kind] = (report.byKind[f.kind] ?? 0) + 1;
-      }
-      if (findings.length > 0) report.filesWithFindings += 1;
-    }
+    const report = new BranchReport(branch.name, branch.lastCommitAt);
+    const scanner = new FileScanner(report, token, REPO, repo.default_branch, defaultPaths);
+    await scanner.scanBranch();
     reports.push(report);
+    console.log(`--- ${branch.name}: ${report.error ? "tree failed" : "scan complete"}${report.error ? ` — ${report.error}` : ""}`);
   }
 
   // 5. Report
-  for (const r of reports) {
-    console.log(`\n--- branch: ${r.branch} (last commit ${r.lastCommitAt ?? "?"}) ---`);
-    if (r.error) console.log(`  NOTE: ${r.error}`);
-    console.log(`  tree: ${r.treeFiles} files${r.treeTruncated ? " (TRUNCATED)" : ""} · code files ≤100KB: ${r.codeFiles}`);
-    console.log(`  mutable candidates: ${r.mutableFiles} · guard-excluded (still scanned): ${r.guardExcludedFiles}`);
-    console.log(`  probed this sweep: ${r.probed}/${r.codeFiles} · files with findings: ${r.filesWithFindings}`);
-    if (r.addedVsDefault.length > 0 || r.removedVsDefault.length > 0) {
-      console.log(`  structural delta vs ${repo.default_branch}: +${r.addedVsDefault.length} / -${r.removedVsDefault.length} files`);
-      for (const p of r.addedVsDefault.slice(0, 6)) console.log(`    + ${p}`);
-      if (r.addedVsDefault.length > 6) console.log(`    + … ${r.addedVsDefault.length - 6} more`);
-      for (const p of r.removedVsDefault.slice(0, 4)) console.log(`    − ${p}`);
-      if (r.removedVsDefault.length > 4) console.log(`    − … ${r.removedVsDefault.length - 4} more`);
-    } else {
-      console.log(`  structural delta vs ${repo.default_branch}: none (tree identical)`);
-    }
-    const kinds = Object.entries(r.byKind).sort((a, b) => (TARGET_KIND_PRIORITY[a[0] as TargetTaskKind] ?? 99) - (TARGET_KIND_PRIORITY[b[0] as TargetTaskKind] ?? 99));
-    if (kinds.length === 0) {
-      console.log(`  findings: NONE (clean sweep${r.probed < r.codeFiles ? ` — partial, ${r.probed}/${r.codeFiles} probed` : ""})`);
-    } else {
-      console.log(`  findings by kind: ${kinds.map(([k, n]) => `${k}=${n}`).join(" · ")}`);
-      const topFiles = [...r.scanned]
-        .filter((s) => s.findings.length > 0)
-        .sort((a, b) => b.findings.length - a.findings.length)
-        .slice(0, 8);
-      for (const f of topFiles) {
-        console.log(`    ${f.path} — ${f.findings.length} finding(s)${f.mutable ? "" : " [guard-excluded]"}`);
-        for (const fd of f.findings.slice(0, 3)) {
-          console.log(`      L${fd.line} (${fd.kind}) ${fd.evidence}`);
-        }
-      }
-    }
-  }
-
-  // 6. Repo-wide summary
-  const totals: Record<string, number> = {};
-  let totalFindings = 0;
-  let totalProbed = 0;
-  for (const r of reports) {
-    totalProbed += r.probed;
-    for (const [k, n] of Object.entries(r.byKind)) {
-      totals[k] = (totals[k] ?? 0) + n;
-      totalFindings += n;
-    }
-  }
-  console.log(`\n=== REPO-WIDE SUMMARY ===`);
-  console.log(`branches analysed: ${reports.length} · files probed: ${totalProbed} (budget ${MAX_TOTAL_FETCHES})`);
-  if (totalFindings === 0) {
-    console.log(`TOTAL findings: 0 — every probed file is clean under the gauntlet's detectors.`);
-  } else {
-    console.log(`TOTAL findings: ${totalFindings}`);
-    for (const [k, n] of Object.entries(totals).sort((a, b) => (TARGET_KIND_PRIORITY[a[0] as TargetTaskKind] ?? 99) - (TARGET_KIND_PRIORITY[b[0] as TargetTaskKind] ?? 99))) {
-      console.log(`  ${k}: ${n}`);
-    }
-  }
-
-  writeFileSync(new URL("./wen-scan-report.json", import.meta.url), JSON.stringify({ repo: REPO, repoInfo: repo, branches: branches.map((b) => b.name), reports, totals, totalFindings, probed: totalProbed }, null, 2));
-  console.log(`\nfull JSON: .zscripts/wen-scan-report.json`);
+  const reportGenerator = new ReportGenerator(reports, repo, REPO, repo.default_branch);
+  reportGenerator.generateConsoleReport();
+  reportGenerator.generateJsonReport();
 }
 
 main().catch((e) => {
