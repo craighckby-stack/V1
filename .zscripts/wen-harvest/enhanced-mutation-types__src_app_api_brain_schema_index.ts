@@ -1,9 +1,10 @@
-/** Types for autonomous mutation pipeline system */
-// Pattern inspired by LOOP project architecture
+// Core types for autonomous mutation pipeline system
 export type MutationStatus = 'PENDING' | 'IN_PROGRESS' | 'APPLIED' | 'REJECTED' | 'ROLLED_BACK' | 'ARCHIVED'
-
 export type RiskLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'
+export type MutationOperation = 'INSPECT' | 'MUTATE' | 'REVIEW' | 'APPLY' | 'ROLLBACK'
+export type PresetName = 'CONSERVATIVE' | 'MODERATE' | 'AGGRESSIVE'
 
+// Core interfaces
 export interface MutationPayloadBase {
   id: string
   sessionId: string
@@ -99,17 +100,6 @@ export type MutationRecord = MutationPayload & {
   lineage?: string[]
 }
 
-// Zod schemas for runtime validation
-// Inspired by Microsoft/AI-For-Beginners validation patterns
-export interface SchemaValidation {
-  MutationPayloadSchema: unknown
-  HealthMetricsSchema: unknown
-  PipelineConfigSchema: unknown
-}
-
-// Utility types for pipeline operations
-export type MutationOperation = 'INSPECT' | 'MUTATE' | 'REVIEW' | 'APPLY' | 'ROLLBACK'
-
 export interface SessionContext {
   sessionId: string
   config: PipelineConfig
@@ -126,7 +116,6 @@ export interface MutationOutcome {
   validation?: ValidationResult
 }
 
-// Batch processing types inspired by LOOP v2
 export interface BatchJob {
   jobId: string
   mutations: MutationPayload[]
@@ -142,6 +131,24 @@ export interface BatchResult {
   failedJobs: number
   results: MutationOutcome[]
   metrics: PipelineStats
+}
+
+export interface MutationFactoryInput {
+  sessionId: string
+  filePath: string
+  proposedCode: string
+  analysis?: string
+  riskScore?: number
+  originalCode?: string
+  dependencies?: string[]
+}
+
+export type CreateMutationResult = { success: true; payload: MutationPayload } | { success: false; error: string }
+
+export type PipelineEvent = {
+  type: 'SESSION_STARTED' | 'SESSION_COMPLETED' | 'MUTATION_CREATED' | 'MUTATION_APPLIED' | 'MUTATION_REJECTED'
+  data: unknown
+  timestamp: Date
 }
 
 // Type guards for runtime safety
@@ -161,64 +168,99 @@ export function isRiskLevel(value: string): boolean {
   return ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'].includes(value.toUpperCase())
 }
 
-// Factory types for creating validated payloads
-export interface MutationFactoryInput {
-  sessionId: string
-  filePath: string
-  proposedCode: string
-  analysis?: string
-  riskScore?: number
-  originalCode?: string
-  dependencies?: string[]
-}
-
-export type CreateMutationResult = { success: true; payload: MutationPayload } | { success: false; error: string }
-
-// Event types for pipeline telemetry
-export type PipelineEvent = {
-  type: 'SESSION_STARTED' | 'SESSION_COMPLETED' | 'MUTATION_CREATED' | 'MUTATION_APPLIED' | 'MUTATION_REJECTED'
-  data: unknown
-  timestamp: Date
-}
-
-// Configuration presets
-type PresetName = 'CONSERVATIVE' | 'MODERATE' | 'AGGRESSIVE'
-
-export const PRESET_CONFIGS: Record<PresetName, PipelineConfig> = {
-  CONSERVATIVE: {
-    maxConcurrency: 1,
-    timeoutMs: 30000,
-    retryAttempts: 3,
-    enableValidation: true,
-    riskThreshold: 3,
-    allowedExtensions: ['.ts', '.tsx', '.js', '.jsx', '.json'],
-    excludedPaths: ['node_modules', '.next', 'dist', 'build']
-  },
-  MODERATE: {
-    maxConcurrency: 3,
-    timeoutMs: 60000,
-    retryAttempts: 2,
-    enableValidation: true,
-    riskThreshold: 5,
-    allowedExtensions: ['.ts', '.tsx', '.js', '.jsx', '.json', '.css', '.md'],
-    excludedPaths: ['node_modules', '.next', 'dist', 'build']
-  },
-  AGGRESSIVE: {
-    maxConcurrency: 5,
-    timeoutMs: 120000,
-    retryAttempts: 1,
-    enableValidation: false,
-    riskThreshold: 8,
-    allowedExtensions: ['.*'],
-    excludedPaths: ['node_modules']
+// Factory functions for creating validated payloads
+export function createMutation(input: MutationFactoryInput): CreateMutationResult {
+  const riskLevel = input.riskScore !== undefined 
+    ? getRiskLevelFromScore(input.riskScore) 
+    : 'MEDIUM'
+  
+  const payload: MutationPayload = {
+    id: generateMutationId(),
+    sessionId: input.sessionId,
+    filePath: input.filePath,
+    status: 'PENDING',
+    riskScore: input.riskScore ?? 5,
+    riskLevel,
+    analysis: input.analysis ?? '',
+    proposedCode: input.proposedCode,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    originalCode: input.originalCode,
+    dependencies: input.dependencies
   }
+  
+  return { success: true, payload }
 }
 
-// Helper functions for creating validated configurations
-export function createConservativeConfig(): PipelineConfig { return { ...PRESET_CONFIGS.CONSERVATIVE } }
-export function createModerateConfig(): PipelineConfig { return { ...PRESET_CONFIGS.MODERATE } }
-export function createAggressiveConfig(): PipelineConfig { return { ...PRESET_CONFIGS.AGGRESSIVE } }
+export function createConservativeConfig(): PipelineConfig { 
+  return { ...PRESET_CONFIGS.CONSERVATIVE } 
+}
+
+export function createModerateConfig(): PipelineConfig { 
+  return { ...PRESET_CONFIGS.MODERATE } 
+}
+
+export function createAggressiveConfig(): PipelineConfig { 
+  return { ...PRESET_CONFIGS.AGGRESSIVE } 
+}
 
 export function mergePipelineConfig(base: PipelineConfig, override: Partial<PipelineConfig>): PipelineConfig {
   return { ...base, ...override }
+}
+
+// Utility functions
+export function getRiskLevelFromScore(score: number): RiskLevel {
+  if (score <= 3) return 'LOW'
+  if (score <= 5) return 'MEDIUM'
+  if (score <= 7) return 'HIGH'
+  return 'CRITICAL'
+}
+
+export function generateMutationId(): string {
+  return `mut_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+}
+
+export function validateMutationPayload(payload: MutationPayload): ValidationResult {
+  const errors: string[] = []
+  const warnings: string[] = []
+  
+  if (!payload.id) errors.push('Missing required field: id')
+  if (!payload.sessionId) errors.push('Missing required field: sessionId')
+  if (!payload.filePath) errors.push('Missing required field: filePath')
+  if (!payload.proposedCode) errors.push('Missing required field: proposedCode')
+  
+  if (payload.riskScore < 0 || payload.riskScore > 10) {
+    warnings.push('Risk score should be between 0 and 10')
+  }
+  
+  return {
+    isValid: errors.length === 0,
+    errors,
+    warnings
+  }
+}
+
+export function createMutationWithValidation(input: MutationFactoryInput): CreateMutationResult {
+  const mutation = createMutation(input)
+  
+  if (!mutation.success) {
+    return mutation
+  }
+  
+  const validation = validateMutationPayload(mutation.payload)
+  
+  if (!validation.isValid) {
+    return {
+      success: false,
+      error: `Validation failed: ${validation.errors.join(', ')}`
+    }
+  }
+  
+  return {
+    success: true,
+    payload: {
+      ...mutation.payload,
+      validation
+    }
+  }
 }
