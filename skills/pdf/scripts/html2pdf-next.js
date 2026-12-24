@@ -27,6 +27,24 @@ const { execSync, spawnSync } = require('child_process');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ═══════════════════════════════════════════════════════════════════
+// Configuration
+// ═══════════════════════════════════════════════════════════════════
+
+const Module = require('module');
+const roots = new Set();
+if (process.env.PLAYWRIGHT_PATH) roots.add(process.env.PLAYWRIGHT_PATH);
+if (process.env.NODE_PATH) {
+  process.env.NODE_PATH.split(path.delimiter).filter(Boolean).forEach(p => roots.add(p));
+}
+try {
+  const g = execSync('npm root -g', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  if (g) roots.add(g);
+} catch (_) {}
+
+const pkg = path.join(g, 'pdf-lib', 'package.json');
+if (fs.existsSync(pkg)) return Module.createRequire(pkg)('pdf-lib');
+
+// ═══════════════════════════════════════════════════════════════════
 // Playwright / Chromium resolution (self-contained, no external helper)
 // ═══════════════════════════════════════════════════════════════════
 
@@ -35,8 +53,6 @@ function loadPlaywright() {
   try { return require('playwright'); } catch (_) {}
 
   // Search common global paths
-  const Module = require('module');
-  const roots = new Set();
   if (process.env.PLAYWRIGHT_PATH) roots.add(process.env.PLAYWRIGHT_PATH);
   if (process.env.NODE_PATH) {
     process.env.NODE_PATH.split(path.delimiter).filter(Boolean).forEach(p => roots.add(p));
