@@ -21,6 +21,7 @@ const fs = require('fs');
 const pptxgen = require('pptxgenjs');
 const html2pptx = require(path.join(__dirname, 'html2pptx1.js'));
 
+// File system utilities
 function safeReaddir(dir) {
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true });
@@ -50,84 +51,101 @@ function collectHtmlFiles(slidesDir) {
     .map(f => path.join(slidesDir, f));
 }
 
-async function buildPptxFromDir(slidesDir, outputPath, options = {}) {
-  const { strict = false, fontConfig = null, concurrency = 4 } = options;
-  const htmlFiles = collectHtmlFiles(slidesDir);
+// Error handling functions
+function handleFailure(file, error, failures) {
+  console.error(`      [error] ${file}: ${error.message}`);
+  failures.push({ file, error });
+}
 
-  if (htmlFiles.length === 0) {
-    console.log(`  [skip] no slide_*.html in ${slidesDir}`);
-    return null;
+function handleMustFix(file, message, mustFix) {
+  mustFix.push({ file, message });
+  console.error(`      ${file}: ${message}`);
+}
+
+// SlideProcessor class
+class SlideProcessor {
+  constructor(options = {}) {
+    this.strict = options.strict || false;
+    this.fontConfig = options.fontConfig || null;
+    this.concurrency = options.concurrency || 4;
   }
 
-  console.log(`  ${htmlFiles.length} slides → ${outputPath} (concurrency=${concurrency})`);
+  async processSlides(slidesDir, outputPath) {
+    const htmlFiles = collectHtmlFiles(slidesDir);
 
-  const pptx = new pptxgen();
-  pptx.layout = 'LAYOUT_16x9';
+    if (htmlFiles.length === 0) {
+      console.log(`  [skip] no slide_*.html in ${slidesDir}`);
+      return null;
+    }
 
-  // Pre-allocate slides in HTML-file order so final slide order is deterministic
-  // regardless of parallel completion order. html2pptx will populate each
-  // pre-allocated slide via the `slide` option instead of calling addSlide().
-  const tasks = htmlFiles.map((htmlFile) => ({
-    htmlFile,
-    slide: pptx.addSlide(),
-  }));
+    console.log(`  ${htmlFiles.length} slides → ${outputPath} (concurrency=${this.concurrency})`);
 
-  const failures = [];
-  const mustFix = [];
-  let nextIndex = 0;
-  let doneCount = 0;
-  const total = tasks.length;
+    const pptx = new pptxgen();
+    pptx.layout = 'LAYOUT_16x9';
 
-  async function worker() {
-    while (true) {
-      const i = nextIndex++;
-      if (i >= total) return;
-      const { htmlFile, slide } = tasks[i];
-      const base = path.basename(htmlFile);
-      console.log(`    [start ${i + 1}/${total}] ${base}`);
-      try {
-        const { warnings } = await html2pptx(htmlFile, pptx, { fontConfig, slide });
-        if (warnings && warnings.length > 0) {
-          warnings.forEach(w => {
-            // Severe overflow is a must-fix signal — surface it loudly but do
-            // NOT block output (pptx still writes, exit code stays 0).
-            if (w.includes('MUST FIX')) {
-              mustFix.push({ file: base, message: w });
-              console.error(`      ${base}: ${w}`);
-            } else {
-              console.warn(`      ${base}: ${w}`);
-            }
-          });
+    // Pre-allocate slides in HTML-file order so final slide order is deterministic
+    // regardless of parallel completion order. html2pptx will populate each
+    // pre-allocated slide via the `slide` option instead of calling addSlide().
+    const tasks = htmlFiles.map((htmlFile) => ({
+      htmlFile,
+      slide: pptx.addSlide(),
+    }));
+
+    const failures = [];
+    const mustFix = [];
+    let nextIndex = 0;
+    let doneCount = 0;
+    const total = tasks.length;
+
+    async function worker() {
+      while (true) {
+        const i = nextIndex++;
+        if (i >= total) return;
+        const { htmlFile, slide } = tasks[i];
+        const base = path.basename(htmlFile);
+        console.log(`    [start ${i + 1}/${total}] ${base}`);
+        try {
+          const { warnings } = await html2pptx(htmlFile, pptx, { fontConfig: this.fontConfig, slide });
+          if (warnings && warnings.length > 0) {
+            warnings.forEach(w => {
+              // Severe overflow is a must-fix signal — surface it loudly but do
+              // NOT block output (pptx still writes, exit code stays 0).
+              if (w.includes('MUST FIX')) {
+                handleMustFix(base, w, mustFix);
+              } else {
+                console.warn(`      ${base}: ${w}`);
+              }
+            });
+          }
+        } catch (err) {
+          handleFailure(base, err, failures);
+          if (this.strict) throw err;
+        } finally {
+          doneCount++;
+          console.log(`    [done  ${doneCount}/${total}] ${base}`);
         }
-      } catch (err) {
-        console.error(`      [error] ${base}: ${err.message}`);
-        failures.push({ file: htmlFile, error: err });
-        if (strict) throw err;
-      } finally {
-        doneCount++;
-        console.log(`    [done  ${doneCount}/${total}] ${base}`);
       }
     }
+
+    const workerCount = Math.max(1, Math.min(this.concurrency, total));
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+    if (failures.length > 0) {
+      console.warn(`  ${failures.length} slide(s) failed during conversion.`);
+    }
+
+    // Severe-overflow slides do not block output, but they MUST be fixed — print a
+    // consolidated, hard-to-miss list so the caller knows exactly what to re-render.
+    if (mustFix.length > 0) {
+      console.error(`\n  🚨🚨 ${mustFix.length} slide(s) with SEVERE overflow — MUST FIX and re-run:`);
+      mustFix.forEach(({ file, message }) => console.error(`     - ${file}: ${message}`));
+      console.error('');
+    }
+
+    await pptx.writeFile({ fileName: outputPath });
+    console.log(`  saved: ${outputPath}`);
+    return outputPath;
   }
-
-  const workerCount = Math.max(1, Math.min(concurrency, total));
-  await Promise.all(Array.from({ length: workerCount }, () => worker()));
-
-  if (failures.length > 0) {
-    console.warn(`  ${failures.length} slide(s) failed during conversion.`);
-  }
-
-  // Severe-overflow slides do not block output, but they MUST be fixed — print a
-  // consolidated, hard-to-miss list so the caller knows exactly what to re-render.
-  if (mustFix.length > 0) {
-    console.error(`\n  🚨🚨 ${mustFix.length} slide(s) with SEVERE overflow — MUST FIX and re-run:`);
-    mustFix.forEach(({ file, message }) => console.error(`     - ${file}: ${message}`));
-    console.error('');
-  }
-
-  await pptx.writeFile({ fileName: outputPath });
-  console.log(`  saved: ${outputPath}`);
-  return outputPath;
 }
 
 function defaultOutputPath(slidesDir) {
@@ -142,7 +160,8 @@ async function runSingle(slidesDir, outputPath, options = {}) {
     throw new Error(`slides_dir not found or not a directory: ${slidesDir}`);
   }
   const out = outputPath || defaultOutputPath(slidesDir);
-  await buildPptxFromDir(slidesDir, out, options);
+  const processor = new SlideProcessor(options);
+  await processor.processSlides(slidesDir, out);
 }
 
 async function runBatch(baseDir, options = {}) {
@@ -155,7 +174,8 @@ async function runBatch(baseDir, options = {}) {
     try {
       const parentDir = path.dirname(slidesDir);
       const outputPath = path.join(parentDir, `${path.basename(parentDir)}.pptx`);
-      await buildPptxFromDir(slidesDir, outputPath, options);
+      const processor = new SlideProcessor(options);
+      await processor.processSlides(slidesDir, outputPath);
     } catch (err) {
       console.error(`  [error] ${slidesDir}: ${err.message}`);
       if (options.strict) throw err;
@@ -172,7 +192,7 @@ function printUsageAndExit(code = 1) {
   process.exit(code);
 }
 
-async function main() {
+function parseArguments() {
   const args = process.argv.slice(2);
   const strict = args.includes('--strict');
 
@@ -197,6 +217,12 @@ async function main() {
     if (concIdx !== -1 && !args[concIdx].includes('=') && i === concIdx + 1) return false;
     return true;
   });
+
+  return { filteredArgs, strict, concurrency };
+}
+
+async function main() {
+  const { filteredArgs, strict, concurrency } = parseArguments();
 
   if (filteredArgs.length === 0) printUsageAndExit();
 
