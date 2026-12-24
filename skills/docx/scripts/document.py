@@ -39,45 +39,8 @@ import defusedxml.minidom
 from defusedxml import minidom
 
 from .utilities import XMLEditor
+from .xml_utils import _condense_xml, _pack_document
 
-
-# ---------------------------------------------------------------------------
-# Inline pack utility (replaces former ooxml.scripts.pack dependency)
-# ---------------------------------------------------------------------------
-
-def _condense_xml(xml_file):
-    """Strip unnecessary whitespace from XML, preserving text content."""
-    with open(xml_file, "r", encoding="utf-8") as f:
-        dom = defusedxml.minidom.parse(f)
-    for element in dom.getElementsByTagName("*"):
-        if element.tagName.endswith(":t"):
-            continue
-        for child in list(element.childNodes):
-            if (
-                child.nodeType == child.TEXT_NODE
-                and child.nodeValue
-                and child.nodeValue.strip() == ""
-            ) or child.nodeType == child.COMMENT_NODE:
-                element.removeChild(child)
-    with open(xml_file, "wb") as f:
-        f.write(dom.toxml(encoding="UTF-8"))
-
-
-def _pack_document(input_dir, output_file):
-    """Pack an unpacked directory back into a .docx file."""
-    input_dir = Path(input_dir)
-    output_file = Path(output_file)
-    with tempfile.TemporaryDirectory() as temp_dir:
-        temp_content_dir = Path(temp_dir) / "content"
-        shutil.copytree(input_dir, temp_content_dir)
-        for pattern in ["*.xml", "*.rels"]:
-            for xml_file in temp_content_dir.rglob(pattern):
-                _condense_xml(xml_file)
-        output_file.parent.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(output_file, "w", zipfile.ZIP_DEFLATED) as zf:
-            for f in temp_content_dir.rglob("*"):
-                if f.is_file():
-                    zf.write(f, f.relative_to(temp_content_dir))
 
 # Path to template files
 TEMPLATE_DIR = Path(__file__).parent / "templates"
@@ -648,6 +611,222 @@ def _generate_rsid() -> str:
     return "".join(random.choices("0123456789ABCDEF", k=8))
 
 
+class CommentsManager:
+    """Manages all comment-related operations in a Word document."""
+    
+    def __init__(self, document):
+        """Initialize with reference to the Document instance."""
+        self.document = document
+        self.comments_path = document.word_path / "comments.xml"
+        self.comments_extended_path = document.word_path / "commentsExtended.xml"
+        self.comments_ids_path = document.word_path / "commentsIds.xml"
+        self.comments_extensible_path = document.word_path / "commentsExtensible.xml"
+        self.existing_comments = document._load_existing_comments()
+        self.next_comment_id = document._get_next_comment_id()
+    
+    def add_comment(self, start, end, text: str) -> int:
+        """
+        Add a comment spanning from one element to another.
+
+        Args:
+            start: DOM element for the starting point
+            end: DOM element for the ending point
+            text: Comment content
+
+        Returns:
+            The comment ID that was created
+        """
+        comment_id = self.next_comment_id
+        para_id = _generate_hex_id()
+        durable_id = _generate_hex_id()
+        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        # Add comment ranges to document.xml immediately
+        self.document._document.insert_before(start, self._comment_range_start_xml(comment_id))
+
+        # If end node is a paragraph, append comment markup inside it
+        # Otherwise insert after it (for run-level anchors)
+        if end.tagName == "w:p":
+            self.document._document.append_to(end, self._comment_range_end_xml(comment_id))
+        else:
+            self.document._document.insert_after(end, self._comment_range_end_xml(comment_id))
+
+        # Add to comments.xml immediately
+        self._add_to_comments_xml(
+            comment_id, para_id, text, self.document.author, self.document.initials, timestamp
+        )
+
+        # Add to commentsExtended.xml immediately
+        self._add_to_comments_extended_xml(para_id, parent_para_id=None)
+
+        # Add to commentsIds.xml immediately
+        self._add_to_comments_ids_xml(para_id, durable_id)
+
+        # Add to commentsExtensible.xml immediately
+        self._add_to_comments_extensible_xml(durable_id)
+
+        # Update existing_comments so replies work
+        self.existing_comments[comment_id] = {"para_id": para_id}
+
+        self.next_comment_id += 1
+        return comment_id
+    
+    def reply_to_comment(
+        self,
+        parent_comment_id: int,
+        text: str,
+    ) -> int:
+        """
+        Add a reply to an existing comment.
+
+        Args:
+            parent_comment_id: The w:id of the parent comment to reply to
+            text: Reply text
+
+        Returns:
+            The comment ID that was created for the reply
+        """
+        if parent_comment_id not in self.existing_comments:
+            raise ValueError(f"Parent comment with id={parent_comment_id} not found")
+
+        parent_info = self.existing_comments[parent_comment_id]
+        comment_id = self.next_comment_id
+        para_id = _generate_hex_id()
+        durable_id = _generate_hex_id()
+        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+        # Add comment ranges to document.xml immediately
+        parent_start_elem = self.document._document.get_node(
+            tag="w:commentRangeStart", attrs={"w:id": str(parent_comment_id)}
+        )
+        parent_ref_elem = self.document._document.get_node(
+            tag="w:commentReference", attrs={"w:id": str(parent_comment_id)}
+        )
+
+        self.document._document.insert_after(
+            parent_start_elem, self._comment_range_start_xml(comment_id)
+        )
+        parent_ref_run = parent_ref_elem.parentNode
+        self.document._document.insert_after(
+            parent_ref_run, f'<w:commentRangeEnd w:id="{comment_id}"/>'
+        )
+        self.document._document.insert_after(
+            parent_ref_run, self._comment_ref_run_xml(comment_id)
+        )
+
+        # Add to comments.xml immediately
+        self._add_to_comments_xml(
+            comment_id, para_id, text, self.document.author, self.document.initials, timestamp
+        )
+
+        # Add to commentsExtended.xml immediately (with parent)
+        self._add_to_comments_extended_xml(
+            para_id, parent_para_id=parent_info["para_id"]
+        )
+
+        # Add to commentsIds.xml immediately
+        self._add_to_comments_ids_xml(para_id, durable_id)
+
+        # Add to commentsExtensible.xml immediately
+        self._add_to_comments_extensible_xml(durable_id)
+
+        # Update existing_comments so replies work
+        self.existing_comments[comment_id] = {"para_id": para_id}
+
+        self.next_comment_id += 1
+        return comment_id
+    
+    def _add_to_comments_xml(
+        self, comment_id, para_id, text, author, initials, timestamp
+    ):
+        """Add a single comment to comments.xml."""
+        if not self.comments_path.exists():
+            shutil.copy(TEMPLATE_DIR / "comments.xml", self.comments_path)
+
+        editor = self.document["word/comments.xml"]
+        root = editor.get_node(tag="w:comments")
+
+        escaped_text = (
+            text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        )
+        # Note: w:rsidR, w:rsidRDefault, w:rsidP on w:p, w:rsidR on w:r,
+        # and w:author, w:date, w:initials on w:comment are automatically added by DocxXMLEditor
+        comment_xml = f'''<w:comment w:id="{comment_id}">
+  <w:p w14:paraId="{para_id}" w14:textId="77777777">
+    <w:r><w:rPr><w:rStyle w:val="CommentReference"/></w:rPr><w:annotationRef/></w:r>
+    <w:r><w:rPr><w:color w:val="000000"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t>{escaped_text}</w:t></w:r>
+  </w:p>
+</w:comment>'''
+        editor.append_to(root, comment_xml)
+
+    def _add_to_comments_extended_xml(self, para_id, parent_para_id):
+        """Add a single comment to commentsExtended.xml."""
+        if not self.comments_extended_path.exists():
+            shutil.copy(
+                TEMPLATE_DIR / "commentsExtended.xml", self.comments_extended_path
+            )
+
+        editor = self.document["word/commentsExtended.xml"]
+        root = editor.get_node(tag="w15:commentsEx")
+
+        if parent_para_id:
+            xml = f'<w15:commentEx w15:paraId="{para_id}" w15:paraIdParent="{parent_para_id}" w15:done="0"/>'
+        else:
+            xml = f'<w15:commentEx w15:paraId="{para_id}" w15:done="0"/>'
+        editor.append_to(root, xml)
+
+    def _add_to_comments_ids_xml(self, para_id, durable_id):
+        """Add a single comment to commentsIds.xml."""
+        if not self.comments_ids_path.exists():
+            shutil.copy(TEMPLATE_DIR / "commentsIds.xml", self.comments_ids_path)
+
+        editor = self.document["word/commentsIds.xml"]
+        root = editor.get_node(tag="w16cid:commentsIds")
+
+        xml = f'<w16cid:commentId w16cid:paraId="{para_id}" w16cid:durableId="{durable_id}"/>'
+        editor.append_to(root, xml)
+
+    def _add_to_comments_extensible_xml(self, durable_id):
+        """Add a single comment to commentsExtensible.xml."""
+        if not self.comments_extensible_path.exists():
+            shutil.copy(
+                TEMPLATE_DIR / "commentsExtensible.xml", self.comments_extensible_path
+            )
+
+        editor = self.document["word/commentsExtensible.xml"]
+        root = editor.get_node(tag="w16cex:commentsExtensible")
+
+        xml = f'<w16cex:commentExtensible w16cex:durableId="{durable_id}"/>'
+        editor.append_to(root, xml)
+
+    # ==================== Private: XML Fragments ====================
+
+    def _comment_range_start_xml(self, comment_id):
+        """Generate XML for comment range start."""
+        return f'<w:commentRangeStart w:id="{comment_id}"/>'
+
+    def _comment_range_end_xml(self, comment_id):
+        """Generate XML for comment range end with reference run.
+
+        Note: w:rsidR is automatically added by DocxXMLEditor.
+        """
+        return f'''<w:commentRangeEnd w:id="{comment_id}"/>
+<w:r>
+  <w:rPr><w:rStyle w:val="CommentReference"/></w:rPr>
+  <w:commentReference w:id="{comment_id}"/>
+</w:r>'''
+
+    def _comment_ref_run_xml(self, comment_id):
+        """Generate XML for comment reference run.
+
+        Note: w:rsidR is automatically added by DocxXMLEditor.
+        """
+        return f'''<w:r>
+  <w:rPr><w:rStyle w:val="CommentReference"/></w:rPr>
+  <w:commentReference w:id="{comment_id}"/>
+</w:r>'''
+
+
 class Document:
     """Manages comments in unpacked Word documents."""
 
@@ -697,15 +876,8 @@ class Document:
         # Cache for lazy-loaded editors
         self._editors = {}
 
-        # Comment file paths
-        self.comments_path = self.word_path / "comments.xml"
-        self.comments_extended_path = self.word_path / "commentsExtended.xml"
-        self.comments_ids_path = self.word_path / "commentsIds.xml"
-        self.comments_extensible_path = self.word_path / "commentsExtensible.xml"
-
-        # Load existing comments and determine next ID (before setup modifies files)
-        self.existing_comments = self._load_existing_comments()
-        self.next_comment_id = self._get_next_comment_id()
+        # Initialize CommentsManager
+        self.comments_manager = CommentsManager(self)
 
         # Convenient access to document.xml editor (semi-private)
         self._document = self["word/document.xml"]
@@ -766,40 +938,7 @@ class Document:
             end_node = cm.get_document_node(tag="w:ins", id="2")
             cm.add_comment(start=start_node, end=end_node, text="Explanation")
         """
-        comment_id = self.next_comment_id
-        para_id = _generate_hex_id()
-        durable_id = _generate_hex_id()
-        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-        # Add comment ranges to document.xml immediately
-        self._document.insert_before(start, self._comment_range_start_xml(comment_id))
-
-        # If end node is a paragraph, append comment markup inside it
-        # Otherwise insert after it (for run-level anchors)
-        if end.tagName == "w:p":
-            self._document.append_to(end, self._comment_range_end_xml(comment_id))
-        else:
-            self._document.insert_after(end, self._comment_range_end_xml(comment_id))
-
-        # Add to comments.xml immediately
-        self._add_to_comments_xml(
-            comment_id, para_id, text, self.author, self.initials, timestamp
-        )
-
-        # Add to commentsExtended.xml immediately
-        self._add_to_comments_extended_xml(para_id, parent_para_id=None)
-
-        # Add to commentsIds.xml immediately
-        self._add_to_comments_ids_xml(para_id, durable_id)
-
-        # Add to commentsExtensible.xml immediately
-        self._add_to_comments_extensible_xml(durable_id)
-
-        # Update existing_comments so replies work
-        self.existing_comments[comment_id] = {"para_id": para_id}
-
-        self.next_comment_id += 1
-        return comment_id
+        return self.comments_manager.add_comment(start, end, text)
 
     def reply_to_comment(
         self,
@@ -819,55 +958,7 @@ class Document:
         Example:
             cm.reply_to_comment(parent_comment_id=0, text="I agree with this change")
         """
-        if parent_comment_id not in self.existing_comments:
-            raise ValueError(f"Parent comment with id={parent_comment_id} not found")
-
-        parent_info = self.existing_comments[parent_comment_id]
-        comment_id = self.next_comment_id
-        para_id = _generate_hex_id()
-        durable_id = _generate_hex_id()
-        timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-        # Add comment ranges to document.xml immediately
-        parent_start_elem = self._document.get_node(
-            tag="w:commentRangeStart", attrs={"w:id": str(parent_comment_id)}
-        )
-        parent_ref_elem = self._document.get_node(
-            tag="w:commentReference", attrs={"w:id": str(parent_comment_id)}
-        )
-
-        self._document.insert_after(
-            parent_start_elem, self._comment_range_start_xml(comment_id)
-        )
-        parent_ref_run = parent_ref_elem.parentNode
-        self._document.insert_after(
-            parent_ref_run, f'<w:commentRangeEnd w:id="{comment_id}"/>'
-        )
-        self._document.insert_after(
-            parent_ref_run, self._comment_ref_run_xml(comment_id)
-        )
-
-        # Add to comments.xml immediately
-        self._add_to_comments_xml(
-            comment_id, para_id, text, self.author, self.initials, timestamp
-        )
-
-        # Add to commentsExtended.xml immediately (with parent)
-        self._add_to_comments_extended_xml(
-            para_id, parent_para_id=parent_info["para_id"]
-        )
-
-        # Add to commentsIds.xml immediately
-        self._add_to_comments_ids_xml(para_id, durable_id)
-
-        # Add to commentsExtensible.xml immediately
-        self._add_to_comments_extensible_xml(durable_id)
-
-        # Update existing_comments so replies work
-        self.existing_comments[comment_id] = {"para_id": para_id}
-
-        self.next_comment_id += 1
-        return comment_id
+        return self.comments_manager.reply_to_comment(parent_comment_id, text)
 
     def __del__(self):
         """Clean up temporary directory on deletion."""
@@ -898,7 +989,7 @@ class Document:
             validate: If True, validates document before saving (default: True).
         """
         # Only ensure comment relationships and content types if comment files exist
-        if self.comments_path.exists():
+        if self.comments_manager.comments_path.exists():
             self._ensure_comment_relationships()
             self._ensure_comment_content_types()
 
@@ -918,7 +1009,7 @@ class Document:
 
     def _get_next_comment_id(self):
         """Get the next available comment ID."""
-        if not self.comments_path.exists():
+        if not self.comments_manager.comments_path.exists():
             return 0
 
         editor = self["word/comments.xml"]
@@ -934,7 +1025,7 @@ class Document:
 
     def _load_existing_comments(self):
         """Load existing comments from files to enable replies."""
-        if not self.comments_path.exists():
+        if not self.comments_manager.comments_path.exists():
             return {}
 
         editor = self["word/comments.xml"]
@@ -1119,98 +1210,6 @@ class Document:
             if not rsid_exists:
                 rsid_xml = f'<{prefix}:rsid {prefix}:val="{self.rsid}"/>'
                 editor.append_to(rsids_elem, rsid_xml)
-
-    # ==================== Private: XML File Creation ====================
-
-    def _add_to_comments_xml(
-        self, comment_id, para_id, text, author, initials, timestamp
-    ):
-        """Add a single comment to comments.xml."""
-        if not self.comments_path.exists():
-            shutil.copy(TEMPLATE_DIR / "comments.xml", self.comments_path)
-
-        editor = self["word/comments.xml"]
-        root = editor.get_node(tag="w:comments")
-
-        escaped_text = (
-            text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-        )
-        # Note: w:rsidR, w:rsidRDefault, w:rsidP on w:p, w:rsidR on w:r,
-        # and w:author, w:date, w:initials on w:comment are automatically added by DocxXMLEditor
-        comment_xml = f'''<w:comment w:id="{comment_id}">
-  <w:p w14:paraId="{para_id}" w14:textId="77777777">
-    <w:r><w:rPr><w:rStyle w:val="CommentReference"/></w:rPr><w:annotationRef/></w:r>
-    <w:r><w:rPr><w:color w:val="000000"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t>{escaped_text}</w:t></w:r>
-  </w:p>
-</w:comment>'''
-        editor.append_to(root, comment_xml)
-
-    def _add_to_comments_extended_xml(self, para_id, parent_para_id):
-        """Add a single comment to commentsExtended.xml."""
-        if not self.comments_extended_path.exists():
-            shutil.copy(
-                TEMPLATE_DIR / "commentsExtended.xml", self.comments_extended_path
-            )
-
-        editor = self["word/commentsExtended.xml"]
-        root = editor.get_node(tag="w15:commentsEx")
-
-        if parent_para_id:
-            xml = f'<w15:commentEx w15:paraId="{para_id}" w15:paraIdParent="{parent_para_id}" w15:done="0"/>'
-        else:
-            xml = f'<w15:commentEx w15:paraId="{para_id}" w15:done="0"/>'
-        editor.append_to(root, xml)
-
-    def _add_to_comments_ids_xml(self, para_id, durable_id):
-        """Add a single comment to commentsIds.xml."""
-        if not self.comments_ids_path.exists():
-            shutil.copy(TEMPLATE_DIR / "commentsIds.xml", self.comments_ids_path)
-
-        editor = self["word/commentsIds.xml"]
-        root = editor.get_node(tag="w16cid:commentsIds")
-
-        xml = f'<w16cid:commentId w16cid:paraId="{para_id}" w16cid:durableId="{durable_id}"/>'
-        editor.append_to(root, xml)
-
-    def _add_to_comments_extensible_xml(self, durable_id):
-        """Add a single comment to commentsExtensible.xml."""
-        if not self.comments_extensible_path.exists():
-            shutil.copy(
-                TEMPLATE_DIR / "commentsExtensible.xml", self.comments_extensible_path
-            )
-
-        editor = self["word/commentsExtensible.xml"]
-        root = editor.get_node(tag="w16cex:commentsExtensible")
-
-        xml = f'<w16cex:commentExtensible w16cex:durableId="{durable_id}"/>'
-        editor.append_to(root, xml)
-
-    # ==================== Private: XML Fragments ====================
-
-    def _comment_range_start_xml(self, comment_id):
-        """Generate XML for comment range start."""
-        return f'<w:commentRangeStart w:id="{comment_id}"/>'
-
-    def _comment_range_end_xml(self, comment_id):
-        """Generate XML for comment range end with reference run.
-
-        Note: w:rsidR is automatically added by DocxXMLEditor.
-        """
-        return f'''<w:commentRangeEnd w:id="{comment_id}"/>
-<w:r>
-  <w:rPr><w:rStyle w:val="CommentReference"/></w:rPr>
-  <w:commentReference w:id="{comment_id}"/>
-</w:r>'''
-
-    def _comment_ref_run_xml(self, comment_id):
-        """Generate XML for comment reference run.
-
-        Note: w:rsidR is automatically added by DocxXMLEditor.
-        """
-        return f'''<w:r>
-  <w:rPr><w:rStyle w:val="CommentReference"/></w:rPr>
-  <w:commentReference w:id="{comment_id}"/>
-</w:r>'''
 
     # ==================== Private: Metadata Updates ====================
 
