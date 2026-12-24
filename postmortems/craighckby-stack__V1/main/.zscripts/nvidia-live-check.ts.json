@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": ".zscripts/nvidia-live-check.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "ZERO_DIFF_SATURATION",
+  "symptom": "0-diff saturation: no semantic change produced",
+  "evidence": "Halt reason: ZERO_DIFF_SATURATION",
+  "constraints": "The last attempt produced no semantic change (0-diff saturation). Make a real, meaningful refactor this time.\nAdd type annotations, extract constants, modularize — but preserve all public symbols.",
+  "attempts": 1,
+  "parentHash": "8bfa338d6d0bc7799dcf78811441566090d7fed77a9e25f4493afac6789c2a36",
+  "hash": "2e2097997c19622853717a52f89ae26137a1d40cc87aa880d2c110c3d9ed8915",
+  "lastAttemptAt": "2026-12-24T08:42:57.362Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-24T08:42:57.362Z",
+  "updatedAt": "2026-12-24T08:42:57.362Z",
+  "schema": 2
+}

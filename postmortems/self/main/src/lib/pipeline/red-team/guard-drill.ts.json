@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/red-team/guard-drill.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/red-team/guard-drill.ts(205,5): error TS2741: Property 'crashedCount' is missing in type '{ total: number; passed: number; failed: { name: string; expected: string; actual: string; pass: boolean; durationMs: number; }[]; crashed: { name: string; error: string; }[]; halted: boolean; durationMs: number; version: string; ranAt: string; }' but required in type 'GuardDrillRound'.; src/lib/pipeline/red-team/guard-drill.ts(370,9): error TS2741: Property 'crashedCount' is missing in type '{ total: number; passed: number; failed: GuardDrillResult[]; crashed: { name: string; error: string; }[]; halted: false; durationMs: number; version: string; ranAt: string; }' but required in type 'GuardDrillRound'.",
+  "evidence": "Original: 15809 bytes, Refactored: 15833 bytes. Errors: src/lib/pipeline/red-team/guard-drill.ts(205,5): error TS2741: Property 'crashedCount' is missing in type '{ total: number; passed: number; failed: { name: string; expected: string; actual: string; pass: boolean; durationMs: number; }[]; crashed: { name: string; error: string; }[]; halted: boolean; durationMs: number; version: string; ranAt: string; }' but required in type 'GuardDrillRound'.\nsrc/lib/pipeline/red-team/guard-drill.ts(370,9): error TS2741: Property 'crashedCount' is missing in type '{ total: number; passed: number; failed: GuardDrillResult[]; crashed: { name: string; error: string; }[]; halted: false; durationMs: number; version: string; ranAt: string; }' but required in type 'GuardDrillRound'.",
+  "constraints": "The previous refactor of src/lib/pipeline/red-team/guard-drill.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "881afd1d19cc9d1f446f007b456533b8c464ed951556ddec50a25b375021cf29",
+  "hash": "ccd8cf3c4ecfe8fe2cfdc0eeb6278ec116d4e7df82c5dbfdaf226840c0b80d3d",
+  "lastAttemptAt": "2026-12-24T06:45:12.669Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-24T06:45:12.669Z",
+  "updatedAt": "2026-12-24T06:45:12.669Z",
+  "schema": 2
+}

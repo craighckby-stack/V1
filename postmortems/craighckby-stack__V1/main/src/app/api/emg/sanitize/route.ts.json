@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": "src/app/api/emg/sanitize/route.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "ZERO_DIFF_SATURATION",
+  "symptom": "0-diff saturation: no semantic change produced",
+  "evidence": "Halt reason: ZERO_DIFF_SATURATION",
+  "constraints": "The last attempt produced no semantic change (0-diff saturation). Make a real, meaningful refactor this time.\nAdd type annotations, extract constants, modularize — but preserve all public symbols.",
+  "attempts": 1,
+  "parentHash": "74511e721d388c21932ea1d71264fe1fd334d7cd554debc17d0b22fa1a292a78",
+  "hash": "bc1f62cf9e24f21ffc1932ac3e9f752d9f384b1bdd3e0ef4fa63ac9ce6cd5dd3",
+  "lastAttemptAt": "2026-12-24T14:36:40.766Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-24T14:36:40.767Z",
+  "updatedAt": "2026-12-24T14:36:40.767Z",
+  "schema": 2
+}

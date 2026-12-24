@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": ".zscripts/wen-harvest/enhanced-prisma-schema__prisma_types_prisma.enums.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "ZERO_DIFF_SATURATION",
+  "symptom": "0-diff saturation: no semantic change produced",
+  "evidence": "Halt reason: ZERO_DIFF_SATURATION",
+  "constraints": "The last attempt produced no semantic change (0-diff saturation). Make a real, meaningful refactor this time.\nAdd type annotations, extract constants, modularize — but preserve all public symbols.",
+  "attempts": 1,
+  "parentHash": "c6e89216e38ff50f2560cc0563f1fb9daa216c127d0b5a308a8b03062873b17c",
+  "hash": "e5052bb9528451a513396552ae3c5514ba3dbd759fec5c9c7b812f07b5f42a47",
+  "lastAttemptAt": "2026-12-24T14:29:37.180Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-24T14:29:37.180Z",
+  "updatedAt": "2026-12-24T14:29:37.180Z",
+  "schema": 2
+}

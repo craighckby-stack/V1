@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": "src/app/api/duress/clear/route.test.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "ZERO_DIFF_SATURATION",
+  "symptom": "0-diff saturation: no semantic change produced",
+  "evidence": "Halt reason: ZERO_DIFF_SATURATION",
+  "constraints": "The last attempt produced no semantic change (0-diff saturation). Make a real, meaningful refactor this time.\nAdd type annotations, extract constants, modularize — but preserve all public symbols.",
+  "attempts": 1,
+  "parentHash": "bf05990aad079ed2f5affea2bc04a4061827c8b5253982f5cb053c4c4b3ccf69",
+  "hash": "73560ebb6d47aea7cecd1a3d2fe4bef539aa09446e818d45c1c59779de97f1d4",
+  "lastAttemptAt": "2026-12-24T14:35:58.905Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-24T14:35:58.906Z",
+  "updatedAt": "2026-12-24T14:35:58.906Z",
+  "schema": 2
+}

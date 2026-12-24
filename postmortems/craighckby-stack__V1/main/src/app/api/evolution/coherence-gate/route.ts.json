@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": "src/app/api/evolution/coherence-gate/route.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "ZERO_DIFF_SATURATION",
+  "symptom": "0-diff saturation: no semantic change produced",
+  "evidence": "Halt reason: ZERO_DIFF_SATURATION",
+  "constraints": "The last attempt produced no semantic change (0-diff saturation). Make a real, meaningful refactor this time.\nAdd type annotations, extract constants, modularize — but preserve all public symbols.",
+  "attempts": 1,
+  "parentHash": "6dd9325e1f9467e72cb769281698f3fda1a13014b7aee052278a0a3cc3c10a56",
+  "hash": "b61da229441a48660b50616e2e9478327384d25b9dd39c8bdfdcb9901644227e",
+  "lastAttemptAt": "2026-12-24T14:37:09.551Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-24T14:37:09.552Z",
+  "updatedAt": "2026-12-24T14:37:09.552Z",
+  "schema": 2
+}
