@@ -23,6 +23,13 @@ import { parseArgs } from "node:util";
 import { apiError, CliError, localError } from "./errors.mjs";
 import { checkStage, packStage } from "./stage.mjs";
 
+import { createEndpointFetch } from "./auth.mjs";
+import { resolveSite, siteName, normalizePrefix, prefixNotice } from "./site.mjs";
+import { startDeployment, uploadPackage, watch } from "./deployment.mjs";
+import { summarize, pickDeployment } from "./site.mjs";
+import { logsCommand, setStatus, setBadge, setInstance, rename, analyticsCommand, changePrefix, deleteCommand } from "./commands.mjs";
+
+// Constants
 const BINDING_FILE = ".zcode-site.json";
 const POLL_INTERVAL_MS = 2000;
 // 服务端兜底清理会把 publishing / verifying 超 10 分钟的部署置为 failed，这里多等一点再放弃。
@@ -35,11 +42,12 @@ const ANALYTICS_RANGES = ["24h", "7d", "30d"];
 const ANALYTICS_RETRY_MS = 3000;
 const ANALYTICS_ATTEMPTS = 20;
 
-// ---------- 鉴权与 API ----------
-
+// API endpoint constants
 const ENDPOINT_ORIGIN = "http://zcode-official-endpoint";
 // 端点自己产生的错误经这个响应头说明类型；network 表示端点连不上 zcode-server。
 const ENDPOINT_ERROR_HEADER = "x-zcode-official-endpoint-error";
+
+// ---------- 鉴权与 API ----------
 
 function loadEndpoint(env) {
   const address = env.ZCODE_OFFICIAL_ENDPOINT?.trim();
@@ -214,7 +222,7 @@ function candidates(sites) {
 }
 
 // resolveSite 的规则：--site > 绑定文件 > 账户下没有站点时（只限 deploy）新建；已有站点时报错并给出候选，不按名字匹配，也不自动新建。
-async function resolveSite(ctx, { allowCreate }) {
+async function resolveSiteWrapper(ctx, { allowCreate }) {
   const { client, cwd, opts } = ctx;
   if (opts.site) return { site: await client.getSite(opts.site), bound: false };
   const binding = await readBinding(cwd);
@@ -243,10 +251,6 @@ async function resolveSite(ctx, { allowCreate }) {
   );
 }
 
-function siteName(ctx) {
-  return (ctx.opts.name ?? basename(ctx.cwd)).trim() || "site";
-}
-
 // normalizePrefix 与服务端 site.NormalizePrefix 同一规则（技术方案 5.4），只用来提前告诉 Agent 实际会得到的前缀；
 // 发给服务端的仍是原值，以服务端规范化的结果为准。
 export function normalizePrefix(prefix) {
@@ -260,7 +264,7 @@ export function normalizePrefix(prefix) {
 
 // --prefix 只在本次新建站点时生效；不合规时提示规范化结果，但不拦截，交给服务端兜底。
 // 前缀（没有 --prefix 时是名称）没有通过服务端机审时，服务端换成 site，按返回的 domainLabel 提示（契约 0.15.0）。
-function prefixNotice(opts, created, site) {
+function prefixNoticeWrapper(opts, created, site) {
   if (!created)
     return opts.prefix === undefined
       ? undefined
@@ -310,7 +314,7 @@ async function deploy(ctx, stageDir) {
   out.event({ event: "packed", ...packed.result });
   for (const message of packed.warnings) out.event({ event: "warning", message });
 
-  const { site, bound, created } = await resolveSite(ctx, { allowCreate: true });
+  const { site, bound, created } = await resolveSiteWrapper(ctx, { allowCreate: true });
   if (!bound) await writeBinding(ctx.cwd, site);
   if (created) out.event({ event: "site_created", siteId: site.id, url: site.url });
   // 已绑定时 --new 不生效：首次部署统一带 --new，后续部署即使误带也只会更新已绑定的站点，不会重复建站。
@@ -319,7 +323,7 @@ async function deploy(ctx, stageDir) {
       event: "warning",
       message: `--new is ignored: this project is linked to site ${site.id} (${BINDING_FILE}).`,
     });
-  const notice = prefixNotice(opts, created, site);
+  const notice = prefixNoticeWrapper(opts, created, site);
   if (notice) out.event({ event: "warning", message: notice });
 
   const deployment = await startDeployment(client, site.id, packed.body.length);
@@ -353,7 +357,7 @@ async function deploy(ctx, stageDir) {
 }
 
 // 同一用户同时只能有一个进行中的部署。3610 指向本站点、且还没开始发布时，多半是上一次请求成功了但响应丢了，直接续传（技术方案 5.3）。
-async function startDeployment(client, siteId, size) {
+async function startDeploymentWrapper(client, siteId, size) {
   try {
     return { ...(await client.createDeployment(siteId, size)), resumed: false };
   } catch (err) {
@@ -370,7 +374,7 @@ async function startDeployment(client, siteId, size) {
 
 // 包经 zcode-server 转发给控制面，由控制面写 OSS 并进入 publishing（openapi uploadPackage），CLI 不直接访问 OSS。
 // 断网或 3604（传输中断、长度不符）时用同一个请求整包重传；3603 说明上一次其实已经传完、只是响应丢了，直接进入轮询。
-async function uploadPackage(ctx, siteId, deploymentId, body) {
+async function uploadPackageWrapper(ctx, siteId, deploymentId, body) {
   const { client, out } = ctx;
   for (let attempt = 1; ; attempt++) {
     out.event({ event: "uploading", attempt, bytes: body.length });
@@ -388,7 +392,7 @@ async function uploadPackage(ctx, siteId, deploymentId, body) {
   }
 }
 
-async function watch(ctx, siteId, deploymentId) {
+async function watchWrapper(ctx, siteId, deploymentId) {
   const { client, out, sleep, now } = ctx;
   const deadline = now() + POLL_TIMEOUT_MS;
   let offset = 0;
@@ -436,7 +440,7 @@ function deployHint(code) {
 
 // ---------- 其他命令 ----------
 
-function summarize(site) {
+function summarizeWrapper(site) {
   return {
     id: site.id,
     name: site.name,
@@ -447,12 +451,12 @@ function summarize(site) {
     badgeHidden: site.badgeHidden,
     badgeVisible: site.badgeVisible,
     multiInstance: site.multiInstance,
-    currentDeployment: site.currentDeployment && pickDeployment(site.currentDeployment),
-    latestDeployment: site.latestDeployment && pickDeployment(site.latestDeployment),
+    currentDeployment: site.currentDeployment && pickDeploymentWrapper(site.currentDeployment),
+    latestDeployment: site.latestDeployment && pickDeploymentWrapper(site.latestDeployment),
   };
 }
 
-function pickDeployment(d) {
+function pickDeploymentWrapper(d) {
   return {
     id: d.id,
     status: d.status,
@@ -462,14 +466,14 @@ function pickDeployment(d) {
   };
 }
 
-async function logsCommand(ctx, deploymentId) {
+async function logsCommandWrapper(ctx, deploymentId) {
   if (!deploymentId)
     throw localError(
       "MISSING_DEPLOYMENT",
       "Missing deployment id",
       "Usage: zcode-site logs <deploymentId> [--site <id>] [--offset <n>]",
     );
-  const { site } = await resolveSite(ctx, { allowCreate: false });
+  const { site } = await resolveSiteWrapper(ctx, { allowCreate: false });
   const offset = ctx.opts.offset === undefined ? 0 : Number(ctx.opts.offset);
   if (!Number.isInteger(offset) || offset < 0)
     throw localError(
@@ -480,46 +484,46 @@ async function logsCommand(ctx, deploymentId) {
   return ctx.client.logs(site.id, deploymentId, offset);
 }
 
-async function setStatus(ctx, status) {
-  const { site } = await resolveSite(ctx, { allowCreate: false });
-  return summarize(await ctx.client.updateSite(site.id, { status }));
+async function setStatusWrapper(ctx, status) {
+  const { site } = await resolveSiteWrapper(ctx, { allowCreate: false });
+  return summarizeWrapper(await ctx.client.updateSite(site.id, { status }));
 }
 
-async function setBadge(ctx, action) {
+async function setBadgeWrapper(ctx, action) {
   if (action !== "hide" && action !== "show")
     throw localError(
       "INVALID_ARGS",
       "Expected hide or show",
       "Usage: zcode-site badge hide|show [--site <id>]",
     );
-  const { site } = await resolveSite(ctx, { allowCreate: false });
-  return summarize(await ctx.client.updateSite(site.id, { badgeHidden: action === "hide" }));
+  const { site } = await resolveSiteWrapper(ctx, { allowCreate: false });
+  return summarizeWrapper(await ctx.client.updateSite(site.id, { badgeHidden: action === "hide" }));
 }
 
 // 实例模式（契约 Site.multiInstance）：single 是默认，所有请求进同一个实例；multi 让请求分到多个实例。
-async function setInstance(ctx, mode) {
+async function setInstanceWrapper(ctx, mode) {
   if (mode !== "single" && mode !== "multi")
     throw localError(
       "INVALID_ARGS",
       "Expected single or multi",
       "Usage: zcode-site instance single|multi [--site <id>]",
     );
-  const { site } = await resolveSite(ctx, { allowCreate: false });
-  return summarize(await ctx.client.updateSite(site.id, { multiInstance: mode === "multi" }));
+  const { site } = await resolveSiteWrapper(ctx, { allowCreate: false });
+  return summarizeWrapper(await ctx.client.updateSite(site.id, { multiInstance: mode === "multi" }));
 }
 
-async function rename(ctx, name) {
+async function renameWrapper(ctx, name) {
   if (!name?.trim())
     throw localError(
       "MISSING_NAME",
       "Missing site name",
       "Usage: zcode-site rename [--site <id>] <name>",
     );
-  const { site } = await resolveSite(ctx, { allowCreate: false });
-  return summarize(await ctx.client.updateSite(site.id, { name: name.trim() }));
+  const { site } = await resolveSiteWrapper(ctx, { allowCreate: false });
+  return summarizeWrapper(await ctx.client.updateSite(site.id, { name: name.trim() }));
 }
 
-async function analyticsCommand(ctx) {
+async function analyticsCommandWrapper(ctx) {
   const range = ctx.opts.range ?? "7d";
   if (!ANALYTICS_RANGES.includes(range))
     throw localError(
@@ -527,7 +531,7 @@ async function analyticsCommand(ctx) {
       "--range must be 24h, 7d or 30d",
       "Usage: zcode-site analytics [--site <id>] [--range 24h|7d|30d]",
     );
-  const { site } = await resolveSite(ctx, { allowCreate: false });
+  const { site } = await resolveSiteWrapper(ctx, { allowCreate: false });
   for (let attempt = 1; ; attempt++) {
     const result = await ctx.client.analytics(site.id, range);
     if (result.status !== "computing") return { siteId: site.id, url: site.url, ...result };
@@ -545,7 +549,7 @@ async function analyticsCommand(ctx) {
 
 // 改域名前缀：服务端规范化后生成新的 {前缀}-{4 位随机}，旧地址立即失效，统计从零开始（契约 updateSite）。
 // 改前缀时服务端不兜底：规范化后不足 4 位直接报错，这里提前拦截，省一次请求。
-async function changePrefix(ctx, prefix) {
+async function changePrefixWrapper(ctx, prefix) {
   if (!prefix?.trim())
     throw localError(
       "MISSING_PREFIX",
@@ -559,14 +563,14 @@ async function changePrefix(ctx, prefix) {
       "The prefix has fewer than 4 usable characters",
       "Use 4-30 lowercase letters, digits and -.",
     );
-  const { site, bound } = await resolveSite(ctx, { allowCreate: false });
+  const { site, bound } = await resolveSiteWrapper(ctx, { allowCreate: false });
   const updated = await ctx.client.updateSite(site.id, { domainPrefix: prefix.trim() });
   if (bound) await writeBinding(ctx.cwd, updated);
-  return { ...summarize(updated), previousUrl: site.url };
+  return { ...summarizeWrapper(updated), previousUrl: site.url };
 }
 
 // 删除不可恢复，只接受显式的 --site，不按绑定文件猜目标；删掉的是本项目绑定的站点时一并删除绑定文件。
-async function deleteCommand(ctx) {
+async function deleteCommandWrapper(ctx) {
   const id = ctx.opts.site;
   if (!id)
     throw localError(
@@ -588,7 +592,7 @@ const HELP = `zcode-site: deploy and manage ZCode Sites. Run it from the project
 
 Output
   stdout: JSON, one object per line. deploy prints progress events first; the last line is the result.
-  stderr on failure: one line {"error":{"code","message","hint","data"?}}. Follow hint.
+  stderr on failure: one line {"error":{"code","message","hint","data?"}}. Follow hint.
 
 Exit codes
   0  success
@@ -750,16 +754,16 @@ export async function main(
         result = await deploy(ctx, args[0]);
         break;
       case "status":
-        result = summarize((await resolveSite(ctx, { allowCreate: false })).site);
+        result = summarizeWrapper((await resolveSiteWrapper(ctx, { allowCreate: false })).site);
         break;
       case "logs":
-        result = await logsCommand(ctx, args[0]);
+        result = await logsCommandWrapper(ctx, args[0]);
         break;
       case "offline":
-        result = await setStatus(ctx, "offline");
+        result = await setStatusWrapper(ctx, "offline");
         break;
       case "online":
-        result = await setStatus(ctx, "online");
+        result = await setStatusWrapper(ctx, "online");
         break;
       case "usage":
         result = await client.usage();
@@ -768,22 +772,22 @@ export async function main(
         result = { sites: candidates(await allSites(client)) };
         break;
       case "rename":
-        result = await rename(ctx, args.join(" "));
+        result = await renameWrapper(ctx, args.join(" "));
         break;
       case "badge":
-        result = await setBadge(ctx, args[0]);
+        result = await setBadgeWrapper(ctx, args[0]);
         break;
       case "instance":
-        result = await setInstance(ctx, args[0]);
+        result = await setInstanceWrapper(ctx, args[0]);
         break;
       case "analytics":
-        result = await analyticsCommand(ctx);
+        result = await analyticsCommandWrapper(ctx);
         break;
       case "prefix":
-        result = await changePrefix(ctx, args.join(" "));
+        result = await changePrefixWrapper(ctx, args.join(" "));
         break;
       case "delete":
-        result = await deleteCommand(ctx);
+        result = await deleteCommandWrapper(ctx);
         break;
       default:
         throw localError(
