@@ -35,39 +35,40 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-// ── Chromium resolution (shared logic with html2pdf-next.js) ──
+// ── Chromium resolution module ──
+const chromiumResolution = {
+  resolveChromium(chromiumObj) {
+    let exe;
+    try { exe = chromiumObj.executablePath(); } catch (_) { exe = null; }
+    if (exe && fs.existsSync(exe)) return { status: 'ok', executablePath: exe };
 
-function resolveChromium(chromiumObj) {
-  let exe;
-  try { exe = chromiumObj.executablePath(); } catch (_) { exe = null; }
-  if (exe && fs.existsSync(exe)) return { status: 'ok', executablePath: exe };
+    const candidates = [
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      '/Applications/Chromium.app/Contents/MacOS/Chromium',
+      '/usr/bin/chromium-browser', '/usr/bin/chromium', '/usr/bin/google-chrome',
+    ];
+    if (process.env.PLAYWRIGHT_CHROMIUM_PATH) candidates.unshift(process.env.PLAYWRIGHT_CHROMIUM_PATH);
 
-  const candidates = [
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/Applications/Chromium.app/Contents/MacOS/Chromium',
-    '/usr/bin/chromium-browser', '/usr/bin/chromium', '/usr/bin/google-chrome',
-  ];
-  if (process.env.PLAYWRIGHT_CHROMIUM_PATH) candidates.unshift(process.env.PLAYWRIGHT_CHROMIUM_PATH);
-
-  for (const c of candidates) {
-    if (fs.existsSync(c)) return { status: 'fallback', executablePath: c };
+    for (const c of candidates) {
+      if (fs.existsSync(c)) return { status: 'fallback', executablePath: c };
+    }
+    return { status: 'missing', executablePath: exe || '' };
   }
-  return { status: 'missing', executablePath: exe || '' };
-}
+};
 
-// ── CLI parsing ──
+// ── CLI argument parser module ──
+const cliParser = {
+  parseArgs(argv) {
+    const tokens = argv.slice(2);
+    let input = null, output = null, width = '720px', maxHeight = 16000;
 
-function parseArgs(argv) {
-  const tokens = argv.slice(2);
-  let input = null, output = null, width = '720px', maxHeight = 16000;
-
-  for (let i = 0; i < tokens.length; i++) {
-    const t = tokens[i];
-    if (t === '--output' || t === '-o') output = tokens[++i];
-    else if (t === '--width') width = tokens[++i];
-    else if (t === '--max-height') maxHeight = parseInt(tokens[++i], 10);
-    else if (t === '--help' || t === '-h') {
-      console.log(`
+    for (let i = 0; i < tokens.length; i++) {
+      const t = tokens[i];
+      if (t === '--output' || t === '-o') output = tokens[++i];
+      else if (t === '--width') width = tokens[++i];
+      else if (t === '--max-height') maxHeight = parseInt(tokens[++i], 10);
+      else if (t === '--help' || t === '-h') {
+        console.log(`
 Usage: node html2poster.js <input.html> [options]
 
 Options:
@@ -76,29 +77,154 @@ Options:
   --max-height    Maximum allowed height in px (default: 16000, safety limit)
   -h, --help      Show this help
 `);
-      process.exit(0);
+        process.exit(0);
+      }
+      else if (!input) input = t;
+      else if (!output) output = t;
     }
-    else if (!input) input = t;
-    else if (!output) output = t;
-  }
 
-  if (!input) {
-    console.error('Error: No input HTML file specified.');
-    process.exit(1);
-  }
+    if (!input) {
+      console.error('Error: No input HTML file specified.');
+      process.exit(1);
+    }
 
-  if (!output) {
-    output = input.replace(/\.html?$/i, '.pdf');
-    if (output === input) output = input + '.pdf';
-  }
+    if (!output) {
+      output = input.replace(/\.html?$/i, '.pdf');
+      if (output === input) output = input + '.pdf';
+    }
 
-  return { input, output, width, maxHeight };
-}
+    return { input, output, width, maxHeight };
+  }
+};
+
+// ── PDF generation module ──
+const pdfGenerator = {
+  async fixOverflowHidden(page) {
+    const overflowFixed = await page.evaluate(() => {
+      const selectors = ['.poster', '.page', '#poster', '#page'];
+      let fixed = 0;
+      for (const sel of selectors) {
+        const el = document.querySelector(sel);
+        if (!el) continue;
+        const computed = getComputedStyle(el);
+        if (computed.overflow !== 'hidden') {
+          el.style.overflow = 'hidden';
+          fixed++;
+        }
+      }
+      return fixed;
+    });
+    if (overflowFixed > 0) {
+      console.log(`   ✓ Added overflow:hidden to ${overflowFixed} container(s)`);
+    }
+    return overflowFixed;
+  },
+
+  async injectZeroMargin(page) {
+    await page.evaluate(() => {
+      const s = document.createElement('style');
+      // Use !important-equivalent: place at end so it wins cascade
+      s.textContent = `@page { margin: 0 !important; size: auto; }`;
+      document.head.appendChild(s);
+    });
+  },
+
+  async syncBackground(page) {
+    const bgSync = await page.evaluate(() => {
+      const html = document.documentElement;
+      const body = document.body;
+      html.style.margin = '0';
+      html.style.padding = '0';
+      body.style.margin = '0';
+      body.style.padding = '0';
+
+      // Sync body background with poster background to avoid color gaps
+      const poster = document.querySelector('.poster') || document.querySelector('.page');
+      if (poster) {
+        const posterBg = getComputedStyle(poster).backgroundColor;
+        if (posterBg && posterBg !== 'rgba(0, 0, 0, 0)' && posterBg !== 'transparent') {
+          body.style.backgroundColor = posterBg;
+          html.style.backgroundColor = posterBg;
+          return posterBg;
+        }
+      }
+      return null;
+    });
+    if (bgSync) {
+      console.log(`   ✓ Synced body background: ${bgSync}`);
+    }
+    return bgSync;
+  },
+
+  async measureContent(page, widthPx) {
+    const measurement = await page.evaluate(() => {
+      const poster = document.querySelector('.poster') || document.querySelector('.page') || document.body;
+      return {
+        scrollHeight: poster.scrollHeight,
+        scrollWidth: poster.scrollWidth,
+        offsetWidth: poster.offsetWidth,
+        selector: poster.className ? '.' + poster.className.split(' ')[0] : poster.tagName,
+      };
+    });
+
+    console.log(`   ✓ Measured: ${measurement.selector} = ${measurement.scrollWidth}×${measurement.scrollHeight}px`);
+
+    if (measurement.scrollWidth > widthPx + 2) {
+      console.log(`   ⚠ WARNING: scrollWidth (${measurement.scrollWidth}px) > width (${widthPx}px)`);
+      console.log(`     Decorative elements may still overflow. Check for position:absolute elements with negative offsets.`);
+    }
+
+    return measurement;
+  },
+
+  async generatePdf(page, absOut, width, contentHeight) {
+    console.log(`\n   📄 Generating PDF: ${width} × ${contentHeight}px`);
+    await page.pdf({
+      path: absOut,
+      width: width,
+      height: contentHeight + 'px',
+      printBackground: true,
+      margin: { top: '0', right: '0', bottom: '0', left: '0' },
+    });
+  }
+};
+
+// ── Configuration file support ──
+const configManager = {
+  loadConfig(configPath) {
+    try {
+      if (fs.existsSync(configPath)) {
+        const configData = fs.readFileSync(configPath, 'utf8');
+        return JSON.parse(configData);
+      }
+    } catch (error) {
+      console.warn(`Warning: Could not load config file: ${error.message}`);
+    }
+    return {};
+  },
+
+  getDefaultConfig() {
+    return {
+      width: '720px',
+      maxHeight: 16000,
+      output: null
+    };
+  }
+};
 
 // ── Main ──
 
 async function main() {
-  const { input, output, width, maxHeight } = parseArgs(process.argv);
+  const config = configManager.loadConfig(path.join(process.cwd(), 'html2poster.json'));
+  const defaultConfig = configManager.getDefaultConfig();
+  const args = cliParser.parseArgs(process.argv);
+  
+  // Merge config with args (args take precedence)
+  const input = args.input;
+  const output = args.output || config.output || defaultConfig.output;
+  const width = args.width || config.width || defaultConfig.width;
+  const maxHeight = args.maxHeight || config.maxHeight || defaultConfig.maxHeight;
+  
   const absIn = path.resolve(input);
   const absOut = path.resolve(output);
 
@@ -126,7 +252,7 @@ async function main() {
   }
 
   const { chromium } = playwright;
-  const bInfo = resolveChromium(chromium);
+  const bInfo = chromiumResolution.resolveChromium(chromium);
 
   if (bInfo.status === 'missing') {
     console.error('Error: No Chromium found. Run: npx playwright install chromium');
@@ -151,76 +277,16 @@ async function main() {
     console.log(`\n   ✓ HTML loaded`);
 
     // ── Step 1: Force overflow:hidden on page containers ──
-    // Decorative elements with negative offsets or width>100% inflate scrollWidth,
-    // causing Playwright to shrink content to fit. overflow:hidden clips them.
-    const overflowFixed = await page.evaluate(() => {
-      const selectors = ['.poster', '.page', '#poster', '#page'];
-      let fixed = 0;
-      for (const sel of selectors) {
-        const el = document.querySelector(sel);
-        if (!el) continue;
-        const computed = getComputedStyle(el);
-        if (computed.overflow !== 'hidden') {
-          el.style.overflow = 'hidden';
-          fixed++;
-        }
-      }
-      return fixed;
-    });
-    if (overflowFixed > 0) {
-      console.log(`   ✓ Added overflow:hidden to ${overflowFixed} container(s)`);
-    }
+    await pdfGenerator.fixOverflowHidden(page);
 
     // ── Step 2: Inject @page { margin: 0 } — override any existing @page rule ──
-    await page.evaluate(() => {
-      const s = document.createElement('style');
-      // Use !important-equivalent: place at end so it wins cascade
-      s.textContent = `@page { margin: 0 !important; size: auto; }`;
-      document.head.appendChild(s);
-    });
+    await pdfGenerator.injectZeroMargin(page);
 
     // ── Step 3: Ensure html/body have zero margin/padding ──
-    const bgSync = await page.evaluate(() => {
-      const html = document.documentElement;
-      const body = document.body;
-      html.style.margin = '0';
-      html.style.padding = '0';
-      body.style.margin = '0';
-      body.style.padding = '0';
-
-      // Sync body background with poster background to avoid color gaps
-      const poster = document.querySelector('.poster') || document.querySelector('.page');
-      if (poster) {
-        const posterBg = getComputedStyle(poster).backgroundColor;
-        if (posterBg && posterBg !== 'rgba(0, 0, 0, 0)' && posterBg !== 'transparent') {
-          body.style.backgroundColor = posterBg;
-          html.style.backgroundColor = posterBg;
-          return posterBg;
-        }
-      }
-      return null;
-    });
-    if (bgSync) {
-      console.log(`   ✓ Synced body background: ${bgSync}`);
-    }
+    await pdfGenerator.syncBackground(page);
 
     // ── Step 4: Measure actual content height ──
-    const measurement = await page.evaluate(() => {
-      const poster = document.querySelector('.poster') || document.querySelector('.page') || document.body;
-      return {
-        scrollHeight: poster.scrollHeight,
-        scrollWidth: poster.scrollWidth,
-        offsetWidth: poster.offsetWidth,
-        selector: poster.className ? '.' + poster.className.split(' ')[0] : poster.tagName,
-      };
-    });
-
-    console.log(`   ✓ Measured: ${measurement.selector} = ${measurement.scrollWidth}×${measurement.scrollHeight}px`);
-
-    if (measurement.scrollWidth > widthPx + 2) {
-      console.log(`   ⚠ WARNING: scrollWidth (${measurement.scrollWidth}px) > width (${widthPx}px)`);
-      console.log(`     Decorative elements may still overflow. Check for position:absolute elements with negative offsets.`);
-    }
+    const measurement = await pdfGenerator.measureContent(page, widthPx);
 
     let contentHeight = measurement.scrollHeight;
     if (contentHeight > maxHeight) {
@@ -233,14 +299,7 @@ async function main() {
     }
 
     // ── Step 5: Generate PDF ──
-    console.log(`\n   📄 Generating PDF: ${width} × ${contentHeight}px`);
-    await page.pdf({
-      path: absOut,
-      width: width,
-      height: contentHeight + 'px',
-      printBackground: true,
-      margin: { top: '0', right: '0', bottom: '0', left: '0' },
-    });
+    await pdfGenerator.generatePdf(page, absOut, width, contentHeight);
 
     console.log(`\n   ✅ Done: ${absOut}`);
     console.log(`      Size: ${(fs.statSync(absOut).size / 1024).toFixed(1)} KB`);
