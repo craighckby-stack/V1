@@ -2,7 +2,7 @@
   "targetRepo": "craighckby-stack/V1",
   "branch": "main",
   "filePath": ".zscripts/zcode-site.mjs",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "ZERO_DIFF_SATURATION",
   "symptom": "0-diff saturation: no semantic change produced",
@@ -12,8 +12,8 @@
   "parentHash": "d92a0bb1733a87bebcebe41767206ac2a63cc5486683cdfd82184082679e4c3c",
   "hash": "403856ac921b21a54478497a5cc3a7062da10ef3fd048cc546aea6838952742d",
   "lastAttemptAt": "2026-12-24T06:25:39.514Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-24T16:45:19.060Z",
   "createdAt": "2026-12-24T06:25:39.515Z",
-  "updatedAt": "2026-12-24T06:25:39.515Z",
+  "updatedAt": "2026-12-24T16:45:19.060Z",
   "schema": 2
 }
