@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": ".zscripts/wen-harvest-apply.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "ZERO_DIFF_SATURATION",
+  "symptom": "0-diff saturation: no semantic change produced",
+  "evidence": "Halt reason: ZERO_DIFF_SATURATION",
+  "constraints": "The last attempt produced no semantic change (0-diff saturation). Make a real, meaningful refactor this time.\nAdd type annotations, extract constants, modularize — but preserve all public symbols.",
+  "attempts": 1,
+  "parentHash": "472d9222b004a129c55877e8a978572fd6e9c5b47f841d56e49b76dae25a828d",
+  "hash": "84fb95779fd69a27087631e37f035ee698a9b6aacd966213f45d37733d75932e",
+  "lastAttemptAt": "2026-12-24T06:17:01.773Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-24T06:17:01.773Z",
+  "updatedAt": "2026-12-24T06:17:01.773Z",
+  "schema": 2
+}

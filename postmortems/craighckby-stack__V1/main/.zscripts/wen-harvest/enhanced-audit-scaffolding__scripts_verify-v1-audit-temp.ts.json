@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": ".zscripts/wen-harvest/enhanced-audit-scaffolding__scripts_verify-v1-audit-temp.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "AST_SYMBOL_DROPPED",
+  "symptom": "AST gate rejected: Dropped 11 original symbol(s): parsedThink, originalIndented, trimmedMatchOk, duplicateTarget, duplicateRejected",
+  "evidence": "AST score: 0/100\nSymbol map: orig=13 proposed=11 retained=2\nMissing symbols: parsedThink (const), originalIndented (const), trimmedMatchOk (const), duplicateTarget (const), duplicateRejected (const), rawDirective (const), sanitized (const), largeTree (const), bounded (const), rawCodeReply (const), extractedCode (const)\nViolation [high] AST_SYMBOL_DROPPED: Dropped 11 original symbol(s): parsedThink, originalIndented, trimmedMatchOk, duplicateTarget, duplicateRejected\nViolation [high] AST_STRUCTURAL_DRIFT: Structural drift exceeds safe threshold (85%)\nReview consensus: REJECTED\nSecurity findings: \nLead summary: Review skipped: AST gate failed (score 0/100) — structurally-broken proposal.\nHalt reason: CONSECUTIVE_FAILURE_LIMIT",
+  "constraints": "Preserve EVERY symbol from the original file. The following were dropped last time and MUST appear in the output:\n  - parsedThink (const)\n  - originalIndented (const)\n  - trimmedMatchOk (const)\n  - duplicateTarget (const)\n  - duplicateRejected (const)\n  - rawDirective (const)\n  - sanitized (const)\n  - largeTree (const)\n  - bounded (const)\n  - rawCodeReply (const)\n  - extractedCode (const)\nDo NOT remove, rename, or merge any function, class, method, interface, type, or const.",
+  "attempts": 1,
+  "parentHash": "1260bb26e3b129dab9f0cfb85820ff5e54728ed7a43184f16d398aeae297f454",
+  "hash": "fb00de3b6142269c76ff375a6341f9f79b8db60bc9f5c51c6f09d5769e4be797",
+  "lastAttemptAt": "2026-12-24T06:21:34.070Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-24T06:21:34.071Z",
+  "updatedAt": "2026-12-24T06:21:34.071Z",
+  "schema": 2
+}

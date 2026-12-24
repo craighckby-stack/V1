@@ -50,9 +50,15 @@ function getMissingScopes(tokenScopes: string[], requiredScopes: string[]): stri
 
 async function validateTokenWithGithub(token: string): Promise<{ success: boolean; status?: number; data?: { username: string; avatarUrl: string | null; name: string | null; scopes: string[] }; error?: string }> {
   try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+    
     const res = await fetch(GITHUB_USER_API_URL, {
       headers: githubHeaders(token),
+      signal: controller.signal,
     });
+
+    clearTimeout(timeoutId);
 
     if (!res.ok) {
       const errorBody = await res.text().catch(() => "Could not read error body.");
@@ -133,16 +139,26 @@ export async function POST(req: Request) {
     const { username, avatarUrl, name, scopes } = validationResult.data!;
 
     // Check scope requirements if provided in the request body
-    if (body.requiredScopes && !isTokenValidForScopes(scopes, body.requiredScopes)) {
-      const missingScopes = getMissingScopes(scopes, body.requiredScopes);
-      return NextResponse.json(
-        { 
-          valid: false, 
-          error: "Token does not possess all required scopes.",
-          missingScopes
-        },
-        { status: 403 } // Forbidden due to insufficient permissions
-      );
+    if (body.requiredScopes) {
+      // Validate requiredScopes is an array of strings
+      if (!Array.isArray(body.requiredScopes) || !body.requiredScopes.every(scope => typeof scope === 'string')) {
+        return NextResponse.json(
+          { valid: false, error: "requiredScopes must be an array of strings" },
+          { status: 400 }
+        );
+      }
+      
+      if (!isTokenValidForScopes(scopes, body.requiredScopes)) {
+        const missingScopes = getMissingScopes(scopes, body.requiredScopes);
+        return NextResponse.json(
+          { 
+            valid: false, 
+            error: "Token does not possess all required scopes.",
+            missingScopes
+          },
+          { status: 403 } // Forbidden due to insufficient permissions
+        );
+      }
     }
 
     return NextResponse.json({
