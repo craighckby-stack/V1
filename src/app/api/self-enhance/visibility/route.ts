@@ -23,7 +23,16 @@ export const runtime = "nodejs";
  * scope covers visibility changes. No new auth is required.
  */
 
+function isValidRepoPath(repo: string): boolean {
+  if (!repo || typeof repo !== "string") return false;
+  const parts = repo.split("/");
+  return parts.length === 2 && parts.every(part => part.length > 0);
+}
+
 function encodeRepoPath(repo: string): string {
+  if (!isValidRepoPath(repo)) {
+    throw new Error(`Invalid repository path format: ${repo}. Expected "owner/repo" format.`);
+  }
   return `/repos/${repo.split("/").map(encodeURIComponent).join("/")}`;
 }
 
@@ -49,6 +58,13 @@ export async function GET() {
   try {
     const t = await getStoredTarget();
     if (!t) return NextResponse.json({ configured: false }, { status: 200 });
+
+    if (!isValidRepoPath(t.repo)) {
+      return NextResponse.json(
+        { configured: true, repo: t.repo, error: "Invalid repository path format. Expected 'owner/repo'." },
+        { status: 200 }
+      );
+    }
 
     const repoUrl = encodeRepoPath(t.repo);
     const r = await ghFetch(repoUrl, t.token);
@@ -88,6 +104,13 @@ export async function HEAD(req: Request) {
     
     const t = await getStoredTarget();
     if (!t) return NextResponse.json({ configured: false }, { status: 200 });
+
+    if (!isValidRepoPath(t.repo)) {
+      return NextResponse.json(
+        { configured: true, repo: t.repo, error: "Invalid repository path format. Expected 'owner/repo'." },
+        { status: 200 }
+      );
+    }
 
     const repoUrl = encodeRepoPath(t.repo);
     const r = await ghFetch(repoUrl, t.token);
@@ -129,6 +152,13 @@ export async function POST(req: Request) {
     const t = await getStoredTarget();
     if (!t) {
       return NextResponse.json({ ok: false, error: "no push target configured" }, { status: 404 });
+    }
+
+    if (!isValidRepoPath(t.repo)) {
+      return NextResponse.json(
+        { ok: false, error: "Invalid repository path format. Expected 'owner/repo'." },
+        { status: 400 }
+      );
     }
 
     const repoUrl = encodeRepoPath(t.repo);
