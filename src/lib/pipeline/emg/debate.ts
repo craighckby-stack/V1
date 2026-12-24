@@ -77,3 +77,21 @@ export const isConsensusDecided = (verdict: DebateVerdict): boolean => {
 export const isConsensusRejected = (verdict: DebateVerdict): boolean => {
   return verdict.consensus === "REJECTED";
 };
+
+/**
+ * Checks if the debate verdict resulted in conditional approval.
+ * @param verdict The debate verdict to check.
+ * @returns True if consensus is "CONDITIONAL_APPROVAL", false otherwise.
+ */
+export const isConsensusConditionalApproval = (verdict: DebateVerdict): boolean => {
+  return verdict.consensus === "CONDITIONAL_APPROVAL";
+};
+
+/**
+ * Checks if the debate verdict requires a rewrite.
+ * @param verdict The debate verdict to check.
+ * @returns True if consensus is "REQUIRES_REWRITE", false otherwise.
+ */
+export const isConsensusRequiresRewrite = (verdict: DebateVerdict): boolean => {
+  return verdict.consensus === "REQUIRES_REWRITE";
+};
