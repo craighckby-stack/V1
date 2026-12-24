@@ -8,12 +8,12 @@
   "symptom": "AST gate rejected: Dropped 4 original symbol(s): Branded, SessionId, FileId, RiskScore",
   "evidence": "AST score: 41/100\nSymbol map: orig=7 proposed=3 retained=3\nMissing symbols: Branded (type), SessionId (type), FileId (type), RiskScore (type)\nViolation [high] AST_SYMBOL_DROPPED: Dropped 4 original symbol(s): Branded, SessionId, FileId, RiskScore\nReview consensus: REJECTED\nSecurity findings: \nLead summary: Review skipped: AST gate failed (score 41/100) — structurally-broken proposal.\nHalt reason: CONSECUTIVE_FAILURE_LIMIT",
   "constraints": "Preserve EVERY symbol from the original file. The following were dropped last time and MUST appear in the output:\n  - Branded (type)\n  - SessionId (type)\n  - FileId (type)\n  - RiskScore (type)\nDo NOT remove, rename, or merge any function, class, method, interface, type, or const.",
-  "attempts": 1,
-  "parentHash": "fb00de3b6142269c76ff375a6341f9f79b8db60bc9f5c51c6f09d5769e4be797",
-  "hash": "4498216ec2dfaf48fc2197b386ace1ba1e38801fcbe43a895eb71a53a7fa5235",
-  "lastAttemptAt": "2026-12-24T06:23:17.489Z",
+  "attempts": 2,
+  "parentHash": "fcb808de9d30f102f5ff157e43b155f3c309a480d0f20d27cb156e4b59e2f842",
+  "hash": "c5960b17f6d5b052f9a75840ffb68eebc9e04c43137b30b4ff9441565613fb3c",
+  "lastAttemptAt": "2026-12-24T06:41:07.778Z",
   "resolvedAt": null,
   "createdAt": "2026-12-24T06:23:17.489Z",
-  "updatedAt": "2026-12-24T06:23:17.489Z",
+  "updatedAt": "2026-12-24T06:41:07.778Z",
   "schema": 2
 }

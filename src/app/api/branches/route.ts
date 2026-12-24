@@ -122,6 +122,8 @@ export async function GET(req: Request) {
           const worker = async () => {
             for (;;) {
               const i = cursor++;
+              // Ensure we don't access beyond the array bounds
+              if (i >= loopMeta.length) return;
               const lm = loopMeta[i];
               if (!lm) return;
               if (!lm.sha) {
