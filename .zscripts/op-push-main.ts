@@ -5,35 +5,39 @@
  */
 import { resolveTargetToken } from "../src/lib/pipeline/target/target-store";
 import { execSync } from "child_process";
+import { GitAuth } from "../src/utils/git-auth";
+import { GitPushService } from "../src/services/git-push-service";
+import { GitError } from "../src/utils/git-error";
 
 const PROJECT_ROOT = "/home/z/my-project";
+const PUSH_TIMEOUT = 90000;
 
 async function main(): Promise<void> {
-  const token = await resolveTargetToken();
-  if (!token) { console.log("FATAL: no stored PAT"); process.exit(1); }
-
-  const auth = `Authorization: Basic ${Buffer.from(`x-access-token:${token}`).toString("base64")}`;
-  const pushEnv = {
-    ...process.env,
-    GIT_CONFIG_COUNT: "1",
-    GIT_CONFIG_KEY_0: "http.https://github.com/.extraheader",
-    GIT_CONFIG_VALUE_0: auth,
-  };
-
-  const head = execSync("git rev-parse --short HEAD", { cwd: PROJECT_ROOT, encoding: "utf8" }).trim();
   try {
-    execSync("git push origin HEAD:refs/heads/main", {
-      cwd: PROJECT_ROOT,
-      timeout: 90000,
-      stdio: "pipe",
-      env: pushEnv,
-    });
+    const token = await resolveTargetToken();
+    if (!token) {
+      throw new GitError("No stored PAT available");
+    }
+
+    const gitAuth = new GitAuth(token);
+    const pushService = new GitPushService(PROJECT_ROOT, gitAuth);
+    
+    const head = await pushService.getCurrentHead();
+    await pushService.pushToMain(head);
+    
     console.log(`PUSHED ${head} -> craighckby-stack/V1 main`);
   } catch (e) {
-    const err = e as { stderr?: Buffer; message?: string };
-    console.log(`PUSH FAILED: ${(err.stderr?.toString() ?? err.message ?? String(e)).slice(0, 400)}`);
+    if (e instanceof GitError) {
+      console.log(`PUSH FAILED: ${e.message}`);
+    } else {
+      const err = e as { stderr?: Buffer; message?: string };
+      console.log(`PUSH FAILED: ${(err.stderr?.toString() ?? err.message ?? String(e)).slice(0, 400)}`);
+    }
     process.exit(1);
   }
 }
 
-main().catch(e => { console.error("FATAL:", e); process.exit(1); });
+main().catch(e => { 
+  console.error("FATAL:", e); 
+  process.exit(1); 
+});
