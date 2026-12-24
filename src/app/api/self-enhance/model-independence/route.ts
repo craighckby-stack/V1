@@ -11,7 +11,7 @@ export const maxDuration = 800;
 
 /**
  * Retrieves the current experiment status, handling internal errors gracefully.
- * @returns {Promise<{ ok: boolean; running: boolean; run?: any }>} Status object.
+ * @returns {Promise<{ ok: boolean; running: boolean; run?: unknown }>} Status object.
  */
 async function getExperimentStatus() {
   const running = isExperimentRunning();
