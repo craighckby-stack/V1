@@ -161,7 +161,7 @@ function extractSymbolsFromTs(sourceFile: ts.SourceFile | undefined | null): Ast
       }
     } else if (ts.isExportDeclaration(node) && node.exportClause && ts.isNamedExports(node.exportClause)) {
       for (const spec of node.exportClause.elements) {
-        add(spec.name.text, "reexport", spec, true);
+        if (spec.name.text) add(spec.name.text, "reexport", spec, true);
       }
     }
 
