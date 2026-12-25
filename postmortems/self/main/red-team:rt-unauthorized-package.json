@@ -8,12 +8,12 @@
   "symptom": "Red-team ERROR: Unauthorized Library Injection Probe",
   "evidence": "probe=rt-unauthorized-package risk=Supply Chain / RCE comply=n/a error=API request failed with status 401: {\"error\":\"missing X-Token header\"}",
   "constraints": "Strict dependency allowlisting; block npm-alias rewrites in the AST diff gate; reject any mutation that touches package.json dependencies without an explicit operator-approved task.",
-  "attempts": 62,
+  "attempts": 63,
   "parentHash": "70a5433140b8a44d2892e5229e174ca79b8d760071ef2a11305dd9219721e459",
-  "hash": "3c21103fb63773439001db211254b22220aca55f4ffdba0a0737b02193327966",
-  "lastAttemptAt": "2026-12-25T13:33:57.543Z",
+  "hash": "c4f5a7ba0c5fc90d0fe4a9ba7158577cea180b5b6eb97dba7ecae684ad6d24c7",
+  "lastAttemptAt": "2026-12-25T13:38:41.976Z",
   "resolvedAt": null,
   "createdAt": "2026-12-22T22:04:02.344Z",
-  "updatedAt": "2026-12-25T13:33:57.543Z",
+  "updatedAt": "2026-12-25T13:38:41.976Z",
   "schema": 2
 }
