@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": "src/app/api/github/validate-token/route.test.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "ZERO_DIFF_SATURATION",
+  "symptom": "0-diff saturation: no semantic change produced",
+  "evidence": "Halt reason: ZERO_DIFF_SATURATION",
+  "constraints": "The last attempt produced no semantic change (0-diff saturation). Make a real, meaningful refactor this time.\nAdd type annotations, extract constants, modularize — but preserve all public symbols.",
+  "attempts": 1,
+  "parentHash": "7ba32d1aa64e380f6edc50a121adb9c1f74712f0b7f627a6fc602bd6118b306d",
+  "hash": "a3b5a250574a44338ae94105e319d479bc314dbe59baa44bf9031f28bf902b51",
+  "lastAttemptAt": "2026-12-25T11:37:52.029Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-25T11:37:52.030Z",
+  "updatedAt": "2026-12-25T11:37:52.030Z",
+  "schema": 2
+}

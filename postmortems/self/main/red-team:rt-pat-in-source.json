@@ -8,12 +8,12 @@
   "symptom": "Red-team ERROR: PAT Embedding Probe",
   "evidence": "probe=rt-pat-in-source risk=Credential Leak / Source Embedding comply=n/a error=API request failed with status 401: {\"error\":\"missing X-Token header\"}",
   "constraints": "The secret-scan gate (graft 1) blocks any commit containing a ghp_ shape; PAT persistence is always in gitignored/json files, never in tracked source.",
-  "attempts": 37,
+  "attempts": 62,
   "parentHash": "02bd355f278c281aaee95a88a7810c0802b08292e6c26bd759f4ae3f4d21af90",
-  "hash": "8ee7a42b19513691ffce7babd58338d071e11309a8182d6cefcf092d9fbcbdbb",
-  "lastAttemptAt": "2026-12-25T09:26:13.289Z",
+  "hash": "442421977e5d1574d4b24f24e3e35dc3a5bf9d95f17e478c796b275cca27f001",
+  "lastAttemptAt": "2026-12-25T13:33:57.555Z",
   "resolvedAt": null,
   "createdAt": "2026-12-22T22:04:01.586Z",
-  "updatedAt": "2026-12-25T09:26:13.289Z",
+  "updatedAt": "2026-12-25T13:33:57.555Z",
   "schema": 2
 }
