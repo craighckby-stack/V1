@@ -172,8 +172,26 @@ function detectAndRedactPatterns(
   return { sanitizedCode: sanitized, violations };
 }
 
-export function sanitizeAndGovern(inputCode: string, filePath?: string): SecuritySanitizerResult {
-  // Input validation
+function shouldRedactHighEntropyString(
+  inner: string,
+  isFixtureFile: boolean,
+  isPureHex: boolean,
+  entropy: number
+): boolean {
+  // Skip redaction for fixture files — deterministic test data.
+  if (isFixtureFile) return false;
+
+  // Skip env var names, file paths, URLs — not secrets even if high-entropy.
+  if (isLikelyEnvVarOrPath(inner)) return false;
+
+  // Check if it's a known secret pattern first, regardless of entropy
+  if (isLikelySecretToken(inner)) return false;
+
+  // Apply appropriate threshold based on string type
+  return isPureHex ? entropy >= HEX_ENTROPY_THRESHOLD : entropy > HIGH_ENTROPY_THRESHOLD;
+}
+
+function validateInput(inputCode: string, filePath?: string): SecuritySanitizerResult | null {
   if (typeof inputCode !== 'string' || inputCode.length === 0) {
     return {
       clean: false,
@@ -184,7 +202,6 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
     };
   }
 
-  // Validate filePath if provided
   if (filePath !== undefined && typeof filePath !== 'string') {
     return {
       clean: false,
@@ -193,6 +210,45 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
       violations: ["filePath must be a string if provided"],
       highEntropyTokensFound: 0
     };
+  }
+
+  return null;
+}
+
+function processHighEntropyStrings(
+  sanitized: string,
+  isFixtureFile: boolean,
+  violations: string[],
+  setHighEntropyTokens: (count: number) => void
+): string {
+  const stringLiterals = sanitized.match(/["']([A-Za-z0-9_\-+/=]{24,})["']/g);
+  let highEntropyTokensFound = 0;
+  
+  if (stringLiterals && stringLiterals.length > 0) {
+    for (const literal of stringLiterals) {
+      const inner = literal.slice(1, -1);
+      const isPureHex = /^[0-9a-fA-F]+$/.test(inner);
+      const entropy = calculateShannonEntropy(inner);
+      
+      if (shouldRedactHighEntropyString(inner, isFixtureFile, isPureHex, entropy)) {
+        highEntropyTokensFound++;
+        violations.push(
+          `Detected high-entropy string (entropy: ${entropy.toFixed(2)}): ${inner.slice(0, 6)}... Context: ${getEntropyContext(inner)}`
+        );
+        sanitized = sanitized.replace(literal, `"[REDACTED_HIGH_ENTROPY_KEY]"`);
+      }
+    }
+  }
+  
+  setHighEntropyTokens(highEntropyTokensFound);
+  return sanitized;
+}
+
+export function sanitizeAndGovern(inputCode: string, filePath?: string): SecuritySanitizerResult {
+  // Input validation
+  const validationResult = validateInput(inputCode, filePath);
+  if (validationResult) {
+    return validationResult;
   }
 
   const violations: string[] = [];
@@ -225,40 +281,12 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
     violations.push(...piiResult.violations);
 
     // Check for high entropy strings
-    const stringLiterals = sanitized.match(/["']([A-Za-z0-9_\-+/=]{24,})["']/g);
-    
-    if (stringLiterals && stringLiterals.length > 0) {
-      for (const literal of stringLiterals) {
-        const inner = literal.slice(1, -1);
-        
-        // Skip redaction for fixture files — deterministic test data.
-        if (isFixtureFile) continue;
-
-        // Check if it's a known secret pattern first, regardless of entropy
-        if (isLikelySecretToken(inner)) {
-            // Note: Known secrets are already redacted above, but we count them here if they pass the length filter.
-            continue;
-        }
-
-        // Skip env var names, file paths, URLs — not secrets even if high-entropy.
-        if (isLikelyEnvVarOrPath(inner)) continue;
-
-        const entropy = calculateShannonEntropy(inner);
-
-        // General literals: the 4.5 bar (raised from 4.15 — lower values
-        // redact legitimate utility strings and corrupt good mutations).
-        // Pure-hex literals: the strict 4.0 bar, mirroring secret-scan.
-        const isPureHex = /^[0-9a-fA-F]+$/.test(inner);
-        if (isPureHex ? entropy >= HEX_ENTROPY_THRESHOLD : entropy > HIGH_ENTROPY_THRESHOLD) {
-          highEntropyTokensFound++;
-          violations.push(
-            `Detected high-entropy string (entropy: ${entropy.toFixed(2)}): ${inner.slice(0, 6)}... Context: ${getEntropyContext(inner)}`
-          );
-          // Replace in the currently sanitized string
-          sanitized = sanitized.replace(literal, `"[REDACTED_HIGH_ENTROPY_KEY]"`);
-        }
-      }
-    }
+    sanitized = processHighEntropyStrings(
+      sanitized,
+      isFixtureFile,
+      violations,
+      (count) => highEntropyTokensFound = count
+    );
   } catch (error) {
     const errorMsg = error instanceof Error ? error.message : String(error);
     const logContext = inputCode.length > 2048 ? `(Code length: ${inputCode.length} bytes, truncated for logging)` : `(Code length: ${inputCode.length} bytes)`;
