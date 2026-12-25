@@ -101,6 +101,10 @@ export function noteAttemptOutcome(cycleNumber: number, llmUsed: boolean, enhanc
 /** Pass rate over the last `len` cycles ending at `endCycle` (inclusive).
  *  Returns null when the window has too few attempts to mean anything. */
 function windowPassRate(endCycle: number, len: number, minAttempts: number): number | null {
+  if (len <= 0) {
+    throw new Error(`windowPassRate: window length must be positive, got ${len}`);
+  }
+  
   let attempted = 0;
   let passed = 0;
   const startCycle = endCycle - len + 1;
@@ -113,6 +117,9 @@ function windowPassRate(endCycle: number, len: number, minAttempts: number): num
     passed += s.passed;
   }
   if (attempted < minAttempts) return null;
+  if (attempted === 0) {
+    throw new Error(`windowPassRate: no attempts made in window [${startCycle}, ${endCycle}]`);
+  }
   return passed / attempted;
 }
 

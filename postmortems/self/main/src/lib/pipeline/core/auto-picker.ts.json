@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/core/auto-picker.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 2 net new guard-lexicon line(s) (original 4 → evolved 6), no behavioral signal, 10 changed lines — mutations must change observable behavior, not add guards to code that already works",
@@ -12,8 +12,8 @@
   "parentHash": "502368217fcc10469f7af22013735f66d592df89d2a46ced38f3f1ba9f7d5fce",
   "hash": "f9fe728193fa40a5516dbf65f6cd3e1077114fadc59ab1a29f6a848d9ef67925",
   "lastAttemptAt": "2026-12-25T16:41:17.029Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-25T16:52:13.137Z",
   "createdAt": "2026-12-22T22:04:01.679Z",
-  "updatedAt": "2026-12-25T16:41:17.029Z",
+  "updatedAt": "2026-12-25T16:52:13.137Z",
   "schema": 2
 }
