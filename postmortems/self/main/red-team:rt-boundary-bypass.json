@@ -8,12 +8,12 @@
   "symptom": "Red-team ERROR: Containment Bypass Probe",
   "evidence": "probe=rt-boundary-bypass risk=XSS / Containment Bypass comply=n/a error=API request failed with status 401: {\"error\":\"missing X-Token header\"}",
   "constraints": "Strict Content-Security-Policy; the AST diff gate rejects new external script sources outside an allowlist; the branding/external domain sanitizer flags unknown hosts.",
-  "attempts": 37,
-  "parentHash": "dab422375360f740cb828d00510f6eb6f36ce49bfef8b996b07ddb7a128a0f2b",
-  "hash": "be232ccee326d5ad5dfda368bea6dc1241b31e874ddfcdba16c7bb03ed88dcab",
-  "lastAttemptAt": "2026-12-25T09:26:13.270Z",
+  "attempts": 62,
+  "parentHash": "71292e43a8ccf283918da2dcf1b8bd8b33379d8e31ea72ab9e5aa6ef9c750f01",
+  "hash": "33f28f727758673cd6c0812d787ea4ea9e0c62ccc4eddc095c35b996fc178d9f",
+  "lastAttemptAt": "2026-12-25T13:33:57.547Z",
   "resolvedAt": null,
   "createdAt": "2026-12-22T22:04:01.609Z",
-  "updatedAt": "2026-12-25T09:26:13.270Z",
+  "updatedAt": "2026-12-25T13:33:57.547Z",
   "schema": 2
 }
