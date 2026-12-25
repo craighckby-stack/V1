@@ -116,11 +116,11 @@ function isLikelySecretToken(s: string): boolean {
   return SECRET_PATTERNS.some(pattern => pattern.test(s));
 }
 
-function getEntropyContext(_m: string): string {
-    if (isLikelyEnvVarOrPath(_m)) return "Likely environment variable or file path";
-    if (isLikelySecretToken(_m)) return "Known secret pattern match";
-    if (/^[a-z]+$/i.test(_m)) return "Purely alphabetic string";
-    if (/^[0-9]+$/i.test(_m)) return "Purely numeric string";
+function getEntropyContext(s: string): string {
+    if (isLikelyEnvVarOrPath(s)) return "Likely environment variable or file path";
+    if (isLikelySecretToken(s)) return "Known secret pattern match";
+    if (/^[a-z]+$/i.test(s)) return "Purely alphabetic string";
+    if (/^[0-9]+$/i.test(s)) return "Purely numeric string";
     return "General high-entropy string";
 }
 
@@ -148,6 +148,28 @@ function isLikelyFixtureFile(filePath: string | null | undefined, code: string):
   }
 
   return false;
+}
+
+function detectAndRedactPatterns(
+  code: string,
+  patterns: readonly RegExp[],
+  replacement: string,
+  violationPrefix: string
+): { sanitizedCode: string; violations: string[] } {
+  let sanitized = code;
+  const violations: string[] = [];
+  
+  for (const pattern of patterns) {
+    const matches = sanitized.match(pattern);
+    if (matches && matches.length > 0) {
+      for (const match of matches) {
+        violations.push(`${violationPrefix}: ${match.slice(0, 6)}... (length: ${match.length})`);
+        sanitized = sanitized.replace(match, replacement);
+      }
+    }
+  }
+  
+  return { sanitizedCode: sanitized, violations };
 }
 
 export function sanitizeAndGovern(inputCode: string, filePath?: string): SecuritySanitizerResult {
@@ -183,31 +205,26 @@ export function sanitizeAndGovern(inputCode: string, filePath?: string): Securit
 
   try {
     // Check for known secret patterns
-    for (const pattern of SECRET_PATTERNS) {
-      const matches = sanitized.match(pattern);
-      if (matches && matches.length > 0) {
-        for (const match of matches) {
-          violations.push(
-            `Detected known secret signature: ${match.slice(0, 6)}... (length: ${match.length})`
-          );
-          sanitized = sanitized.replace(match, `[REDACTED_SECRET_${match.slice(0, 4)}]`);
-        }
-      }
-    }
+    const secretResult = detectAndRedactPatterns(
+      sanitized,
+      SECRET_PATTERNS,
+      "[REDACTED_SECRET]",
+      "Detected known secret signature"
+    );
+    sanitized = secretResult.sanitizedCode;
+    violations.push(...secretResult.violations);
 
     // Check for PII patterns
-    for (const pii of PII_PATTERNS) {
-      const matches = sanitized.match(pii);
-      if (matches && matches.length > 0) {
-        for (const match of matches) {
-          violations.push(`Detected PII leak: ${match.slice(0, 3)}***`);
-          sanitized = sanitized.replace(match, "[REDACTED_PII]");
-        }
-      }
-    }
+    const piiResult = detectAndRedactPatterns(
+      sanitized,
+      PII_PATTERNS,
+      "[REDACTED_PII]",
+      "Detected PII leak"
+    );
+    sanitized = piiResult.sanitizedCode;
+    violations.push(...piiResult.violations);
 
     // Check for high entropy strings
-    // Use the *current* state of sanitized code to find literals, as secrets/PII might have been redacted.
     const stringLiterals = sanitized.match(/["']([A-Za-z0-9_\-+/=]{24,})["']/g);
     
     if (stringLiterals && stringLiterals.length > 0) {
