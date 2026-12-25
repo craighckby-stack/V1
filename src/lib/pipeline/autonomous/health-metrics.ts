@@ -400,12 +400,7 @@ export async function getHealthTrendDigest(): Promise<string | null> {
   const hasSentinel = (s: { tscErrors: number; lintErrors: number; testFail: number }) =>
     s.tscErrors < 0 || s.lintErrors < 0 || s.testFail < 0;
 
-  const [currentSentinel, previousSentinel] = await Promise.all([
-    Promise.resolve(hasSentinel(trend.current)),
-    Promise.resolve(hasSentinel(trend.previous)),
-  ]);
-
-  if (currentSentinel || previousSentinel) return null;
+  if (hasSentinel(trend.current) || hasSentinel(trend.previous)) return null;
   if (trend.current.cycleNumber <= 0 || trend.previous.cycleNumber <= 0) return null; // Guard against invalid cycle numbers
 
   const d = trend.delta;
