@@ -2,7 +2,7 @@
   "targetRepo": "craighckby-stack/V1",
   "branch": "main",
   "filePath": ".zscripts/wen-harvest-fetch.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "ZERO_DIFF_SATURATION",
   "symptom": "0-diff saturation: no semantic change produced",
@@ -12,8 +12,8 @@
   "parentHash": "9757c7592828a1ef98484491eef6fc0d34696741885552c4c2195a3403f15060",
   "hash": "d40c714260eab629ffe787c454c133c1b4e86f245e33c7db9bfa13018cc22401",
   "lastAttemptAt": "2026-12-24T16:36:20.518Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-25T16:12:19.802Z",
   "createdAt": "2026-12-24T06:17:02.091Z",
-  "updatedAt": "2026-12-24T16:36:20.518Z",
+  "updatedAt": "2026-12-25T16:12:19.802Z",
   "schema": 2
 }

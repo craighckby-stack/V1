@@ -290,13 +290,14 @@ export function summarizeFindings(findings: TargetFinding[] | null | undefined):
   if (findings.length === 0) {
     return [];
   }
-  const counts = findings.reduce((acc, f) => {
-    acc[f.kind] = (acc[f.kind] || 0) + 1;
-    return acc;
-  }, {} as Record<TargetFinding["kind"], number>);
 
-  return Object.entries(counts)
-    .map(([kind, count]) => ({ kind: kind as TargetFinding["kind"], count }))
+  const counts = new Map<TargetFinding["kind"], number>();
+  for (const finding of findings) {
+    counts.set(finding.kind, (counts.get(finding.kind) || 0) + 1);
+  }
+
+  return Array.from(counts.entries())
+    .map(([kind, count]) => ({ kind, count }))
     .sort((a, b) => TARGET_KIND_PRIORITY[a.kind] - TARGET_KIND_PRIORITY[b.kind]);
 }
 
