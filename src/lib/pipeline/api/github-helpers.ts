@@ -225,11 +225,16 @@ export async function fetchGithubFileWithFallback(
   if (!repo || !path || !ref) {
     return { ok: false, status: 400, error: "Missing required parameters: repo, path, and ref must be provided." };
   }
+  if (token === "") {
+    return { ok: false, status: 400, error: "Token cannot be an empty string." };
+  }
   try {
     const url = `https://api.github.com/${repoApiBase(repo)}/contents/${encodePathSegments(path)}?ref=${encodeURIComponent(ref)}`;
     const res = await fetch(url, { headers: githubHeaders(token) });
     if (!res.ok) {
       const body = await res.text().catch(() => "");
+      // Ensure response body is consumed to prevent memory leak
+      res.body?.cancel();
       return createErrorResponse(res.status, path, ref, body);
     }
     const data = (await res.json().catch(() => null)) as {
@@ -239,6 +244,8 @@ export async function fetchGithubFileWithFallback(
       size?: number;
     } | null;
     if (!data) {
+      // Ensure response body is consumed to prevent memory leak
+      res.body?.cancel();
       return createErrorResponse(res.status, path, ref);
     }
 
@@ -256,7 +263,14 @@ export async function fetchGithubFileWithFallback(
       return createErrorResponse(404, path, ref, undefined, `File not found at ${path}@${ref} (GitHub returned no blob sha)`);
     }
     const blob = await fetchBlobBySha(repo, data.sha, token);
-    if (!blob.ok) return blob;
+    if (!blob.ok) {
+      // Add more context to the error when blob fetch fails
+      return {
+        ok: false,
+        status: blob.status || 500,
+        error: `Failed to fetch blob for ${path} in ${repo} (SHA: ${data.sha}): ${blob.error}`
+      };
+    }
     return {
       ok: true,
       file: { content: blob.content, sha: data.sha, size: blob.size, via: "blobs" },
