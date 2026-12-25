@@ -300,8 +300,19 @@ export function summarizeFindings(findings: TargetFinding[] | null | undefined):
     return [];
   }
 
+  // Filter out findings with invalid 'kind' properties
+  const validFindings = findings.filter(finding => 
+    finding && typeof finding === 'object' && 'kind' in finding && finding.kind
+  );
+  
+  if (validFindings.length !== findings.length) {
+    console.warn(
+      `summarizeFindings: ${findings.length - validFindings.length} findings were filtered out due to missing or invalid 'kind' property`
+    );
+  }
+
   const counts = new Map<TargetFinding["kind"], number>();
-  for (const finding of findings) {
+  for (const finding of validFindings) {
     counts.set(finding.kind, (counts.get(finding.kind) || 0) + 1);
   }
 
