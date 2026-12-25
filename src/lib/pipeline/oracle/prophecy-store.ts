@@ -78,6 +78,17 @@ function validateProphecyInput(input: {
   if (!(input.evaluateBy instanceof Date) || isNaN(input.evaluateBy.getTime())) {
     throw new Error("createProphecy validation failed: Invalid evaluateBy date provided.");
   }
+  
+  // Validate optional string fields
+  if (input.contextSha !== null && input.contextSha !== undefined && !input.contextSha.trim()) {
+    throw new Error("createProphecy validation failed: contextSha must be a non-empty string or null/undefined.");
+  }
+  if (input.historySnapshot !== null && input.historySnapshot !== undefined && !input.historySnapshot.trim()) {
+    throw new Error("createProphecy validation failed: historySnapshot must be a non-empty string or null/undefined.");
+  }
+  if (input.domain !== null && input.domain !== undefined && !input.domain.trim()) {
+    throw new Error("createProphecy validation failed: domain must be a non-empty string or null/undefined.");
+  }
 }
 
 /** All pending prophecies, oldest first. Used by the evaluator to find
