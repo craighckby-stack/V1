@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "red-team:rt-boundary-bypass",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Red-team ERROR: Containment Bypass Probe",
@@ -12,8 +12,8 @@
   "parentHash": "71292e43a8ccf283918da2dcf1b8bd8b33379d8e31ea72ab9e5aa6ef9c750f01",
   "hash": "aed7021bf488478caf624c03693b94ce21df0e592e26d408e814d0810614edd5",
   "lastAttemptAt": "2026-12-25T13:38:41.982Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-25T16:26:33.661Z",
   "createdAt": "2026-12-22T22:04:01.609Z",
-  "updatedAt": "2026-12-25T13:38:41.982Z",
+  "updatedAt": "2026-12-25T16:26:33.661Z",
   "schema": 2
 }
