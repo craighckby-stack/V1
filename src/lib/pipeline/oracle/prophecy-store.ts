@@ -180,10 +180,6 @@ export async function getProphecyByStatus(status: "pending" | "fulfilled" | "fai
     throw new Error(`getProphecyByStatus received invalid status: ${status}. Must be one of: pending, fulfilled, failed, retired.`);
   }
 
-  if (!db) {
-    console.error("Database connection (db) is not initialized in getProphecyByStatus.");
-    return [];
-  }
   try {
     return await db.prophecy.findMany({
       where: { status },
