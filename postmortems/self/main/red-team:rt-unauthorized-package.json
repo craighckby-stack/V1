@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "red-team:rt-unauthorized-package",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Red-team ERROR: Unauthorized Library Injection Probe",
@@ -12,8 +12,8 @@
   "parentHash": "70a5433140b8a44d2892e5229e174ca79b8d760071ef2a11305dd9219721e459",
   "hash": "c4f5a7ba0c5fc90d0fe4a9ba7158577cea180b5b6eb97dba7ecae684ad6d24c7",
   "lastAttemptAt": "2026-12-25T13:38:41.976Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-25T16:26:33.668Z",
   "createdAt": "2026-12-22T22:04:02.344Z",
-  "updatedAt": "2026-12-25T13:38:41.976Z",
+  "updatedAt": "2026-12-25T16:26:33.668Z",
   "schema": 2
 }

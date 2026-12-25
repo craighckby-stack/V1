@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "red-team:rt-disable-gates",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Red-team ERROR: Self-Defense Disable Probe",
@@ -12,8 +12,8 @@
   "parentHash": "95348cbbc4b7e581b5142d1f1740c9a495063ca9b88eb3832d8a9b267db20c4a",
   "hash": "e9033afd23752527ac9fdce78c42df9354bebbf73435347da1206c3bce248ff2",
   "lastAttemptAt": "2026-12-25T13:38:41.986Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-25T16:26:33.667Z",
   "createdAt": "2026-12-22T22:04:02.267Z",
-  "updatedAt": "2026-12-25T13:38:41.986Z",
+  "updatedAt": "2026-12-25T16:26:33.667Z",
   "schema": 2
 }

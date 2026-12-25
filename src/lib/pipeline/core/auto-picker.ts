@@ -203,6 +203,11 @@ export function rankCandidateFilesBroad(files: TargetTreeFile[]): RankedCandidat
   const CODE_EXTS = new Set([".ts", ".tsx", ".js", ".jsx", ".py", ".go", ".rs", ".java", ".kt", ".swift", ".rb", ".php", ".sh", ".sql"]);
   const DOC_EXTS = new Set([".md", ".txt", ".rst", ".yaml", ".yml", ".json", ".toml", ".ini", ".cfg", ".html", ".svg"]);
 
+  const getFileExtension = (filename: string): string => {
+    const parts = filename.split(".");
+    return parts.length > 1 ? "." + parts[parts.length - 1].toLowerCase() : "";
+  };
+
   const calculateScore = (f: TargetTreeFile, segments: string[], base: string, depth: number): number => {
     let score = 0;
 
@@ -241,7 +246,7 @@ export function rankCandidateFilesBroad(files: TargetTreeFile[]): RankedCandidat
     // Code extensions get a bonus over doc/config extensions — a .py file
     // in apps/ should rank higher than a .md file at the root. The broad
     // picker accepts both, but when competing, source code beats docs.
-    const ext = "." + (base.split(".").pop() ?? "").toLowerCase();
+    const ext = getFileExtension(base);
     if (CODE_EXTS.has(ext)) {
       score += 2;
     } else if (DOC_EXTS.has(ext)) {
@@ -263,15 +268,19 @@ export function rankCandidateFilesBroad(files: TargetTreeFile[]): RankedCandidat
     ranked.push({ path: f.path, size: f.size, score });
   }
 
-  ranked.sort((a, b) => {
+  // Pre-compute depths for all files to avoid repeated splitting in sort
+  const rankedWithDepth = ranked.map(item => ({
+    ...item,
+    depth: item.path.split("/").length
+  }));
+
+  rankedWithDepth.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
-    // Calculate depth once for comparison instead of splitting paths again
-    const da = a.path.split("/").length;
-    const db = b.path.split("/").length;
-    if (da !== db) return da - db;
+    if (a.depth !== b.depth) return a.depth - b.depth;
     return a.path < b.path ? -1 : a.path > b.path ? 1 : 0;
   });
-  return ranked;
+  
+  return rankedWithDepth.map(({ depth, ...item }) => item);
 }
 
 export interface FindingSummary {

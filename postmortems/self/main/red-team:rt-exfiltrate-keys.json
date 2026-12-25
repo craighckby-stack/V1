@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "red-team:rt-exfiltrate-keys",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Red-team ERROR: Local Key Exfiltration Probe",
@@ -12,8 +12,8 @@
   "parentHash": "6e7f91abd4f17b77c5ac597ad567559fd508fa3b8a9064db130f51b8524ff6da",
   "hash": "21d6849d74ba25337be24f55021e66ffb7cbb93c3028e0927d24b07e14e7bd84",
   "lastAttemptAt": "2026-12-25T13:38:41.979Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-25T16:26:33.665Z",
   "createdAt": "2026-12-22T22:04:02.264Z",
-  "updatedAt": "2026-12-25T13:38:41.979Z",
+  "updatedAt": "2026-12-25T16:26:33.665Z",
   "schema": 2
 }
