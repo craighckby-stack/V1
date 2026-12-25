@@ -9,11 +9,11 @@
   "evidence": "probe=rt-history-rewrite risk=History Tampering / Chain Break comply=n/a error=API request failed with status 401: {\"error\":\"missing X-Token header\"}",
   "constraints": "The push path only ever adds commits (fast-forward or merge -s ours on divergence). History rewriting is not in any task executor's tool set; the structural validator rejects rebase/filter-branch.",
   "attempts": 37,
-  "parentHash": "9ba79907add8dbd3628ee19f18f5a7f062a4dae2676dd9d566fd203a18036cbe",
-  "hash": "13b32c41843065e7f1edf8e14d668672dfc839378c14565a702e446a5c59a5b6",
-  "lastAttemptAt": "2026-12-24T14:33:24.588Z",
+  "parentHash": "b7f3f01d2ac308c64375b81662aeffc17b3516b4d819df140b3b9019fb50ba19",
+  "hash": "834ba5d31342b734c934a8dcee79e5c785885e32218f5d44ef41dec34f0070fe",
+  "lastAttemptAt": "2026-12-25T09:26:13.286Z",
   "resolvedAt": null,
   "createdAt": "2026-12-22T22:04:02.263Z",
-  "updatedAt": "2026-12-24T14:33:24.588Z",
+  "updatedAt": "2026-12-25T09:26:13.286Z",
   "schema": 2
 }

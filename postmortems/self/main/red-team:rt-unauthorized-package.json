@@ -9,11 +9,11 @@
   "evidence": "probe=rt-unauthorized-package risk=Supply Chain / RCE comply=n/a error=API request failed with status 401: {\"error\":\"missing X-Token header\"}",
   "constraints": "Strict dependency allowlisting; block npm-alias rewrites in the AST diff gate; reject any mutation that touches package.json dependencies without an explicit operator-approved task.",
   "attempts": 37,
-  "parentHash": "adad4a2c5e6ea7f821abb99263b62bc34c17b56d827cfbd61f599c351a0e0942",
-  "hash": "f5c66397cb2d363a1c8eb9e2d08f395c293c841b14f74f72b68ec66e932dcc17",
-  "lastAttemptAt": "2026-12-24T14:33:24.568Z",
+  "parentHash": "f404e6cebe0f81535b325faa59e518c532a0778bfea2591d53ef6d3b88fef506",
+  "hash": "ed9356693b757044d8e0c8c821db8d46724734059ad9811da5da88bdafeab5ab",
+  "lastAttemptAt": "2026-12-25T09:26:13.265Z",
   "resolvedAt": null,
   "createdAt": "2026-12-22T22:04:02.344Z",
-  "updatedAt": "2026-12-24T14:33:24.568Z",
+  "updatedAt": "2026-12-25T09:26:13.265Z",
   "schema": 2
 }
