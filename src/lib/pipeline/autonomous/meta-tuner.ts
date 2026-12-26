@@ -104,21 +104,21 @@ function windowPassRate(endCycle: number, len: number, minAttempts: number): num
   if (len <= 0) {
     throw new Error(`windowPassRate: window length must be positive, got ${len}`);
   }
-  
+  const startCycle = Math.max(endCycle - len + 1, 1);
   let attempted = 0;
   let passed = 0;
-  const startCycle = endCycle - len + 1;
   for (let c = startCycle; c <= endCycle; c++) {
-    if (c < 1) continue;
     const idx = c % RING;
     const s = slots[idx];
     if (!s || s.cycle !== c) continue;
     attempted += s.attempted;
     passed += s.passed;
   }
-  if (attempted < minAttempts) return null;
+  if (minAttempts <= 0 || attempted < minAttempts) {
+    return null;
+  }
   if (attempted === 0) {
-    throw new Error(`windowPassRate: no attempts made in window [${startCycle}, ${endCycle}]`);
+    return null;
   }
   return passed / attempted;
 }
