@@ -1281,6 +1281,88 @@ function stageDeliberate(paths?: string[]): boolean {
   }
 }
 
+/**
+ * TWIN-COMMIT SUPPRESSION (operator directive 2026-12-26 — the phantom-
+ * divergence killer; system:push-divergence.json at 137+ attempts):
+ *
+ * The cross-process tree lock serializes every LOCAL writer (loop
+ * enhanceFile, chat-task, manual push, main-sync — verified 2026-12-26),
+ * but two writers can never hold a local lock: the CI workflow's
+ * loop-state save step (fresh clone + its own GIT_CONFIG_* auth) and the
+ * gemini-prefetch bot. Both commit content this repo also carries
+ * (loop-state JSONs, cache updates) under the same git identity, so the
+ * SAME patch can land on origin twice with different SHAs — a twin pair.
+ * Once a twin is on the remote, every local push of the equivalent
+ * commit goes non-fast-forward, the rebase-retry churns, and the
+ * divergence postmortem's attempt counter climbs forever.
+ *
+ * Defense at the last gate: before pushing HEAD:<branch>, ask git which
+ * local commits are patch-id-equivalent to commits the remote branch
+ * already has (`git cherry origin/<branch> HEAD` — '+' unique, '-' twin).
+ * If EVERY commit we would push is already there in content, the push can
+ * only manufacture another twin: realign local onto the remote tip with
+ * `git rebase --autostash` (it drops patch-identical commits — nothing is
+ * replayed, so no conflict is possible), skip the push, and say so.
+ *
+ * Best-effort by design: a stale remote-tracking ref can hide a twin (the
+ * push then proceeds and the non-FF path handles it as before); a missing
+ * upstream ref, a realign hiccup, or any git error falls through to the
+ * normal push. Force pushes skip the check — overwrite is the stated
+ * intent. Runs INSIDE the caller's tree lock (every pushCurrentState
+ * caller holds it; verified at all four call sites).
+ */
+function suppressIfTwinPush(
+  pushBranch: string
+): { suppressed: boolean; realignedSha?: string } | null {
+  try {
+    const ahead = parseInt(
+      execSync(`git rev-list --count origin/${pushBranch}..HEAD`, {
+        cwd: PROJECT_ROOT,
+        encoding: "utf-8",
+        timeout: 10000,
+        stdio: "pipe",
+      }).trim(),
+      10,
+    );
+    if (!Number.isFinite(ahead) || ahead <= 0) return null; // nothing new — the no-op push is harmless
+    const cherryOut = execSync(`git cherry origin/${pushBranch} HEAD`, {
+      cwd: PROJECT_ROOT,
+      encoding: "utf-8",
+      timeout: 10000,
+      stdio: "pipe",
+    }).trim();
+    if (!cherryOut) return null; // upstream ref missing (fresh remote) — proceed as before
+    const lines = cherryOut.split("\n").filter((l) => l.trim().length > 0);
+    if (!lines.every((l) => l.startsWith("-"))) return null; // genuine new work — push it
+    // Every local commit is a twin of something the remote already has:
+    // realign local onto the remote tip (duplicates dropped, nothing
+    // replayed → no conflict possible) and skip the doomed push.
+    try {
+      execSync(`git rebase --autostash origin/${pushBranch}`, {
+        cwd: PROJECT_ROOT,
+        timeout: 60000,
+        stdio: "pipe",
+      });
+      const realignedSha = execSync("git rev-parse HEAD", {
+        cwd: PROJECT_ROOT,
+        encoding: "utf-8",
+        timeout: 5000,
+        stdio: "pipe",
+      }).trim().slice(0, 7);
+      return { suppressed: true, realignedSha };
+    } catch {
+      try {
+        execSync("git rebase --abort", { cwd: PROJECT_ROOT, timeout: 30000, stdio: "pipe" });
+      } catch {
+        /* not mid-rebase */
+      }
+      return null; // can't realign — let the push / divergence path speak
+    }
+  } catch {
+    return null; // git hiccup or missing ref — proceed exactly as before
+  }
+}
+
 export async function pushCurrentState(opts?: {
   message?: string;
   force?: boolean;
@@ -1557,6 +1639,31 @@ export async function pushCurrentState(opts?: {
     const pushBranch = opts?.branchOverride ?? target.branch;
     const refspec = `HEAD:refs/heads/${pushBranch}`;
     const forceArg = opts?.force ? " --force" : "";
+
+    // ── TWIN-COMMIT SUPPRESSION (see suppressIfTwinPush) — pushing an
+    // all-twin HEAD can only manufacture another phantom divergence:
+    // realign local onto the remote tip and skip the doomed push. Force
+    // pushes are exempt (overwrite is the stated intent); everything
+    // falling through here proceeds exactly as before.
+    if (!opts?.force) {
+      const twin = suppressIfTwinPush(pushBranch);
+      if (twin?.suppressed) {
+        console.warn(
+          `[PUSH-TARGET] twin-suppressed push to ${pushBranch}: all local commits are patch-identical to ` +
+          `origin/${pushBranch} — local realigned to ${twin.realignedSha ?? "?"}, no twin committed ` +
+          "(phantom-divergence defense, system:push-divergence.json)"
+        );
+        return {
+          pushed: false,
+          commitSha: twin.realignedSha ?? commitSha,
+          hadChanges: Boolean(commitSha),
+          repo: target.repo,
+          error:
+            `twin-suppressed — every local commit already exists (patch-identical) on origin/${pushBranch}; ` +
+            "local realigned, push skipped",
+        };
+      }
+    }
     const pushEnv = {
       ...process.env,
       GIT_CONFIG_COUNT: "1",
