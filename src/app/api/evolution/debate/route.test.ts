@@ -2,6 +2,56 @@ import { describe, test, expect } from "bun:test";
 import { POST, dynamic, runtime } from "./route";
 import { resolveDebateTopic } from "@/lib/pipeline/llm/debate-llm";
 
+// Type definitions for request/response objects
+interface RequestBody {
+  filePath: string;
+  candidateCode: string;
+  topic?: string;
+}
+
+interface ErrorResponse {
+  error: string;
+}
+
+// Validation schema constants
+const REQUIRED_FIELDS = ['filePath', 'candidateCode'] as const;
+const ERROR_MESSAGES = {
+  INVALID_BODY: "Invalid request body: Request body structure is invalid or missing required fields: 'filePath' and 'candidateCode' are required.",
+  NON_STRINGS: "filePath and candidateCode must be non-empty strings.",
+  INVALID_TOPIC: "If provided, topic must be a non-empty string."
+} as const;
+
+// Validation utility functions
+const isNonEmptyString = (value: unknown): value is string => {
+  return typeof value === 'string' && value.trim().length > 0;
+};
+
+const validateRequestBody = (body: unknown): { isValid: boolean; error?: string } => {
+  if (typeof body !== 'object' || body === null) {
+    return { isValid: false, error: ERROR_MESSAGES.INVALID_BODY };
+  }
+
+  const bodyObj = body as Record<string, unknown>;
+  
+  // Check required fields
+  const missingFields = REQUIRED_FIELDS.filter(field => !(field in bodyObj));
+  if (missingFields.length > 0) {
+    return { isValid: false, error: ERROR_MESSAGES.INVALID_BODY };
+  }
+
+  // Check required fields are non-empty strings
+  if (!isNonEmptyString(bodyObj.filePath) || !isNonEmptyString(bodyObj.candidateCode)) {
+    return { isValid: false, error: ERROR_MESSAGES.NON_STRINGS };
+  }
+
+  // Check optional topic if provided
+  if ('topic' in bodyObj && bodyObj.topic !== undefined && !isNonEmptyString(bodyObj.topic)) {
+    return { isValid: false, error: ERROR_MESSAGES.INVALID_TOPIC };
+  }
+
+  return { isValid: true };
+};
+
 // Mocking dependencies since we are testing the handler logic, not the LLM execution
 // We need to mock the external dependency conductLlmDebate which is used inside POST
 // Since we cannot directly mock imports in this isolated test environment without mocking the module itself,
@@ -24,45 +74,40 @@ describe("POST handler", () => {
     json: async () => body,
   } as unknown as Request);
 
+  const validateErrorResponse = async (response: Response, expectedError: string) => {
+    expect(response.status).toBe(400);
+    const body = await response.json() as ErrorResponse;
+    expect(body.error).toContain(expectedError);
+  };
+
   test("returns 400 for non-object or null body", async () => {
     const req = createMockRequest(null);
     const response = await POST(req);
-    expect(response.status).toBe(400);
-    // Check the specific error message structure derived from the logic
-    const body = await response.json();
-    expect(body.error).toContain("Invalid request body: Request body structure is invalid or missing required fields: 'filePath' and 'candidateCode' are required.");
+    await validateErrorResponse(response, ERROR_MESSAGES.INVALID_BODY);
   });
 
   test("returns 400 for missing required fields (filePath)", async () => {
     const req = createMockRequest({ candidateCode: "code" });
     const response = await POST(req);
-    expect(response.status).toBe(400);
-    const body = await response.json();
-    expect(body.error).toContain("Request body structure is invalid or missing required fields: 'filePath' and 'candidateCode' are required.");
+    await validateErrorResponse(response, ERROR_MESSAGES.INVALID_BODY);
   });
 
   test("returns 400 for empty string filePath", async () => {
     const req = createMockRequest({ filePath: "  ", candidateCode: "code" });
     const response = await POST(req);
-    expect(response.status).toBe(400);
-    const body = await response.json();
-    expect(body.error).toContain("filePath and candidateCode must be non-empty strings.");
+    await validateErrorResponse(response, ERROR_MESSAGES.NON_STRINGS);
   });
 
   test("returns 400 for non-string candidateCode", async () => {
     const req = createMockRequest({ filePath: "path", candidateCode: 123 });
     const response = await POST(req);
-    expect(response.status).toBe(400);
-    const body = await response.json();
-    expect(body.error).toContain("filePath and candidateCode must be non-empty strings.");
+    await validateErrorResponse(response, ERROR_MESSAGES.NON_STRINGS);
   });
 
   test("returns 400 for invalid optional topic (empty string)", async () => {
     const req = createMockRequest({ filePath: "path", candidateCode: "code", topic: " " });
     const response = await POST(req);
-    expect(response.status).toBe(400);
-    const body = await response.json();
-    expect(body.error).toContain("If provided, topic must be a non-empty string.");
+    await validateErrorResponse(response, ERROR_MESSAGES.INVALID_TOPIC);
   });
 
   // The successful-path handler test was REMOVED (operator, 2026-12-15):
