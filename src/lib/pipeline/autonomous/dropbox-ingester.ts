@@ -291,10 +291,16 @@ export async function seedCandidateLesson(
     return null;
   }
 
+  const trimmedContent = content.slice(0, MAX_LESSON_CONTENT_LENGTH);
+  if (trimmedContent.length < MIN_LESSON_TEXT_LENGTH) {
+    console.error(`Cannot seed candidate lesson: content too short (${trimmedContent.length} chars) for source ${source} with system tag ${systemTag}.`);
+    return null;
+  }
+
   try {
     const row = await db.lesson.create({
       data: {
-        content: content.slice(0, MAX_LESSON_CONTENT_LENGTH),
+        content: trimmedContent,
         sourceType: source,
         system: systemTag,
         kind: "judgment",
