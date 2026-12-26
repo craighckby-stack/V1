@@ -127,31 +127,24 @@ export function rankCandidateFiles(files: TargetTreeFile[]): RankedCandidate[] {
 
 /** Source-language extensions the broad picker accepts. Matches the
  *  dropbox ingester's TEXT_EXTENSIONS (the distill path is the same). */
-export const BROAD_SOURCE_EXTENSIONS = new Set([
-  // TypeScript / JavaScript
-  ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs",
-  // Python (DeepSeek, DeepMind, ML research)
-  ".py",
-  // Go (infrastructure, CLIs)
-  ".go",
-  // Rust (systems, performance-critical)
-  ".rs",
-  // Java / Kotlin (IBM, enterprise)
-  ".java", ".kt",
-  // Swift (Apple)
-  ".swift",
-  // Ruby / PHP (web)
-  ".rb", ".php",
-  // Docs + config (patterns + conventions)
-  ".md", ".txt", ".rst",
-  ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg",
-  // Styling + markup
-  ".css", ".scss", ".html", ".xml", ".svg",
-  // Shell
-  ".sh", ".bash", ".zsh",
-  // SQL
-  ".sql",
-]);
+export const BROAD_SOURCE_EXTENSIONS = (() => {
+  const set = new Set([
+    ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs",
+    ".py",
+    ".go",
+    ".rs",
+    ".java", ".kt",
+    ".swift",
+    ".rb", ".php",
+    ".md", ".txt", ".rst",
+    ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg",
+    ".css", ".scss", ".html", ".xml", ".svg",
+    ".sh", ".bash", ".zsh",
+    ".sql",
+  ]);
+  Object.freeze(set);
+  return set;
+})();
 
 /** Test-file path patterns to exclude (any language). The gauntlet's
  *  isMutableTargetPath checks `\.test|spec\.[jt]sx?$`; the broad picker
