@@ -1240,6 +1240,108 @@ async function finalizePushSuccess(args: {
 }
 
 /**
+ * RESTORED-FORK AUTO-REALIGN (recycle-rewind heal, 2026-12-26 — the churn
+ * killer behind system:push-divergence.json, 137+ attempts):
+ *
+ * The sandbox restore orchestrator rewinds the project's GIT state to its
+ * last checkpoint while the working tree (and origin/main on GitHub) keep
+ * everything pushed since. Observed live 2026-12-26 ~06:27: after a
+ * recycle, local main snapped back ~12.5h (reflog truncated at the
+ * checkpoint), origin/main held 42 commits local had already pushed, and
+ * the divergence rebase-retry could NEVER succeed — every replay of the
+ * stale-fork commits conflicts with the evolved remote (the same files
+ * were re-enhanced many times on both sides), so the retry aborted, the
+ * refusal recorded, the loop committed more, and the cycle repeated ~8
+ * times/day forever.
+ *
+ * Heal, LOSSLESS by construction: for a SEED-branch divergence whose
+ * rebase-retry just failed, verify that EVERY local-only commit is
+ * sha-reachable from SOME remote branch (the pre-recycle pushes all live
+ * on origin/loop-NN mutation branches). If they are, nothing can be lost:
+ * stash the dirty worktree (named, kept — never auto-popped, a conflicted
+ * pop would spray conflict markers into live telemetry), reset local main
+ * onto the remote tip, and report a realigned outcome WITHOUT a
+ * postmortem attempt or circuit-breaker strike (this is a healed
+ * condition, not a failure). Any commit that exists NOWHERE on the
+ * remote, an oversized fork (>100 commits), or any git hiccup → no
+ * realign; the caller refuses loudly exactly as before. Runs INSIDE the
+ * caller's tree lock (every pushCurrentState caller holds it).
+ */
+function realignRestoredForkIfSafe(
+  pushBranch: string,
+  targetBranch: string
+): { realigned: boolean; dropped: number; stashRef?: string; error?: string } {
+  if (pushBranch !== targetBranch) return { realigned: false, dropped: 0 };
+  try {
+    const shas = execSync(`git rev-list origin/${pushBranch}..HEAD`, {
+      cwd: PROJECT_ROOT,
+      encoding: "utf-8",
+      timeout: 10000,
+      stdio: "pipe",
+    })
+      .trim()
+      .split("\n")
+      .filter((l) => l.length > 0);
+    if (shas.length === 0) return { realigned: false, dropped: 0 };
+    if (shas.length > 100) {
+      return { realigned: false, dropped: 0, error: `fork too large to verify (${shas.length} local-only commits)` };
+    }
+    for (const sha of shas) {
+      let contained = false;
+      try {
+        const out = execSync(`git branch -r --contains ${sha}`, {
+          cwd: PROJECT_ROOT,
+          encoding: "utf-8",
+          timeout: 15000,
+          stdio: "pipe",
+        });
+        contained = out.trim().length > 0;
+      } catch {
+        contained = false;
+      }
+      if (!contained) {
+        return {
+          realigned: false,
+          dropped: 0,
+          error: `commit ${sha.slice(0, 7)} is reachable from NO remote branch — realign would lose it; refusing`,
+        };
+      }
+    }
+    // Every local-only commit lives on the remote (loop-NN branches).
+    // Stash dirty/untracked state (named, kept for manual recovery), then
+    // realign main onto the remote tip.
+    let stashRef: string | undefined;
+    try {
+      const stashMsg = `restored-fork auto-realign ${new Date().toISOString()}`;
+      execSync(`git stash push -u -m "${stashMsg}"`, {
+        cwd: PROJECT_ROOT,
+        timeout: 60000,
+        stdio: "pipe",
+      });
+      stashRef = "refs/stash (recover with: git stash pop)";
+    } catch {
+      /* nothing to stash (clean tree) or stash failed — reset still safe:
+         committed work is verified remote-contained, dirty telemetry is
+         regenerable */
+    }
+    execSync(`git reset --hard origin/${pushBranch}`, {
+      cwd: PROJECT_ROOT,
+      timeout: 60000,
+      stdio: "pipe",
+    });
+    console.warn(
+      `[PUSH-TARGET] restored-fork realign: local ${pushBranch} was a stale checkpoint fork ` +
+      `(${shas.length} local-only commits, all verified remote-contained) — realigned onto ` +
+      `origin/${pushBranch}${stashRef ? `; dirty state stashed (${stashRef})` : ""} ` +
+      "(recycle-rewind heal, system:push-divergence.json)"
+    );
+    return { realigned: true, dropped: shas.length, stashRef };
+  } catch (err) {
+    return { realigned: false, dropped: 0, error: (err as Error).message.slice(0, 160) };
+  }
+}
+
+/**
  * Commit (if dirty) and push the current live state to the configured target.
  * Auth is injected per-push via GIT_CONFIG_* env vars — the token is never
  * written to git config, remotes, or the command line.
@@ -1849,6 +1951,35 @@ export async function pushCurrentState(opts?: {
           });
           return healedOutcome;
         } else {
+        // ── RESTORED-FORK AUTO-REALIGN (before refusing) ────────────────
+        // The rebase-retry failed. Before recording a refusal + breaker
+        // strike, check the recycle-rewind shape: a stale checkpoint fork
+        // whose EVERY local-only commit already lives on some remote
+        // branch (verified by sha containment in realignRestoredForkIfSafe
+        // — lossless by construction). Healed condition: no postmortem
+        // attempt, no breaker strike; the next tick sees ahead=0 and
+        // no-ops. Any un-verifiable commit → no realign, refuse as before.
+        const forkHeal = realignRestoredForkIfSafe(pushBranch, target.branch);
+        if (forkHeal.realigned) {
+          try {
+            commitSha = execSync("git rev-parse HEAD", {
+              cwd: PROJECT_ROOT,
+              encoding: "utf-8",
+              timeout: 5000,
+              stdio: "pipe",
+            }).trim().slice(0, 7);
+          } catch { /* keep prior sha; the read-back flags any mismatch honestly */ }
+          return {
+            pushed: false,
+            commitSha,
+            hadChanges: false,
+            repo: target.repo,
+            error:
+              `stale checkpoint fork realigned onto origin/${pushBranch} ` +
+              `(${forkHeal.dropped} local-only commits, all remote-contained) — next push fast-forwards` +
+              (forkHeal.stashRef ? `; dirty state kept in ${forkHeal.stashRef}` : ""),
+          };
+        }
         const divReason =
           `remote branch ${pushBranch} has diverged from local history — manual resolution required ` +
           `(inspect: git log --oneline HEAD..origin/${pushBranch}, then rebase or merge deliberately; ` +
