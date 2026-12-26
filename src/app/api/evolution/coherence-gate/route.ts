@@ -18,12 +18,48 @@ interface CoherenceGateResponse {
 }
 
 /**
+ * Constants for the coherence gate functionality
+ */
+const COHERENCE_THRESHOLD = 0.7;
+const BAD_REQUEST_STATUS = 400;
+
+/**
+ * Validates the structure and content of the coherence gate request body.
+ * @param body The parsed request body.
+ * @returns NextResponse.json with 400 status if validation fails, otherwise null.
+ */
+function validateRequest(body: unknown): NextResponse | null {
+  if (typeof body !== 'object' || body === null) {
+    return NextResponse.json(
+        { error: "Request body must be a valid JSON object." },
+        { status: BAD_REQUEST_STATUS }
+    );
+  }
+  
+  const typedBody = body as CoherenceGateRequest;
+
+  if (typeof typedBody.originalCode !== "string" || typeof typedBody.proposedCode !== "string") {
+    return NextResponse.json(
+      { error: "originalCode and proposedCode must be provided as strings" },
+      { status: BAD_REQUEST_STATUS }
+    );
+  }
+
+  if (typedBody.originalCode.trim() === "" || typedBody.proposedCode.trim() === "") {
+    return NextResponse.json(
+      { error: "originalCode and proposedCode must be non-empty strings" },
+      { status: BAD_REQUEST_STATUS }
+    );
+  }
+  return null;
+}
+
+/**
  * Determines the CoherenceStatus based on the structural drift ratio threshold.
  * @param structuralDriftRatio The calculated drift ratio.
  * @returns The corresponding CoherenceStatus.
  */
 function getCoherenceStatus(structuralDriftRatio: number): CoherenceStatus {
-  const COHERENCE_THRESHOLD = 0.7;
   return structuralDriftRatio < COHERENCE_THRESHOLD ? "COHERENT" : "EXCESSIVE_DRIFT";
 }
 
@@ -65,12 +101,16 @@ function calculateCoherence(originalLen: number, propLen: number): { structuralD
 }
 
 /**
- * Constructs the final coherence gate response object.
- * @param structuralDriftRatio The calculated drift ratio.
- * @param saturationScore The calculated saturation score.
- * @returns The CoherenceGateResponse object.
+ * Class for building API responses consistently
  */
-function getCoherenceGateResponse(structuralDriftRatio: number, saturationScore: number): CoherenceGateResponse {
+class ResponseBuilder {
+  /**
+   * Creates a coherent gate response object
+   * @param structuralDriftRatio The calculated drift ratio
+   * @param saturationScore The calculated saturation score
+   * @returns The CoherenceGateResponse object
+   */
+  static buildCoherenceGateResponse(structuralDriftRatio: number, saturationScore: number): CoherenceGateResponse {
     const status: CoherenceStatus = getCoherenceStatus(structuralDriftRatio);
     const passed = status === "COHERENT";
     
@@ -80,41 +120,8 @@ function getCoherenceGateResponse(structuralDriftRatio: number, saturationScore:
         saturationScore,
         status,
     };
+  }
 }
-
-
-/**
- * Validates the structure and content of the coherence gate request body.
- * @param body The parsed request body.
- * @returns NextResponse.json with 400 status if validation fails, otherwise null.
- */
-function validateCoherenceRequest(body: unknown): NextResponse | null {
-  const BAD_REQUEST_STATUS = 400;
-  if (typeof body !== 'object' || body === null) {
-    return NextResponse.json(
-        { error: "Request body must be a valid JSON object." },
-        { status: BAD_REQUEST_STATUS }
-    );
-  }
-  
-  const typedBody = body as CoherenceGateRequest;
-
-  if (typeof typedBody.originalCode !== "string" || typeof typedBody.proposedCode !== "string") {
-    return NextResponse.json(
-      { error: "originalCode and proposedCode must be provided as strings" },
-      { status: BAD_REQUEST_STATUS }
-    );
-  }
-
-  if (typedBody.originalCode.trim() === "" || typedBody.proposedCode.trim() === "") {
-    return NextResponse.json(
-      { error: "originalCode and proposedCode must be non-empty strings" },
-      { status: BAD_REQUEST_STATUS }
-    );
-  }
-  return null;
-}
-
 
 /**
  * POST /api/evolution/coherence-gate
@@ -131,11 +138,11 @@ export async function POST(req: Request) : Promise<NextResponse<unknown>> {
     // Provide actionable error context on JSON parsing failure.
     return NextResponse.json(
         { error: "Failed to parse request body. Ensure the request content type is application/json and the body is valid JSON." },
-        { status: 400 }
+        { status: BAD_REQUEST_STATUS }
     );
   }
 
-  const validationError = validateCoherenceRequest(body);
+  const validationError = validateRequest(body);
   if (validationError) {
     return validationError;
   }
@@ -147,7 +154,7 @@ export async function POST(req: Request) : Promise<NextResponse<unknown>> {
   
   const { structuralDriftRatio, saturationScore } = calculateCoherence(origLen, propLen);
       
-  const response = getCoherenceGateResponse(structuralDriftRatio, saturationScore);
+  const response = ResponseBuilder.buildCoherenceGateResponse(structuralDriftRatio, saturationScore);
   
   return NextResponse.json(response);
 }
