@@ -31,26 +31,44 @@ interface GitHubCommitResponse {
   message?: string;
 }
 
-async function commitFile(
+const MAX_CONCURRENT_COMMITS = 10;
+
+function validateFileEntry(file: BatchFileEntry): string | null {
+  if (!file.path) {
+    return "File entry is missing a path";
+  }
+  if (typeof file.content !== 'string') {
+    return "File content must be a string";
+  }
+  return null;
+}
+
+function createErrorResponse(path: string, error: string): BatchResultEntry {
+  return {
+    path,
+    success: false,
+    error,
+  };
+}
+
+function createSuccessResponse(path: string, sha?: string): BatchResultEntry {
+  return {
+    path,
+    success: true,
+    sha,
+  };
+}
+
+async function commitFileToGitHub(
   repo: string,
   branch: string,
   token: string,
   file: BatchFileEntry,
   message: string
 ): Promise<BatchResultEntry> {
-  if (!file.path) {
-    return {
-      path: "unknown",
-      success: false,
-      error: "File entry is missing a path",
-    };
-  }
-  if (typeof file.content !== 'string') {
-    return {
-      path: file.path,
-      success: false,
-      error: "File content must be a string",
-    };
+  const validationError = validateFileEntry(file);
+  if (validationError) {
+    return createErrorResponse(file.path, validationError);
   }
 
   try {
@@ -78,26 +96,50 @@ async function commitFile(
 
     const data = (await res.json().catch(() => ({}))) as GitHubCommitResponse;
     if (res.ok) {
-      return {
-        path: file.path,
-        success: true,
-        sha: data.content?.sha,
-      };
+      return createSuccessResponse(file.path, data.content?.sha);
     } else {
-      // Use specific error message from GitHub response if available, otherwise use status
-      return {
-        path: file.path,
-        success: false,
-        error: data.message ?? `HTTP ${res.status}: Failed to commit file`,
-      };
+      return createErrorResponse(file.path, data.message ?? `HTTP ${res.status}: Failed to commit file`);
     }
   } catch (err) {
-    return {
-      path: file.path,
-      success: false,
-      error: (err as Error).message,
-    };
+    return createErrorResponse(file.path, (err as Error).message);
   }
+}
+
+async function processBatchWithConcurrency(
+  files: BatchFileEntry[],
+  processor: (file: BatchFileEntry) => Promise<BatchResultEntry>,
+  concurrency: number = MAX_CONCURRENT_COMMITS
+): Promise<BatchResultEntry[]> {
+  const results: BatchResultEntry[] = [];
+  const chunks: BatchFileEntry[][] = [];
+
+  // Split files into chunks for concurrent processing
+  for (let i = 0; i < files.length; i += concurrency) {
+    chunks.push(files.slice(i, i + concurrency));
+  }
+
+  // Process each chunk sequentially
+  for (const chunk of chunks) {
+    // Process all files in the chunk concurrently
+    const chunkResults = await Promise.allSettled(
+      chunk.map(file => processor(file))
+    );
+
+    // Add results to final array
+    chunkResults.forEach(result => {
+      if (result.status === 'fulfilled') {
+        results.push(result.value);
+      } else {
+        results.push({
+          path: 'unknown',
+          success: false,
+          error: 'Internal promise rejection during commit execution',
+        });
+      }
+    });
+  }
+
+  return results;
 }
 
 export async function POST(req: Request) {
@@ -126,25 +168,12 @@ export async function POST(req: Request) {
       );
     }
 
-    // Execute all file commits in parallel to reduce latency
-    const commitPromises = body.files.map(file =>
-      commitFile(body.repo, body.branch, token, file, body.message)
+    // Process files with controlled concurrency
+    const finalResults = await processBatchWithConcurrency(
+      body.files,
+      (file) => commitFileToGitHub(body.repo, body.branch, token, file, body.message),
+      MAX_CONCURRENT_COMMITS
     );
-
-    const results = await Promise.allSettled(commitPromises);
-
-    const finalResults: BatchResultEntry[] = results.map(result => {
-      if (result.status === 'fulfilled') {
-        // commitFile is guaranteed to return BatchResultEntry
-        return result.value;
-      }
-      // This branch handles unexpected promise rejections from commitFile itself
-      return {
-        path: 'unknown',
-        success: false,
-        error: 'Internal promise rejection during commit execution',
-      };
-    });
 
     const committedCount = finalResults.filter(r => r.success).length;
 
