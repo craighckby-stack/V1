@@ -37,7 +37,6 @@ export async function POST(req: Request) {
   try {
     const body = (await req.json().catch(() => null)) as {
       filePath?: unknown;
-      pin?: unknown;
     } | null;
     if (!body || typeof body.filePath !== "string" || !body.filePath) {
       return NextResponse.json(
