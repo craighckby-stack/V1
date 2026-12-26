@@ -24,7 +24,7 @@ export async function POST() {
       );
     }
     const r = await workerFetch("/trigger", { method: "POST", timeoutMs: 900_000 });
-    if (!r || r.data === null) {
+    if (!r || r.data == null) {
       return NextResponse.json(
         { error: "Worker unreachable mid-cycle — the cycle may still be running in the worker; check status." },
         { status: 502 }
