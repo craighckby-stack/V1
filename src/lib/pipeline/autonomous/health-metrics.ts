@@ -198,6 +198,17 @@ function assembleSnapshot(
   tsc: { stdout: string; stderr: string; exitCode: number | null },
   lint: { stdout: string; stderr: string; exitCode: number | null }
 ): HealthSnapshot {
+  // Validate inputs to prevent runtime errors from missing or malformed data
+  if (test == null || test.stdout == null || test.stderr == null || (typeof test.exitCode !== 'number' && test.exitCode !== null)) {
+    throw new Error('assembleSnapshot: invalid test parameter');
+  }
+  if (tsc == null || tsc.stdout == null || tsc.stderr == null || (typeof tsc.exitCode !== 'number' && tsc.exitCode !== null)) {
+    throw new Error('assembleSnapshot: invalid tsc parameter');
+  }
+  if (lint == null || lint.stdout == null || lint.stderr == null || (typeof lint.exitCode !== 'number' && lint.exitCode !== null)) {
+    throw new Error('assembleSnapshot: invalid lint parameter');
+  }
+
   const base: HealthSnapshot = {
     cycleNumber,
     testCount: 0,
