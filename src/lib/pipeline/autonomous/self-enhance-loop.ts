@@ -2959,7 +2959,20 @@ Propose an additive-only improvement to this block (new nullable/defaulted field
       const commitMessage = changeSummary
         ? `Self-enhancement: ${relPath}\n\n${changeSummary}\n\n(schema gate verified, no behavioral tests — additive gate + debate only, ${result.diffBytes}b diff)`
         : `Self-enhancement: ${relPath} (schema gate verified, no behavioral tests — additive gate + debate only, ${result.diffBytes}b diff)`;
-      const pushResult = await this.gitPush(commitMessage, relPath);
+      // ── TREE LOCK (twin-commit serialization fix, 2026-12-26) ────────
+      // pushCurrentState's contract: EVERY caller holds the tree lock for
+      // its commit→push span — suppressIfTwinPush and the non-FF rebase-
+      // retry inside it run git history surgery (realign / replay) that
+      // must never overlap another writer's commit→push. The schema path
+      // is routed here from enhanceFile BEFORE that method's own lock
+      // (the enhanceFile lock sits below the SCHEMA_PATH early-return),
+      // making this the one unlocked pushCurrentState caller in the repo —
+      // the twin window behind system:push-divergence.json (attempts
+      // 137→139 while every other call site was verified locked).
+      // Scope = the commit→push span ONLY: the gate chain above (validate
+      // /db-push/canary) stays lock-free so chat-task and main-sync are
+      // not blocked for the gate's whole duration.
+      const pushResult = await withTreeLock(() => this.gitPush(commitMessage, relPath));
       result.pushed = pushResult.pushed;
       result.commitSha = pushResult.commitSha;
       void recordProvenanceEvent({

@@ -1640,6 +1640,42 @@ export async function pushCurrentState(opts?: {
     const refspec = `HEAD:refs/heads/${pushBranch}`;
     const forceArg = opts?.force ? " --force" : "";
 
+    // ── FRESH-REF FETCH (twin-commit serialization fix, 2026-12-26) ──
+    // Both defenses below (suppressIfTwinPush, the non-FF rebase-retry)
+    // reason from the LOCAL tracking ref origin/<branch>. That ref can be
+    // arbitrarily stale — main-sync is the only caller that fetches first;
+    // loop-NN and chat-task pushes never do — and the two remote-side
+    // writers we cannot lock (the CI workflow's loop-state save and the
+    // gemini-prefetch bot, both on GitHub infrastructure, both committing
+    // under OUR git identity) land content at any moment. A stale ref
+    // hides their twin: the suppression passes, the push goes non-fast-
+    // forward, and the retry's replay manufactures yet another copy —
+    // the observed 151d5cf4d/fccdff116 pair (same content, author-date
+    // preserved, committer-date +6min = rebase replay signature;
+    // system:push-divergence.json attempts 137→139). One bounded fetch of
+    // the EXACT target ref closes that window; a fetch failure falls
+    // through to the unchanged behavior (loud non-FF refusal).
+    const pushEnv = {
+      ...process.env,
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: "http.https://github.com/.extraheader",
+      GIT_CONFIG_VALUE_0: auth,
+    };
+    if (!opts?.force) {
+      try {
+        execSync(`git fetch origin ${pushBranch}`, {
+          cwd: PROJECT_ROOT,
+          timeout: 20000,
+          stdio: "pipe",
+          env: pushEnv,
+        });
+      } catch {
+        /* stale tracking ref — twin suppression may miss; the non-FF path
+           below still refuses loudly exactly as before. Also the expected
+           shape for a FRESH loop-NN slot (no remote branch yet). */
+      }
+    }
+
     // ── TWIN-COMMIT SUPPRESSION (see suppressIfTwinPush) — pushing an
     // all-twin HEAD can only manufacture another phantom divergence:
     // realign local onto the remote tip and skip the doomed push. Force
@@ -1664,12 +1700,6 @@ export async function pushCurrentState(opts?: {
         };
       }
     }
-    const pushEnv = {
-      ...process.env,
-      GIT_CONFIG_COUNT: "1",
-      GIT_CONFIG_KEY_0: "http.https://github.com/.extraheader",
-      GIT_CONFIG_VALUE_0: auth,
-    };
 
     // Unset the checkout-injected header BEFORE the push — with it gone,
     // the env-injected header is the only Authorization git sends. (The
