@@ -290,21 +290,17 @@ export interface FindingSummary {
 
 /** Collapse findings to per-kind counts, most-urgent kind first. Pure. */
 export function summarizeFindings(findings: TargetFinding[] | null | undefined): FindingSummary[] {
-  if (!findings) {
+  if (!findings || findings.length === 0) {
     return [];
   }
   if (!Array.isArray(findings)) {
     throw new Error(`summarizeFindings: expected findings to be an array, got ${typeof findings}`);
   }
-  if (findings.length === 0) {
-    return [];
-  }
 
-  // Filter out findings with invalid 'kind' properties
-  const validFindings = findings.filter(finding => 
-    finding && typeof finding === 'object' && 'kind' in finding && finding.kind
+  const validFindings = findings.filter((finding): boolean => 
+    finding && typeof finding === 'object' && 'kind' in finding && typeof finding.kind === 'string' && finding.kind.length > 0
   );
-  
+
   if (validFindings.length !== findings.length) {
     console.warn(
       `summarizeFindings: ${findings.length - validFindings.length} findings were filtered out due to missing or invalid 'kind' property`
