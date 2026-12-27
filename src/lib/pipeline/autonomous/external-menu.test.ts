@@ -86,8 +86,8 @@ describe("external-menu", () => {
   });
 
   test("EXTERNAL_SYSTEMS contains all predefined systems", () => {
-    expect(EXTERNAL_SYSTEMS).toHaveLength(6);
-    
+    expect(EXTERNAL_SYSTEMS).toHaveLength(7);
+
     const ids = EXTERNAL_SYSTEMS.map(s => s.id);
     expect(ids).toContain("dgm");
     expect(ids).toContain("evoskill");
@@ -95,6 +95,7 @@ describe("external-menu", () => {
     expect(ids).toContain("dodo");
     expect(ids).toContain("milo");
     expect(ids).toContain("prime-agent");
+    expect(ids).toContain("dalek-caan");
   });
 
   test("EXTERNAL_SYSTEMS systems have correct structure", () => {

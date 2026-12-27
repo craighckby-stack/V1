@@ -631,12 +631,30 @@ ${reflectionBlock}
           existing.verificationStatus === "candidate" && isObservation
             ? "verified"
             : verificationStatus;
+        // DISK-CEILING (2026-12-27): the DB row is a CACHE; the disk repo
+        // JSON is the source of truth. A recordFailure whose DB update
+        // failed earlier (quota-pressure window) still wrote through to
+        // disk, leaving the cache BEHIND disk — and incrementing from the
+        // stale cache then overwrote disk with a LOWER count (observed
+        // live: system:push-divergence disk 139 → 135 via cache 133).
+        // Base the increment on whichever store is higher so a failure
+        // can never regress the durable record.
+        let baseAttempts = existing.attempts;
+        try {
+          const diskRec = readPostmortemFromDisk(repo, branch, filePath);
+          if (diskRec && diskRec.attempts > baseAttempts) {
+            baseAttempts = diskRec.attempts;
+          }
+        } catch {
+          /* disk unreadable — DB count is the best we have */
+        }
+        const nextAttempts = baseAttempts + 1;
         // Lifecycle fields (status / verificationStatus) are excluded from
         // the hashed content (audit 3) — only the content proper is hashed;
         // verificationStatus is still PERSISTED, just not hashed.
         const canonical = canonicalPostmortemContent({
           targetRepo: repo, branch, filePath, failureType, symptom, evidence, constraints,
-          attempts: existing.attempts + 1,
+          attempts: nextAttempts,
         });
         const newHash = computePostmortemHash(existing.parentHash, canonical);
         const updated = await db.postmortem.update({
@@ -644,7 +662,7 @@ ${reflectionBlock}
           data: {
             status: "active",
             failureType, symptom, evidence, constraints,
-            attempts: { increment: 1 },
+            attempts: nextAttempts,
             lastAttemptAt: new Date(),
             resolvedAt: null,
             verificationStatus: nextVerification,
