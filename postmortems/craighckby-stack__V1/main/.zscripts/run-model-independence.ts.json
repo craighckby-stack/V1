@@ -2,7 +2,7 @@
   "targetRepo": "craighckby-stack/V1",
   "branch": "main",
   "filePath": ".zscripts/run-model-independence.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "AST_SYMBOL_DROPPED",
   "symptom": "AST gate rejected: Dropped 6 original symbol(s): mode, taskLimit, idx, c, pp",
@@ -12,8 +12,8 @@
   "parentHash": "a95a8728d74b5e67e614be4ee4f9fb00e0339739918ecd35ca30736ef878008e",
   "hash": "72d1191862d9b043ffb01c79205dd13a44d64ce216a753e2c925c9a1f7e3bdf6",
   "lastAttemptAt": "2026-12-27T07:03:00.289Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-27T07:15:19.709Z",
   "createdAt": "2026-12-24T06:17:01.427Z",
-  "updatedAt": "2026-12-27T07:03:00.289Z",
+  "updatedAt": "2026-12-27T07:15:19.709Z",
   "schema": 2
 }
