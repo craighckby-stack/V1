@@ -787,9 +787,22 @@ async function performLlmComplete(opts: LlmCallOptions): Promise<LlmCallResult> 
   // immediately. Escalating cooldown: 2min, 5min, 15min, 30min (±20% jitter).
   if (sawRateLimit) {
     const gs = gateState();
-    const cooldown = COOLDOWNS_MS[Math.min(gs.strikes, 3)] * (0.8 + Math.random() * 0.4);
-    gs.blockedUntil = Date.now() + cooldown;
-    gs.strikes++; // post-increment: first 429 → 2min, second → 5min, etc.
+    // SINGLE STRIKE PER OUTAGE WINDOW (2026-12-27). A 429 that lands while
+    // the gate is ALREADY active belongs to the outage that armed it: the
+    // call was in-flight (mid-retry) when another caller closed the gate.
+    // The serialized queue (Fix A2) rejects calls that START after the
+    // gate closes, but it cannot reach calls already past the entry check —
+    // and under Turbopack's multi-instance module graphs a second queue can
+    // exist with its own in-flight call. Arming again would double-escalate
+    // ONE outage (two victims → two rungs up the 2/5/15/30min ladder), the
+    // exact distortion audit 2 fixed for the common path. The standing
+    // cooldown already covers this failure; a 429 after it expires is a
+    // fresh outage and escalates normally.
+    if (gs.blockedUntil <= Date.now()) {
+      const cooldown = COOLDOWNS_MS[Math.min(gs.strikes, 3)] * (0.8 + Math.random() * 0.4);
+      gs.blockedUntil = Date.now() + cooldown;
+      gs.strikes++; // post-increment: first 429 → 2min, second → 5min, etc.
+    }
   }
 
   return {

@@ -1864,7 +1864,25 @@ class AutonomousLoopRuntime {
           });
           if (report.proofCommitHash && !cycleProofHash) cycleProofHash = report.proofCommitHash;
         } catch (err) {
-          this.addLog(`File ${blob.path} failed: ${(err as Error).message}`, "error");
+          const errMsg = (err as Error).message ?? "unknown error";
+          // QUOTA DEFERRAL IS NOT A FILE FAILURE (2026-12-27). The tribunal
+          // THROWS on LLM unavailability (correct — no fabricated verdicts),
+          // and that throw lands here. A 429/cooldown throw is the shared
+          // rate-limit gate doing its job: the file did nothing wrong, no
+          // postmortem is recorded (the recordFailure path above is skipped
+          // by this throw), and the file is retried when the gate opens.
+          // Logging it as "error" polluted error-level telemetry with pure
+          // quota noise — an operator scanning for real defects had to
+          // mentally filter these out. Warn + "deferred" wording instead;
+          // the non-rate-limit path keeps the exact "failed:" format.
+          const rateLimited =
+            /\b429\b|rate.?limit|cooldown|too many requests/i.test(errMsg);
+          this.addLog(
+            rateLimited
+              ? `File ${blob.path} deferred — LLM rate-limited, will retry when the gate opens: ${errMsg.slice(0, 120)}`
+              : `File ${blob.path} failed: ${errMsg}`,
+            rateLimited ? "warn" : "error"
+          );
         }
       }
 
