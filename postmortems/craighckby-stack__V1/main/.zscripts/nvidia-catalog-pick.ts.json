@@ -2,7 +2,7 @@
   "targetRepo": "craighckby-stack/V1",
   "branch": "main",
   "filePath": ".zscripts/nvidia-catalog-pick.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "AST_STRUCTURAL_DRIFT",
   "symptom": "Structural drift exceeded safe threshold",
@@ -12,8 +12,8 @@
   "parentHash": "a030b5d39670b83f5fbffe718be240242fb9837183c8f308c98ee5009d18d57c",
   "hash": "cd059455bf79811c07357b8c0a19101390b2a33739eab317c33951dd92a11e08",
   "lastAttemptAt": "2026-12-26T16:25:51.417Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-27T06:54:31.529Z",
   "createdAt": "2026-12-24T06:09:57.028Z",
-  "updatedAt": "2026-12-26T16:25:51.417Z",
+  "updatedAt": "2026-12-27T06:54:31.529Z",
   "schema": 2
 }
