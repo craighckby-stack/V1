@@ -91,16 +91,6 @@ export async function autoProphecyAfterCycle(): Promise<void> {
     // Guard 2: too many unjudged prophecies → skip until the
     // evaluator catches up.
     const counts = await getProphecyCounts();
-    
-    // Validate counts structure to prevent runtime errors
-    if (!counts || typeof counts.pending !== 'number') {
-      emitOracleEvent(
-        "Oracle auto-prophecy error: invalid prophecy counts received",
-        "error",
-        "scheduler",
-      );
-      return;
-    }
 
     if (counts.pending >= MAX_PENDING_PROPHECIES) {
       return; // silent — bounded backlog by design
