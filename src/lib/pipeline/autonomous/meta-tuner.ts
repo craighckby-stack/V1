@@ -86,6 +86,12 @@ const slots: Array<Slot | null> = new Array(RING).fill(null);
 export function noteAttemptOutcome(cycleNumber: number, llmUsed: boolean, enhanced: boolean): void {
   if (!llmUsed) return;
 
+  // Validate cycle number to prevent unexpected behavior
+  if (typeof cycleNumber !== 'number' || cycleNumber < 0) {
+    console.warn(`Invalid cycleNumber in noteAttemptOutcome: ${cycleNumber}. Expected positive number.`);
+    return;
+  }
+
   const idx = cycleNumber % RING;
   const prev = slots[idx];
 
@@ -95,6 +101,8 @@ export function noteAttemptOutcome(cycleNumber: number, llmUsed: boolean, enhanc
   } else {
     // First write this cycle (or a new generation claiming the slot).
     slots[idx] = { cycle: cycleNumber, attempted: 1, passed: enhanced ? 1 : 0 };
+    // Diagnostic: log when a new slot is created to track tuning behavior
+    console.debug(`Created new tuning slot for cycle ${cycleNumber}, enhanced: ${enhanced}`);
   }
 }
 
