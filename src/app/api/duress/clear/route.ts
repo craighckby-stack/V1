@@ -1,43 +1,48 @@
 import { NextResponse } from "next/server";
 import { clearSafeMode } from "@/lib/pipeline/core/duress";
 
+// Constants
+const MAX_BY_LENGTH = 60;
+const DEFAULT_BY = "operator";
+const ERROR_INVALID_JSON = "Invalid JSON format in request body.";
+const ERROR_CLEAR_FAILED = "Failed to clear safe mode. The underlying duress protocol error requires server log inspection for details.";
+
+// Types
+interface ClearRequestBody {
+  by?: string;
+}
+
+/**
+ * Parses and validates the request body for the clear safe mode endpoint.
+ * @throws {Error} if the body is invalid.
+ */
+function parseClearRequestBody(body: any): string {
+  if (
+    typeof body === "object" &&
+    body !== null &&
+    "by" in body &&
+    typeof body.by === "string" &&
+    body.by.trim().length > 0
+  ) {
+    return body.by.trim().slice(0, MAX_BY_LENGTH);
+  }
+  throw new Error(ERROR_INVALID_JSON);
+}
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-/**
- * POST /api/duress/clear
- *
- * Clear the safe-mode flag (operator action). After a duress purge OR a
- * red-team failure raised safe-mode, the autonomous loop refuses to run
- * until this is called. The operator should verify the situation (PAT
- * reconfigured, red-team bypass investigated) BEFORE clearing — clearing
- * is the operator asserting "it's safe to resume".
- *
- * Body (optional):
- *   { by?: string }  — who cleared it (defaults to "operator").
- */
 export async function POST(req: Request) {
-  let by = "operator";
+  let by = DEFAULT_BY;
 
   try {
-    const body = await req.json();
-
-    if (
-      typeof body === 'object' &&
-      body !== null &&
-      'by' in body &&
-      typeof body.by === "string" &&
-      body.by.trim().length > 0
-    ) {
-      // Only trim and slice if it's a valid string input
-      by = body.by.trim().slice(0, 60);
-    }
+    const jsonBody = await req.json();
+    by = parseClearRequestBody(jsonBody);
   } catch (e) {
-    // If JSON parsing fails, return a 400 error as input is invalid.
     const errorMessage = e instanceof Error ? e.message : String(e);
     console.error("[api/duress/clear] Failed to parse request body. Returning 400.", errorMessage);
     return NextResponse.json(
-      { ok: false, error: "Invalid JSON format in request body." },
+      { ok: false, error: ERROR_INVALID_JSON },
       { status: 400 }
     );
   }
@@ -46,10 +51,9 @@ export async function POST(req: Request) {
     const result = await clearSafeMode(by);
     return NextResponse.json({ ok: true, cleared: result.cleared });
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/duress/clear] Failed to clear safe mode:", err);
     return NextResponse.json(
-      { ok: false, error: "Failed to clear safe mode. The underlying duress protocol error requires server log inspection for details." },
+      { ok: false, error: ERROR_CLEAR_FAILED },
       { status: 500 }
     );
   }
