@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/oracle/prophecy-store.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/oracle/oracle-task-feed.test.ts — \nsrc/lib/pipeline/oracle/oracle-task-feed.test.ts:\n(pass) oracle-task-feed > the new kind is registered at priority 7 (lowest, advisory) [0.24ms]\n82 |   }\n83 |   if (!(input.evaluateBy instanceof Date",
@@ -12,8 +12,8 @@
   "parentHash": "66ff973f13c2ea881c623f5f1df000dcd6857d274b70c4f7eaaf4833d83c5e2d",
   "hash": "7ada8074796de718f940ab70e335d8b50ba6c98b78516b084b3d2d901b2648a3",
   "lastAttemptAt": "2026-12-27T07:42:45.543Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-27T07:53:07.538Z",
   "createdAt": "2026-12-22T22:04:01.612Z",
-  "updatedAt": "2026-12-27T07:42:45.543Z",
+  "updatedAt": "2026-12-27T07:53:07.538Z",
   "schema": 2
 }

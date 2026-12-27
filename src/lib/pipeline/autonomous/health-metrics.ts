@@ -172,11 +172,8 @@ async function runAsync(
   args: string[],
   timeoutMs: number
 ): Promise<{ stdout: string; stderr: string; exitCode: number | null }> {
-  if (!cmd) {
-    throw new Error("runAsync requires a non-empty command string.");
-  }
-  if (!args) {
-    throw new Error("runAsync requires a non-null arguments array.");
+  if (!cmd || !args) {
+    throw new Error(`runAsync requires a non-empty command and arguments. Received: cmd="${cmd}", args=${args ? args.join(' ') : 'undefined'}`);
   }
   try {
     const r = await runChildAsync(cmd, args, {
