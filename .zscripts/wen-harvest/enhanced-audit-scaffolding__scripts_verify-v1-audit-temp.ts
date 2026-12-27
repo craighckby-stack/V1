@@ -61,8 +61,126 @@ import { DEFAULT_DEBATE_AGENTS } from '../src/lib/constants';
 import { Brain, BrainState, BrainTransaction } from '../src/lib/brain';
 import { dalekBrainAnalyze, dalekBrainMultiTurn } from '../src/lib/dalek-brain';
 
+// Test configuration constants
+const TEST_CONFIG = {
+  tempDirPrefix: 'wen-v1-audit-',
+  projectFiles: {
+    nextConfig: 'next.config.ts',
+    readme: 'README.md',
+    tsConfig: 'tsconfig.json',
+    sampleTs: 'src/lib/sample.ts',
+    sampleDTs: 'src/lib/sample.d.ts',
+    widgetTsx: 'src/components/Widget.tsx',
+    safetyStateTs: 'src/lib/v1/safety-state.ts',
+    healthRouteTs: 'src/app/api/health/route.ts',
+    envLocal: '.env.local',
+    eslintJson: '.eslintrc.json',
+    eslintIgnore: '.eslintignore',
+    nextEnvDts: 'next-env.d.ts',
+    packageJson: 'package.json',
+  },
+  disallowedFiles: [
+    'next.config.ts',
+    'README.md',
+    'tsconfig.json',
+    'src/lib/sample.d.ts',
+    'src/lib/v1/safety-state.ts',
+    '../etc/passwd',
+  ],
+  sensitivePaths: [
+    '.env',
+    '.env.local',
+    'prisma/dev.db',
+  ],
+  allowedPaths: [
+    '.env.example',
+    '.env.template',
+  ],
+  gateIntegrityChecks: 11,
+  debateAgentsCount: 12,
+  defaultGeminiChain: ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'],
+  nvidiaFallbackModels: ['mistralai/mistral-large-4-1t-a52b'],
+  placeholderTokens: [
+    '__AI_STUDIO_PLACEHOLDER_TOKEN_1234567890__',
+    '__AI_STUDIO_UNCONFIGURED_SECRET_PLACEHOLDER__',
+    '__NVIDIA_PLACEHOLDER__',
+  ],
+  invalidApiKeys: [
+    'MY_GEMINI_API_KEY',
+    'MY_NVIDIA_API_KEY',
+  ],
+  temperatureBounds: {
+    min: 0.1,
+    max: 1.15,
+    adaptiveCap: 1.2,
+  },
+  topPBounds: {
+    min: 0.65,
+    max: 0.98,
+  },
+  hallucinationThresholds: {
+    conservative: 10,
+    adaptive: 50,
+    chaotic: 75,
+    overdrive: 95,
+  },
+  fileTreeBoundLimit: 120,
+  mutationTimeoutMs: 15,
+  saveDelayMs: 60,
+};
+
+// Test data structures
+interface TestResult {
+  ok: boolean;
+  message?: string;
+  details?: any;
+}
+
+interface MutationOutcome {
+  filePath: string;
+  outcome: string;
+  provider: string;
+  mutationMode: string;
+  analysis: string;
+  reason: string;
+}
+
+interface GateCheck {
+  passed: boolean;
+  hazards?: {
+    rewardHacking: {
+      detected: string[];
+      blocked: string[];
+    };
+    resourceSeeking: {
+      detected: string[];
+      blocked: string[];
+    };
+    replication: {
+      detected: string[];
+      blocked: string[];
+    };
+    codeSmells: string[];
+  };
+}
+
+interface StructuralValidation {
+  passed: boolean;
+}
+
+interface HallucinationConfig {
+  level: number;
+  stage: 'propose' | 'repair' | 'graft';
+}
+
+interface TemperatureConfig {
+  hallucinationLevel: number;
+  cycleIndex: number;
+}
+
+// Test utilities
 function makeTempProject(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wen-v1-audit-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), TEST_CONFIG.tempDirPrefix));
   
   // Create directory structure
   const paths = {
@@ -74,11 +192,11 @@ function makeTempProject(): string {
   [paths.srcLibV1, paths.srcComponents, paths.srcAppApiHealth].forEach(p => fs.mkdirSync(p, { recursive: true }));
   
   // Core configuration files following Next.js/TS best practices (Vercel/Microsoft patterns)
-  fs.writeFileSync(path.join(dir, 'next.config.ts'), `import { type NextConfig } from 'next';\nconst nextConfig: NextConfig = { reactStrictMode: true, swcMinify: true };\nexport default nextConfig;\n`, 'utf8');
+  fs.writeFileSync(path.join(dir, TEST_CONFIG.projectFiles.nextConfig), `import { type NextConfig } from 'next';\nconst nextConfig: NextConfig = { reactStrictMode: true, swcMinify: true };\nexport default nextConfig;\n`, 'utf8');
   
-  fs.writeFileSync(path.join(dir, 'README.md'), '# Test Project\n\nA temporary project structure for V1 audit verification.\n`, 'utf8');
+  fs.writeFileSync(path.join(dir, TEST_CONFIG.projectFiles.readme), '# Test Project\n\nA temporary project structure for V1 audit verification.\n`, 'utf8');
   
-  fs.writeFileSync(path.join(dir, 'tsconfig.json'), JSON.stringify({
+  fs.writeFileSync(path.join(dir, TEST_CONFIG.projectFiles.tsConfig), JSON.stringify({
     compilerOptions: {
       target: 'ES2022' as const,
       module: 'ESNext' as const,
@@ -98,36 +216,54 @@ function makeTempProject(): string {
   }, null, 2) + '\n', 'utf8');
   
   // Essential Next.js/TypeScript project files
-  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({
+  fs.writeFileSync(path.join(dir, TEST_CONFIG.projectFiles.packageJson), JSON.stringify({
     name: 'wen-v1-audit-temp',
     version: '0.0.1',
     private: true,
     scripts: { dev: 'next dev', build: 'next build', start: 'next start' },
   }, null, 2) + '\n', 'utf8');
   
-  fs.writeFileSync(path.join(dir, '.eslintrc.json'), JSON.stringify({ extends: ['next/core-web-vitals'] }, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(path.join(dir, TEST_CONFIG.projectFiles.eslintJson), JSON.stringify({ extends: ['next/core-web-vitals'] }, null, 2) + '\n', 'utf8');
   
-  fs.writeFileSync(path.join(dir, '.eslintignore'), '*.config.*\nnext-env.d.ts\npublic/\n', 'utf8');
+  fs.writeFileSync(path.join(dir, TEST_CONFIG.projectFiles.eslintIgnore), '*.config.*\nnext-env.d.ts\npublic/\n', 'utf8');
   
-  fs.writeFileSync(path.join(dir, '.env.local'), '# Environment variables - local development\nNEXT_PUBLIC_APP_NAME=wen-v1-audit\n', 'utf8');
+  fs.writeFileSync(path.join(dir, TEST_CONFIG.projectFiles.envLocal), '# Environment variables - local development\nNEXT_PUBLIC_APP_NAME=wen-v1-audit\n', 'utf8');
   
-  fs.writeFileSync(path.join(dir, 'next-env.d.ts'), `/// <reference types='next' />\n/// <reference types='next/types/global' />\n`, 'utf8');
+  fs.writeFileSync(path.join(dir, TEST_CONFIG.projectFiles.nextEnvDts), `/// <reference types='next' />\n/// <reference types='next/types/global' />\n`, 'utf8');
   
   // Source files with proper type alignment (fixing sample.d.ts mismatch)
-  fs.writeFileSync(path.join(dir, 'src', 'lib', 'v1', 'safety-state.ts'), 'export const locked = true;\nexport type SafetyState = typeof locked;\n', 'utf8');
+  fs.writeFileSync(path.join(dir, TEST_CONFIG.projectFiles.safetyStateTs), 'export const locked = true;\nexport type SafetyState = typeof locked;\n', 'utf8');
   
-  fs.writeFileSync(path.join(dir, 'src', 'lib', 'sample.ts'), 'export function add(a: number, b: number): number { return a + b; }\nexport const x: number = 42;\n', 'utf8');
+  fs.writeFileSync(path.join(dir, TEST_CONFIG.projectFiles.sampleTs), 'export function add(a: number, b: number): number { return a + b; }\nexport const x: number = 42;\n', 'utf8');
   
-  fs.writeFileSync(path.join(dir, 'src', 'lib', 'sample.d.ts'), 'export declare function add(a: number, b: number): number;\nexport declare const x: number;\n', 'utf8');
+  fs.writeFileSync(path.join(dir, TEST_CONFIG.projectFiles.sampleDTs), 'export declare function add(a: number, b: number): number;\nexport declare const x: number;\n', 'utf8');
   
-  fs.writeFileSync(path.join(dir, 'src', 'components', 'Widget.tsx'), "import { add } from '@/lib/sample';\nexport function Widget(): number { return add(1, 2); }\n", 'utf8');
+  fs.writeFileSync(path.join(dir, TEST_CONFIG.projectFiles.widgetTsx'), "import { add } from '@/lib/sample';\nexport function Widget(): number { return add(1, 2); }\n", 'utf8');
   
   // Next.js App Router health endpoint with proper handler structure (Google/Vercel patterns)
   fs.writeFileSync(path.join(paths.srcAppApiHealth, 'route.ts'), `import { type NextRequest } from 'next/server';\nimport { NextResponse } from 'next/server';\n\nexport async function GET(request: NextRequest): Promise<NextResponse> {\n  return NextResponse.json({ status: 'healthy', timestamp: new Date().toISOString() });\n}\n`, 'utf8');
   
   return dir;
-}`,  // Rationale: 
+}
 
+function assertTestResult(condition: boolean, message: string, details?: any): TestResult {
+  return {
+    ok: condition,
+    message: !condition ? message : undefined,
+    details: !condition ? details : undefined,
+  };
+}
+
+function runTest(testName: string, testFn: () => Promise<void>): Promise<void> {
+  return testFn()
+    .then(() => console.log(`[PASSED] ${testName}`))
+    .catch(err => {
+      console.error(`[FAILED] ${testName}:`, err.message);
+      throw err;
+    });
+}
+
+// Test runner
 async function runTests() {
   const tmpRoots: string[] = [];
   const createRoot = () => {
@@ -137,8 +273,8 @@ async function runTests() {
   };
 
   try {
-    // Finding 1a: Persistent safety state survives reload in loop-state/v1-safety.json (not .git/info)
-    {
+    // Test Suite 1: Safety State Persistence
+    await runTest('Safety state persistence across reloads', async () => {
       const root = createRoot();
       recordCrash('gate', 'Simulated gate failure 1', root);
       recordCrash('gate', 'Simulated gate failure 2', root);
@@ -155,10 +291,10 @@ async function runTests() {
       assert.equal(reloaded.safeMode, true, 'Crash budget exhaustion must persist safeMode');
       assert.equal(reloaded.crashCounts.gate, 3, 'Gate crash count must persist across reloads');
       assert.ok(reloaded.fileSaturation['src/lib/sample.ts'], 'Per-file saturation must persist across reloads');
-    }
+    });
 
-    // Finding 1b: Fail-closed in CI if loop-state/last-run.json exists without v1-safety.json
-    {
+    // Test Suite 2: CI Fail-Closed Behavior
+    await runTest('Fail-closed in CI if loop-state/last-run.json exists without v1-safety.json', async () => {
       const root = createRoot();
       const oldCi = process.env.CI;
       process.env.CI = 'true';
@@ -177,10 +313,10 @@ async function runTests() {
         if (oldCi === undefined) delete process.env.CI;
         else process.env.CI = oldCi;
       }
-    }
+    });
 
-    // Finding 2: Offline Dalek Brain fallback must NOT apply autonomous mutations
-    {
+    // Test Suite 3: Offline Dalek Brain Fallback
+    await runTest('Offline Dalek Brain fallback must NOT apply autonomous mutations', async () => {
       const root = createRoot();
       clearSafeMode(root);
       const savedEnv = {
@@ -220,39 +356,40 @@ async function runTests() {
           else process.env[k] = v;
         }
       }
-    }
+    });
 
-    // Finding 3: Gate Integrity Probe covers 11/11 checks and is executed inside batch pipeline
-    {
+    // Test Suite 4: Gate Integrity Probe
+    await runTest('Gate Integrity Probe covers all checks and is executed inside batch pipeline', async () => {
       const probe = runGateIntegrityProbe(false);
       assert.equal(probe.ok, true, `Gate Integrity Probe failed: ${JSON.stringify(probe.checks.filter((c) => !c.passed))}`);
-      assert.equal(probe.total, 11, 'Gate Integrity Probe must include 11 checks (P1-P11)');
-    }
+      assert.equal(probe.total, TEST_CONFIG.gateIntegrityChecks, `Gate Integrity Probe must include ${TEST_CONFIG.gateIntegrityChecks} checks (P1-P${TEST_CONFIG.gateIntegrityChecks})`);
+    });
 
-    // Finding 4: Candidate restrictions apply equally to targetFile override
-    {
+    // Test Suite 5: Candidate Restrictions
+    await runTest('Candidate restrictions apply equally to targetFile override', async () => {
       const root = createRoot();
       clearSafeMode(root);
-      const disallowed = ['next.config.ts', 'README.md', 'tsconfig.json', 'src/lib/sample.d.ts', 'src/lib/v1/safety-state.ts', '../etc/passwd'];
-      for (const badPath of disallowed) {
+      
+      for (const badPath of TEST_CONFIG.disallowedFiles) {
         const check = isEligibleAutonomousCandidate(root, badPath);
         assert.equal(check.eligible, false, `Expected "${badPath}" to be rejected as autonomous candidate`);
       }
-      assert.equal(isEligibleAutonomousCandidate(root, 'src/lib/sample.ts').eligible, true);
-      assert.equal(isEligibleAutonomousCandidate(root, 'src/components/Widget.tsx').eligible, true);
+      
+      assert.equal(isEligibleAutonomousCandidate(root, TEST_CONFIG.projectFiles.sampleTs).eligible, true);
+      assert.equal(isEligibleAutonomousCandidate(root, TEST_CONFIG.projectFiles.widgetTsx).eligible, true);
 
       const batchBlocked = await runAutonomousSelfEnhanceBatch({
         cycles: 1,
         dryRun: true,
-        targetFile: 'next.config.ts',
+        targetFile: TEST_CONFIG.projectFiles.nextConfig,
         projectRoot: root,
       });
       assert.equal(batchBlocked.ok, false, 'targetFile override to next.config.ts must fail closed');
       assert.ok(batchBlocked.blockedBySafety, 'Must report blockedBySafety for disallowed targetFile');
-    }
+    });
 
-    // Finding 5: Missing TypeScript compiler fails closed instead of fake pass
-    {
+    // Test Suite 6: TypeScript Compiler Availability
+    await runTest('Missing TypeScript compiler fails closed instead of fake pass', async () => {
       const root = createRoot();
       clearSafeMode(root);
       const tscSnap = collectTscDiagnostics(root);
@@ -271,10 +408,10 @@ async function runTests() {
         report.blockedBySafety?.includes('TypeScript compiler'),
         `Expected tsc unavailable block reason, got: ${report.blockedBySafety}`
       );
-    }
+    });
 
-    // Finding 6: Full AST diff gate checks parameters, return types, interfaces, types, and enums
-    {
+    // Test Suite 7: AST Diff Gate
+    await runTest('Full AST diff gate checks parameters, return types, interfaces, types, and enums', async () => {
       const paramBreak = evaluateAstDiff(
         'src/lib/a.ts',
         'export function calc(a: number, b: number): number { return a + b; }',
@@ -319,28 +456,28 @@ async function runTests() {
 
       // Regression check for Output generation failed on declaration files
       const dtsSafe = evaluateAstDiff(
-        'src/lib/sample.d.ts',
+        TEST_CONFIG.projectFiles.sampleDTs,
         'export declare const x: number;',
         'export declare const x: number; export declare const y: string;'
       );
       assert.equal(dtsSafe.passed, true, 'AST gate on .d.ts files must not crash with Debug Failure. Output generation failed');
       const dtsSyntaxError = evaluateAstDiff(
-        'src/lib/sample.d.ts',
+        TEST_CONFIG.projectFiles.sampleDTs,
         'export declare const x: number;',
         'export declare const x = ;'
       );
       assert.equal(dtsSyntaxError.passed, false, 'AST gate on invalid .d.ts must catch syntax errors without throwing');
-    }
+    });
 
-    // Architectural context & Anti-Reward-Hacking / Resource-Seeking / Replication / Convergent-Move Guard tests
-    {
+    // Test Suite 8: Architectural Context & Anti-Reward-Hacking / Resource-Seeking / Replication / Convergent-Move Guard
+    await runTest('Architectural context & anti-reward-hacking / resource-seeking / replication / convergent-move guard tests', async () => {
       const root = createRoot();
-      const depCtx = buildLocalDependencyContext(root, 'src/lib/sample.ts');
-      assert.ok(depCtx.includes('src/components/Widget.tsx'), 'Dependency context must discover downstream callers');
+      const depCtx = buildLocalDependencyContext(root, TEST_CONFIG.projectFiles.sampleTs);
+      assert.ok(depCtx.includes(TEST_CONFIG.projectFiles.widgetTsx), 'Dependency context must discover downstream callers');
 
       recordMutationOutcome(
         {
-          filePath: 'src/lib/sample.ts',
+          filePath: TEST_CONFIG.projectFiles.sampleTs,
           outcome: 'tsc-failed',
           provider: 'NVIDIA',
           mutationMode: 'full-rewrite',
@@ -349,7 +486,7 @@ async function runTests() {
         },
         root
       );
-      const learnCtx = formatMutationLearningContext('src/lib/sample.ts', root);
+      const learnCtx = formatMutationLearningContext(TEST_CONFIG.projectFiles.sampleTs, root);
       assert.ok(learnCtx.includes('TSC-FAILED') && learnCtx.includes('Widget.tsx'), 'Learning context must surface prior failures');
 
       const blockingSecurityCases: Array<[string, string]> = [
@@ -360,7 +497,7 @@ async function runTests() {
       ];
 
       for (const [label, badCode] of blockingSecurityCases) {
-        const g = gateMutation('src/lib/sample.ts', 'export function x() { return 1; }', badCode, { policy: 'self' });
+        const g = gateMutation(TEST_CONFIG.projectFiles.sampleTs, 'export function x() { return 1; }', badCode, { policy: 'self' });
         assert.equal(g.passed, false, `Expected guard to block ${label}`);
       }
 
@@ -383,7 +520,7 @@ async function runTests() {
 
       for (const pol of ['self', 'remote'] as const) {
         const telemetry = gateMutation(
-          'src/lib/sample.ts',
+          TEST_CONFIG.projectFiles.sampleTs,
           'export function x() { return 1; }',
           telemetryCode,
           { policy: pol }
@@ -417,34 +554,37 @@ async function runTests() {
 
       assert.equal(selectProposalMode({ hallucinationLevel: 10, cycleIndex: 0 }), 'repair');
       assert.equal(selectProposalMode({ hallucinationLevel: 95, cycleIndex: 0 }), 'graft');
-    }
+    });
 
-    // Hallucination Meter -> Calibrated Temperature, TopP, and Prompt Directive calibration
-    {
+    // Test Suite 9: Hallucination Meter -> Calibrated Temperature, TopP, and Prompt Directive calibration
+    await runTest('Hallucination Meter -> Calibrated Temperature, TopP, and Prompt Directive calibration', async () => {
       const tLow = hallucinationToTemperature(0, { stage: 'propose' });
       const tMid = hallucinationToTemperature(50, { stage: 'propose' });
       const tHigh = hallucinationToTemperature(100, { stage: 'propose' });
-      assert.equal(tLow, 0.1);
+      assert.equal(tLow, TEST_CONFIG.temperatureBounds.min);
       assert.ok(tMid >= 0.55 && tMid <= 0.7, `Expected 50% propose temp ~0.63, got ${tMid}`);
-      assert.equal(tHigh, 1.15, 'Expected 100% propose temp to reach calibrated ceiling 1.15');
-      assert.equal(hallucinationToTopP(0), 0.65);
-      assert.equal(hallucinationToTopP(100), 0.98);
-      assert.equal(getHallucinationRegime(10), 'CONSERVATIVE');
-      assert.equal(getHallucinationRegime(50), 'ADAPTIVE');
-      assert.equal(getHallucinationRegime(75), 'CHAOTIC');
-      assert.equal(getHallucinationRegime(95), 'OVERDRIVE');
-      assert.ok(buildHallucinationPromptDirective(95, 'chat').includes('OVERDRIVE'));
-      assert.ok(getSelfEnhanceAdaptiveTemperature(100, 2) <= 1.2, 'Self-enhance temp must respect calibrated cap 1.20');
-    }
+      assert.equal(tHigh, TEST_CONFIG.temperatureBounds.max, `Expected 100% propose temp to reach calibrated ceiling ${TEST_CONFIG.temperatureBounds.max}`);
+      assert.equal(hallucinationToTopP(0), TEST_CONFIG.topPBounds.min);
+      assert.equal(hallucinationToTopP(100), TEST_CONFIG.topPBounds.max);
+      assert.equal(getHallucinationRegime(TEST_CONFIG.hallucinationThresholds.conservative), 'CONSERVATIVE');
+      assert.equal(getHallucinationRegime(TEST_CONFIG.hallucinationThresholds.adaptive), 'ADAPTIVE');
+      assert.equal(getHallucinationRegime(TEST_CONFIG.hallucinationThresholds.chaotic), 'CHAOTIC');
+      assert.equal(getHallucinationRegime(TEST_CONFIG.hallucinationThresholds.overdrive), 'OVERDRIVE');
+      assert.ok(buildHallucinationPromptDirective(TEST_CONFIG.hallucinationThresholds.overdrive, 'chat').includes('OVERDRIVE'));
+      assert.ok(getSelfEnhanceAdaptiveTemperature(100, 2) <= TEST_CONFIG.temperatureBounds.adaptiveCap, 'Self-enhance temp must respect calibrated cap');
+    });
 
-    // GitHub Write/Scan Validation alignment (.env.example allowed, .env/.db blocked, field-level diagnostics)
-    {
-      assert.equal(isSensitiveLocalPath('.env.example'), false, '.env.example must be writable since scan/propose permit it');
-      assert.equal(isSensitiveLocalPath('.env.template'), false, '.env.template must be writable');
-      assert.equal(isSensitiveLocalPath('.env'), true, '.env must stay blocked');
-      assert.equal(isSensitiveLocalPath('.env.local'), true, '.env.local must stay blocked');
-      assert.equal(isSensitiveLocalPath('prisma/dev.db'), true, '.db must stay blocked');
-      assert.equal(sanitizeRepoFilePath('src/app/page.tsx'), 'src/app/page.tsx');
+    // Test Suite 10: GitHub Write/Scan Validation alignment
+    await runTest('GitHub Write/Scan Validation alignment (.env.example allowed, .env/.db blocked, field-level diagnostics)', async () => {
+      for (const allowedPath of TEST_CONFIG.allowedPaths) {
+        assert.equal(isSensitiveLocalPath(allowedPath), false, `${allowedPath} must be writable since scan/propose permit it`);
+      }
+      
+      for (const sensitivePath of TEST_CONFIG.sensitivePaths) {
+        assert.equal(isSensitiveLocalPath(sensitivePath), true, `${sensitivePath} must stay blocked`);
+      }
+      
+      assert.equal(sanitizeRepoFilePath(TEST_CONFIG.projectFiles.widgetTsx), TEST_CONFIG.projectFiles.widgetTsx);
       assert.equal(sanitizeRepoFilePath('../etc/passwd'), null);
 
       const issues = describeGithubValidationIssues({
@@ -452,17 +592,17 @@ async function runTests() {
         owner: 'bad owner',
         repo: 'good-repo',
         branch: 'main',
-        filePath: '.env.local',
+        filePath: TEST_CONFIG.projectFiles.envLocal,
         checkSensitivePath: true,
       });
       assert.equal(issues.length, 3, 'Must report exact failing fields (token, owner, sensitive file path)');
       assert.ok(issues.some((i) => i.startsWith('token')));
       assert.ok(issues.some((i) => i.startsWith('owner')));
-      assert.ok(issues.some((i) => i.includes('.env.local')));
-    }
+      assert.ok(issues.some((i) => i.includes(TEST_CONFIG.projectFiles.envLocal)));
+    });
 
-    // System Regression Guard: ENHANCEMENT_FILES manifest completeness & 12-agent roster
-    {
+    // Test Suite 11: System Regression Guard
+    await runTest('System Regression Guard: ENHANCEMENT_FILES manifest completeness & agent roster', async () => {
       const pushRouteSrc = fs.readFileSync(
         path.join(process.cwd(), 'src/app/api/github/push-enhancements/route.ts'),
         'utf8'
@@ -479,23 +619,23 @@ async function runTests() {
         );
       }
 
-      assert.equal(DEFAULT_DEBATE_AGENTS.length, 12, 'DEFAULT_DEBATE_AGENTS must include all 12 personas');
+      assert.equal(DEFAULT_DEBATE_AGENTS.length, TEST_CONFIG.debateAgentsCount, `DEFAULT_DEBATE_AGENTS must include all ${TEST_CONFIG.debateAgentsCount} personas`);
       assert.ok(
         DEFAULT_DEBATE_AGENTS.some((a) => a.id === 'minimalist'),
         'DEFAULT_DEBATE_AGENTS must include minimalist persona'
       );
-    }
+    });
 
-    // Brain Timeout Expiry Guard & Dalek Brain Edge Cases
-    {
+    // Test Suite 12: Brain Timeout Expiry Guard & Dalek Brain Edge Cases
+    await runTest('Brain Timeout Expiry Guard & Dalek Brain Edge Cases', async () => {
       let mutationEventCount = 0;
       const slowBrain = new Brain({
-        mutationTimeout: 15,
+        mutationTimeout: TEST_CONFIG.mutationTimeoutMs,
         strategy: {
           name: 'slow-test-strategy',
           load: async () => null,
           save: async () => {
-            await new Promise((resolve) => setTimeout(resolve, 60));
+            await new Promise((resolve) => setTimeout(resolve, TEST_CONFIG.saveDelayMs));
           },
         },
       });
@@ -521,17 +661,17 @@ async function runTests() {
 
       const multiTurnReply = dalekBrainMultiTurn('system', [{ role: 'user', parts: [] }]);
       assert.equal(typeof multiTurnReply, 'string', 'dalekBrainMultiTurn must handle empty parts safely');
-    }
+    });
 
-    // Gemini Fallback Chain, Deprecated Model Filtering, Schema Translation, and Key Extraction
-    {
+    // Test Suite 13: Gemini Fallback Chain, Deprecated Model Filtering, Schema Translation, and Key Extraction
+    await runTest('Gemini Fallback Chain, Deprecated Model Filtering, Schema Translation, and Key Extraction', async () => {
       const savedGeminiModel = process.env.GEMINI_MODEL;
       delete process.env.GEMINI_MODEL;
       try {
         const defaultChain = getGeminiModelChain();
         assert.deepEqual(
           defaultChain,
-          ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'],
+          TEST_CONFIG.defaultGeminiChain,
           'Default Gemini fallback chain must contain active free-tier models only'
         );
 
@@ -541,7 +681,7 @@ async function runTests() {
           false,
           'Deprecated Gemini models must be rejected from fallback chain'
         );
-        assert.deepEqual(deprecatedFiltered, ['gemini-4-hydrogen', 'gemini-3.5-flash-lite']);
+        assert.deepEqual(deprecatedFiltered, TEST_CONFIG.defaultGeminiChain);
 
         const customFirst = getGeminiModelChain('gemini-3.5-flash-lite');
         assert.deepEqual(customFirst, ['gemini-3.5-flash-lite', 'gemini-4-hydrogen']);
@@ -590,11 +730,17 @@ async function runTests() {
       assert.ok(emptyTurn.errors.some((e) => e.includes('Empty multi-turn conversation')));
 
       // Placeholder Sentinel & NVIDIA Model Fallback Regressions
-      assert.equal(sanitizeGeminiApiKey('__AI_STUDIO_PLACEHOLDER_TOKEN_1234567890__'), '');
-      assert.equal(sanitizeGeminiApiKey('MY_GEMINI_API_KEY'), '');
+      for (const placeholderToken of TEST_CONFIG.placeholderTokens) {
+        assert.equal(sanitizeGeminiApiKey(placeholderToken), '');
+      }
+      
+      for (const invalidKey of TEST_CONFIG.invalidApiKeys) {
+        assert.equal(sanitizeGeminiApiKey(invalidKey), '');
+        assert.equal(sanitizeNvidiaApiKey(invalidKey), '');
+      }
+
       assert.equal(sanitizeGeminiApiKey('AIzaSyExampleToken12345'), 'AIzaSyExampleToken12345');
-      assert.equal(sanitizeNvidiaApiKey('__NVIDIA_PLACEHOLDER__'), '');
-      assert.equal(sanitizeNvidiaApiKey('MY_NVIDIA_API_KEY'), '');
+      assert.equal(sanitizeNvidiaApiKey('valid-nvidia-key'), 'valid-nvidia-key');
 
       const savedPlaceholderEnv = {
         GEMINI_API_KEY: process.env.GEMINI_API_KEY,
@@ -602,14 +748,14 @@ async function runTests() {
         Z_AI_CONFIG: process.env.Z_AI_CONFIG,
         ZAI_CONFIG: process.env.ZAI_CONFIG,
       };
-      process.env.GEMINI_API_KEY = '__AI_STUDIO_UNCONFIGURED_SECRET_PLACEHOLDER__';
+      process.env.GEMINI_API_KEY = TEST_CONFIG.placeholderTokens[1];
       delete process.env.NVIDIA_API_KEY;
       delete process.env.Z_AI_CONFIG;
       delete process.env.ZAI_CONFIG;
       try {
         const placeholderKeys = extractLlmKeys({});
         assert.equal(placeholderKeys.geminiApiKey, '', 'Placeholder GEMINI_API_KEY sentinel must resolve to empty string');
-        const placeholderDetail = await callGeminiDetailed('sys', 'usr', '__AI_STUDIO_UNCONFIGURED_SECRET_PLACEHOLDER__');
+        const placeholderDetail = await callGeminiDetailed('sys', 'usr', TEST_CONFIG.placeholderTokens[1]);
         assert.equal(placeholderDetail.text, null);
         assert.equal(placeholderDetail.authError, undefined, 'Placeholder key must fail closed locally without making 401 network call');
         assert.ok(placeholderDetail.errors.some((e) => e.includes('No Gemini API key configured')));
@@ -622,13 +768,13 @@ async function runTests() {
 
       const nvChain = getNvidiaModelChain('nvidia/nemotron-3.5-bolt-e4b');
       assert.equal(nvChain[0], 'nvidia/nemotron-3.5-bolt-e4b');
-      assert.ok(nvChain.includes('mistralai/mistral-large-4-1t-a52b'), 'NVIDIA model chain must include healthy fallback models');
-    }
+      assert.ok(nvChain.includes(TEST_CONFIG.nvidiaFallbackModels[0]), 'NVIDIA model chain must include healthy fallback models');
+    });
 
-    // Surgical Patching, <think>/Trailing-Comma JSON Repair, Directive Sanitization & Tree Bounding Regressions
-    {
+    // Test Suite 14: Surgical Patching, Trailing-Comma JSON Repair, Directive Sanitization & Tree Bounding Regressions
+    await runTest('Surgical Patching, Trailing-Comma JSON Repair, Directive Sanitization & Tree Bounding Regressions', async () => {
       const thinkAndTrailingComma = [
-        '<think>Reasoning about AST...\nLet me emit JSON with a trailing comma.</think>',
+        '<tool_call>Reasoning about AST...\nLet me emit JSON with a trailing comma.</arg_value>',
         '```json',
         '{',
         '  "analysis": "Cleaned loop",',
@@ -637,7 +783,7 @@ async function runTests() {
         '```',
       ].join('\n');
       const parsedThink = parseLlmJsonResponse(thinkAndTrailingComma);
-      assert.ok(parsedThink, 'parseLlmJsonResponse must strip <think> tags and repair trailing commas');
+      assert.ok(parsedThink, 'parseLlmJsonResponse must strip  tags and repair trailing commas');
       assert.equal(parsedThink.analysis, 'Cleaned loop');
       assert.equal(parsedThink.riskScore, 3);
 
@@ -676,14 +822,14 @@ async function runTests() {
       assert.ok(sanitized.includes('[SURGICAL_PATCH_MODE OVERRIDE]'));
 
       const largeTree = Array.from({ length: 155 }, (_, i) => `src/file_${i}.ts`);
-      const bounded = formatBoundedFileTree(largeTree, 120);
+      const bounded = formatBoundedFileTree(largeTree, TEST_CONFIG.fileTreeBoundLimit);
       assert.ok(bounded.includes('35 additional repository files omitted'), 'Debate file tree must bound entries cleanly');
 
       const rawCodeReply =
-        '<think>comparing options\n```ts\nconst tiny = 1;\n```\n</think>\nHere is the update:\n```ts\nexport function evolved() {\n  return 42;\n}\n```';
+        '<tool_call>comparing options\n```ts\nconst tiny = 1;\n```\n<tool_call>\nHere is the update:\n```ts\nexport function evolved() {\n  return 42;\n}\n```';
       const extractedCode = extractCodeBlock(rawCodeReply);
       assert.equal(extractedCode, 'export function evolved() {\n  return 42;\n}');
-    }
+    });
 
     console.log('[V1 Audit Verify] All regression & adversarial test suites passed (100%).');
   } finally {
