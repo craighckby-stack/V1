@@ -111,6 +111,7 @@ const SECRET_PATTERNS: [RegExp, string][] = [
   [/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_TOKEN]"],
   [/nvapi-[A-Za-z0-9_-]{20,}/g, "[REDACTED_TOKEN]"],
   [/Bearer\s+[A-Za-z0-9._~+.-]{16,}/gi, "Bearer [REDACTED_TOKEN]"],
+  [/eyJ[A-Za-z0-9/_\-]{100,}/gi, "[REDACTED_TOKEN]"],
 ];
 
 /** Strip common credential shapes from free text. Applies to summaries
