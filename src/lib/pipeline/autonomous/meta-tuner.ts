@@ -84,11 +84,8 @@ const slots: Array<Slot | null> = new Array(RING).fill(null);
 /** Fed by runCycle after each file verdict. `llmUsed` filters out
  *  deferred/unavailable calls — only real proposals count as attempts. */
 export function noteAttemptOutcome(cycleNumber: number, llmUsed: boolean, enhanced: boolean): void {
-  if (!llmUsed) return;
-
-  // Validate cycle number to prevent unexpected behavior
-  if (typeof cycleNumber !== 'number' || cycleNumber < 0) {
-    console.warn(`Invalid cycleNumber in noteAttemptOutcome: ${cycleNumber}. Expected positive number.`);
+  if (!Number.isFinite(cycleNumber) || cycleNumber < 0) {
+    console.warn(`Invalid cycleNumber in noteAttemptOutcome: ${cycleNumber}. Expected positive finite number.`);
     return;
   }
 
@@ -99,9 +96,7 @@ export function noteAttemptOutcome(cycleNumber: number, llmUsed: boolean, enhanc
     prev.attempted++;
     if (enhanced) prev.passed++;
   } else {
-    // First write this cycle (or a new generation claiming the slot).
     slots[idx] = { cycle: cycleNumber, attempted: 1, passed: enhanced ? 1 : 0 };
-    // Diagnostic: log when a new slot is created to track tuning behavior
     console.debug(`Created new tuning slot for cycle ${cycleNumber}, enhanced: ${enhanced}`);
   }
 }
