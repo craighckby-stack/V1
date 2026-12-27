@@ -92,7 +92,7 @@ export function isSourceIdValid(id: unknown): id is string {
  */
 export function hasSource(id: string): boolean {
   if (typeof id !== "string" || id.trim() === "") {
-    throw new Error("Invalid input: id must be a non-empty string");
+    return false;
   }
   return SIPHON_SOURCE_MAP.has(id);
 }
@@ -104,7 +104,7 @@ export function hasSource(id: string): boolean {
  */
 export function isSourceIdPresent(id: string): boolean {
   if (typeof id !== "string" || id.trim() === "") {
-    throw new Error("Invalid input: id must be a non-empty string");
+    return false;
   }
   return SIPHON_SOURCES_ARRAY.some(source => source.id === id);
 }
