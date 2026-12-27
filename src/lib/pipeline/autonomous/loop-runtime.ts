@@ -342,9 +342,35 @@ class AutonomousLoopRuntime {
    * Each entry is `{path, failedAt}` so the cooldown can expire. A file
    * that failed 5 cycles ago gets re-tried; one that failed last cycle
    * is skipped. The cooldown is `FAILED_FILE_COOLDOWN_CYCLES`.
+   *
+   * ESCALATING COOLDOWN (2026-12-27): the window grows with the file's
+   * PERSISTED postmortem attempt count (`failedCooldownCyclesFor`): a file
+   * that keeps failing the same gate backs off 5 → 15 → 40 → 100 cycles.
+   * The old fixed 5-cycle window meant a file at attempt #9 with the same
+   * AST_STRUCTURAL_DRIFT every time burned one refactor LLM call (plus
+   * tribunal calls when AST passed) every 5 cycles forever — quota spent
+   * re-learning a lesson the postmortem already recorded. Escalation uses
+   * the store's attempt count (not an in-memory counter) so it survives
+   * worker restarts; the in-memory `failedAt` recency check is unchanged.
    */
   private previouslyFailedPaths: Map<string, number> = new Map();
+  /** Base cooldown for a first-time failure. */
   private static readonly FAILED_FILE_COOLDOWN_CYCLES = 5;
+  /**
+   * Cooldown window (in cycles) for a failed file, by persisted postmortem
+   * attempt count. Ladder: attempts 1-2 → 5, 3-4 → 15, 5-8 → 40, 9+ → 100.
+   * A file needs DISTILL_INTERVAL=10 lesson distillations between retries
+   * for the constraint-injected prompt to have new material — retrying
+   * sooner just reproduces the failure. Capped at 100 (not infinity) so a
+   * file is never permanently starved: postmortems resolve on success and
+   * lessons evolve.
+   */
+  private static failedCooldownCyclesFor(attempts: number): number {
+    if (attempts >= 9) return 100;
+    if (attempts >= 5) return 40;
+    if (attempts >= 3) return 15;
+    return AutonomousLoopRuntime.FAILED_FILE_COOLDOWN_CYCLES;
+  }
   /**
    * Set of file paths the LLM declared STABLE in a prior cycle
    * (ZERO_DIFF_SATURATION — produced no semantic change). Skipped for a
@@ -1439,11 +1465,29 @@ class AutonomousLoopRuntime {
       // is not stable. A file in EITHER map is skipped until its cooldown
       // expires.
       const currentCycleNum = this.stats.totalRuns;
+      // Persisted attempt counts for the escalating failed-file cooldown
+      // (see failedCooldownCyclesFor). One store read per cycle, mapped by
+      // path for the synchronous filter below. Best-effort: on store
+      // failure the base cooldown still applies.
+      const attemptsByPath = new Map<string, number>();
+      try {
+        const activePostmortems = await postmortemStore.listActive(
+          this.config.targetRepo,
+          this.config.branch
+        );
+        for (const pm of activePostmortems) {
+          const known = attemptsByPath.get(pm.filePath) ?? 0;
+          if (pm.attempts > known) attemptsByPath.set(pm.filePath, pm.attempts);
+        }
+      } catch {
+        /* best-effort — base cooldown still applies */
+      }
       const cooledDown = (path: string): boolean => {
         const failedAt = this.previouslyFailedPaths.get(path);
         if (
           failedAt !== undefined &&
-          currentCycleNum - failedAt < AutonomousLoopRuntime.FAILED_FILE_COOLDOWN_CYCLES
+          currentCycleNum - failedAt <
+            AutonomousLoopRuntime.failedCooldownCyclesFor(attemptsByPath.get(path) ?? 0)
         ) {
           return false;
         }
