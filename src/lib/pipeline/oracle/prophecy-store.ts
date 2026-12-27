@@ -99,6 +99,7 @@ function validateProphecyInput(input: {
  *  we said it would." */
 export async function listPendingProphecies(): Promise<ProphecyRow[]> {
   if (!db) {
+    console.error('[listPendingProphecies] db is not initialized');
     throw new Error("Database connection (db) is not initialized. Cannot list pending prophecies.");
   }
   try {
