@@ -134,3 +134,46 @@ export function resetCrashBudget(): void {
   
   writeCrashBudget(resetState);
 }
+
+/**
+ * Increment the crash budget for a given error class.
+ * If the same class as the previous crash, increment the count and possibly
+ * trip the crash wall (count >= 3). If the class changes, reset the count to 1.
+ * The timestamp is updated to the current time.
+ *
+ * This helper is safe to call from any context; it never throws.
+ */
+export function incrementCrashBudget(lastClass: string): void {
+  const current = readCrashBudget();
+  let newState: CrashBudgetState;
+
+  if (current === null) {
+    // No previous state – start fresh
+    newState = {
+      count: 1,
+      lastClass,
+      at: new Date().toISOString(),
+      crashWall: false,
+    };
+  } else {
+    if (current.lastClass === lastClass) {
+      // Same class as before – continue the streak
+      newState = {
+        count: current.count + 1,
+        lastClass,
+        at: new Date().toISOString(),
+        crashWall: current.count + 1 >= 3,
+      };
+    } else {
+      // Different class – reset the streak
+      newState = {
+        count: 1,
+        lastClass,
+        at: new Date().toISOString(),
+        crashWall: false,
+      };
+    }
+  }
+
+  writeCrashBudget(newState);
+}

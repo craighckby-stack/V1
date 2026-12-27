@@ -2,7 +2,7 @@
   "targetRepo": "craighckby-stack/V1",
   "branch": "main",
   "filePath": "src/app/api/benchmark/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "ZERO_DIFF_SATURATION",
   "symptom": "0-diff saturation: no semantic change produced",
@@ -12,8 +12,8 @@
   "parentHash": "50d70fed9670ae7e3147e2c2d103d446d4b60fd372de2c96cb73137bbade8a20",
   "hash": "b4ca0ab49314e10deb5e83224533a45e63a85b2f02d3167c9d1c8c552e29f4d0",
   "lastAttemptAt": "2026-12-24T14:35:16.490Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-27T13:41:25.005Z",
   "createdAt": "2026-12-24T14:35:16.491Z",
-  "updatedAt": "2026-12-24T14:35:16.491Z",
+  "updatedAt": "2026-12-27T13:41:25.005Z",
   "schema": 2
 }

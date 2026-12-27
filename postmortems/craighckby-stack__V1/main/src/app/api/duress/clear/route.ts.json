@@ -2,7 +2,7 @@
   "targetRepo": "craighckby-stack/V1",
   "branch": "main",
   "filePath": "src/app/api/duress/clear/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "ZERO_DIFF_SATURATION",
   "symptom": "0-diff saturation: no semantic change produced",
@@ -12,8 +12,8 @@
   "parentHash": "73560ebb6d47aea7cecd1a3d2fe4bef539aa09446e818d45c1c59779de97f1d4",
   "hash": "82577eb5ab9a736f82ecc092fee42a3638caf9de613dfc032d9a8a2ad42de7fb",
   "lastAttemptAt": "2026-12-24T14:36:12.204Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-27T14:02:15.462Z",
   "createdAt": "2026-12-24T14:36:12.205Z",
-  "updatedAt": "2026-12-24T14:36:12.205Z",
+  "updatedAt": "2026-12-27T14:02:15.462Z",
   "schema": 2
 }
