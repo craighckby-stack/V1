@@ -47,16 +47,16 @@ export async function GET(req: Request) {
           ran: false,
           reason: "No push target configured — set the PAT via the [CONFIG] panel.",
         },
-        { status: 400 } // Changed status from 200 to 400 as this is a client configuration error
+        { status: 400 }
       );
     }
     const sp = new URL(req.url).searchParams;
-    const keep = clampPositiveInt(sp.get("keep"), 50);
+    // Ensure at least one branch is kept
+    const keep = Math.max(clampPositiveInt(sp.get("keep"), 50), 1);
     const margin = clampPositiveInt(sp.get("margin"), 10);
     const result = await pruneOldLoopBranches({ keep, margin, dryRun: true });
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/self-enhance/prune-branches:GET]", err);
     return NextResponse.json(
       { ok: false, error: "Internal server error during branch pruning check. See server logs for details.", ran: false },
@@ -75,30 +75,26 @@ export async function POST(req: Request) {
           ran: false,
           reason: "No push target configured — set the PAT via the [CONFIG] panel.",
         },
-        { status: 400 } // Changed status from 200 to 400 as this is a client configuration error
+        { status: 400 }
       );
     }
     let body: { keep?: unknown; margin?: unknown; dryRun?: unknown } = {};
     try {
       body = (await req.json()) as { keep?: unknown; margin?: unknown; dryRun?: unknown };
     } catch {
-      // No/invalid body — proceed with defaults. The prune is safe to call
-      // with no arguments; a malformed JSON must not 500 the operator.
       body = {};
     }
-    
+
     const parsedKeep = typeof body.keep === "number" && Number.isFinite(body.keep) ? Math.floor(body.keep) : 50;
     const parsedMargin = typeof body.margin === "number" && Number.isFinite(body.margin) ? Math.floor(body.margin) : 10;
 
-    const keep = parsedKeep > 0 ? parsedKeep : 50;
+    const keep = Math.max(parsedKeep > 0 ? parsedKeep : 50, 1);
     const margin = parsedMargin >= 0 ? parsedMargin : 10;
-    
     const dryRun = body.dryRun === true;
-    
+
     const result = await pruneOldLoopBranches({ keep, margin, dryRun });
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/self-enhance/prune-branches:POST]", err);
     return NextResponse.json(
       { ok: false, error: "Internal server error during branch pruning execution. See server logs for details.", ran: false },
