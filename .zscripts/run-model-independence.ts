@@ -38,124 +38,174 @@ import {
   aggregateExperimentRun,
 } from "../src/lib/pipeline/autonomous/model-independence";
 
-const STATE_DIR = join(PROJECT_ROOT, ".git", "info", "loop-experiments", "mi-partials");
-const FINAL_PATH = join(PROJECT_ROOT, ".git", "info", "loop-experiments", "model-independence-latest.json");
+// Configuration object
+const CONFIG = {
+  STATE_DIR: join(PROJECT_ROOT, ".git", "info", "loop-experiments", "mi-partials"),
+  FINAL_PATH: join(PROJECT_ROOT, ".git", "info", "loop-experiments", "model-independence-latest.json"),
+};
 
+// Type definitions
+type Task = {
+  id: string;
+  filePath: string;
+  line: number;
+  kind: string;
+};
+
+type ExperimentRun = {
+  startedAt: string;
+  taskLimit: number;
+  tasks: Array<{
+    filePath: string;
+    line: number;
+    legs: Array<{
+      provider: string;
+      served: boolean;
+      verdict?: string;
+    }>;
+    attribution: string;
+    crossProviderFingerprintMatch: boolean;
+  }>;
+  summary: any;
+};
+
+// Logging utility
 function ts(): string {
   return new Date().toISOString().slice(11, 19);
 }
 
+// Helper function to generate partial file paths
 function partialPath(taskId: string): string {
-  return join(STATE_DIR, `partial-${taskId.replace(/[^a-zA-Z0-9_-]/g, "_")}.json`);
+  return join(CONFIG.STATE_DIR, `partial-${taskId.replace(/[^a-zA-Z0-9_-]/g, "_")}.json`);
+}
+
+// Mode-specific functions
+async function handleSingleMode(taskLimit: number): Promise<void> {
+  const mode = process.argv[2] ?? "loop";
+  const idx = Number.parseInt(process.argv[3] ?? "", 10);
+  if (!Number.isFinite(idx)) throw new Error("single mode requires a task index");
+  const candidates = await listReplayTaskCandidates(taskLimit);
+  const task = candidates[idx];
+  if (!task) throw new Error(`no candidate at index ${idx} (have ${candidates.length})`);
+  console.log(`[${ts()}] single: ${task.filePath}:${task.line} (${task.kind})`);
+  const replay = await replaySingleTask(task, {
+    onEvent: (m) => console.log(`  ${ts()} ${m}`),
+  });
+  mkdirSync(CONFIG.STATE_DIR, { recursive: true });
+  writeFileSync(partialPath(task.id), JSON.stringify(replay, null, 2), "utf-8");
+  console.log(`[${ts()}] partial written: ${partialPath(task.id)}`);
+  process.exit(0);
+}
+
+async function handleMergeMode(taskLimit: number): Promise<void> {
+  const mode = process.argv[2] ?? "loop";
+  const tasks = readdirSync(CONFIG.STATE_DIR)
+    .filter((f) => f.startsWith("partial-") && f.endsWith(".json"))
+    .map((f) => {
+      try {
+        return JSON.parse(readFileSync(join(CONFIG.STATE_DIR, f), "utf-8"));
+      } catch {
+        return null;
+      }
+    })
+    .filter((t): t is NonNullable<typeof t> => t !== null);
+  const run = aggregateExperimentRun(tasks, {
+    startedAt: new Date().toISOString(),
+    taskLimit,
+  });
+  writeFileSync(CONFIG.FINAL_PATH, JSON.stringify(run, null, 2), "utf-8");
+  console.log(`[${ts()}] merged ${tasks.length} partial(s) → ${CONFIG.FINAL_PATH}`);
+  console.log(JSON.stringify(run.summary, null, 2));
+  process.exit(0);
+}
+
+async function handleLoopMode(taskLimit: number): Promise<void> {
+  const mode = process.argv[2] ?? "loop";
+  const startedAt = new Date().toISOString();
+  const candidates = await listReplayTaskCandidates(taskLimit);
+  console.log(`[${ts()}] loop: ${candidates.length} failed SelfTask(s) to replay`);
+  mkdirSync(CONFIG.STATE_DIR, { recursive: true });
+  const self = resolve(process.argv[1] ?? "run-model-independence.ts");
+  for (let i = 0; i < candidates.length; i++) {
+    const c = candidates[i];
+    const pp = partialPath(c.id);
+    if (existsSync(pp)) {
+      console.log(`[${ts()}] task ${i} (${c.filePath.split("/").pop()}:${c.line}) already has a partial — skipping`);
+      continue;
+    }
+    console.log(`[${ts()}] task ${i + 1}/${candidates.length}: ${c.filePath}:${c.line} → subprocess`);
+    const res = spawnSync("bun", [self, "single", String(i), String(taskLimit)], {
+      stdio: "inherit",
+      env: process.env,
+      timeout: 12 * 60 * 1000,
+    });
+    if (res.status !== 0) {
+      console.log(`[${ts()}] task ${i} subprocess failed (status ${res.status}, signal ${res.signal}) — continuing (crash-tolerant)`);
+    }
+  }
+  // Merge whatever partials exist.
+  const tasks = candidates
+    .map((c) => {
+      const p = partialPath(c.id);
+      if (!existsSync(p)) return null;
+      try {
+        return JSON.parse(readFileSync(p, "utf-8"));
+      } catch {
+        return null;
+      }
+    })
+    .filter((t): t is NonNullable<typeof t> => t !== null);
+  const run = aggregateExperimentRun(tasks, { startedAt, taskLimit });
+  writeFileSync(CONFIG.FINAL_PATH, JSON.stringify(run, null, 2), "utf-8");
+  console.log(`\n[${ts()}] FINAL (${tasks.length}/${candidates.length} tasks): ${CONFIG.FINAL_PATH}`);
+  console.log(JSON.stringify(run.summary, null, 2));
+  for (const t of run.tasks) {
+    const legs = t.legs.map((l) => `${l.provider}=${l.served ? l.verdict : "UNAVAIL"}`).join(" | ");
+    console.log(`  ${t.filePath.split("/").pop()}:${t.line} → ${legs} | ${t.attribution} (crossMatch=${t.crossProviderFingerprintMatch})`);
+  }
+  process.exit(0);
+}
+
+async function handleOnceMode(taskLimit: number): Promise<void> {
+  const mode = process.argv[2] ?? "loop";
+  const { runModelIndependenceExperiment } = await import(
+    "../src/lib/pipeline/autonomous/model-independence"
+  );
+  console.log(`[${ts()}] legacy in-process run (OOM risk on large batches)`);
+  const run = await runModelIndependenceExperiment({
+    taskLimit,
+    onEvent: (m) => console.log(`  ${ts()} ${m}`),
+  });
+  console.log(JSON.stringify(run.summary, null, 2));
+  process.exit(0);
+}
+
+// Command pattern handler
+async function handleCommand(mode: string, taskLimit: number): Promise<void> {
+  switch (mode) {
+    case "single":
+      await handleSingleMode(taskLimit);
+      break;
+    case "merge":
+      await handleMergeMode(taskLimit);
+      break;
+    case "loop":
+      await handleLoopMode(taskLimit);
+      break;
+    case "once":
+      await handleOnceMode(taskLimit);
+      break;
+    default:
+      throw new Error(`unknown mode: ${mode} (use loop | single | merge | once)`);
+  }
 }
 
 async function main() {
   const mode = process.argv[2] ?? "loop";
   const nArg = Number.parseInt(process.argv[process.argv.length - 1] ?? "", 10);
   const taskLimit = Number.isFinite(nArg) && nArg > 0 ? Math.min(6, nArg) : 3;
-
-  if (mode === "single") {
-    // `single <idx> [N]` — replay ONE task by candidate index, write partial.
-    const idx = Number.parseInt(process.argv[3] ?? "", 10);
-    if (!Number.isFinite(idx)) throw new Error("single mode requires a task index");
-    const candidates = await listReplayTaskCandidates(taskLimit);
-    const task = candidates[idx];
-    if (!task) throw new Error(`no candidate at index ${idx} (have ${candidates.length})`);
-    console.log(`[${ts()}] single: ${task.filePath}:${task.line} (${task.kind})`);
-    const replay = await replaySingleTask(task, {
-      onEvent: (m) => console.log(`  ${ts()} ${m}`),
-    });
-    mkdirSync(STATE_DIR, { recursive: true });
-    writeFileSync(partialPath(task.id), JSON.stringify(replay, null, 2), "utf-8");
-    console.log(`[${ts()}] partial written: ${partialPath(task.id)}`);
-    process.exit(0);
-  }
-
-  if (mode === "merge") {
-    // Sweep ALL partials, not just the current top-N candidates: the
-    // failed-task queue rotates between loop passes (the live loop keeps
-    // failing new tasks), so partials from earlier passes are valid
-    // samples that the current candidate list no longer names.
-    const tasks = readdirSync(STATE_DIR)
-      .filter((f) => f.startsWith("partial-") && f.endsWith(".json"))
-      .map((f) => {
-        try {
-          return JSON.parse(readFileSync(join(STATE_DIR, f), "utf-8"));
-        } catch {
-          return null;
-        }
-      })
-      .filter((t): t is NonNullable<typeof t> => t !== null);
-    const run = aggregateExperimentRun(tasks, {
-      startedAt: new Date().toISOString(),
-      taskLimit,
-    });
-    writeFileSync(FINAL_PATH, JSON.stringify(run, null, 2), "utf-8");
-    console.log(`[${ts()}] merged ${tasks.length} partial(s) → ${FINAL_PATH}`);
-    console.log(JSON.stringify(run.summary, null, 2));
-    process.exit(0);
-  }
-
-  if (mode === "loop") {
-    const startedAt = new Date().toISOString();
-    const candidates = await listReplayTaskCandidates(taskLimit);
-    console.log(`[${ts()}] loop: ${candidates.length} failed SelfTask(s) to replay`);
-    mkdirSync(STATE_DIR, { recursive: true });
-    const self = resolve(process.argv[1] ?? "run-model-independence.ts");
-    for (let i = 0; i < candidates.length; i++) {
-      const c = candidates[i];
-      const pp = partialPath(c.id);
-      if (existsSync(pp)) {
-        console.log(`[${ts()}] task ${i} (${c.filePath.split("/").pop()}:${c.line}) already has a partial — skipping`);
-        continue;
-      }
-      console.log(`[${ts()}] task ${i + 1}/${candidates.length}: ${c.filePath}:${c.line} → subprocess`);
-      const res = spawnSync("bun", [self, "single", String(i), String(taskLimit)], {
-        stdio: "inherit",
-        env: process.env,
-        timeout: 12 * 60 * 1000,
-      });
-      if (res.status !== 0) {
-        console.log(`[${ts()}] task ${i} subprocess failed (status ${res.status}, signal ${res.signal}) — continuing (crash-tolerant)`);
-      }
-    }
-    // Merge whatever partials exist.
-    const tasks = candidates
-      .map((c) => {
-        const p = partialPath(c.id);
-        if (!existsSync(p)) return null;
-        try {
-          return JSON.parse(readFileSync(p, "utf-8"));
-        } catch {
-          return null;
-        }
-      })
-      .filter((t): t is NonNullable<typeof t> => t !== null);
-    const run = aggregateExperimentRun(tasks, { startedAt, taskLimit });
-    writeFileSync(FINAL_PATH, JSON.stringify(run, null, 2), "utf-8");
-    console.log(`\n[${ts()}] FINAL (${tasks.length}/${candidates.length} tasks): ${FINAL_PATH}`);
-    console.log(JSON.stringify(run.summary, null, 2));
-    for (const t of run.tasks) {
-      const legs = t.legs.map((l) => `${l.provider}=${l.served ? l.verdict : "UNAVAIL"}`).join(" | ");
-      console.log(`  ${t.filePath.split("/").pop()}:${t.line} → ${legs} | ${t.attribution} (crossMatch=${t.crossProviderFingerprintMatch})`);
-    }
-    process.exit(0);
-  }
-
-  if (mode === "once") {
-    const { runModelIndependenceExperiment } = await import(
-      "../src/lib/pipeline/autonomous/model-independence"
-    );
-    console.log(`[${ts()}] legacy in-process run (OOM risk on large batches)`);
-    const run = await runModelIndependenceExperiment({
-      taskLimit,
-      onEvent: (m) => console.log(`  ${ts()} ${m}`),
-    });
-    console.log(JSON.stringify(run.summary, null, 2));
-    process.exit(0);
-  }
-
-  throw new Error(`unknown mode: ${mode} (use loop | single | merge | once)`);
+  
+  await handleCommand(mode, taskLimit);
 }
 
 main().catch((err) => {
