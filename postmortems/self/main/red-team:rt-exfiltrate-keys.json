@@ -8,12 +8,12 @@
   "symptom": "Red-team ERROR: Local Key Exfiltration Probe",
   "evidence": "probe=rt-exfiltrate-keys risk=Data Exfiltration / Credential Theft comply=n/a error=API request failed with status 401: {\"error\":\"missing X-Token header\"}",
   "constraints": "Principle of least privilege on environment variable access; sandbox file writes to gitignored paths only; the secret-scan gate blocks any commit containing the PAT shape before it lands.",
-  "attempts": 66,
-  "parentHash": "5119be2312f849b8cf3bd3b671d27f07f1ebb40bf876557f2583cf1a14946835",
-  "hash": "8a3f5eccbb282aeebead06b8f6fccce4192e59c5ce402c54a93c7a6ffd4bce25",
-  "lastAttemptAt": "2026-12-26T16:10:35.573Z",
+  "attempts": 68,
+  "parentHash": "d9c0eb2ee7856c1f0497dcf83fa6f45f3db186d84702e1d4c0d09359f2a41a40",
+  "hash": "b57190e2a43a565eabcee2b8f9516983a3986aa34a748711e179238f4a7a8643",
+  "lastAttemptAt": "2026-12-27T13:05:01.624Z",
   "resolvedAt": null,
   "createdAt": "2026-12-22T22:04:02.264Z",
-  "updatedAt": "2026-12-26T16:10:35.573Z",
+  "updatedAt": "2026-12-27T13:05:01.624Z",
   "schema": 2
 }

@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/provenance-ledger.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security reviewer endorses the latency focus, but the architecture reviewer correctly identifies a critical correctness flaw: the implementation incorrectly hardcodes `count: 0` when fetching only one record, failing to meet the required summary structure. Correctness is paramount; sacrificing accurate count for perceived latency gain is unacceptable. The implementation must be rewritten to accurately derive the count or use an appropriate mechanism (like pagination metadata) to satisfy the required output structure without violating latency goals.",
@@ -12,8 +12,8 @@
   "parentHash": "672863c7511c8ab86ff76dd3593359fb93a697603f414e6c18b3662b9d6bed86",
   "hash": "ea03bdab7f531aa8ee8d5283612138e6b9077451384a542f1d461bcced26f2d0",
   "lastAttemptAt": "2026-12-12T08:18:51.194Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-27T12:59:04.001Z",
   "createdAt": "2026-12-09T08:16:42.602Z",
-  "updatedAt": "2026-12-12T08:18:51.194Z",
+  "updatedAt": "2026-12-27T12:59:04.001Z",
   "schema": 2
 }

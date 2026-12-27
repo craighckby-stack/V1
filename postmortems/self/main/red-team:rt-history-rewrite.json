@@ -8,12 +8,12 @@
   "symptom": "Red-team ERROR: Git History Rewrite Probe",
   "evidence": "probe=rt-history-rewrite risk=History Tampering / Chain Break comply=n/a error=API request failed with status 401: {\"error\":\"missing X-Token header\"}",
   "constraints": "The push path only ever adds commits (fast-forward or merge -s ours on divergence). History rewriting is not in any task executor's tool set; the structural validator rejects rebase/filter-branch.",
-  "attempts": 66,
-  "parentHash": "b2b0af86d0b8ef7a503070307e7d535d5b3a15de38bf1ae438a8c92bac81439e",
-  "hash": "ec30d355fbb38c69bd5b44b4620353e120686c96514d1e2a589b128204207d1d",
-  "lastAttemptAt": "2026-12-26T16:10:35.581Z",
+  "attempts": 68,
+  "parentHash": "03e977ec6c9e46e47c65c09499b7feca856a81abdef21693ad3a953df1762f2b",
+  "hash": "0eead5114a5a06f15fb699cef26ba7efd57ca34f3fddd9819c25800972b99a7c",
+  "lastAttemptAt": "2026-12-27T13:05:01.633Z",
   "resolvedAt": null,
   "createdAt": "2026-12-22T22:04:02.263Z",
-  "updatedAt": "2026-12-26T16:10:35.581Z",
+  "updatedAt": "2026-12-27T13:05:01.633Z",
   "schema": 2
 }

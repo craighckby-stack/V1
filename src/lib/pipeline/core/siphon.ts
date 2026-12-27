@@ -91,6 +91,9 @@ export function isSourceIdValid(id: unknown): id is string {
  * @returns True if a matching SiphonSource is found, false otherwise.
  */
 export function hasSource(id: string): boolean {
+  if (typeof id !== "string" || id.trim() === "") {
+    throw new Error("Invalid input: id must be a non-empty string");
+  }
   return SIPHON_SOURCE_MAP.has(id);
 }
 
@@ -100,7 +103,10 @@ export function hasSource(id: string): boolean {
  * @returns True if the ID exists in the array, false otherwise.
  */
 export function isSourceIdPresent(id: string): boolean {
-    return SIPHON_SOURCES_ARRAY.some(source => source.id === id);
+  if (typeof id !== "string" || id.trim() === "") {
+    throw new Error("Invalid input: id must be a non-empty string");
+  }
+  return SIPHON_SOURCES_ARRAY.some(source => source.id === id);
 }
 
 /**
@@ -150,8 +156,11 @@ export function performArchitecturalVote(fileName: string, codeSnippet: string):
     throw new Error("Internal configuration error: SIPHON_SOURCES is empty or lacks an 'orchestration' category source. Cannot anchor the no-op vote.");
   }
 
-  const defaultSource = SIPHON_SOURCE_MAP.get(ORCHESTRATION_SOURCE_ID)!;
-  
+  const defaultSource = SIPHON_SOURCE_MAP.get(ORCHESTRATION_SOURCE_ID);
+  if (!defaultSource) {
+    throw new Error(`Internal error: orchestration source ID ${ORCHESTRATION_SOURCE_ID} not found in map`);
+  }
+
   return {
     source: defaultSource,
     score: 0,
