@@ -286,9 +286,6 @@ export function summarizeFindings(findings: TargetFinding[] | null | undefined):
   if (!findings || findings.length === 0) {
     return [];
   }
-  if (!Array.isArray(findings)) {
-    throw new Error(`summarizeFindings: expected findings to be an array, got ${typeof findings}`);
-  }
 
   const validFindings = findings.filter((finding): boolean => 
     finding && typeof finding === 'object' && 'kind' in finding && typeof finding.kind === 'string' && finding.kind.length > 0
