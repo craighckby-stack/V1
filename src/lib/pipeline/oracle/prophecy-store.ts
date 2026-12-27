@@ -330,10 +330,6 @@ export async function getProphecyCounts(): Promise<{
 export async function getJudgedPropheciesForCalibration(): Promise<
   Array<{ confidence: number; status: string }>
 > {
-  if (!db) {
-    throw new Error("Database connection (db) is not initialized. Cannot get judged prophecies for calibration.");
-  }
-
   try {
     const prophecies = await db.prophecy.findMany({
       where: { status: { in: ["fulfilled", "failed"] } },
