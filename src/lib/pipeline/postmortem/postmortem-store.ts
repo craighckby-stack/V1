@@ -757,6 +757,7 @@ ${reflectionBlock}
     await this.ensureRehydrated();
     const seen = new Set<string>();
     const out: PostmortemRecord[] = [];
+    const indexOf = new Map<string, number>();
     try {
       const where: Record<string, unknown> = { status: "active" };
       if (repo) where.targetRepo = repo;
@@ -768,21 +769,61 @@ ${reflectionBlock}
       });
       for (const r of records) {
         const rec = this.mapRecord(r);
-        seen.add(`${rec.targetRepo}|${rec.branch}|${rec.filePath}`);
+        const key = `${rec.targetRepo}|${rec.branch}|${rec.filePath}`;
+        seen.add(key);
+        indexOf.set(key, out.length);
         out.push(rec);
       }
     } catch {
       /* DB unavailable — disk-only path below */
     }
-    // Merge disk-only records not already in the DB result.
+    // Merge disk records with the DB rows. The disk repo JSON is the
+    // DECLARED source of truth (it survives DB wipes; ensureRehydrated
+    // imports FROM disk), so it must win any disagreement for keys it
+    // has — the old merge only added disk records whose key was MISSING
+    // from the DB result, which let a stale DB row shadow a fresher disk
+    // record. Observed in production: system:push-divergence DB row stuck
+    // at attempts=133 while its disk record counted to 139 (a recordFailure
+    // whose DB update failed mid quota-pressure window still wrote through
+    // to disk — by design, disk is the durability layer). Three cases:
+    //   1. disk key not in DB        → add (if active)
+    //   2. disk says NOT active      → drop the DB row (disk is truth:
+    //      a resolved/deleted record must stop being injected into prompts)
+    //   3. both active, disk fresher → replace (higher attempts, or same
+    //      attempts with a later lastAttemptAt)
+    // A DB row FRESHER than disk (disk write failed) still wins — case 3
+    // only replaces when the disk record is ahead.
     try {
       const disk = listFromDisk(repo, branch);
       for (const rec of disk) {
-        if (rec.status !== "active") continue;
         const key = `${rec.targetRepo}|${rec.branch}|${rec.filePath}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        out.push(rec);
+        if (!seen.has(key)) {
+          if (rec.status !== "active") continue;
+          seen.add(key);
+          indexOf.set(key, out.length);
+          out.push(rec);
+          continue;
+        }
+        const dbIdx = indexOf.get(key);
+        if (dbIdx === undefined) continue;
+        const dbRec = out[dbIdx];
+        if (rec.status !== "active") {
+          out.splice(dbIdx, 1);
+          seen.delete(key);
+          indexOf.delete(key);
+          // Reindex entries after the splice point.
+          for (let i = dbIdx; i < out.length; i++) {
+            const k = `${out[i].targetRepo}|${out[i].branch}|${out[i].filePath}`;
+            indexOf.set(k, i);
+          }
+          continue;
+        }
+        const diskFresher =
+          rec.attempts > dbRec.attempts ||
+          (rec.attempts === dbRec.attempts && rec.lastAttemptAt > dbRec.lastAttemptAt);
+        if (diskFresher) {
+          out[dbIdx] = rec;
+        }
       }
     } catch {
       /* disk unreadable — best-effort */
