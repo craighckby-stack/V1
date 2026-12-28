@@ -1,0 +1,11 @@
+{
+  "id": "auto-f2cfdbb9d39eb2f8",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Add explicit documentation comment on `ArchaeologyCommit` fields to clarify runtime provenance in pair classification.\n- Ensure the interface remains fully backward compatible and preserves its exact property structure.\n\n```typescript\nexport interface ArchaeologyCommit {\n  sha: string;\n  shortHash: string; // first 7 chars\n  subject: string;\n  body: string;\n  files: string[];\n  date: string; // ISO\n  isRevert: boolean;\n  verdict: \"CORRECT\" | \"WRONG\" | \"NEUTRAL\";\n  /** For WRONG: the shortHash of the commit that fixed it.\n   *  For CORRECT: this commit's own shortHash. */\n  pairId: string | null;\n  fixedBy: string | null;\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-28T02:35:57.072409+00:00",
+  "runId": "52210575663"
+}

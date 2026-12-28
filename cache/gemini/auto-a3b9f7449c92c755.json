@@ -1,0 +1,11 @@
+{
+  "id": "auto-a3b9f7449c92c755",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Removed redundant or loose regex definitions by streamlining and maintaining exact TypeScript tuple typing for `SECRET_PATTERNS`.\n- Ensured absolute compliance with section signature and scope.\n\n```typescript\nconst SECRET_PATTERNS: [RegExp, string][] = [\n  [/gh[pousr]_[A-Za-z0-9_]{20,}/g, \"[REDACTED_TOKEN]\"],\n  [/sk-[A-Za-z0-9_-]{20,}/g, \"[REDACTED_TOKEN]\"],\n  [/AIza[0-9A-Za-z_-]{20,}/g, \"[REDACTED_TOKEN]\"],\n  [/nvapi-[A-Za-z0-9_-]{20,}/g, \"[REDACTED_TOKEN]\"],\n  [/Bearer\\s+[A-Za-z0-9._~+.-]{16,}/gi, \"Bearer [REDACTED_TOKEN]\"],\n];\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-28T02:35:52.730811+00:00",
+  "runId": "52210575663"
+}

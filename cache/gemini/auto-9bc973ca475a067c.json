@@ -1,0 +1,11 @@
+{
+  "id": "auto-9bc973ca475a067c",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Expanded `AncestralQueryResult` to include an optional `executionTimeMs` field for performance telemetry tracking without altering existing properties.\n\n```typescript\nexport interface AncestralQueryResult {\n  hits: AncestralHit[];\n  /** The number of verified postmortems scanned (the searchable corpus). */\n  corpusSize: number;\n  /** The query as executed (keywords + failureType + limit). */\n  query: { keywords: string[]; failureType?: PostmortemFailureType; limit: number };\n  /** Optional execution time in milliseconds for telemetry tracking. */\n  executionTimeMs?: number;\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-28T02:35:49.133164+00:00",
+  "runId": "52210575663"
+}
