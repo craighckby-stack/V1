@@ -7,43 +7,16 @@
  * Branded type pattern for runtime type safety
  * Prevents accidental mixing of similar primitive types
  */
-export type Branded<T, B> = T & { readonly __brand: unique symbol };
-export type SessionId = Branded<string, 'SessionId'>;
-export type FileId = Branded<string, 'FileId'>;
-export type RiskScore = Branded<number, 'RiskScore'>;
+export type Brand<T, B extends string> = T & { readonly __brand: B };
+export type SessionId = Brand<string, 'SessionId'>;
+export type FileId = Brand<string, 'FileId'>;
+export type RiskScore = Brand<number, 'RiskScore'>;
 
 /**
  * Discriminated union for mutation payload status
  * Enables exhaustive type checking in reducers and handlers
  */
 export type MutationStatus = 'pending' | 'applied' | 'rejected' | 'in_progress' | 'rolled_back';
-
-/**
- * Core mutation payload with bounded extensibility
- * Index signature allows plugin extensions while maintaining type safety
- */
-export interface MutationPayload {
-  sessionId: SessionId;
-  filePath: string;
-  fileId: FileId;
-  status: MutationStatus;
-  riskScore: RiskScore;
-  analysis: string;
-  proposedCode: string;
-  affectedFiles: string[];
-  newFiles: NewFile[];
-  metadata?: MutationMetadata;
-  [key: string]: unknown;
-}
-
-/**
- * New file definition for atomic file creation
- */
-export interface NewFile {
-  path: string;
-  content: string;
-  language?: string;
-}
 
 /**
  * Extended metadata for mutation telemetry
@@ -58,6 +31,34 @@ export interface MutationMetadata {
   linesRemoved: number;
   testCoverage?: number;
   circuitBreaker?: CircuitBreakerState;
+}
+
+/**
+ * New file definition for atomic file creation
+ */
+export interface NewFile {
+  path: string;
+  content: string;
+  language?: string;
+}
+
+/**
+ * Core mutation payload with bounded extensibility
+ * Index signature allows plugin extensions while maintaining type safety
+ */
+export type MutationPayloadExtensions = Record<string, unknown>;
+export interface MutationPayload {
+  sessionId: SessionId;
+  filePath: string;
+  fileId: FileId;
+  status: MutationStatus;
+  riskScore: RiskScore;
+  analysis: string;
+  proposedCode: string;
+  affectedFiles: string[];
+  newFiles: NewFile[];
+  metadata?: MutationMetadata;
+  [key: string]: unknown;
 }
 
 /**
@@ -177,6 +178,15 @@ export interface MutationSessionState {
 }
 
 /**
+ * Type guard utility
+ */
+export function assert<T>(value: unknown, pred: (v: unknown) => value is T): asserts value is T {
+  if (!pred(value)) {
+    throw new Error(`Type assertion failed`);
+  }
+}
+
+/**
  * Type guard for MutationPayload
  */
 export function isMutationPayload(value: unknown): value is MutationPayload {
@@ -206,11 +216,7 @@ export function isHealthMetrics(value: unknown): value is HealthMetrics {
 /**
  * Utility type for partial updates
  */
-export type PartialMutationPayload = Partial<Omit<MutationPayload, 'sessionId' | 'filePath' | 'fileId'>> & {
-  sessionId: SessionId;
-  filePath: string;
-  fileId: FileId;
-};
+export type PartialMutationPayload = Partial<Omit<MutationPayload, 'sessionId' | 'filePath' | 'fileId'>> & Required<Pick<MutationPayload, 'sessionId' | 'filePath' | 'fileId'>>;
 
 /**
  * Result type for mutation operations
