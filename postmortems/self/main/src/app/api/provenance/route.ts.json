@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/provenance/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/provenance/route.ts(69,25): error TS2352: Conversion of type 'never[]' to type 'T' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.\n  'never[]' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint '{ length: number; }'.",
@@ -12,8 +12,8 @@
   "parentHash": "04184a456d65b56d2c9798fa6e99d8dee65db5a6e813de2131954734ceba2893",
   "hash": "797c09bd2ca569d1f29c0b7460d5262a20924dd4c3226ce3fcf798c195e27f57",
   "lastAttemptAt": "2026-12-23T16:32:21.922Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-28T01:52:55.075Z",
   "createdAt": "2026-12-22T22:04:02.039Z",
-  "updatedAt": "2026-12-23T16:32:21.922Z",
+  "updatedAt": "2026-12-28T01:52:55.075Z",
   "schema": 2
 }
