@@ -1,431 +1,53 @@
 {
-  "ranAt": "2026-11-30T05:29:03.051Z",
-  "totalCommits": 2396,
-  "wrongCommits": 89,
-  "fixPairs": 82,
+  "ranAt": "2026-12-28T02:17:07.580Z",
+  "totalCommits": 156,
+  "wrongCommits": 0,
+  "fixPairs": 0,
   "lessonsSeeded": 0,
   "lessonsSkipped": "already seeded (re-run with force to refresh)",
-  "fragileFiles": [
-    {
-      "file": "src/lib/pipeline/autonomous/self-enhance-loop.ts",
-      "wrongCycles": 19,
-      "correctCommits": 72,
-      "lastTouched": "2026-11-27"
-    },
-    {
-      "file": "src/app/page.tsx",
-      "wrongCycles": 17,
-      "correctCommits": 69,
-      "lastTouched": "2026-11-29"
-    },
-    {
-      "file": "src/lib/pipeline/autonomous/push-target.ts",
-      "wrongCycles": 10,
-      "correctCommits": 47,
-      "lastTouched": "2026-11-26"
-    },
-    {
-      "file": "src/lib/pipeline/autonomous/protected-files.ts",
-      "wrongCycles": 9,
-      "correctCommits": 19,
-      "lastTouched": "2026-11-27"
-    },
-    {
-      "file": "src/components/pipeline/boot-splash.tsx",
-      "wrongCycles": 8,
-      "correctCommits": 22,
-      "lastTouched": "2026-11-28"
-    },
-    {
-      "file": "prisma/schema.prisma",
-      "wrongCycles": 7,
-      "correctCommits": 20,
-      "lastTouched": "2026-11-21"
-    },
-    {
-      "file": "src/app/api/evolution/debate/route.ts",
-      "wrongCycles": 6,
-      "correctCommits": 51,
-      "lastTouched": "2026-11-26"
-    },
-    {
-      "file": "src/lib/pipeline/autonomous/loop-runtime.ts",
-      "wrongCycles": 6,
-      "correctCommits": 29,
-      "lastTouched": "2026-11-25"
-    },
-    {
-      "file": "src/lib/pipeline/oracle/oracle-auto.ts",
-      "wrongCycles": 6,
-      "correctCommits": 14,
-      "lastTouched": "2026-11-22"
-    },
-    {
-      "file": "src/app/api/boot/scan/route.ts",
-      "wrongCycles": 6,
-      "correctCommits": 44,
-      "lastTouched": "2026-11-26"
-    },
-    {
-      "file": "src/app/api/evolution/coherence-gate/route.ts",
-      "wrongCycles": 5,
-      "correctCommits": 25,
-      "lastTouched": "2026-11-24"
-    },
-    {
-      "file": "src/components/pipeline/manual-runner.tsx",
-      "wrongCycles": 5,
-      "correctCommits": 13,
-      "lastTouched": "2026-11-28"
-    },
-    {
-      "file": "src/components/pipeline/memory-bank.tsx",
-      "wrongCycles": 5,
-      "correctCommits": 58,
-      "lastTouched": "2026-11-27"
-    },
-    {
-      "file": "src/components/pipeline/recent-cycles.tsx",
-      "wrongCycles": 5,
-      "correctCommits": 40,
-      "lastTouched": "2026-11-27"
-    },
-    {
-      "file": "src/lib/pipeline/emg/emg-rag.ts",
-      "wrongCycles": 5,
-      "correctCommits": 28,
-      "lastTouched": "2026-11-14"
-    }
-  ],
-  "stableFiles": [
-    {
-      "file": "src/lib/pipeline/core/binaryShield.ts",
-      "correctCommits": 32,
-      "lastTouched": "2026-11-03"
-    },
-    {
-      "file": "src/lib/pipeline/emg/debate.ts",
-      "correctCommits": 14,
-      "lastTouched": "2026-10-27"
-    },
-    {
-      "file": "src/lib/pipeline/autonomous/verify-refactor.ts",
-      "correctCommits": 10,
-      "lastTouched": "2026-11-13"
-    },
-    {
-      "file": "src/app/api/health/route.ts",
-      "correctCommits": 9,
-      "lastTouched": "2026-11-13"
-    },
-    {
-      "file": "src/instrumentation.ts",
-      "correctCommits": 6,
-      "lastTouched": "2026-11-20"
-    },
-    {
-      "file": "src/app/api/self-enhance/stop/route.ts",
-      "correctCommits": 5,
-      "lastTouched": "2026-11-12"
-    },
-    {
-      "file": "src/app/api/self-enhance/trigger/route.ts",
-      "correctCommits": 5,
-      "lastTouched": "2026-11-12"
-    },
-    {
-      "file": "src/app/api/postmortems/route.ts",
-      "correctCommits": 4,
-      "lastTouched": "2026-10-27"
-    },
-    {
-      "file": "scripts/dev-daemon.py",
-      "correctCommits": 4,
-      "lastTouched": "2026-11-04"
-    },
-    {
-      "file": "proxy/index.ts",
-      "correctCommits": 4,
-      "lastTouched": "2026-11-04"
-    },
-    {
-      "file": ".push-main.ts",
-      "correctCommits": 4,
-      "lastTouched": "2026-11-08"
-    },
-    {
-      "file": "src/app/api/autonomous/trigger/route.ts",
-      "correctCommits": 3,
-      "lastTouched": "2026-11-02"
-    },
-    {
-      "file": "src/lib/db.ts",
-      "correctCommits": 3,
-      "lastTouched": "2026-11-02"
-    },
-    {
-      "file": "download/rea-restore.sh",
-      "correctCommits": 3,
-      "lastTouched": "2026-11-10"
-    },
-    {
-      "file": "test-repo/src/arrays.ts",
-      "correctCommits": 3,
-      "lastTouched": "2026-10-25"
-    }
-  ],
+  "fragileFiles": [],
+  "stableFiles": [],
   "themes": [
     {
-      "theme": "task",
-      "count": 48
+      "theme": "divergence",
+      "count": 4
     },
     {
-      "theme": "applied",
-      "count": 44
+      "theme": "paths",
+      "count": 4
     },
     {
-      "theme": "pipeline",
-      "count": 42
-    },
-    {
-      "theme": "magic",
-      "count": 29
-    },
-    {
-      "theme": "number",
-      "count": 29
-    },
-    {
-      "theme": "operator",
-      "count": 25
+      "theme": "remote",
+      "count": 3
     },
     {
       "theme": "loop",
-      "count": 19
+      "count": 3
     },
     {
-      "theme": "autonomous",
-      "count": 19
+      "theme": "same",
+      "count": 3
     },
     {
-      "theme": "auto",
-      "count": 14
+      "theme": "operator",
+      "count": 3
     },
     {
-      "theme": "target",
-      "count": 11
+      "theme": "task",
+      "count": 3
+    },
+    {
+      "theme": "local",
+      "count": 3
+    },
+    {
+      "theme": "twin",
+      "count": 3
+    },
+    {
+      "theme": "commit",
+      "count": 3
     }
   ],
-  "wrongList": [
-    {
-      "short": "21b73096",
-      "date": "2026-11-28",
-      "subject": "feat(target): pre-fill both runner cards with the decided target",
-      "reason": "Introduced issue in src/components/pipeline/auto-runner.tsx, fixed by a631f1c7 (\"fix(auto-run): survive OOM — fail-fast memory guard + honest\")",
-      "fixedBy": "a631f1c7"
-    },
-    {
-      "short": "90c5ac59",
-      "date": "2026-11-28",
-      "subject": "test: pin behavior of src/lib/pipeline/autonomous/schema-gate.ts",
-      "reason": "Introduced issue in dev.log.1, fixed by ec3a0465 (\"self-task[magic-number]: src/lib/pipeline/llm/nvidia-direct.\")",
-      "fixedBy": "ec3a0465"
-    },
-    {
-      "short": "d3211cb2",
-      "date": "2026-11-27",
-      "subject": "Self-enhancement: src/components/pipeline/gemini-panel.tsx",
-      "reason": "Introduced issue in dev.log.1, fixed by 6e1cd02e (\"self-task[magic-number]: src/lib/pipeline/target/target-runn\")",
-      "fixedBy": "6e1cd02e"
-    },
-    {
-      "short": "ac34e81d",
-      "date": "2026-11-27",
-      "subject": "Self-enhancement: src/lib/pipeline/target/target-runner.ts",
-      "reason": "Introduced issue in src/lib/pipeline/target/target-runner.ts, fixed by 56c98dfa (\"self-task[magic-number]: src/lib/pipeline/target/target-runn\")",
-      "fixedBy": "56c98dfa"
-    },
-    {
-      "short": "270b2625",
-      "date": "2026-11-26",
-      "subject": "Self-enhancement: src/lib/pipeline/autonomous/autofork-ingester.ts",
-      "reason": "Introduced issue in src/lib/pipeline/autonomous/autofork-ingester.ts, fixed by 6faddee7 (\"self-task[magic-number]: src/lib/pipeline/autonomous/autofor\")",
-      "fixedBy": "6faddee7"
-    },
-    {
-      "short": "2360d744",
-      "date": "2026-11-26",
-      "subject": "Self-enhancement: mini-services/fleet-harvester/src/lib/aiOrchestrator.ts",
-      "reason": "Introduced issue in dev.log.1, fixed by a164bfd1 (\"self-task[magic-number]: src/lib/pipeline/autonomous/section\")",
-      "fixedBy": "a164bfd1"
-    },
-    {
-      "short": "88c6c8a2",
-      "date": "2026-11-26",
-      "subject": "Self-enhancement: src/lib/pipeline/target/target-github.ts",
-      "reason": "Introduced issue in src/lib/pipeline/target/target-github.ts, fixed by e94dda21 (\"self-task[magic-number]: src/lib/pipeline/target/target-gith\")",
-      "fixedBy": "e94dda21"
-    },
-    {
-      "short": "6eae8c18",
-      "date": "2026-11-26",
-      "subject": "Self-enhancement: src/lib/pipeline/autonomous/benchmark.ts",
-      "reason": "Introduced issue in src/lib/pipeline/autonomous/benchmark.ts, fixed by 7383dd39 (\"self-task[magic-number]: src/lib/pipeline/autonomous/benchma\")",
-      "fixedBy": "7383dd39"
-    },
-    {
-      "short": "5d7b368d",
-      "date": "2026-11-26",
-      "subject": "Self-enhancement: src/components/pipeline/auto-runner.tsx",
-      "reason": "Introduced issue in src/components/pipeline/auto-runner.tsx, fixed by 7399466c (\"fix(auto-pick): rotate away from files with unresolved gaunt\")",
-      "fixedBy": "7399466c"
-    },
-    {
-      "short": "fd3f8c7f",
-      "date": "2026-11-26",
-      "subject": "Self-enhancement: src/lib/pipeline/autonomous/dropbox-ingester.ts",
-      "reason": "Introduced issue in src/lib/pipeline/autonomous/dropbox-ingester.ts, fixed by a5556cfc (\"self-task[magic-number]: src/lib/pipeline/autonomous/dropbox\")",
-      "fixedBy": "a5556cfc"
-    },
-    {
-      "short": "0b73fc6c",
-      "date": "2026-11-26",
-      "subject": "Self-enhancement: src/lib/pipeline/autonomous/autofork-ingester.ts",
-      "reason": "Introduced issue in src/lib/pipeline/autonomous/autofork-ingester.ts, fixed by 62107653 (\"self-task[empty-catch]: src/lib/pipeline/autonomous/autofork\")",
-      "fixedBy": "62107653"
-    },
-    {
-      "short": "9d7de84b",
-      "date": "2026-11-26",
-      "subject": "Self-enhancement: src/lib/pipeline/llm/nvidia-direct.ts",
-      "reason": "Introduced issue in src/lib/pipeline/llm/nvidia-direct.ts, fixed by 7b529c23 (\"self-task[magic-number]: src/lib/pipeline/llm/nvidia-direct.\")",
-      "fixedBy": "7b529c23"
-    },
-    {
-      "short": "966608e7",
-      "date": "2026-11-26",
-      "subject": "Self-enhancement: src/lib/pipeline/autonomous/net-status.ts",
-      "reason": "Introduced issue in src/lib/pipeline/autonomous/net-status.ts, fixed by 8dde9857 (\"self-task[magic-number]: src/lib/pipeline/autonomous/net-sta\")",
-      "fixedBy": "8dde9857"
-    },
-    {
-      "short": "952a3236",
-      "date": "2026-11-26",
-      "subject": "Self-enhancement: src/lib/pipeline/autonomous/provenance-digest.ts",
-      "reason": "Introduced issue in postmortems/self/main/system:push-divergence.json, fixed by 5f101040 (\"Operator: audit fixes C+G+F — GitHub fetch timeouts, offline\")",
-      "fixedBy": "5f101040"
-    },
-    {
-      "short": "45f5f311",
-      "date": "2026-11-24",
-      "subject": "Self-enhancement: mini-services/fleet-harvester/src/lib/rateLimiter.ts",
-      "reason": "Introduced issue in postmortems/self/main/system:push-divergence.json, fixed by d344bad1 (\"self-task[magic-number]: src/lib/pipeline/autonomous/net-sta\")",
-      "fixedBy": "d344bad1"
-    },
-    {
-      "short": "fec03ae8",
-      "date": "2026-11-24",
-      "subject": "Self-enhancement: src/components/pipeline/memory-bank.tsx",
-      "reason": "Introduced issue in dev.log.1, fixed by bd945ba6 (\"self-task[magic-number]: src/lib/pipeline/autonomous/provena\")",
-      "fixedBy": "bd945ba6"
-    },
-    {
-      "short": "a9dd73a7",
-      "date": "2026-11-24",
-      "subject": "Self-enhancement: src/lib/pipeline/autonomous/provenance-digest.ts",
-      "reason": "Introduced issue in src/lib/pipeline/autonomous/provenance-digest.ts, fixed by d43836ff (\"self-task[magic-number]: src/lib/pipeline/autonomous/provena\")",
-      "fixedBy": "d43836ff"
-    },
-    {
-      "short": "fa41b0a7",
-      "date": "2026-11-24",
-      "subject": "Self-enhancement: src/lib/pipeline/autonomous/net-status.ts",
-      "reason": "Introduced issue in dev.log.1, fixed by 4b69e5d4 (\"self-task[non-null-assertion]: src/lib/pipeline/target/targe\")",
-      "fixedBy": "4b69e5d4"
-    },
-    {
-      "short": "cc262f75",
-      "date": "2026-11-23",
-      "subject": "Self-enhancement: src/lib/pipeline/autonomous/provenance-digest.ts",
-      "reason": "Introduced issue in postmortems/self/main/scripts/test-models.ts.json, fixed by 83d66d86 (\"self-task[empty-catch]: src/lib/pipeline/autonomous/autofork\")",
-      "fixedBy": "83d66d86"
-    },
-    {
-      "short": "2b47e0ab",
-      "date": "2026-11-23",
-      "subject": "Operator hardening round 3 (re-analysis): resurrect the dead backup loop, close typecheck gap, constant-time auth, real integrity checks",
-      "reason": "Introduced issue in mini-services/loop-worker/index.ts, fixed by fb856d37 (\"Operator fix (round 3 addendum): the tier-backup cadence mus\")",
-      "fixedBy": "fb856d37"
-    },
-    {
-      "short": "79025753",
-      "date": "2026-11-23",
-      "subject": "Operator hardening round 2: retention root cause closed + worker auth parity + lint debt",
-      "reason": "Introduced issue in src/lib/pipeline/autonomous/loop-worker-client.ts, fixed by dfaf8003 (\"Operator fix: workerFetch now parses non-2xx JSON bodies (fr\")",
-      "fixedBy": "dfaf8003"
-    },
-    {
-      "short": "f29f0014",
-      "date": "2026-11-22",
-      "subject": "Operator freeze: stop self-enhancement, lock the current state",
-      "reason": "Introduced issue in mini-services/loop-worker/index.ts, fixed by 93fa70d8 (\"fix(audit): blocking snapshots, test pollution, era-stale pi\")",
-      "fixedBy": "93fa70d8"
-    },
-    {
-      "short": "43cc1fdb",
-      "date": "2026-11-22",
-      "subject": "Self-enhancement: src/lib/pipeline/autonomous/prompt-context.ts",
-      "reason": "Introduced issue in src/app/api/boot/scan/route.ts, fixed by b670abb4 (\"chore(lint-cleanup): zero lint errors + fix test-pollution b\")",
-      "fixedBy": "b670abb4"
-    },
-    {
-      "short": "ecde35d9",
-      "date": "2026-11-22",
-      "subject": "chore(archive): sync failed commit log via GitHistory Sync",
-      "reason": "Self-identified failure in subject (\"chore(archive): sync failed commit log via GitHistory Sync\")",
-      "fixedBy": null
-    },
-    {
-      "short": "a7107446",
-      "date": "2026-11-21",
-      "subject": "feat(benchmark): retrospective A/B over the mutation corpus — does the complexity earn its keep? Three natural experiments (lessons, provenance, postmortem) with honest confidence labels and confounders stated. /api/benchmark route + benchmark console command. The #1 gap from the 10/10 list.",
-      "reason": "Introduced issue in src/app/page.tsx, fixed by baf6eeaa (\"feat(dropbox+self-ref): #8 dropbox ingester (learns from ext\")",
-      "fixedBy": "baf6eeaa"
-    },
-    {
-      "short": "375af6f1",
-      "date": "2026-11-21",
-      "subject": "Self-enhancement: src/app/api/memory/entries/route.ts",
-      "reason": "Introduced issue in src/app/api/provenance/route.ts, fixed by adea283c (\"fix(panel-sequencing): decouple LLM-key save from auto-start\")",
-      "fixedBy": "adea283c"
-    },
-    {
-      "short": "aab1677e",
-      "date": "2026-11-21",
-      "subject": "chore(archive): sync failed commit log via GitHistory Sync",
-      "reason": "Self-identified failure in subject (\"chore(archive): sync failed commit log via GitHistory Sync\")",
-      "fixedBy": null
-    },
-    {
-      "short": "cf42d604",
-      "date": "2026-11-20",
-      "subject": "Self-enhancement: src/lib/pipeline/oracle/oracle-events.ts",
-      "reason": "Introduced issue in src/lib/pipeline/oracle/oracle-events.ts, fixed by e3d552bf (\"self-task[oracle-failed-prophecy]: src/lib/pipeline/oracle/o\")",
-      "fixedBy": "e3d552bf"
-    },
-    {
-      "short": "be147f3d",
-      "date": "2026-11-20",
-      "subject": "Self-enhancement: src/lib/pipeline/oracle/oracle-task-feed.ts",
-      "reason": "Introduced issue in src/lib/pipeline/oracle/oracle-task-feed.ts, fixed by bc41f1ee (\"fix(oracle): test-row pollution, lying DB-error narration, s\")",
-      "fixedBy": "bc41f1ee"
-    },
-    {
-      "short": "67e43525",
-      "date": "2026-11-20",
-      "subject": "feat: curiosity drive — the loop's 'get bored when too confident' behavior (flag-gated, default OFF)",
-      "reason": "Introduced issue in src/lib/pipeline/autonomous/self-model.ts, fixed by a2cce41c (\"feat(curiosity+coherence): #9 curiosity-first-fire operator-\")",
-      "fixedBy": "a2cce41c"
-    }
-  ]
+  "wrongList": []
 }

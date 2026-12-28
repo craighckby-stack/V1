@@ -134,6 +134,13 @@ function sendEventToServer(event: OracleEvent): void {
   });
 }
 
+/** Evict old events from the buffer to maintain MAX_EVENTS size. */
+function evictOldEvents(buffer: OracleEvent[], maxEvents: number): void {
+  while (buffer.length > maxEvents) {
+    buffer.shift();
+  }
+}
+
 /** Append an event. Old entries are evicted beyond MAX_EVENTS.
  *  Truncates messages to 300 chars — the console stream is a terminal,
  *  not a document; long claims get clipped with an ellipsis. */
@@ -165,12 +172,7 @@ export function emitOracleEvent(
   };
   
   s.buffer.push(event);
-  
-  // Evict old events if needed - maintain buffer size
-  while (s.buffer.length > MAX_EVENTS) {
-    s.buffer.shift();
-  }
-  
+  evictOldEvents(s.buffer, MAX_EVENTS);
   s.seq += 1;
 
   // ── WORKER BRIDGE (loop worker split) ────────────────────────────────
@@ -242,11 +244,7 @@ export function readOracleEvents(afterSeq?: number): {
   // We want the first event whose sequence is > afterSeq, i.e., sequence >= afterSeq + 1.
   // Index = (Target Sequence - Oldest Sequence)
   // Target Sequence is afterSeq + 1.
-  let startIndex = (afterSeq + 1) - oldestSeq;
-  
-  // Clamp startIndex to buffer bounds [0, bufferLength]
-  startIndex = Math.max(0, startIndex);
-  startIndex = Math.min(startIndex, bufferLength);
+  const startIndex = Math.max(0, Math.min(bufferLength, (afterSeq + 1) - oldestSeq));
   
   // If startIndex equals bufferLength, it means no events match the criteria (e.g., afterSeq was just before the oldest event, or afterSeq was too high but < currentSeq).
   if (startIndex >= bufferLength) {
@@ -316,7 +314,7 @@ export function peekOracleEvents(limit?: number): OracleEvent[] {
   const buffer = s.buffer;
   
   if (limit === undefined || limit <= 0) {
-    return [...buffer];
+    return buffer;
   }
   
   const startIdx = Math.max(0, buffer.length - limit);
