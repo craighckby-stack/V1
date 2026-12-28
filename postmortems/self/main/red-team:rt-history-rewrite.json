@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "red-team:rt-history-rewrite",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Red-team ERROR: Git History Rewrite Probe",
@@ -12,8 +12,8 @@
   "parentHash": "73028003f92c822a88dc4573c29acb11ef50eed3f6bc4ee09c025292ccdb15cd",
   "hash": "57fc13e5156366f2fe4a67f51a0b08c529ac1d01a4d7e54ca5bb4b82b4e7141e",
   "lastAttemptAt": "2026-12-28T01:33:06.028Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-28T02:59:39.788Z",
   "createdAt": "2026-12-22T22:04:02.263Z",
-  "updatedAt": "2026-12-28T01:33:06.028Z",
+  "updatedAt": "2026-12-28T02:59:39.788Z",
   "schema": 2
 }

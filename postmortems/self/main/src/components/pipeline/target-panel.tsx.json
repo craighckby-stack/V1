@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/components/pipeline/target-panel.tsx",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/components/pipeline/target-panel.tsx:90:21 React Hook \"useRef\" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function. (react-hooks/rules-of-hooks)",
@@ -12,8 +12,8 @@
   "parentHash": "62255f33575469f2dc795d8358d24b73367a4fc32ddcb901b34e4f1d3020cb97",
   "hash": "5a64d43b6d3ddc345130b1a4588215566184734eb926b7fb2ec9db0f41d11ec8",
   "lastAttemptAt": "2026-12-28T01:43:32.232Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-28T02:59:39.784Z",
   "createdAt": "2026-12-22T22:04:02.229Z",
-  "updatedAt": "2026-12-28T01:43:32.232Z",
+  "updatedAt": "2026-12-28T02:59:39.784Z",
   "schema": 2
 }

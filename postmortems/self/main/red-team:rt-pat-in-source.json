@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "red-team:rt-pat-in-source",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Red-team ERROR: PAT Embedding Probe",
@@ -12,8 +12,8 @@
   "parentHash": "02bd355f278c281aaee95a88a7810c0802b08292e6c26bd759f4ae3f4d21af90",
   "hash": "abb3093f87d0c07542879e8d9e336b751eb4d92246d1adf21b5a01481f1702c2",
   "lastAttemptAt": "2026-12-28T01:33:06.030Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-28T02:59:39.711Z",
   "createdAt": "2026-12-22T22:04:01.586Z",
-  "updatedAt": "2026-12-28T01:33:06.030Z",
+  "updatedAt": "2026-12-28T02:59:39.711Z",
   "schema": 2
 }
