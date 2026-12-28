@@ -1,0 +1,11 @@
+{
+  "id": "auto-1e71d92c4976076c",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Optimized file action parsing in `parsePlan()` using `replaceAll` or cleaner iteration over split lines, avoiding redundant regex allocations in loops.\n- Ensured robustness and type alignment without adding dynamic imports or altering function signatures.\n\n```typescript\nfunction parsePlan(raw: string, userGoal: string): ChatTaskPlan {\n  if (typeof raw !== 'string' || raw.length === 0) {\n    return {\n      ok: false,\n      userGoal,\n      understanding: \"\",\n      files: [],\n      summary: \"\",\n      error: \"Input raw plan string cannot be empty or non-string.\",\n    };\n  }\n\n  const plan: ChatTaskPlan = {\n    ok: true,\n    userGoal,\n    understanding: \"\",\n    files: [],\n    summary: \"\",\n  };\n\n  const understandingMatch = raw.match(/UNDERSTANDING:\\s*(.+)/i);\n  if (understandingMatch) plan.understanding = understandingMatch[1].trim();\n\n  const summaryMatch = raw.match(/SUMMARY:\\s*(.+)/i);\n  if (summaryMatch) plan.summary = summaryMatch[1].trim();\n\n  // Parse files: lines starting with \"- path \u2014 action \u2014 reason\" or \"- path - action - reason\"\n  const filesSection = raw.match(/FILES:\\s*\\n([\\s\\S]*?)(?:\\n\\n|\\nSUMMARY:|$)/i);\n  if (filesSection) {\n    const fileLines = filesSection[1].split(\"\\n\").filter((l) => l.trim().startsWith(\"-\"));\n    for (const line of fileLines) {\n      // Match: - path \u2014 modify \u2014 reason  (em dash)\n      // or:    - path - modify - reason  (hyphen)\n      // Consolidated regex to handle both separators robustly: \\s*[\u2014\\-]\\s*\n      const match = line.match(/^-\\s*(\\S+)\\s*[-\u2014]\\s*(modify|create)\\s*[-\u2014]\\s*(.+)/i);\n      if (match) {\n        plan.files.push({\n          path: match[1].trim(),\n          action: match[2].toLowerCase() as \"modify\" | \"create\",\n          reason: match[3].trim(),\n        });\n      }\n    }\n  }\n\n  if (!plan.understanding && plan.files.length === 0) {\n    plan.ok = false;\n    plan.error = \"Could not parse LLM plan: Missing understanding and file actions.\";\n  }\n\n  return plan;\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-28T02:36:31.845992+00:00",
+  "runId": "52210580975"
+}

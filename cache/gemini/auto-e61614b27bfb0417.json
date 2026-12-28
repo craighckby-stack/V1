@@ -1,0 +1,11 @@
+{
+  "id": "auto-e61614b27bfb0417",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Pinned `dynamic` and `runtime` module exports.\n- Pinned `POST` route behavior for invalid JSON request bodies (returning 400 status).\n- Pinned `POST` route validation for missing or invalid `repo` and `path` parameters (returning 400 status).\n- Pinned `POST` route validation against `REPO_REGEX` format requirements for the `repo` parameter (returning 400 status).\n\n```typescript\nimport { describe, test, expect } from \"bun:test\";\nimport { POST, dynamic, runtime } from \"./route\";\n\ndescribe(\"fetch-file route\", () => {\n  test(\"exports correct Next.js configuration constants\", () => {\n    expect(dynamic).toBe(\"force-dynamic\");\n    expect(runtime).toBe(\"nodejs\");\n  });\n\n  test(\"returns 400 when request body contains invalid JSON\", async () => {\n    const req = new Request(\"http://localhost/api/github/fetch-file\", {\n      method: \"POST\",\n      body: \"invalid-json\",\n    });\n\n    const res = await POST(req);\n    const data = await res.json();\n\n    expect(res.status).toBe(400);\n    expect(data).toEqual({ error: \"Invalid JSON format in request body\" });\n  });\n\n  test(\"returns 400 when repo or path is missing or empty\", async () => {\n    const req = new Request(\"http://localhost/api/github/fetch-file\", {\n      method: \"POST\",\n      body: JSON.stringify({ repo: \"\", path: \"README.md\" }),\n    });\n\n    const res = await POST(req);\n    const data = await res.json();\n\n    expect(res.status).toBe(400);\n    expect(data).toEqual({ error: \"repo and path must be non-empty strings\" });\n  });\n\n  test(\"returns 400 when repo does not match REPO_REGEX format\", async () => {\n    const req = new Request(\"http://localhost/api/github/fetch-file\", {\n      method: \"POST\",\n      body: JSON.stringify({ repo: \"invalid-repo-format\", path: \"README.md\" }),\n    });\n\n    const res = await POST(req);\n    const data = await res.json();\n\n    expect(res.status).toBe(400);\n    expect(data).toEqual({ error: \"repo must be owner/repo (alphanumeric, ., _, - only)\" });\n  });\n});\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-28T02:36:34.377468+00:00",
+  "runId": "52210580975"
+}
