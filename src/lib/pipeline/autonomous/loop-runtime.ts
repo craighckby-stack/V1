@@ -291,10 +291,39 @@ class AutonomousLoopRuntime {
    *  counters but short enough that the operator doesn't think the loop
    *  died. The UI shows a live countdown. */
   private static readonly RECOVERY_SETTLE_MS = 30_000;
-  /** Sticky crash-budget wall. Set true when 3 consecutive same-class
-   *  cycle crashes happen (see runContinuousLoop's catch). Cleared
-   *  ONLY by an explicit [START] — no boot, probe, or quota event
-   *  re-arms from this state. Persisted to .git/info/loop-crash-budget.json
+  /** UNATTENDED AUTO-RELEASE LADDER (2026-12-28, operator directive
+   *  "keep it alive to run autonomously without human approval").
+   *  The crash wall used to be a permanent human gate: ARMED-PAUSED
+   *  until an operator pressed [START] — correct for supervised use,
+   *  but in unattended operation a single bad stretch (3 consecutive
+   *  same-class cycle crashes) would strand the loop forever until a
+   *  human happened to look. The wall still does its job — it still
+   *  PAUSES the loop the moment it trips — but the pause is now
+   *  bounded: the wall auto-releases itself after an escalating
+   *  backoff window, indexed by how many consecutive auto-releases
+   *  have already happened in this broken stretch (persisted as
+   *  wallReleases in the crash-budget tier): 30min → 1h → 2h → 4h →
+   *  8h → 24h (cap). A deterministically broken build therefore costs
+   *  at most 3 crash-cycles per window, decaying to ~3/day at the cap,
+   *  instead of either (a) zero progress forever or (b) an unchecked
+   *  re-crash loop. An explicit operator [START] still clears the wall
+   *  immediately (and resets the ladder), and an explicit [STOP]
+   *  cancels any pending auto-release — the operator's interrupt
+   *  remains sticky and outranks the ladder. */
+  private static readonly WALL_RELEASE_LADDER_MS = [
+    30 * 60_000, // first auto-release: 30 minutes
+    60 * 60_000, // second: 1 hour
+    2 * 60 * 60_000, // third: 2 hours
+    4 * 60 * 60_000, // fourth: 4 hours
+    8 * 60 * 60_000, // fifth: 8 hours
+    24 * 60 * 60_000, // sixth+: 24 hours (cap)
+  ];
+  /** Crash-budget wall. Set true when 3 consecutive same-class
+   *  cycle crashes happen (see runContinuousLoop's catch). Since the
+   *  2026-12-28 unattended-mode change it is no longer cleared ONLY by
+   *  an explicit [START]: it auto-releases after the escalating backoff
+   *  ladder above (guarded by operator intent — a [STOP] cancels the
+   *  pending release). Persisted to .git/info/loop-crash-budget.json
    *  so it survives process death (a segfault that kills the process
    *  and the auto-restart boots a fresh instance must STILL see the
    *  wall — the in-memory flag alone would reset). */
@@ -516,10 +545,24 @@ class AutonomousLoopRuntime {
         this.consecutiveCrashCount = persisted.crashWall ? 0 : persisted.count;
         this.lastCrashClass = persisted.crashWall ? "" : persisted.lastClass;
         if (persisted.crashWall) {
+          // UNATTENDED AUTO-RELEASE (2026-12-28): a wall that survived a
+          // process restart must not strand the loop until a human
+          // shows up. Schedule the release from the persisted releaseAt
+          // (written when the wall tripped); a legacy wall without a
+          // releaseAt falls back to the ladder slot for its
+          // wallReleases count. Floor at 5s so module evaluation and
+          // the singleton pin settle before the probe fires.
+          const releases = persisted.wallReleases ?? 0;
+          const ladderIdx = Math.min(releases, AutonomousLoopRuntime.WALL_RELEASE_LADDER_MS.length - 1);
+          const releaseAtMs = persisted.releaseAt ? Date.parse(persisted.releaseAt) : NaN;
+          const delayMs = Number.isFinite(releaseAtMs)
+            ? Math.max(releaseAtMs - Date.now(), 5_000)
+            : Math.max(AutonomousLoopRuntime.WALL_RELEASE_LADDER_MS[ladderIdx], 5_000);
           this.addLog(
-            `PERSISTED CRASH-WALL (tripped at ${persisted.at} after ${3} consecutive ${persisted.lastClass} cycles). Loop will NOT auto-arm — manual [START] required to clear.`,
+            `PERSISTED CRASH-WALL (tripped at ${persisted.at} after ${3} consecutive ${persisted.lastClass} cycles). Loop will NOT auto-arm while walled — unattended auto-release scheduled in ${Math.round(delayMs / 60_000)}min (release #${releases + 1}); an explicit [START] clears it now, an explicit [STOP] cancels the release.`,
             "warn"
           );
+          this.scheduleWallRelease(delayMs, releases);
         }
       }
     } catch {
@@ -581,8 +624,18 @@ class AutonomousLoopRuntime {
               // process would, on auto-restart, silently re-arm and
               // start crashing again).
               if (this.crashWall) {
+                // The wall itself is still a hard gate on auto-arm (a
+                // restart must not silently re-arm into the crash that
+                // killed the last session) — but since the 2026-12-28
+                // unattended-mode change it is no longer a PERMANENT
+                // gate: the boot-restore path above has already
+                // scheduled the escalating auto-release from the
+                // persisted tier, so the loop resumes on its own unless
+                // the operator [START]s first (clears now) or [STOP]s
+                // (cancels the release — operator intent outranks the
+                // ladder).
                 this.addLog(
-                  "Auto-arm skipped: crash-wall is tripped. The loop crashed 3 consecutive times on the same error class in a prior session. Manual [START] required to clear the wall and re-arm.",
+                  "Auto-arm skipped: crash-wall is tripped. The loop crashed 3 consecutive times on the same error class in a prior session. Unattended auto-release is already scheduled — [START] clears the wall now, [STOP] cancels the pending release.",
                   "error"
                 );
                 this.status = "paused";
@@ -640,7 +693,7 @@ class AutonomousLoopRuntime {
             return;
           }
           this.addLog(
-            "Autonomous loop auto-armed on boot — continuous mode, ~10s cooldown between cycles (longer while the LLM is rate-limited). Press [STOP] to pause.",
+            "Autonomous loop auto-armed on boot — continuous mode, ~6s cooldown between cycles (longer while the LLM is rate-limited). Press [STOP] to pause.",
             "success"
           );
           this.restartScheduler();
@@ -931,6 +984,13 @@ class AutonomousLoopRuntime {
       clearTimeout(this.recoveryProbeTimer);
       this.recoveryProbeTimer = null;
     }
+    // Same for a pending crash-wall auto-release: [START] clears the
+    // wall immediately (above), so its release timer must not fire
+    // later and double-schedule against restartScheduler().
+    if (this.wallReleaseTimer) {
+      clearTimeout(this.wallReleaseTimer);
+      this.wallReleaseTimer = null;
+    }
     this.status = "idle";
     this.addLog(
       `Autonomous loop ENABLED in ${this.config.mode.toUpperCase()} mode. First run scheduled in ${this.config.intervalMinutes} minute(s). Armed state persisted — it survives restarts.`,
@@ -1043,12 +1103,12 @@ class AutonomousLoopRuntime {
     // spawning a successor, so an old loop parked in an await exits at
     // its next checkpoint instead of resurrecting alongside the new one.
     //
-    // DYNAMIC COOLDOWN: the base cooldown is 10s, but when the LLM is
+    // DYNAMIC COOLDOWN: the base cooldown is 6s, but when the LLM is
     // rate-limited (429 gate active), the cooldown extends to avoid
     // hammering the API. Without this, the loop starts a new cycle every
-    // 10s even while the LLM gate is on a 150s cooldown — each cycle
+    // 6s even while the LLM gate is on a 150s cooldown — each cycle
     // immediately hits the gate, returns "deferred", and the loop tries
-    // again 10s later. That saturates the event loop (every cycle does
+    // again 6s later. That saturates the event loop (every cycle does
     // a GitHub tree fetch + 3 file reads + gate check before deferring)
     // and the HTTP server stops responding to requests. With the backoff,
     // the loop waits for the gate to clear before starting the next cycle.
@@ -1143,21 +1203,36 @@ class AutonomousLoopRuntime {
           // ── CRASH-WALL TRIPPED ──────────────────────────────────────
           // Persist the wall to the wipe-proof tier so a process restart
           // (or auto-restart after a segfault) doesn't silently reset
-          // the count and re-arm into the same crash loop. Disarm the
-          // loop AND mark the wall — the operator must press [START] to
-          // clear it (the single legitimate release path).
+          // the count and re-arm into the same crash loop. The wall
+          // still PAUSES the loop immediately — but since the 2026-12-28
+          // unattended-mode change it no longer strands the loop until
+          // a human presses [START]: the operator's persisted armed
+          // intent stays intact (no markArmed(false) here) and an
+          // escalating auto-release is scheduled from the ladder. An
+          // explicit [START] still clears the wall instantly; an
+          // explicit [STOP] cancels the pending release (operator
+          // intent outranks the ladder — see scheduleWallRelease).
           this.crashWall = true;
-          this.config.enabled = false;
-          markArmed(false, "crash-budget");
+          const priorReleases = (() => {
+            try {
+              return readCrashBudget()?.wallReleases ?? 0;
+            } catch {
+              return 0; // unreadable tier → first release slot
+            }
+          })();
+          const ladderIdx = Math.min(priorReleases, AutonomousLoopRuntime.WALL_RELEASE_LADDER_MS.length - 1);
+          const releaseMs = AutonomousLoopRuntime.WALL_RELEASE_LADDER_MS[ladderIdx];
           const wallState = {
             count: this.consecutiveCrashCount,
             lastClass: this.lastCrashClass,
             at: new Date().toISOString(),
             crashWall: true,
+            wallReleases: priorReleases,
+            releaseAt: new Date(Date.now() + releaseMs).toISOString(),
           };
           writeCrashBudget(wallState);
           this.addLog(
-            `CRASH BUDGET EXHAUSTED — ${this.consecutiveCrashCount} consecutive ${this.lastCrashClass} cycles (last: ${msg.slice(0, 120)}). Loop ARMED-PAUSED. Manual [START] required to clear the wall.`,
+            `CRASH BUDGET EXHAUSTED — ${this.consecutiveCrashCount} consecutive ${this.lastCrashClass} cycles (last: ${msg.slice(0, 120)}). Loop ARMED-PAUSED. Unattended auto-release in ${Math.round(releaseMs / 60_000)}min (release #${priorReleases + 1} of the escalation ladder); [START] clears the wall now, [STOP] cancels the release.`,
             "error"
           );
           this.status = "paused";
@@ -1170,7 +1245,8 @@ class AutonomousLoopRuntime {
             clearTimeout(this.recoveryProbeTimer);
             this.recoveryProbeTimer = null;
           }
-          return; // exit the while loop — wall is sticky, no re-arm here
+          this.scheduleWallRelease(releaseMs, priorReleases);
+          return; // exit the while loop — walled until the scheduled release
         }
         // Persist the running budget so a restart sees the count.
         writeCrashBudget({
@@ -1187,9 +1263,10 @@ class AutonomousLoopRuntime {
       // Dynamic cooldown: check the LLM rate-limit gate (STATIC import —
       // reliable under Turbopack, unlike the old dynamic require() whose
       // silent interop failure meant the backoff never triggered). Base
-      // cooldown is 10s — cycles themselves take 10–60s, so this barely
+      // cooldown is 6s (operator cadence goal 2026-12-28: "running every
+      // 6 seconds") — cycles themselves take 10–60s, so this barely
       // affects throughput but keeps the event loop responsive for HTTP.
-      let cooldownMs = 10_000;
+      let cooldownMs = 6_000;
       try {
         if (llmIsCoolingDown()) {
           const remaining = llmCooldownMs();
@@ -1238,6 +1315,14 @@ class AutonomousLoopRuntime {
       clearTimeout(this.recoveryProbeTimer);
       this.recoveryProbeTimer = null;
     }
+    // Same zombie-proofing for the crash-wall auto-release timer: a
+    // [STOP] must cancel a pending release (operator intent outranks
+    // the ladder), and a stopped instance's release timer must never
+    // re-arm ITS scheduler alongside the live one.
+    if (this.wallReleaseTimer) {
+      clearTimeout(this.wallReleaseTimer);
+      this.wallReleaseTimer = null;
+    }
     this.continuousLoopGeneration++;
     this.continuousLoopRunning = false;
   }
@@ -1282,6 +1367,106 @@ class AutonomousLoopRuntime {
         this.scheduleRecoveryProbe();
       }
     }, RECOVERY_PROBE_MS);
+  }
+
+  /** UNATTENDED CRASH-WALL AUTO-RELEASE (2026-12-28, operator directive
+   *  "keep it alive to run autonomously without human approval").
+   *  One-shot timer armed when the crash wall trips (or restored from
+   *  the persisted releaseAt on boot). When it fires:
+   *    1. If the wall was already cleared (operator [START]) → no-op.
+   *    2. If the operator's intent is now STOP (config.enabled false AND
+   *       the armed tier cleared) → cancel: a human interrupt outranks
+   *       the ladder. This is the ONLY approval gate that remains.
+   *    3. If the dead-man's switch is tripped (24h without a touch) →
+   *       reschedule; the switch's own release path owns that pause.
+   *    4. Otherwise → clear the wall, PERSIST the escalated release
+   *       count (so the next wall trip waits one ladder slot longer),
+   *       and re-arm the scheduler.
+   *  A failed release retries in 60s (never-stop guarantee, same as the
+   *  recovery probe). */
+  private wallReleaseTimer: NodeJS.Timeout | null = null;
+  private scheduleWallRelease(delayMs: number, wallReleases: number): void {
+    if (this.wallReleaseTimer) {
+      clearTimeout(this.wallReleaseTimer);
+      this.wallReleaseTimer = null;
+    }
+    this.wallReleaseTimer = setTimeout(() => {
+      this.wallReleaseTimer = null;
+      try {
+        // Singleton-pin guard: Turbopack can transiently create module
+        // instances whose constructors restored the wall and scheduled
+        // their own probes. Only the pinned singleton may act.
+        const g = globalThis as unknown as { __autonomousLoopRuntime?: AutonomousLoopRuntime };
+        if (g.__autonomousLoopRuntime && g.__autonomousLoopRuntime !== this) return;
+        if (!this.crashWall) return; // already released (operator [START])
+        // Operator-intent guard, dual-layer (mirrors the boot auto-arm):
+        // in-session [STOP] flips config.enabled; a boot-restored wall
+        // has enabled=false but the armed tier may still say armed:true.
+        // The release proceeds on EITHER standing signal; it cancels
+        // only when BOTH are clear (i.e. a real operator [STOP]).
+        let operatorIntent = this.config.enabled;
+        if (!operatorIntent) {
+          try {
+            operatorIntent = readArmedState()?.armed === true;
+          } catch {
+            operatorIntent = false; // fail-closed: unreadable ≠ armed
+          }
+        }
+        if (!operatorIntent) {
+          this.addLog(
+            "Crash-wall auto-release CANCELLED: operator intent is STOP (armed tier clear). The wall stays until an explicit [START].",
+            "info"
+          );
+          return;
+        }
+        // Respect the dead-man's switch: it is a separate sticky pause
+        // with its own release path ([START]). Re-probe every 5 minutes
+        // until the switch situation resolves.
+        let deadMansTripped = false;
+        try {
+          deadMansTripped = isDeadMansTripped();
+        } catch {
+          deadMansTripped = true; // fail-closed, same as the boot path
+        }
+        if (deadMansTripped) {
+          this.addLog(
+            "Crash-wall auto-release deferred: dead-man's switch is tripped. Re-probing in 5min.",
+            "info"
+          );
+          this.scheduleWallRelease(5 * 60_000, wallReleases);
+          return;
+        }
+        // ── RELEASE ─────────────────────────────────────────────────
+        const nextReleases = wallReleases + 1;
+        const nextIdx = Math.min(nextReleases, AutonomousLoopRuntime.WALL_RELEASE_LADDER_MS.length - 1);
+        this.crashWall = false;
+        this.consecutiveCrashCount = 0;
+        this.lastCrashClass = "";
+        // Persist the escalated count but NOT a fresh wall — resetCrashBudget
+        // would zero the escalation, so write the tier explicitly here.
+        writeCrashBudget({
+          count: 0,
+          lastClass: "",
+          at: new Date().toISOString(),
+          crashWall: false,
+          wallReleases: nextReleases,
+        });
+        markArmed(true, "crash-wall-auto-release");
+        this.recoveryDeadlineMs = 0;
+        this.status = "idle";
+        this.addLog(
+          `Crash-wall AUTO-RELEASED (unattended mode, release #${nextReleases}) — if the wall trips again it now waits ${Math.round(AutonomousLoopRuntime.WALL_RELEASE_LADDER_MS[nextIdx] / 60_000)}min. A clean cycle resets the ladder; re-arming.`,
+          "warn"
+        );
+        this.restartScheduler();
+      } catch (err) {
+        this.addLog(
+          `Crash-wall auto-release failed: ${(err as Error).message} — retrying in 60s.`,
+          "error"
+        );
+        this.scheduleWallRelease(60_000, wallReleases);
+      }
+    }, delayMs);
   }
 
   private async executeCycle(mode: LoopMode): Promise<AutonomousCycleState | null> {

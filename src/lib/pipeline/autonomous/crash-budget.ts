@@ -54,9 +54,23 @@ export interface CrashBudgetState {
   lastClass: string;
   /** ISO timestamp of the last crash — for the boot log line. */
   at: string;
-  /** True once the wall has tripped (count >= 3). Sticky until an
-   *  explicit [START] — no boot, probe, or quota event clears it. */
+  /** True once the wall has tripped (count >= 3). Since the 2026-12-28
+   *  unattended-mode change the wall is no longer a permanent human gate:
+   *  it auto-releases after an escalating backoff (see wallReleases),
+   *  while an explicit operator [START] still clears it immediately and
+   *  [STOP] cancels any pending auto-release. */
   crashWall: boolean;
+  /** UNATTENDED AUTO-RELEASE (2026-12-28): how many times the wall has
+   *  auto-released itself. Drives the escalating backoff ladder
+   *  (30m → 1h → 2h → 4h → 8h → 24h cap) so a deterministically broken
+   *  build cannot burn quota on a fixed 30-minute re-crash loop.
+   *  Reset to 0 by an explicit operator [START] and by a clean cycle.
+   *  Optional for backward compatibility with pre-existing tier files. */
+  wallReleases?: number;
+  /** ISO timestamp at which the walled loop may auto-release. Written
+   *  when the wall trips (and on boot restore reads). Absent on clean
+   *  states and legacy walls. */
+  releaseAt?: string;
 }
 
 /** Validates crash budget state structure and logical consistency. Throws if invalid. */
@@ -134,6 +148,7 @@ export function resetCrashBudget(): void {
     lastClass: "",
     at: now.toISOString(),
     crashWall: false,
+    wallReleases: 0,
   };
   
   writeCrashBudget(resetState);
@@ -158,8 +173,17 @@ export function incrementCrashBudget(lastClass: string): void {
       lastClass,
       at: new Date().toISOString(),
       crashWall: false,
+      wallReleases: 0,
     };
   } else {
+    // CARRY the wall-release escalation across crash accounting: the
+    // ladder counts how many times the wall has auto-released in this
+    // broken stretch, and that history must survive crash-count resets
+    // (both same-class streaks and class changes) — otherwise every
+    // auto-release would restart the ladder at 30 minutes and a
+    // deterministically broken repo would re-crash every 30 minutes
+    // forever, exactly the quota burn the ladder exists to bound.
+    const carriedReleases = current.wallReleases ?? 0;
     if (current.lastClass === lastClass) {
       // Same class as before – continue the streak
       newState = {
@@ -167,14 +191,16 @@ export function incrementCrashBudget(lastClass: string): void {
         lastClass,
         at: new Date().toISOString(),
         crashWall: current.count + 1 >= 3,
+        wallReleases: carriedReleases,
       };
     } else {
-      // Different class – reset the streak
+      // Different class – reset the streak (escalation carried, not reset)
       newState = {
         count: 1,
         lastClass,
         at: new Date().toISOString(),
         crashWall: false,
+        wallReleases: carriedReleases,
       };
     }
   }
