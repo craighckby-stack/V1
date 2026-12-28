@@ -20,7 +20,7 @@
  *
  * Pure leaf: depends on `child_process` only — no DB, no LLM, no pipeline
  * imports. Safe to use from any module (including schema-gate, which mutates
- * the system's own memory substrate and must not gain hidden coupling).
+ *   the system's own memory substrate and must not gain hidden coupling).
  */
 
 import { spawn } from "child_process";

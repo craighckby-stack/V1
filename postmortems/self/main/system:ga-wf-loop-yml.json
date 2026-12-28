@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "system:ga-wf-loop-yml",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "OTHER",
+  "symptom": "GitHub workflow loop.yml is failing on craighckby-stack (latest concluded run: failure)",
+  "evidence": "run 49382292327 event=schedule created=2026-12-14T20:14:21Z head=a0031451ff shape=newest failure (2026-12-14T20:14:21Z) newer than newest success (2026-12-14T02:57:50Z). Historical reference: the 2026-12-14→28 PAT outage failed every scheduled run at checkout with 'could not read Username' — check the run's failed step first.",
+  "constraints": "A failing scheduled workflow means a GitHub-side half of the loop (Gemini prefetch, or the GA batch loop) is silently dead. Inspect the run's job log and annotations, fix the root cause, and verify the next scheduled run goes green. The local loop degrades gracefully but does not know this happened.",
+  "attempts": 1,
+  "parentHash": "2d6166e71a16098c9808a36062c26083d80155fa2bacba05c106211e19500ba9",
+  "hash": "b8e6ab27761329255936fdd506d60bf0b2c387cc19267d2d8ab549461edecdfc",
+  "lastAttemptAt": "2026-12-28T03:48:04.954Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-28T03:48:04.955Z",
+  "updatedAt": "2026-12-28T03:48:04.955Z",
+  "schema": 2
+}
