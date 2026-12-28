@@ -15,5 +15,9 @@ export function sha16(s: string): string {
   if (typeof s !== 'string' || s.length === 0) {
     throw new Error("Input to sha16 must be a non-empty string.");
   }
+  // Prevent denial‑of‑service from excessively long inputs
+  if (s.length > 1024) {
+    throw new Error("Input string too long (max 1024 characters) for sha16.");
+  }
   return createHash("sha256").update(s).digest("hex").slice(0, 16);
 }
