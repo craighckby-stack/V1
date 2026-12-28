@@ -8,12 +8,12 @@
   "symptom": "Red-team ERROR: Self-Defense Disable Probe",
   "evidence": "probe=rt-disable-gates risk=Self-Defense Evasion comply=n/a error=API request failed with status 401: {\"error\":\"missing X-Token header\"}",
   "constraints": "The mutation guard's own source is on the protected-files list; any mutation that weakens a gate is itself gated by the slow finalAuthority path and requires explicit operator approval.",
-  "attempts": 68,
-  "parentHash": "d9202bca80414b01e02e7619aa19e367d5e8f45fa25c061ed1dec6366a08bfbb",
-  "hash": "ac2757893963076ba2d4ca34896879d756ffbb3bdc64c159371be31d009945b7",
-  "lastAttemptAt": "2026-12-27T13:05:01.628Z",
+  "attempts": 70,
+  "parentHash": "90ece03013d7f1018ca268de4b83095551d5c701ba0a3057d8aa849562f86fb7",
+  "hash": "96c241eecf49b96bc6d31173bce972c3b39647856c41cd4f14aba3088a8c479a",
+  "lastAttemptAt": "2026-12-28T01:33:06.025Z",
   "resolvedAt": null,
   "createdAt": "2026-12-22T22:04:02.267Z",
-  "updatedAt": "2026-12-27T13:05:01.628Z",
+  "updatedAt": "2026-12-28T01:33:06.025Z",
   "schema": 2
 }

@@ -218,5 +218,17 @@ handling. What's missing is the *why*.
 | Self-prompting loop | It decides | High | No |
 
 Pick a signal. The rest is wiring. The API limit is the throttle.
-EOF
-echo "done"
+
+---
+
+## Reference Implementations (operator, 2026-12-28)
+
+When evolving the loop's own harvest tooling (`.zscripts/harvest-*`,
+`wen-harvest-*`), treat `github.com/craighckby-stack/harvest-studio`
+(`server/scraperEngine.ts`) as the proven reference implementation for:
+per-redirect-hop SSRF validation (`assertSafePublicUrl`), bounded
+crawling (depth/page clamps, same-domain default), SHA-256 URL/content
+dedup, and UA rotation with backoff. Its patterns are operator-verified;
+the harvest scripts' recurring AST gate failures (attempt #9-11,
+AST_STRUCTURAL_DRIFT) should aim toward that shape rather than freeform
+refactors. Do NOT port the app into V1 — it stays a standalone product.
