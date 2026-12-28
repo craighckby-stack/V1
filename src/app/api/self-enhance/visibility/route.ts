@@ -66,12 +66,17 @@ export async function GET() {
       );
     }
 
+    // Ensure we have a usable token before making the request
+    if (typeof t.token !== "string" || !t.token.trim()) {
+      console.error("[api/self-enhance/visibility:GET] Push target token missing or empty");
+      return NextResponse.json({ configured: false, error: "Push target not configured" }, { status: 500 });
+    }
+
     const repoUrl = encodeRepoPath(t.repo);
     const r = await ghFetch(repoUrl, t.token);
 
     if (!r.ok) {
       const errorText = await r.text();
-      // Improved error context: provide status and a concise, actionable error snippet.
       return NextResponse.json(
         { configured: true, repo: t.repo, error: `GitHub API error ${r.status}: Check API response details. Snippet: ${errorText.slice(0, 200)}` },
         { status: 200 }
@@ -87,7 +92,6 @@ export async function GET() {
     }
     return NextResponse.json({ configured: true, repo: t.repo, private: data.private });
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/self-enhance/visibility:GET]", err);
     return NextResponse.json({ configured: false, error: "internal error — see server log" }, { status: 500 });
   }
@@ -97,11 +101,10 @@ export async function GET() {
  *  Faster than GET for simple checks when you only need the private status. */
 export async function HEAD(req: Request) {
   try {
-    // Input validation: Ensure request object is valid
     if (!(req instanceof Request)) {
       return NextResponse.json({ configured: false, error: "Invalid request object" }, { status: 400 });
     }
-    
+
     const t = await getStoredTarget();
     if (!t) return NextResponse.json({ configured: false }, { status: 200 });
 
@@ -110,6 +113,12 @@ export async function HEAD(req: Request) {
         { configured: true, repo: t.repo, error: "Invalid repository path format. Expected 'owner/repo'." },
         { status: 200 }
       );
+    }
+
+    // Ensure we have a usable token before making the request
+    if (typeof t.token !== "string" || !t.token.trim()) {
+      console.error("[api/self-enhance/visibility:HEAD] Push target token missing or empty");
+      return NextResponse.json({ configured: false, error: "Push target not configured" }, { status: 500 });
     }
 
     const repoUrl = encodeRepoPath(t.repo);
@@ -122,11 +131,9 @@ export async function HEAD(req: Request) {
         { status: 200 }
       );
     }
-    
-    // Extract private status from headers if available (GitHub includes it)
+
     const privateStatus = r.headers.get('X-GitHub-Is-Private');
     const isPrivate = privateStatus === 'true';
-    
     return NextResponse.json({ configured: true, repo: t.repo, private: isPrivate }, { status: 200 });
   } catch (err) {
     console.error("[api/self-enhance/visibility:HEAD]", err);
@@ -140,15 +147,14 @@ export async function HEAD(req: Request) {
  *  scope grants this — no admin:org needed for user-owned repos. */
 export async function POST(req: Request) {
   try {
-    // Input validation: Ensure request object is valid before attempting JSON parsing.
     if (!(req instanceof Request)) {
       return NextResponse.json({ ok: false, error: "Invalid request object provided" }, { status: 400 });
     }
     const body = (await req.json().catch(() => null)) as { private?: boolean } | null;
-    
     if (!body || typeof body.private !== "boolean") {
       return NextResponse.json({ ok: false, error: "body.private (boolean) required" }, { status: 400 });
     }
+
     const t = await getStoredTarget();
     if (!t) {
       return NextResponse.json({ ok: false, error: "no push target configured" }, { status: 404 });
@@ -159,6 +165,12 @@ export async function POST(req: Request) {
         { ok: false, error: "Invalid repository path format. Expected 'owner/repo'." },
         { status: 400 }
       );
+    }
+
+    // Ensure we have a usable token before making the request
+    if (typeof t.token !== "string" || !t.token.trim()) {
+      console.error("[api/self-enhance/visibility:POST] Push target token missing or empty");
+      return NextResponse.json({ ok: false, error: "Push target not configured" }, { status: 500 });
     }
 
     const repoUrl = encodeRepoPath(t.repo);
@@ -183,7 +195,6 @@ export async function POST(req: Request) {
       private: typeof data.private === "boolean" ? data.private : body.private,
     });
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/self-enhance/visibility:POST]", err);
     return NextResponse.json({ ok: false, error: "internal error — see server log" }, { status: 500 });
   }
