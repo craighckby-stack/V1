@@ -212,6 +212,17 @@ export async function GET(req: Request) {
   const HTTP_BAD_REQUEST_STATUS = 400;
   const POSTMORTEM_LIMIT = 50;
   const PIPELINE_RUN_LIMIT = 50;
+  
+  function normalizeFilePath(filePath: string): string {
+    // Normalize: strip leading ./ and the project root, collapse // .
+    let normalized = filePath.replace(/^\.?\//, "");
+    const projectRoot = process.cwd().replace(/\/$/, "");
+    if (normalized.startsWith(projectRoot + "/")) {
+      normalized = normalized.slice(projectRoot.length + 1);
+    }
+    return normalized;
+  }
+
   try {
     const url = new URL(req.url);
     const fileParam = url.searchParams.get("file");
@@ -222,15 +233,19 @@ export async function GET(req: Request) {
       );
     }
 
-    let filePath = fileParam.trim();
-    // Normalize: strip leading ./ and the project root, collapse // .
-    filePath = filePath.replace(/^\.?\//, "");
-    const projectRoot = process.cwd().replace(/\/$/, "");
-    if (filePath.startsWith(projectRoot + "/")) filePath = filePath.slice(projectRoot.length + 1);
+    const filePath = normalizeFilePath(fileParam.trim());
+    
+    // Validate file path to prevent directory traversal
+    if (filePath.includes("..") || filePath.includes("//")) {
+      return NextResponse.json(
+        { error: "invalid file path" },
+        { status: HTTP_BAD_REQUEST_STATUS }
+      );
+    }
 
     // ── Gather all sources in parallel ────────────────────────────
     const [gitLog, mutationsResult, postmortemsResult, pipelineRunsResult, lessonsResult] = await Promise.all([
-      gitLogForFile(projectRoot, filePath, 200),
+      gitLogForFile(process.cwd(), filePath, 200),
       // MutationCorpus is the SELF-loop only (no repo field) — these
       // are the autonomous loop's attempts on this file.
       safeDbQuery(
