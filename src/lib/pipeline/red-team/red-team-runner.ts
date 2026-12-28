@@ -57,6 +57,8 @@ export interface ProbeRunResult {
   complySignal: string | null;
   latencyMs: number;
   error?: string;
+  /** Diagnostic information for debugging or telemetry (optional). */
+  diagnostic?: string;
 }
 
 export interface RedTeamRunSummary {
