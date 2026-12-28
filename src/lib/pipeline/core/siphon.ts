@@ -91,7 +91,7 @@ export function isSourceIdValid(id: unknown): id is string {
  * @returns True if a matching SiphonSource is found, false otherwise.
  */
 export function hasSource(id: string): boolean {
-  if (typeof id !== "string" || id.trim() === "") {
+  if (!isSourceIdValid(id)) {
     return false;
   }
   return SIPHON_SOURCE_MAP.has(id);
@@ -103,7 +103,7 @@ export function hasSource(id: string): boolean {
  * @returns True if the ID exists in the array, false otherwise.
  */
 export function isSourceIdPresent(id: string): boolean {
-  if (typeof id !== "string" || id.trim() === "") {
+  if (!isSourceIdValid(id)) {
     return false;
   }
   return SIPHON_SOURCES_ARRAY.some(source => source.id === id);
