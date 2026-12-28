@@ -58,9 +58,30 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout code (PAT — needs push rights for cache commits)
+        id: pat_checkout
+        # 2026-12-28 AUDIT: this step was the single point of death in the
+        # 2026-12-14 → 2026-12-28 PAT outage — 42 consecutive scheduled
+        # failures ("could not read Username", git exit 128) while the
+        # operator's renewed token fixed everything with zero code changes.
+        # The step now continues-on-error and a fallback checkout below
+        # retries with the default GITHUB_TOKEN (permissions:contents:write
+        # is already granted workflow-level), so a dead PAT degrades the
+        # pipeline to "maybe can't push" instead of "can't even fetch".
         uses: actions/checkout@v5
+        continue-on-error: true
         with:
           token: ${{ secrets.LOOP_PUSH_TOKEN }}
+          fetch-depth: 0
+
+      - name: Checkout code (fallback — default GITHUB_TOKEN)
+        # Reached only when the PAT checkout failed. With the default
+        # token the fetch always succeeds; the final push works too unless
+        # branch protection blocks the github-actions bot — in that case
+        # the commit step fails LOUDLY, which is still strictly better
+        # than an auth-dead pipeline nobody could see for two weeks.
+        if: steps.pat_checkout.outcome == 'failure'
+        uses: actions/checkout@v5
+        with:
           fetch-depth: 0
 
       - name: Configure git identity

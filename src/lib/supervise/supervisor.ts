@@ -40,6 +40,13 @@
  *   - DB-TIER BACKUP: every 10min, `bun scripts/loop-db-tier.ts backup`
  *     (the resident db-tier-loop.sh shell process is retired; same
  *     cadence, same log, one less pidfile-guarded resident).
+ *   - GA WATCHDOG: every 6h, probe the loop's PAT + the latest
+ *     concluded runs of the scheduled GitHub workflows and record a
+ *     postmortem scar when the GitHub side is dead (see
+ *     pipeline/autonomous/ga-watchdog.ts — operator-approved
+ *     2026-12-28 after the silent 2026-12-14→28 PAT outage). Hosted
+ *     here, OUTSIDE loop-runtime, so an outage is still detected while
+ *     the loop itself is walled, paused, or stopped.
  *
  * WHAT THIS MODULE DELIBERATELY DOES NOT DO
  *   - No port, no lock, no HTTP surface of its own: the status route
@@ -97,6 +104,8 @@ const MEMGUARD_WORKER_MB = 1550; // working set ~1.35GB + leak margin
 
 const DEAD_MAN_FEED_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6h — 4x margin under the 24h threshold
 const DB_TIER_BACKUP_INTERVAL_MS = 10 * 60 * 1000;
+const GA_WATCHDOG_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6h — 3 API calls per sweep, far under rate limits
+const GA_WATCHDOG_BOOT_DELAY_MS = 60_000; // let DB + target config settle before the first probe
 const EVENT_RING_CAP = 120;
 
 const PROJECT_ROOT = process.cwd();
@@ -135,6 +144,7 @@ interface SupervisorState {
   };
   deadMan: { lastFeedAt: number | null; feedCount: number; lastError: string | null };
   dbTier: { lastRunAt: number | null; lastOk: boolean | null; lastDetail: string | null; running: boolean };
+  gaWatchdog: { lastRunAt: number | null; running: boolean; lastOk: boolean | null; lastDetail: string | null };
   lastWorkerPid: number | null;
 }
 
@@ -188,6 +198,7 @@ function state(): SupervisorState {
       },
       deadMan: { lastFeedAt: null, feedCount: 0, lastError: null },
       dbTier: { lastRunAt: null, lastOk: null, lastDetail: null, running: false },
+      gaWatchdog: { lastRunAt: null, running: false, lastOk: null, lastDetail: null },
       lastWorkerPid: null,
     };
   }
@@ -511,7 +522,33 @@ function runMemoryGuard(): void {
   }
 }
 
-// ── Dead-man feed + DB tier ────────────────────────────────────────────
+// ── GA watchdog + Dead-man feed + DB tier ─────────────────────────────
+
+/** One ga-watchdog sweep, fire-and-forget. Dynamic import keeps the
+ *  supervisor boot light (the watchdog pulls target-store → prisma);
+ *  a watchdog failure must never take the supervisor down. */
+function runGaWatchdogProbe(): void {
+  const s = state();
+  if (s.gaWatchdog.running) return; // never overlap — 6h cadence, 15s timeouts
+  s.gaWatchdog.running = true;
+  void import("../pipeline/autonomous/ga-watchdog")
+    .then(({ runGaWatchdog }) => runGaWatchdog())
+    .then(() => {
+      const st = state().gaWatchdog;
+      st.running = false;
+      st.lastRunAt = Date.now();
+      st.lastOk = true;
+      st.lastDetail = "ok";
+    })
+    .catch((err: unknown) => {
+      const st = state().gaWatchdog;
+      st.running = false;
+      st.lastRunAt = Date.now();
+      st.lastOk = false;
+      st.lastDetail = err instanceof Error ? err.message : String(err);
+      log(`ga-watchdog sweep FAILED (best-effort, retried next interval): ${st.lastDetail}`);
+    });
+}
 
 function feedDeadMan(): void {
   const s = state();
@@ -583,6 +620,16 @@ function tick(): void {
     runDbTierBackup();
   }
 
+  // GA watchdog: first run ~60s after boot, then every 6h. Deliberately
+  // slow — 3 API calls per sweep; and hosted here rather than in
+  // loop-runtime so a walled/paused/stopped loop cannot blind it (the
+  // 2026-12-14→28 PAT outage was invisible to every layer for 2 weeks).
+  if (s.gaWatchdog.lastRunAt === null) {
+    if (now - s.bootedAt >= GA_WATCHDOG_BOOT_DELAY_MS) runGaWatchdogProbe();
+  } else if (now - s.gaWatchdog.lastRunAt >= GA_WATCHDOG_INTERVAL_MS) {
+    runGaWatchdogProbe();
+  }
+
   for (const name of Object.keys(s.targets)) {
     probeCycleFor(name).catch((err) => {
       // A supervisor that dies with its watchee is worthless — swallow.
@@ -601,7 +648,7 @@ export function startSupervisor(): void {
   s.bootedAt = Date.now();
   log(
     `supervisor armed (pid ${process.pid}) — probing loop-worker :3004, loop-ws :3003, fleet-harvester :3010 every ${PROBE_INTERVAL_MS / 1000}s ` +
-      `(2-strike respawn, ${GRACE_MS_AFTER_SPAWN / 1000}s grace, ${MAX_SPAWNS_PER_HOUR}/hour budget); memguard self anon>${MEMGUARD_SELF_ANON_MB}MB / worker rss>${MEMGUARD_WORKER_MB}MB; dead-man feed every ${DEAD_MAN_FEED_INTERVAL_MS / 3_600_000}h; db-tier backup every ${DB_TIER_BACKUP_INTERVAL_MS / 60_000}min`
+      `(2-strike respawn, ${GRACE_MS_AFTER_SPAWN / 1000}s grace, ${MAX_SPAWNS_PER_HOUR}/hour budget); memguard self anon>${MEMGUARD_SELF_ANON_MB}MB / worker rss>${MEMGUARD_WORKER_MB}MB; dead-man feed every ${DEAD_MAN_FEED_INTERVAL_MS / 3_600_000}h; db-tier backup every ${DB_TIER_BACKUP_INTERVAL_MS / 60_000}min; ga-watchdog every ${GA_WATCHDOG_INTERVAL_MS / 3_600_000}h`
   );
   const timer = setInterval(tick, PROBE_INTERVAL_MS);
   timer.unref?.(); // the server owns process lifetime, not this timer
@@ -659,6 +706,12 @@ export function getSupervisorStatus(): Record<string, unknown> {
       lastOk: s.dbTier.lastOk,
       lastDetail: s.dbTier.lastDetail,
       intervalMinutes: DB_TIER_BACKUP_INTERVAL_MS / 60_000,
+    },
+    gaWatchdog: {
+      lastRunAt: s.gaWatchdog.lastRunAt ? new Date(s.gaWatchdog.lastRunAt).toISOString() : null,
+      lastOk: s.gaWatchdog.lastOk,
+      lastDetail: s.gaWatchdog.lastDetail,
+      intervalHours: GA_WATCHDOG_INTERVAL_MS / 3_600_000,
     },
     events: s.events.slice(-40),
   };
