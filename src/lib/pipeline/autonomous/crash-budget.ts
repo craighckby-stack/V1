@@ -78,7 +78,7 @@ function validateCrashBudgetState(s: CrashBudgetState): void {
   if (!s) {
     throw new Error("Crash budget state cannot be null or undefined");
   }
-  
+
   if (
     typeof s !== "object" ||
     typeof s.count !== "number" ||
@@ -163,6 +163,12 @@ export function resetCrashBudget(): void {
  * This helper is safe to call from any context; it never throws.
  */
 export function incrementCrashBudget(lastClass: string): void {
+  // Guard against invalid class names to avoid state corruption
+  if (typeof lastClass !== "string" || lastClass.trim() === "") {
+    console.warn("incrementCrashBudget called with empty or non‑string lastClass – ignored");
+    return;
+  }
+
   const current = readCrashBudget();
   let newState: CrashBudgetState;
 
@@ -176,13 +182,6 @@ export function incrementCrashBudget(lastClass: string): void {
       wallReleases: 0,
     };
   } else {
-    // CARRY the wall-release escalation across crash accounting: the
-    // ladder counts how many times the wall has auto-released in this
-    // broken stretch, and that history must survive crash-count resets
-    // (both same-class streaks and class changes) — otherwise every
-    // auto-release would restart the ladder at 30 minutes and a
-    // deterministically broken repo would re-crash every 30 minutes
-    // forever, exactly the quota burn the ladder exists to bound.
     const carriedReleases = current.wallReleases ?? 0;
     if (current.lastClass === lastClass) {
       // Same class as before – continue the streak
