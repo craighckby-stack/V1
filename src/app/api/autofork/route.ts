@@ -63,7 +63,16 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const repo = body?.repo;
+
+    // Ensure the request body is a JSON object as expected.
+    if (typeof body !== "object" || body === null) {
+      return NextResponse.json(
+        { error: "Invalid request body: must be a JSON object." },
+        BAD_REQUEST_RESPONSE,
+      );
+    }
+
+    const repo = body.repo;
 
     // repo is OPTIONAL: an empty body means "ingest the next enabled
     // seed" (the ingester's default path). A repo that is present must
@@ -76,7 +85,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const repoOverride = isRepoString(repo) ? (repo as string).trim() : undefined;
+    const repoOverride = repo ? (repo as string).trim() : undefined;
 
     const result = await ingestAutoFork(undefined, repoOverride);
     return NextResponse.json(result);
@@ -90,7 +99,6 @@ export async function POST(req: Request) {
       );
     }
     // Handle other potential errors during request reading or processing
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
     console.error("[api/autofork:POST] Unexpected error:", err);
     return NextResponse.json(
       { error: "internal error — see server log" },
