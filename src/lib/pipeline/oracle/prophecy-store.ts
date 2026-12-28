@@ -192,6 +192,12 @@ export async function getProphecyByStatus(status: "pending" | "fulfilled" | "fai
     throw new Error(`getProphecyByStatus received invalid status: ${status}. Must be one of: pending, fulfilled, failed, retired.`);
   }
 
+  // Guard against uninitialized db to prevent runtime crashes
+  if (!db) {
+    console.error(`getProphecyByStatus called with missing db context for status ${status}`);
+    return [];
+  }
+
   try {
     return await db.prophecy.findMany({
       where: { status },
