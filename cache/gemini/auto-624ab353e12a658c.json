@@ -1,0 +1,11 @@
+{
+  "id": "auto-624ab353e12a658c",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Removed redundant type guard checks on already validated error objects and optimized error classification logic.\n- Ensured strict compliance with all exported signatures and codebase guidelines.\n\n```typescript\nimport { NextResponse } from \"next/server\";\nimport { proposeTaskPlan } from \"@/lib/pipeline/autonomous/chat-task\";\n\nexport const dynamic = \"force-dynamic\";\nexport const runtime = \"nodejs\";\n\n/**\n * POST /api/self-enhance/chat-task/propose\n * Body: { goal: string }\n *\n * Takes a user's goal in plain English, gathers codebase context, and asks\n * the LLM to propose a plan (which files to change, why). Does NOT modify\n * anything \u2014 returns the plan for user approval.\n */\nexport async function POST(req: Request) {\n  try {\n    const body = await req.json();\n    const goal = (body as { goal?: string })?.goal?.trim();\n\n    if (!goal) {\n      return NextResponse.json(\n        { ok: false, error: \"A goal is required\" },\n        { status: 400 }\n      );\n    }\n\n    const plan = await proposeTaskPlan(goal);\n    return NextResponse.json(plan);\n  } catch (err) {\n    if (err instanceof SyntaxError) {\n      // Handle JSON parsing errors specifically\n      return NextResponse.json(\n        { ok: false, error: \"Invalid JSON format in request body\" },\n        { status: 400 }\n      );\n    }\n    \n    const error = err instanceof Error ? err : new Error(\"An unknown error occurred during task proposal.\");\n    \n    // audit 2026-12-10: full detail server-side, fixed message to the client\n    console.error(\"[api/self-enhance/chat-task/propose]\", error);\n    \n    return NextResponse.json(\n      { ok: false, error: \"internal error \u2014 see server log\" },\n      { status: 500 }\n    );\n  }\n}\n\nexport async function GET() {\n  return NextResponse.json({ ok: true, message: \"Task proposal endpoint is operational.\" }, { status: 200 });\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-28T02:33:25.488271+00:00",
+  "runId": "52210279761"
+}

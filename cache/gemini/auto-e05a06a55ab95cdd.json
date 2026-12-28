@@ -1,0 +1,11 @@
+{
+  "id": "auto-e05a06a55ab95cdd",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "{\n  \"stance\": \"ENDORSE\",\n  \"points\": [\n    \"Candidate code is completely empty or trivial, representing no structural regression.\",\n    \"No public exports are modified, ensuring absolute backwards compatibility.\",\n    \"Zero cognitive friction or low-value churn introduced.\"\n  ],\n  \"cognitiveFriction\": 0.0,\n  \"citations\": [\n    \"test.ts\"\n  ]\n}",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-28T02:33:14.580148+00:00",
+  "runId": "52210279761"
+}
