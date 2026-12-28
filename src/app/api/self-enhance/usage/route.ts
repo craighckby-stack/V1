@@ -30,6 +30,13 @@ export async function GET() {
         { status: 500 }
       );
     }
+    // Guard against unexpected array payloads that are treated as objects
+    if (Array.isArray(summary)) {
+      return NextResponse.json(
+        { error: "Usage summary must be an object, but received an array." },
+        { status: 500 }
+      );
+    }
     return NextResponse.json(summary, {
       headers: { "Cache-Control": "no-store" },
     });
