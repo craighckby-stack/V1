@@ -31,10 +31,20 @@ export async function GET(req: Request) {
 
     if (limitRaw !== null) {
       const parsedLimit = Number(limitRaw);
-      // Enforce bounds [1, 100] only if parsing resulted in a valid number >= 1
-      if (!isNaN(parsedLimit) && parsedLimit >= 1) {
-        limit = Math.min(100, Math.max(1, Math.round(parsedLimit)));
+      if (!Number.isFinite(parsedLimit)) {
+        return NextResponse.json(
+          { tasks: [], queue: null, error: "limit parameter must be a number" },
+          { status: 400 }
+        );
       }
+      const rounded = Math.round(parsedLimit);
+      if (rounded < 1 || rounded > 100) {
+        return NextResponse.json(
+          { tasks: [], queue: null, error: "limit parameter must be a number between 1 and 100" },
+          { status: 400 }
+        );
+      }
+      limit = rounded;
     }
 
     const [tasks, queue] = await Promise.all([listTasks(status, limit), getQueueStats()]);
