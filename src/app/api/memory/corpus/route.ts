@@ -51,19 +51,24 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const rawKeyword = searchParams.get("keyword");
-    
+
+    // Validate keyword length and content
     const keyword =
       typeof rawKeyword === "string" && rawKeyword.trim() !== ""
         ? rawKeyword.trim()
-        : DEFAULT_DEMO_KEYWORD;
+        : null;
 
-    // Validate keyword length to prevent performance issues
+    if (keyword === null) {
+      // Empty or missing keyword is invalid input
+      return NextResponse.json(
+        { ok: false, error: "Keyword parameter is required and cannot be empty." },
+        { status: BAD_REQUEST_STATUS }
+      );
+    }
+
     if (keyword.length > MAX_KEYWORD_LENGTH) {
       return NextResponse.json(
-        { 
-          ok: false, 
-          error: `Keyword exceeds maximum length of ${MAX_KEYWORD_LENGTH} characters.` 
-        },
+        { ok: false, error: `Keyword exceeds maximum length of ${MAX_KEYWORD_LENGTH} characters.` },
         { status: BAD_REQUEST_STATUS }
       );
     }
@@ -93,6 +98,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({ ok: true, keyword, status, digest, sampleHits });
   } catch (e) {
+    // Preserve original error details for better diagnostics
     const error = e instanceof Error ? e : new Error("Unknown corpus read failure during request processing.");
     console.error("Corpus API Error:", error.message, error.stack);
     return NextResponse.json(
