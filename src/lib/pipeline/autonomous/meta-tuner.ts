@@ -107,6 +107,9 @@ function windowPassRate(endCycle: number, len: number, minAttempts: number): num
   if (len <= 0) {
     throw new Error(`windowPassRate: window length must be positive, got ${len}`);
   }
+  if (minAttempts <= 0) {
+    return null;
+  }
   const startCycle = Math.max(endCycle - len + 1, 1);
   let attempted = 0;
   let passed = 0;
@@ -117,10 +120,7 @@ function windowPassRate(endCycle: number, len: number, minAttempts: number): num
     attempted += s.attempted;
     passed += s.passed;
   }
-  if (minAttempts <= 0 || attempted < minAttempts) {
-    return null;
-  }
-  if (attempted === 0) {
+  if (attempted < minAttempts) {
     return null;
   }
   return passed / attempted;
