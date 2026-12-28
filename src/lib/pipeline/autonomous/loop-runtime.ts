@@ -559,7 +559,7 @@ class AutonomousLoopRuntime {
             ? Math.max(releaseAtMs - Date.now(), 5_000)
             : Math.max(AutonomousLoopRuntime.WALL_RELEASE_LADDER_MS[ladderIdx], 5_000);
           this.addLog(
-            `PERSISTED CRASH-WALL (tripped at ${persisted.at} after ${3} consecutive ${persisted.lastClass} cycles). Loop will NOT auto-arm while walled — unattended auto-release scheduled in ${Math.round(delayMs / 60_000)}min (release #${releases + 1}); an explicit [START] clears it now, an explicit [STOP] cancels the release.`,
+            `PERSISTED CRASH-WALL (tripped at ${persisted.at} after ${persisted.count} consecutive ${persisted.lastClass} cycles). Loop will NOT auto-arm while walled — unattended auto-release scheduled in ${Math.round(delayMs / 60_000)}min (release #${releases + 1}); an explicit [START] clears it now, an explicit [STOP] cancels the release.`,
             "warn"
           );
           this.scheduleWallRelease(delayMs, releases);
@@ -1249,11 +1249,22 @@ class AutonomousLoopRuntime {
           return; // exit the while loop — walled until the scheduled release
         }
         // Persist the running budget so a restart sees the count.
+        // AUDIT (2026-12-28): this write REPLACES the whole tier file.
+        // Omitting wallReleases here silently erased the escalation
+        // ladder on every non-wall crash — after each auto-release the
+        // very next crash reset the ladder to 0, so a deterministically
+        // broken build stayed on the 30-minute re-crash cadence forever
+        // (release → crash1 erases ladder → 3 crashes → wall at 30min
+        // again), exactly the quota burn the ladder exists to bound.
+        // Carry the persisted count like the wall-trip and release
+        // paths do. Only a CLEAN cycle resets the ladder
+        // (resetCrashBudget → wallReleases: 0) — crashes never do.
         writeCrashBudget({
           count: this.consecutiveCrashCount,
           lastClass: this.lastCrashClass,
           at: new Date().toISOString(),
           crashWall: false,
+          wallReleases: readCrashBudget()?.wallReleases ?? 0,
         });
         this.addLog(
           `Cycle threw (continuous loop survived, crash budget ${this.consecutiveCrashCount}/3 ${errClass}): ${msg}`,
