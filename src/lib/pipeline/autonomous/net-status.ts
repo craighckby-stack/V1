@@ -33,7 +33,7 @@
  * restart reconverges within ≤3 real call failures, and a stale offline
  * flag must never outlive the outage it described (fail-open: a restart
  * always assumes ONLINE until proven otherwise, because assuming offline
- * would silently stop pushes).
+ *   would silently stop pushes).
  *
  * INSTANCE: module-scope state on globalThis (same pattern as the LLM
  * gate in agent-llm.ts) so the worker's singleton loop and any
@@ -267,4 +267,16 @@ export async function ensureOnlineForPush(): Promise<boolean> {
 
   // We only allow push attempts if the state has been confirmed ONLINE via probe success.
   return recovered;
+}
+
+/**
+ * Returns true if the system has been offline for more than 24 hours,
+ * indicating a potentially stuck state where probes may have failed silently.
+ * Useful for diagnostics and alerting.
+ */
+export function isStaleOffline(): boolean {
+  const s = state();
+  if (!s.offline || !s.since) return false;
+  const offlineDurationMs = Date.now() - new Date(s.since).getTime();
+  return offlineDurationMs > 24 * 60 * 60 * 1000; // 24 hours
 }

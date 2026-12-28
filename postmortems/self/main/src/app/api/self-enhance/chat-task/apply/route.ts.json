@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/chat-task/apply/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/self-enhance/chat-task/apply/route.ts(36,40): error TS2345: Argument of type 'ChatTaskPlan | null' is not assignable to parameter of type 'ChatTaskPlan'.\n  Type 'null' is not assignable to type 'ChatTaskPlan'.",
@@ -12,8 +12,8 @@
   "parentHash": "d9f34e2a0741b9632ad9efa3f37c211cb3561a3238eb819eafb1784000f5e3d9",
   "hash": "51da8621fcee9f5648ed9193d67a7a8e4aa54e0b79bdf7577fa61d3b12207c9f",
   "lastAttemptAt": "2026-12-12T00:15:30.753Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-28T13:18:01.165Z",
   "createdAt": "2026-11-30T07:22:40.324Z",
-  "updatedAt": "2026-12-12T00:15:30.753Z",
+  "updatedAt": "2026-12-28T13:18:01.165Z",
   "schema": 2
 }
