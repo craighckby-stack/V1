@@ -106,7 +106,7 @@ function delegate(): ProvenanceDelegate | undefined {
 }
 
 const SECRET_PATTERNS: [RegExp, string][] = [
-  [/gh[pousr]_[A-Za-z0-9_]{20,}/g, "[REDACTED_TOKEN]"],
+  [/ghp_[A-Za-z0-9_]{20,}/g, "[REDACTED_TOKEN]"],
   [/sk-[A-Za-z0-9_-]{20,}/g, "[REDACTED_TOKEN]"],
   [/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED_TOKEN]"],
   [/nvapi-[A-Za-z0-9_-]{20,}/g, "[REDACTED_TOKEN]"],
