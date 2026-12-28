@@ -1,15 +1,12 @@
 """
-Validation modules for Word document processing.
+Re-exports schema validators for Word, PPTX, and redlining documents.
 """
 
-from .base import BaseSchemaValidator
-from .docx import DOCXSchemaValidator
-from .pptx import PPTXSchemaValidator
-from .redlining import RedliningValidator
+from . import base, docx, pptx, redlining
 
-__all__ = [
-    "BaseSchemaValidator",
-    "DOCXSchemaValidator",
-    "PPTXSchemaValidator",
-    "RedliningValidator",
-]
+BaseSchemaValidator = base.BaseSchemaValidator
+DOCXSchemaValidator = docx.DOCXSchemaValidator
+PPTXSchemaValidator = pptx.PPTXSchemaValidator
+RedliningValidator = redlining.RedliningValidator
+
+__all__ = [globals()[n] for n in ("BaseSchemaValidator", "DOCXSchemaValidator", "PPTXSchemaValidator", "RedliningValidator")]
