@@ -68,7 +68,6 @@ function validateCrashBudgetState(s: CrashBudgetState): void {
   if (
     typeof s !== "object" ||
     typeof s.count !== "number" ||
-    s.count < 0 ||
     typeof s.lastClass !== "string" ||
     typeof s.at !== "string" ||
     typeof s.crashWall !== "boolean"
@@ -84,6 +83,11 @@ function validateCrashBudgetState(s: CrashBudgetState): void {
   }
   if (s.crashWall && s.count < 3) {
     throw new Error("Crash budget state error: crashWall true requires count >= 3");
+  }
+
+  // Ensure count is a non‑negative integer
+  if (!Number.isFinite(s.count) || !Number.isInteger(s.count) || s.count < 0) {
+    throw new Error(`Invalid crash budget state: count must be a non‑negative integer, got ${s.count}`);
   }
 }
 
