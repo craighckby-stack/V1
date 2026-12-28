@@ -66,15 +66,19 @@ export function isExcludedFile(path: string): boolean {
   return isLockfileOrGeneratedFile(path) || isLedgerOrMetaFile(path);
 }
 
-export function isExcludedFileOrPath(path: string): boolean {
-  return isExcludedFile(path);
-}
-
-/** A commit whose EVERY file is lockfile/generated OR ledger/meta is
- *  NOT a real source change — skip it in commit-archaeology pairing
- *  (it would otherwise pollute the wrong/correct counts). Returns true
- *  when the commit has at least one REAL source file. */
+/**
+ * Returns true when the commit has at least one REAL source file.
+ * (i.e., not lockfile/generated and not ledger/meta).
+ */
 export function hasCoreSourceFiles(files: string[]): boolean {
   if (files.length === 0) return false;
   return files.some((f) => !isLockfileOrGeneratedFile(f) && !isLedgerOrMetaFile(f));
+}
+
+/**
+ * Checks whether a given path is excluded from source analysis.
+ * This function simply delegates to `isExcludedFile` to avoid duplicated logic.
+ */
+export function isExcludedFileOrPath(path: string): boolean {
+  return isExcludedFile(path);
 }
