@@ -27,11 +27,9 @@ async function main() {
     // Fetch initial state once before attempting to set the target.
     const before = await getPushTargetPublic();
     
-    // Run state setting and final state fetch in parallel to reduce latency
-    const [result, after] = await Promise.all([
-      setPushTarget({ repo, token, createIfMissing: false }),
-      getPushTargetPublic(), // This fetch now captures the state *after* setPushTarget completes
-    ]);
+    // Set the push target and wait for confirmation before fetching the updated state.
+    const result = await setPushTarget({ repo, token, createIfMissing: false });
+    const after = await getPushTargetPublic(); // Captures the state after successful set
 
     console.log("BEFORE:", JSON.stringify(before));
     console.log("SEALED:", JSON.stringify(result)); // { repo, login, created } — no token
