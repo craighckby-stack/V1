@@ -19,7 +19,6 @@ export async function POST() {
   try {
     const state: LoopState | undefined = autonomousLoopRuntime.start();
     if (!state) {
-      // Handle case where start() returns null/undefined without throwing
       return NextResponse.json(
         { error: "autonomous loop failed to initialize state" },
         { status: 500 }
@@ -27,26 +26,16 @@ export async function POST() {
     }
     return NextResponse.json(state);
   } catch (err) {
-    // audit 2026-12-10: full detail server-side, fixed message to the client.
-    let errorMessage = "internal error — see server log";
-    let error: Error;
-
-    if (err instanceof Error) {
-      error = err;
-      // Provide more context in the client response if the error message is descriptive
-      if (error.message && !error.message.includes("Unknown error")) {
-        errorMessage = `operation failed: ${error.message}`;
-      }
-    } else {
-      // Ensure 'error' is always a valid Error object for logging consistency
-      error = new Error("Unknown error during autonomous loop start");
-      // Log the original non‑Error value for better diagnostics
+    const error = err instanceof Error ? err : new Error("Unknown error during autonomous loop start");
+    const errorMessage = error.message && !error.message.includes("Unknown error")
+      ? `operation failed: ${error.message}`
+      : "internal error — see server log";
+    
+    console.error("[api/autonomous/start] error:", error);
+    if (!(err instanceof Error)) {
       console.error("[api/autonomous/start] non‑Error thrown:", err);
-      errorMessage = "internal error — see server log";
     }
     
-    // Log detailed error information including stack trace when available
-    console.error("[api/autonomous/start] error:", error);
     return NextResponse.json(
       { error: errorMessage },
       { status: 500 }

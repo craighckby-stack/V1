@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/health-metrics.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Section replacement truncated: parse error at end of output: ';' expected.",
@@ -12,8 +12,8 @@
   "parentHash": "3bd4bb1cf11f6ce5374b3502d0ff80ea12e0b4cf32e6a5bd094e70ef42b565d6",
   "hash": "99540a282b944c51cf1ae08960eca1c52af719efb7feb757f0e918e325942f51",
   "lastAttemptAt": "2026-12-27T23:50:54.684Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-28T04:28:03.389Z",
   "createdAt": "2026-12-22T22:04:01.772Z",
-  "updatedAt": "2026-12-27T23:50:54.684Z",
+  "updatedAt": "2026-12-28T04:28:03.389Z",
   "schema": 2
 }
