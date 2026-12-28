@@ -16,12 +16,15 @@ const SERVER_ERROR_STATUS = 500;
 /**
  * Formats a single search hit into the required sample structure.
  */
-const formatSampleHit = (h: ReturnType<typeof searchEngines>[number]) => ({
-  id: h.engine.id,
-  role: h.engine.role,
-  score: Number(h.score.toFixed(2)),
-  matched: h.matchedTerms.slice(0, MAX_MATCHED_TERMS),
-});
+const formatSampleHit = (h: ReturnType<typeof searchEngines>[number]) => {
+  const matchedTerms = Array.isArray(h.matchedTerms) ? h.matchedTerms.slice(0, MAX_MATCHED_TERMS) : [];
+  return {
+    id: h.engine.id,
+    role: h.engine.role,
+    score: Number(h.score.toFixed(2)),
+    matched: matchedTerms,
+  };
+};
 
 /**
  * GET /api/memory/corpus[?keyword=...]
