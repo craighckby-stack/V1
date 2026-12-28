@@ -194,13 +194,13 @@ export function recordHazardScan(params: {
       byCategory.set(h.category, arr);
     }
 
-    // Fire-and-forget — the caller (gate chain) must never await us.
+    // Fire‑and‑forget — the caller (gate chain) must never await us.
     void (async () => {
       try {
         const { db } = await import("@/lib/db");
-        for (const [category, hits] of byCategory) {
+        const promises = Array.from(byCategory).map(([category, hits]) => {
           const uniquePatterns = [...new Set(hits.map((h) => h.pattern))];
-          await db.provenanceEvent.create({
+          return db.provenanceEvent.create({
             data: {
               actorType: "loop",
               actorId: "hazard-ledger",
@@ -219,9 +219,15 @@ export function recordHazardScan(params: {
               }),
             },
           });
-        }
-      } catch {
-        /* telemetry is best-effort — never a gate */
+        });
+        await Promise.all(promises);
+      } catch (err) {
+        // telemetry is best‑effort — never a gate
+        console.error("[hazard-ledger] failed to record provenance events", err, {
+          filePath: params.filePath,
+          mutationAccepted: params.mutationAccepted,
+          path: params.path,
+        });
       }
     })();
   } catch {
