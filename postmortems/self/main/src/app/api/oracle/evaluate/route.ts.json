@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/oracle/evaluate/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/src/app/api/oracle/evaluate/route.ts:34:28 'request' is defined but never used. Allowed unused args must match /^_/u. (@typescript-eslint/no-unused-vars)",
@@ -12,8 +12,8 @@
   "parentHash": "e1e9d5490eb34253c8b29b46fb3a8a5d572dfc92c81373a13139479055600e8a",
   "hash": "25e57575a9931e7301c2983f49b33fd5f98bfd189f9478fdf9ed00babd053d55",
   "lastAttemptAt": "2026-12-14T08:36:32.018Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-28T14:31:45.797Z",
   "createdAt": "2026-11-30T07:39:35.466Z",
-  "updatedAt": "2026-12-14T08:36:32.018Z",
+  "updatedAt": "2026-12-28T14:31:45.797Z",
   "schema": 2
 }

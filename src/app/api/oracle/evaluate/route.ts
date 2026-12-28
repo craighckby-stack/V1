@@ -31,7 +31,12 @@ export const runtime = "nodejs";
  * (run evaluator every N minutes alongside the self-enhance loop) is
  * a separate concern — this endpoint just exposes the action.
  */
-export async function POST() {
+export async function POST(request: Request) {
+  // Ensure only POST requests are allowed
+  if (request.method !== "POST") {
+    return new NextResponse("Method Not Allowed", { status: 405 });
+  }
+
   try {
     const result = await evaluateDueProphecies();
 
