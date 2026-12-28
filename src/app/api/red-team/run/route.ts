@@ -22,11 +22,27 @@ export const maxDuration = 300;
  * Returns the full run summary. See docs/CONCEPTS-GRAFTED.md GRAFT 4.
  */
 export async function POST(req: Request) {
+  // Guard against excessively large request bodies
+  const contentLength = req.headers.get("content-length");
+  if (contentLength && Number(contentLength) > 10 * 1024) {
+    return NextResponse.json(
+      { ok: false, error: "Request body too large" },
+      { status: 413 }
+    );
+  }
+
   let skipLlm = false;
   let body: { skipLlm?: boolean };
 
   try {
     body = await req.json();
+    // Ensure the parsed JSON is an object (not a primitive) to avoid silent misuse
+    if (body === null || typeof body !== "object") {
+      return NextResponse.json(
+        { ok: false, error: "Request body must be a JSON object." },
+        { status: 400 }
+      );
+    }
     if (body.skipLlm !== undefined) {
       if (typeof body.skipLlm === "boolean") {
         skipLlm = body.skipLlm;
@@ -46,6 +62,11 @@ export async function POST(req: Request) {
       { ok: false, error: "Invalid JSON format in request body." },
       { status: 400 }
     );
+  }
+
+  // Diagnostic log for dry-run requests
+  if (skipLlm) {
+    console.info("[api/red-team/run] Dry-run requested (skipLlm=true)");
   }
 
   try {
