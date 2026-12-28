@@ -283,6 +283,10 @@ export interface FindingSummary {
 
 /** Collapse findings to per-kind counts, most-urgent kind first. Pure. */
 export function summarizeFindings(findings: TargetFinding[] | null | undefined): FindingSummary[] {
+  if (!Array.isArray(findings)) {
+    console.error('summarizeFindings: expected an array of TargetFinding, got', findings);
+    return [];
+  }
   if (!findings || findings.length === 0) {
     return [];
   }
