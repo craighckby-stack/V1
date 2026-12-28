@@ -16,6 +16,14 @@ const BAD_REQUEST_STATUS = 400;
  * Returns NextResponse.json on failure, or the validated body on success.
  */
 async function parseSanitizeRequest(req: Request): Promise<NextResponse | SanitizeRequest> {
+  // Ensure the endpoint only accepts POST requests
+  if (req.method !== "POST") {
+    return NextResponse.json(
+      { error: "Method not allowed. Use POST." },
+      { status: 405 }
+    );
+  }
+
   try {
     const parsedBody = await req.json();
 
