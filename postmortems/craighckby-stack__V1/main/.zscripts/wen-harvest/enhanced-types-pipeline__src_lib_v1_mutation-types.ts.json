@@ -2,7 +2,7 @@
   "targetRepo": "craighckby-stack/V1",
   "branch": "main",
   "filePath": ".zscripts/wen-harvest/enhanced-types-pipeline__src_lib_v1_mutation-types.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "ZERO_DIFF_SATURATION",
   "symptom": "0-diff saturation: no semantic change produced",
@@ -12,8 +12,8 @@
   "parentHash": "2779e64810fa890f8ea17d9e4a04447a05fdcfeb9444b2be092a6255a87ef1b7",
   "hash": "56c6dd8f71cf2be3ee5ee344d3384f427ba3f2c448ab5a720100a843007969ea",
   "lastAttemptAt": "2026-12-24T06:55:18.006Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-28T11:57:47.625Z",
   "createdAt": "2026-12-24T06:23:17.489Z",
-  "updatedAt": "2026-12-24T06:55:18.006Z",
+  "updatedAt": "2026-12-28T11:57:47.625Z",
   "schema": 2
 }

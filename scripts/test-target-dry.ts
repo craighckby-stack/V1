@@ -20,10 +20,39 @@ const providedRepo = process.argv[2];
 // Input validation: Ensure REPO is not empty/whitespace if provided, otherwise use default.
 const REPO = providedRepo ? providedRepo.trim() : DEFAULT_REPO;
 
+async function fetchTokenAndBranch(repo: string) {
+  // Fetch token and attempt initial branch fetch in parallel for latency reduction
+  const [token, branchWithoutToken] = await Promise.all([
+    resolveTargetToken(),
+    getRepoDefaultBranch(repo, null),
+  ]);
+  
+  console.log(`      token resolved: ${token ? `yes (len ${token.length})` : "no — anonymous"}`);
+  
+  let finalBranch = branchWithoutToken;
+  
+  if (!finalBranch && token) {
+    // If branch fetch failed without token, try again with token if available
+    console.log("      retrying branch fetch with token...");
+    const branchWithToken = await getRepoDefaultBranch(repo, token);
+    finalBranch = branchWithToken;
+    console.log(`      default branch (with token): ${finalBranch ?? "(unreachable)"}`);
+  }
+
+  return { token, branch: finalBranch };
+}
+
 async function main() {
   // Input validation: Check if providedRepo was present but resulted in an empty string after trimming.
   if (providedRepo !== undefined && providedRepo.trim() === "") {
     console.log(`Error: Repository argument provided is empty or whitespace. Please provide a valid owner/repo string.`);
+    process.exitCode = 1;
+    return;
+  }
+
+  // Input validation: Check if REPO format is valid (contains exactly one '/')
+  if (!REPO.includes('/') || REPO.split('/').length !== 2) {
+    console.log(`Error: Invalid repository format. Expected "owner/repo", got: ${REPO}`);
     process.exitCode = 1;
     return;
   }
@@ -49,25 +78,9 @@ async function main() {
   console.log("[1/3] verifying reachability with stored token...");
   
   try {
-    // Fetch token and attempt initial branch fetch in parallel for latency reduction
-    const [token, branchWithoutToken] = await Promise.all([
-      resolveTargetToken(),
-      getRepoDefaultBranch(REPO, null),
-    ]);
+    const { branch } = await fetchTokenAndBranch(REPO);
     
-    console.log(`      token resolved: ${token ? `yes (len ${token.length})` : "no — anonymous"}`);
-    
-    let finalBranch = branchWithoutToken;
-    
-    if (!finalBranch && token) {
-      // If branch fetch failed without token, try again with token if available
-      console.log("      retrying branch fetch with token...");
-      const branchWithToken = await getRepoDefaultBranch(REPO, token);
-      finalBranch = branchWithToken;
-      console.log(`      default branch (with token): ${finalBranch ?? "(unreachable)"}`);
-    }
-
-    if (!finalBranch) {
+    if (!branch) {
       console.log(`\n[!] REPO NOT REACHABLE — aborting. The repo may be`);
       console.log(`    private and no usable token is stored, or GitHub rate-limited.`);
       // audit 2026-12-09: setTargetConfig has not run on this path, so the
@@ -79,7 +92,7 @@ async function main() {
     
     // STEP 2: Set config only after successful reachability check.
     console.log("[2/3] setting target config (validate + persist)...");
-    const saved = await setTargetConfig(REPO, finalBranch);
+    const saved = await setTargetConfig(REPO, branch);
     console.log(`      persisted repo: ${saved.repo}`);
     console.log(`      persisted branch: ${saved.branch}`);
     configSetSuccessfully = true;

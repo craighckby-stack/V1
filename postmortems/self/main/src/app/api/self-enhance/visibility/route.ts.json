@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/self-enhance/visibility/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "REVIEW_REJECTED",
   "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The architectural improvements are valuable, but the security reviewer flags critical access control and token misuse issues that allow unauthenticated clients to change repository visibility and expose internal details. These flaws are not minor and require a rewrite to implement proper authorization checks, token rotation, and sanitized error responses before the changes can be approved.",
@@ -12,8 +12,8 @@
   "parentHash": "6ce78d8e2da7adb6c2b02720343dfaf8b4cd32ca46fc8fdd06e011e8bc301790",
   "hash": "781c15360afd0b08fb8f11eae9019743b0d6c7936c85d1d2505071c655647d52",
   "lastAttemptAt": "2026-12-28T02:31:22.648Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-28T11:44:49.816Z",
   "createdAt": "2026-12-22T22:04:02.181Z",
-  "updatedAt": "2026-12-28T02:31:22.648Z",
+  "updatedAt": "2026-12-28T11:44:49.816Z",
   "schema": 2
 }
