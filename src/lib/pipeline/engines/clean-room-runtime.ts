@@ -81,27 +81,57 @@ export class ReactLoopEngine {
     goal: string,
     executeStep: (stepNumber: number, previousSteps: ReactStep[]) => Promise<ReactStep>
   ): Promise<ReactStep[]> {
+    if (!goal || typeof goal !== 'string') {
+      throw new Error('Invalid goal: must be a non-empty string');
+    }
+    if (typeof executeStep !== 'function') {
+      throw new Error('Invalid executeStep: must be a function');
+    }
+
     const history: ReactStep[] = [];
     const seenActions = new Set<string>();
 
     for (let step = 1; step <= this.maxSteps; step++) {
       const current = await executeStep(step, history);
+      if (!current || typeof current !== 'object') {
+        throw new Error(`Invalid step result at step ${step}: must be an object`);
+      }
+      
       history.push(current);
       if (current.isTerminal) break;
+      
       if (current.actionName) {
-        const actionSig = `${current.actionName}:${JSON.stringify(current.actionPayload)}`;
-        if (seenActions.has(actionSig)) {
-          history.push({
-            stepNumber: step + 1,
-            thought: `CYCLE DETECTED: Action ${current.actionName} previously executed with identical arguments. Tripping loop circuit breaker.`,
-            isTerminal: true,
-            observation: "Loop terminated by defensive invariant.",
-          });
-          break;
+        if (!current.actionName || typeof current.actionName !== 'string') {
+          throw new Error(`Invalid actionName at step ${step}: must be a string`);
         }
-        seenActions.add(actionSig);
+        
+        try {
+          const actionSig = `${current.actionName}:${JSON.stringify(current.actionPayload || {})}`;
+          if (seenActions.has(actionSig)) {
+            history.push({
+              stepNumber: step + 1,
+              thought: `CYCLE DETECTED: Action ${current.actionName} previously executed with identical arguments. Tripping loop circuit breaker.`,
+              isTerminal: true,
+              observation: "Loop terminated by defensive invariant.",
+            });
+            break;
+          }
+          seenActions.add(actionSig);
+        } catch (e) {
+          throw new Error(`Failed to serialize action payload at step ${step}: ${e instanceof Error ? e.message : 'unknown error'}`);
+        }
       }
     }
+
+    if (history.length >= this.maxSteps && !history[history.length - 1]?.isTerminal) {
+      history.push({
+        stepNumber: this.maxSteps + 1,
+        thought: `MAX STEPS REACHED: Loop terminated after ${this.maxSteps} steps without reaching a terminal state.`,
+        isTerminal: true,
+        observation: "Loop terminated by step limit.",
+      });
+    }
+
     return history;
   }
 }
