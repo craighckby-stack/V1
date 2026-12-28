@@ -40,10 +40,13 @@ export async function POST() {
     } else {
       // Ensure 'error' is always a valid Error object for logging consistency
       error = new Error("Unknown error during autonomous loop start");
-      errorMessage = "internal error — see server log"; // Keep generic if we couldn't inspect the primitive error
+      // Log the original non‑Error value for better diagnostics
+      console.error("[api/autonomous/start] non‑Error thrown:", err);
+      errorMessage = "internal error — see server log";
     }
     
-    console.error("[api/autonomous/start]", error);
+    // Log detailed error information including stack trace when available
+    console.error("[api/autonomous/start] error:", error);
     return NextResponse.json(
       { error: errorMessage },
       { status: 500 }
