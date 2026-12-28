@@ -1,0 +1,11 @@
+{
+  "id": "auto-a8ccac6740510597",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "{\n  \"stance\": \"OPPOSE\",\n  \"points\": [\n    \"The remotePatterns configuration contains a wildcard host entry (`{ protocol: \\\"https\\\", hostname: \\\"**\\\" }`), which allows loading images from arbitrary external domains and compromises SSRF/image optimization security.\",\n    \"The allowedDevOrigins array includes broad wildcards and specific Google Cloud Run project patterns (`*.asia-southeast1.run.app`, `ais-dev-*-483535245139.asia-southeast1.run.app`), which might expose development servers or CORS boundaries if improperly restricted in production contexts.\"\n  ],\n  \"cognitiveFriction\": 0.85,\n  \"citations\": [\n    \"Next.js security guidelines on images.remotePatterns wildcards\",\n    \"OWASP Top 10: Server-Side Request Forgery (SSRF)\"\n  ]\n}",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-28T02:40:17.671060+00:00",
+  "runId": "52211130826"
+}
