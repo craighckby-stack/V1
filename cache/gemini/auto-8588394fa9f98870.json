@@ -1,0 +1,11 @@
+{
+  "id": "auto-8588394fa9f98870",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Removed redundant self-check guards on a static constant string reason in `doPurge()` to make the function more concise and lean, adhering to strict robustness sizing guidelines.\n- Preserved exact return type, parameters, and error-handling semantics.\n\n```typescript\nasync function doPurge() : Promise<void> {\n    setBusy(true);\n    setMsg(null);\n    try {\n      const reason = \"manual operator trigger from defense panel\";\n      const res = await fetch(\"/api/duress/purge\", {\n        method: \"POST\",\n        headers: { \"Content-Type\": \"application/json\" },\n        body: JSON.stringify({ reason }),\n      });\n\n      if (!res.ok) {\n        throw new Error(`API request failed with status ${res.status}`);\n      }\n\n      const data = await readJsonSafe<{ ok?: boolean; error?: string; result?: { outcome: string; keysPurged: { tier2: boolean; tier3: boolean; db: boolean }; readBack: { allGone: boolean }; safeModeRaised: boolean } }>(res);\n      if (!data) {\n        setMsg(`PURGE FAILED: non-JSON response (HTTP ${res.status}) \u2014 server restarting?`);\n        return;\n      }\n      if (data.ok && data.result) {\n        const r = data.result;\n        setMsg(\n          `PURGE ${r.outcome}: keys=${r.keysPurged.tier2 ? \"\u2713\" : \"\u2717\"}/${r.keysPurged.tier3 ? \"\u2713\" : \"\u2717\"}/${r.keysPurged.db ? \"\u2713\" : \"\u2717\"} ` +\n          `readBack=${r.readBack.allGone ? \"GONE\" : \"STILL PRESENT\"} safeMode=${r.safeModeRaised ? \"RAISED\" : \"\u2014\"}`\n        );\n      } else {\n        setMsg(`PURGE FAILED: ${data.error ?? \"unknown\"}`);\n      }\n    } catch (err) {\n      const errorMessage = err instanceof Error ? err.message : String(err);\n      setMsg(`PURGE ERROR: ${errorMessage}`);\n    } finally {\n      setBusy(false);\n    }\n  }\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-28T02:38:33.397711+00:00",
+  "runId": "52210930109"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "auto-ff363b6cfed7dfdf",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Pinned `evaluateDueProphecies` and `evaluateProphecyById` exports from `src/lib/pipeline/oracle/prophecy-evaluator.ts`.\n- Added characterization tests covering module export types and basic invocation contracts for the prophetic evaluation functions.\n\n```typescript\nimport { describe, test, expect } from \"bun:test\";\nimport { evaluateDueProphecies, evaluateProphecyById } from \"./prophecy-evaluator\";\n\ndescribe(\"prophecy-evaluator\", () => {\n  test(\"exports evaluateDueProphecies as a function\", () => {\n    expect(typeof evaluateDueProphecies).toBe(\"function\");\n  });\n\n  test(\"exports evaluateProphecyById as a function\", () => {\n    expect(typeof evaluateProphecyById).toBe(\"function\");\n  });\n\n  test(\"evaluateDueProphecies returns a Promise\", () => {\n    const p = evaluateDueProphecies();\n    expect(p).toBeInstanceOf(Promise);\n    // Catch rejection if unconfigured DB/state causes it in test environment\n    p.catch(() => {});\n  });\n});\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-28T02:38:28.324512+00:00",
+  "runId": "52210930109"
+}

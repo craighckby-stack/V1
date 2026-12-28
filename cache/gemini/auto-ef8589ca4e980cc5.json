@@ -1,0 +1,11 @@
+{
+  "id": "auto-ef8589ca4e980cc5",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Expanded `TaskFeedResult` union type to include detailed context fields (`prophecyId` and `prophecy`) for failure and un-actionable states, ensuring better downstream error reporting and task tracking without breaking existing status codes.\n\n```typescript\nexport type TaskFeedResult =\n  | { status: \"queued\"; prophecyId: string; prophecy: Prophecy }\n  | {\n      status: \"not-actionable\";\n      reason:\n        | \"null-prophecy\"\n        | \"invalid-id\"\n        | \"not-self-prediction\"\n        | \"unparseable-snapshot\"\n        | \"missing-filePath\"\n        | \"kind-unregistered\"\n        | \"protected-path\"\n        | \"prophecy-not-found\";\n      prophecyId?: string;\n      prophecy?: Prophecy;\n    }\n  | { status: \"db-error\"; error: string; prophecyId?: string };\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-28T02:38:38.598030+00:00",
+  "runId": "52210930109"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "auto-89f8b22c8171bb09",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "## Changes\n- Removed the invalid `haltState` property from `FinishReport` to fix the typecheck error where `haltState` did not exist on `FinishReport`.\n\n```typescript\ninterface FinishReport {\n  status: string;\n  originalCode: string;\n  evolvedCode: string;\n  proofCommitHash: string;\n  config: { filePath: string; userPrompt: string };\n  astDiffResult: AstDiffResult;\n  sanitizerResult: SecuritySanitizerResult;\n  reviewVerdict: DebateVerdict;\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2026-12-28T02:38:34.081718+00:00",
+  "runId": "52210930109"
+}
