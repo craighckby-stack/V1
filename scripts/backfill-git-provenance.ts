@@ -18,6 +18,11 @@ async function main() {
     "--name-only", "--no-renames", "-n", String(MAX_COMMITS),
   ], { cwd: PROJECT_ROOT, encoding: "utf-8", maxBuffer: 32 * 1024 * 1024 });
 
+  if (!raw || raw.trim() === "") {
+    process.stdout.write(JSON.stringify({ scanned: 0, inserted: 0, skipped: 0, maxCommits: MAX_COMMITS, warning: "No git output received" }) + "\n");
+    return;
+  }
+
   const operatorAuthor = (process.env.LOOP_OPERATOR_GIT_AUTHOR || "").trim().toLowerCase();
   const records = raw.split(RECORD_SEPARATOR).filter((part) => part.trim());
   let initialSkips = 0;
@@ -29,6 +34,7 @@ async function main() {
     const [sha, authorRaw, dateRaw, subjectRaw] = fields;
     if (!sha || !/^[a-f0-9]{40}$/i.test(sha)) { 
         initialSkips++; 
+        console.warn(`[provenance-git-backfill] Skipping record with invalid SHA format: ${sha}`);
         continue; 
     }
     const author = (authorRaw || "unknown author").trim().slice(0, 160);
