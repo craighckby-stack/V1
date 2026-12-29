@@ -41,7 +41,16 @@ export function readRuntimeStats(): Partial<DurableLoopStats> | null {
     const out: Partial<DurableLoopStats> = {};
     for (const key of ["totalRuns", "totalFilesScanned", "totalFilesCommitted"] as const) {
       const v = (parsed as Record<string, unknown>)[key];
-      if (typeof v === "number" && Number.isFinite(v) && v >= 0) out[key] = v;
+      if (
+        typeof v === "number" &&
+        Number.isFinite(v) &&
+        v >= 0 &&
+        Number.isInteger(v)
+      ) {
+        out[key] = v;
+      } else {
+        console.warn(`Invalid value for ${key}: ${v}, expected non-negative integer`);
+      }
     }
     const last = (parsed as Record<string, unknown>).lastRunTime;
     if (typeof last === "string" || last === null) out.lastRunTime = last;
