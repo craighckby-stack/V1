@@ -25,6 +25,7 @@ import { isSafeMode, getSafeModeState } from "../core/duress";
 import { computeTreeFingerprintHash } from "../emg/halt";
 import { fetchGithubFileWithFallback, fetchGithubTreeFull } from "../api/github-helpers";
 import type { LoopSnapshot } from "../core/hot-swap";
+import { readRuntimeStats, writeRuntimeStats } from "./runtime-stats";
 // Retention helpers (audit 4 — grow-only sweep): bounded growth for the
 // AutonomousCycle + PipelineRun tables the loop writes to. Fire-and-
 // forget; a prune failure never fails the cycle that triggered it.
@@ -463,6 +464,16 @@ class AutonomousLoopRuntime {
   }
 
   constructor() {
+    // Durable stats (operator, 2026-12-29): hydrate the counters that the
+    // Loop Control Panel renders so a plain process restart no longer
+    // resets "Total Cycles / Files Committed / Last Run" to zero. Hydrate
+    // BEFORE the hot-swap restore below: a stashed snapshot is always
+    // newer than the file (it is written at swap time, after every prior
+    // persist), so the snapshot still wins when both exist.
+    const persisted = readRuntimeStats();
+    if (persisted) {
+      this.stats = { ...this.stats, ...persisted };
+    }
     // ── Hot-swap restore ────────────────────────────────────────────
     // If a hot-swap stashed a snapshot before this constructor ran (i.e.
     // a fresh instance is being created to replace one that was paused),
@@ -498,6 +509,7 @@ class AutonomousLoopRuntime {
           }
           if (snap.stats) {
             this.stats = { ...this.stats, ...snap.stats };
+            writeRuntimeStats(this.stats);
           }
           if (Array.isArray(snap.previouslyCommittedPaths)) {
             this.previouslyCommittedPaths = new Set(snap.previouslyCommittedPaths);
@@ -1536,6 +1548,7 @@ class AutonomousLoopRuntime {
     }
     this.status = "running";
     this.stats.totalRuns++;
+    writeRuntimeStats(this.stats);
     const cycleId = `cycle_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     const cycleNumber = this.stats.totalRuns;
     const startedAt = new Date().toISOString();
@@ -1710,6 +1723,7 @@ class AutonomousLoopRuntime {
 
       this.currentCycle!.filesScanned = codeBlobs.length;
       this.stats.totalFilesScanned += codeBlobs.length;
+      writeRuntimeStats(this.stats);
       this.addLog(
         `Selected ${codeBlobs.length} code file(s) for pipeline processing (${alreadyCommitted.size} already committed, ${this.previouslyFailedPaths.size} in failed-cooldown, ${this.previouslyStablePaths.size} in stable-cooldown — all skipped).`,
         "info"
@@ -2129,6 +2143,7 @@ class AutonomousLoopRuntime {
       this.currentCycle!.filesCommitted = committed;
       this.stats.totalFilesCommitted += committed;
       this.stats.lastRunTime = new Date().toISOString();
+      writeRuntimeStats(this.stats);
       if (!halted) {
         cycleStatus = "completed";
         // Commit the fingerprint only on a cycle that ran to completion.
