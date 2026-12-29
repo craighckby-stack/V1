@@ -4,28 +4,26 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    // Dynamic import: reading the status must never be the thing that
-    // boots the supervisor (instrumentation owns the boot), and a
-    // supervisor module error must degrade this route, not the server.
     const supervisorModule = await import("@/lib/supervise/supervisor");
     const getSupervisorStatus = supervisorModule.getSupervisorStatus;
 
-    if (typeof getSupervisorStatus !== 'function') {
+    if (typeof getSupervisorStatus !== "function") {
       throw new Error("Supervisor module did not export a callable getSupervisorStatus function.");
     }
 
-    // Execute status retrieval
     const status = await getSupervisorStatus();
+
+    // Guard: ensure status is not null/undefined, which would produce invalid JSON
+    if (status == null) {
+      throw new Error("Supervisor status is null or undefined");
+    }
+
     return NextResponse.json(status);
   } catch (err) {
-    // Ensure err is an Error object before accessing properties
     const error = err instanceof Error ? err : new Error("An unknown error occurred during supervisor status retrieval.");
-    
-    // audit 2026-12-10: full detail server-side, sanitized detail field
-    // Log with context to aid debugging the specific failure point.
-    console.error(`[api/supervise/status] Failed to retrieve supervisor status. Error: ${error.message}`, error);
-    
     const isConfigError = error.message.includes("Supervisor module did not export a callable getSupervisorStatus function.");
+
+    console.error(`[api/supervise/status] Failed to retrieve supervisor status. Error: ${error.message}`, error);
 
     return NextResponse.json(
       {

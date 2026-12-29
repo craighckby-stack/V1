@@ -1,26 +1,26 @@
 {
   "version": 1,
-  "createdAt": "2026-12-10T04:20:49.700Z",
+  "createdAt": "2026-12-14T20:15:06.494Z",
   "tables": {
     "Prophecy": {
       "file": "Prophecy.json",
-      "count": 1000,
-      "sha256": "cf28e1810213f7bc09d3b9e048a78ffd148d59d63083cd999018cb6331111b35"
+      "count": 500,
+      "sha256": "cae7d5c8c905da8c31918f53dc762a73acca141fdaf01855493d7e74340e0d1c"
     },
     "SelfPrediction": {
       "file": "SelfPrediction.json",
       "count": 1000,
-      "sha256": "186ca3f9c62867944b6f25d31b279b76ab5b5349ac88cb1125f5e1c78aa68045"
+      "sha256": "e36edcc00bc0f077f0c0ab18a3c0a019fd4908fdd4569520a7d9fb51fdb7aee7"
     },
     "Postmortem": {
       "file": "Postmortem.json",
-      "count": 0,
-      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      "count": 322,
+      "sha256": "5de2f328859d541866cd24c9ca1236b8a3f475a1ec46ae75fb5d9cc8fc583851"
     },
     "MutationCorpus": {
       "file": "MutationCorpus.json",
-      "count": 80,
-      "sha256": "0704f468c002547282d2f7b68fd7832152368350dbb89786f282bad92c31cd21"
+      "count": 1000,
+      "sha256": "724d2ef41eae77cc57627f004d5acb669a90244d2b05feb27dd208708731d2dd"
     },
     "Lesson": {
       "file": "Lesson.json",
@@ -34,13 +34,13 @@
     },
     "SelfModelFile": {
       "file": "SelfModelFile.json",
-      "count": 96,
-      "sha256": "bdf8238c704c7507e1f13636d2693b08f09aaaa59dfe5fb0e91f449f5975114e"
+      "count": 103,
+      "sha256": "f0d08251fc30d161bb2d58919f2ed64f27a86c1b5f6f82903d051bef742cf562"
     },
     "MetaParam": {
       "file": "MetaParam.json",
       "count": 7,
-      "sha256": "e60a65ad39adc39e093b7e30fd025271c22c2a9be738aff725d89e1d2e4b4a4b"
+      "sha256": "5d37fee4098e38065642bba58bdb4bffc2614720ed67c3767a36ffc8e7f8c2a0"
     },
     "LoopGoal": {
       "file": "LoopGoal.json",
@@ -49,8 +49,8 @@
     },
     "ExternalGraft": {
       "file": "ExternalGraft.json",
-      "count": 12,
-      "sha256": "9965d011ffc254148379c254bd80ed1ca8dea75742c5983b6bad70555a68fb95"
+      "count": 39,
+      "sha256": "46cbacc1a43dca0f73d4ec89ee84ad34eb4728018b44821021c2ff5883edf881"
     }
   }
 }

@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "src/lib/pipeline/autonomous/ga-watchdog.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): section, urlLine",
+  "evidence": "Original: 15924 bytes, Refactored: 15951 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 2 original symbol(s): section, urlLine",
+  "constraints": "The previous refactor of src/lib/pipeline/autonomous/ga-watchdog.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "2cecec6f77733783c703be9675363cb4c154bc410dea008f203f97271a702d73",
+  "hash": "d0cc9e0c5a989bed97875309b2ab4a197413fcd3c92b389d7229c35723c432a1",
+  "lastAttemptAt": "2026-12-29T00:37:32.570Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-29T00:37:32.571Z",
+  "updatedAt": "2026-12-29T00:37:32.571Z",
+  "schema": 2
+}
