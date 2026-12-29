@@ -304,7 +304,7 @@ export async function runGaWatchdog(): Promise<void> {
         lastEvidence: "GET /user rejected the LOOP_PUSH_TOKEN PAT",
       };
     } else {
-      existing.lastSeenAt = nowIso;
+      state.incidents[key].lastSeenAt = nowIso;
     }
     // One scar per detection (no run-id dedup here — auth rejection has
     // no run ids; the supervisor's 6h cadence bounds the increment rate).
@@ -351,6 +351,7 @@ export async function runGaWatchdog(): Promise<void> {
         } else {
           existing.lastSeenAt = nowIso;
           writeWatchdogState(state);
+          continue; // already scarred this exact run — nothing new to say
         }
         recordIncidentScar(
           key,

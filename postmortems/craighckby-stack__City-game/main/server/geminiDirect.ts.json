@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/City-game",
+  "branch": "main",
+  "filePath": "server/geminiDirect.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "AST_SYMBOL_DROPPED",
+  "symptom": "[auto-gauntlet] AST gate rejected: Dropped 6 original symbol(s): CIRCUIT_BREAKER_COOLDOWN_MS, CIRCUIT_BREAKER_COOLDOWN_MAX_MS, MAX_RETRIES, RETRY_DELAYS_MS",
+  "evidence": "AST score: 54/100\nSymbol map: orig=17 proposed=12 retained=11\nMissing symbols: CIRCUIT_BREAKER_COOLDOWN_MS (const), CIRCUIT_BREAKER_COOLDOWN_MAX_MS (const), MAX_RETRIES (const), RETRY_DELAYS_MS (const), JITTER_MS (const), geminiDirectComplete (function)\nViolation [high] AST_SYMBOL_DROPPED: Dropped 6 original symbol(s): CIRCUIT_BREAKER_COOLDOWN_MS, CIRCUIT_BREAKER_COOLDOWN_MAX_MS, MAX_RETRIES, RETRY_DELAYS_MS, JITTER_MS\nHalt reason: CONSECUTIVE_FAILURE_LIMIT",
+  "constraints": "Preserve EVERY symbol from the original file. The following were dropped last time and MUST appear in the output:\n  - CIRCUIT_BREAKER_COOLDOWN_MS (const)\n  - CIRCUIT_BREAKER_COOLDOWN_MAX_MS (const)\n  - MAX_RETRIES (const)\n  - RETRY_DELAYS_MS (const)\n  - JITTER_MS (const)\n  - geminiDirectComplete (function)\nDo NOT remove, rename, or merge any function, class, method, interface, type, or const.",
+  "attempts": 1,
+  "parentHash": "c8a5ba7ebccebc524cd11531dc32966d73bbc1a9a386faae110d3e4b9a825136",
+  "hash": "4bdd084f6832adb44f7038372b15569d2feaba403784c0ab06f173f1577095ea",
+  "lastAttemptAt": "2026-11-29T05:09:29.185Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-29T05:09:29.186Z",
+  "updatedAt": "2026-11-29T05:09:29.186Z",
+  "schema": 2
+}

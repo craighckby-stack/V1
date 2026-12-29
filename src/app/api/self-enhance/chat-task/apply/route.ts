@@ -4,9 +4,6 @@ import { applyTaskPlan, type ChatTaskPlan } from "@/lib/pipeline/autonomous/chat
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-// Limit the number of files in a plan to avoid DoS via massive payloads.
-const MAX_FILES = 100;
-
 /**
  * POST /api/self-enhance/chat-task/apply
  * Body: ChatTaskPlan (the plan the user approved)
@@ -31,14 +28,6 @@ export async function POST(req: Request) {
     if (!plan || !plan.ok || !Array.isArray(plan.files) || plan.files.length === 0) {
       return NextResponse.json(
         { ok: false, error: "Invalid or empty plan" },
-        { status: 400 }
-      );
-    }
-
-    // Enforce a reasonable upper bound on the number of files.
-    if (plan.files.length > MAX_FILES) {
-      return NextResponse.json(
-        { ok: false, error: "Plan contains too many files" },
         { status: 400 }
       );
     }

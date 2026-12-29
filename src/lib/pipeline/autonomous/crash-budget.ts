@@ -206,12 +206,3 @@ export function incrementCrashBudget(lastClass: string): void {
 
   writeCrashBudget(newState);
 }
-
-/**
- * Check if the crash wall has been tripped (count >= 3).
- * Returns false if the state is null or invalid (treat as no wall).
- */
-export function isCrashWallTripped(): boolean {
-  const state = readCrashBudget();
-  return state !== null && state.crashWall;
-}

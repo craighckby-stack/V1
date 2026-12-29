@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/City-game",
+  "branch": "main",
+  "filePath": "components/IsoMap.tsx",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "AST_SYMBOL_DROPPED",
+  "symptom": "[auto-gauntlet] AST gate rejected: Dropped 13 original symbol(s): carColors, TrafficSystem, clothesColors, PopulationSystem, Cloud",
+  "evidence": "AST score: 22/100\nSymbol map: orig=28 proposed=17 retained=15\nMissing symbols: carColors (const), TrafficSystem (arrow), clothesColors (const), PopulationSystem (arrow), Cloud (arrow), Bird (arrow), EnvironmentEffects (arrow), RoadMarkings (const), GroundTileProps (interface), GroundTile (const), Cursor (arrow), IsoMapProps (interface), IsoMap (arrow)\nViolation [high] AST_SYMBOL_DROPPED: Dropped 13 original symbol(s): carColors, TrafficSystem, clothesColors, PopulationSystem, Cloud\nViolation [high] AST_STRUCTURAL_DRIFT: Structural drift exceeds safe threshold (78%)",
+  "constraints": "Preserve EVERY symbol from the original file. The following were dropped last time and MUST appear in the output:\n  - carColors (const)\n  - TrafficSystem (arrow)\n  - clothesColors (const)\n  - PopulationSystem (arrow)\n  - Cloud (arrow)\n  - Bird (arrow)\n  - EnvironmentEffects (arrow)\n  - RoadMarkings (const)\n  - GroundTileProps (interface)\n  - GroundTile (const)\n  - Cursor (arrow)\n  - IsoMapProps (interface)\n  - IsoMap (arrow)\nDo NOT remove, rename, or merge any function, class, method, interface, type, or const.",
+  "attempts": 1,
+  "parentHash": "f358524be0fe3b8b89a9e186ae78d047bd0e89f929df2943380d8ed036557ae5",
+  "hash": "a3c29b7d9238f1abf89225a6b6514d212659a744e19883146f9cfb9814b134aa",
+  "lastAttemptAt": "2026-11-29T03:51:03.815Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-29T03:51:03.817Z",
+  "updatedAt": "2026-11-29T03:51:03.817Z",
+  "schema": 2
+}

@@ -19,7 +19,7 @@ export async function GET(req: Request) {
     // Only an EXPLICITLY empty value (`?status=` / `?status=   `) is an
     // honest 400 — a caller that sends the param but no value almost
     // certainly has a param-building bug.
-    if (!status) {
+    if (statusRaw !== null && !status) {
       return NextResponse.json(
         { tasks: [], queue: null, error: "status parameter cannot be empty" },
         { status: 400 }

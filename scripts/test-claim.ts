@@ -39,10 +39,7 @@ async function main() {
     ]);
 
     logTaskDetails("peekNextTask (full queue)", next as TaskDisplay | undefined);
-    logTaskDetails(
-      "peekNextTask (deterministic-only, LLM-rate-limited mode)",
-      det as TaskDisplay | undefined,
-    );
+    logTaskDetails("peekNextTask (deterministic-only, LLM-rate-limited mode)", det as TaskDisplay | undefined);
   } catch (e) {
     let errorInfo: { name: string; message: string; stack?: string };
     if (e instanceof Error) {
@@ -51,11 +48,8 @@ async function main() {
       // Handle non-Error objects gracefully, preserving context from String(e)
       errorInfo = { name: 'UnknownError', message: `Non-Error object caught during task claim peek: ${String(e)}` };
     } else {
-      // Handle primitives (including strings) and null/undefined explicitly
-      errorInfo = {
-        name: 'UnknownError',
-        message: `Unexpected error type (${typeof e}) caught during task claim peek: ${String(e)}`,
-      };
+      // Handle null/undefined explicitly
+      errorInfo = { name: 'NullOrUndefinedError', message: 'Received null or undefined during task claim peek.' };
     }
 
     console.error(

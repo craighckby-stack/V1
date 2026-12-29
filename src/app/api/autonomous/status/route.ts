@@ -13,9 +13,9 @@ export async function GET() {
     const state: LoopState = autonomousLoopRuntime.getState();
     return NextResponse.json(state);
   } catch (err) {
-    // Extract a safe message for logging; keep client error generic for security.
-    const message = err instanceof Error ? err.message : "unknown error";
-    console.error("[api/autonomous/status] Failed to retrieve loop state:", message);
+    // Ensure err is logged with context, and return a more specific error to the client if possible,
+    // while keeping the internal error message vague for security.
+    console.error("[api/autonomous/status] Failed to retrieve loop state. Check loop runtime initialization:", err);
     return NextResponse.json(
       { error: "failed to retrieve autonomous loop state due to internal runtime error" },
       { status: 500 }

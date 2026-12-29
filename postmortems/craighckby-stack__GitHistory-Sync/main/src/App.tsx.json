@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/GitHistory-Sync",
+  "branch": "main",
+  "filePath": "src/App.tsx",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "AST_STRUCTURAL_DRIFT",
+  "symptom": "[auto-gauntlet] Structural drift exceeded safe threshold",
+  "evidence": "AST score: 63/100\nSymbol map: orig=5 proposed=11 retained=4\nMissing symbols: nowStamp (function)\nViolation [medium] AST_SYMBOL_DROPPED: Dropped 1 original symbol(s): nowStamp\nViolation [high] AST_STRUCTURAL_DRIFT: Structural drift exceeds safe threshold (73%)",
+  "constraints": "Keep the structural drift under 65%. The last attempt drifted 73%.\nMake minimal, surgical changes — do not restructure the file.",
+  "attempts": 6,
+  "parentHash": null,
+  "hash": "16e468e8409338391bbb7643099ace62e408c073e86f5b139b905ef69d278e88",
+  "lastAttemptAt": "2026-11-28T05:06:54.459Z",
+  "resolvedAt": null,
+  "createdAt": "2026-11-23T03:29:45.848Z",
+  "updatedAt": "2026-11-28T05:06:54.459Z",
+  "schema": 2
+}

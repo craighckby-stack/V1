@@ -112,49 +112,9 @@ function createMutationTimelineEntry(mutation: {
   lessonIdsInjected: string | null;
   createdAt: Date;
 }): TimelineEntry {
-  // Validate cycleNumber
-  if (typeof mutation.cycleNumber !== 'number' || !Number.isFinite(mutation.cycleNumber) || mutation.cycleNumber < 0) {
+  if (typeof mutation.cycleNumber !== 'number' || mutation.cycleNumber < 0) {
+    // Fail fast if cycle number is invalid, as it's critical for timeline context
     throw new Error(`Invalid cycleNumber provided for mutation entry: ${mutation.cycleNumber}`);
-  }
-
-  // Validate branchNumber
-  if (mutation.branchNumber !== null && (!Number.isInteger(mutation.branchNumber) || mutation.branchNumber < 0)) {
-    throw new Error(`Invalid branchNumber provided for mutation entry: ${mutation.branchNumber}`);
-  }
-
-  // Validate gateOutcome
-  if (typeof mutation.gateOutcome !== 'string' || mutation.gateOutcome.trim() === '') {
-    throw new Error('Invalid gateOutcome provided: must be a non‑empty string');
-  }
-
-  // Validate failureType
-  if (mutation.failureType !== null && (typeof mutation.failureType !== 'string' || mutation.failureType.trim() === '')) {
-    throw new Error('Invalid failureType provided: must be a non‑empty string or null');
-  }
-
-  // Validate originalSha
-  if (typeof mutation.originalSha !== 'string' || mutation.originalSha.trim() === '') {
-    throw new Error('Invalid originalSha provided: must be a non‑empty string');
-  }
-
-  // Validate mutatedSha
-  if (mutation.mutatedSha !== null && (typeof mutation.mutatedSha !== 'string' || mutation.mutatedSha.trim() === '')) {
-    throw new Error('Invalid mutatedSha provided: must be a non‑empty string or null');
-  }
-
-  // Validate transformSummary
-  if (mutation.transformSummary !== null && (typeof mutation.transformSummary !== 'string' || mutation.transformSummary.trim() === '')) {
-    throw new Error('Invalid transformSummary provided: must be a non‑empty string or null');
-  }
-
-  // Validate lessonIdsInjected
-  if (mutation.lessonIdsInjected !== null && typeof mutation.lessonIdsInjected !== 'string') {
-    throw new Error('Invalid lessonIdsInjected provided: must be a string or null');
-  }
-
-  // Validate createdAt
-  if (!(mutation.createdAt instanceof Date) || isNaN(mutation.createdAt.getTime())) {
-    throw new Error('Invalid createdAt provided: must be a valid Date');
   }
 
   return {
@@ -176,6 +136,7 @@ function createMutationTimelineEntry(mutation: {
         try {
           return JSON.parse(mutation.lessonIdsInjected) as string[];
         } catch (e) {
+          // Provide context on parsing failure instead of swallowing silently
           console.error(`Failed to parse lessonIdsInjected for cycle ${mutation.cycleNumber}:`, e);
           return [];
         }

@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/pipeline/auto/finish/route.ts",
-  "status": "resolved",
+  "status": "active",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: src/app/api/pipeline/auto/finish/route.ts(208,30): error TS2339: Property 'haltState' does not exist on type 'FinishReport'.; src/app/api/pipeline/auto/finish/route.ts(239,32): error TS2339: Property 'haltState' does not exist on type 'FinishReport'.",
@@ -12,8 +12,8 @@
   "parentHash": "d4cdf8b7ecd10a622596c4cddc12d30eaf3ed56e5f2b4b705fdfd3cfa974823a",
   "hash": "d58ec56ea7bea04fafd455d63074c2ff24cf6114c3a05a1aca3185fc9fcb0db6",
   "lastAttemptAt": "2026-12-13T00:48:38.585Z",
-  "resolvedAt": "2026-12-28T20:47:55.419Z",
+  "resolvedAt": null,
   "createdAt": "2026-11-30T06:31:28.263Z",
-  "updatedAt": "2026-12-28T20:47:55.419Z",
+  "updatedAt": "2026-12-13T00:48:38.585Z",
   "schema": 2
 }

@@ -30,10 +30,7 @@ export const runtime = "nodejs";
 export async function POST(req: Request) {
   const token = req.headers.get("x-loop-worker-token");
   const expected = process.env.LOOP_WORKER_TOKEN;
-  if (!expected || !token) {
-    return NextResponse.json({ error: "invalid worker token" }, { status: 401 });
-  }
-  if (!constantTimeEqual(token, expected)) {
+  if (!expected || !constantTimeEqual(token, expected)) {
     return NextResponse.json({ error: "invalid worker token" }, { status: 401 });
   }
 
@@ -54,12 +51,6 @@ export async function POST(req: Request) {
   const allowedSources: OracleEvent["source"][] = ["generator", "evaluator", "auto-adjudicator", "scheduler"];
   const source = allowedSources.includes(body.source as OracleEvent["source"]) ? body.source as OracleEvent["source"] : "scheduler";
 
-  try {
-    emitOracleEvent(body.message, type, source);
-  } catch {
-    console.error("Failed to emit oracle event");
-    return NextResponse.json({ error: "internal server error" }, { status: 500 });
-  }
-
+  emitOracleEvent(body.message, type, source);
   return NextResponse.json({ ok: true });
 }
