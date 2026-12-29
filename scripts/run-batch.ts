@@ -467,11 +467,32 @@ async function main(): Promise<number> {
   agentLlm.warmZaiCortex();
   const loop = liveSelfEnhanceLoop();
 
+  // DEADLINE ENFORCEMENT (operator, 2026-12-29, issue #5): the budget used
+  // to be checked only BETWEEN cycles, but one runCycle() runs an unbounded
+  // chain of mutation attempts, each costing minutes of LLM latency on the
+  // Actions runner (run 52444465252: cycle 1 was still mid-attempt 54 min
+  // in). The job's timeout-minutes: 55 then killed the process before
+  // export/heartbeat, loop-state/last-run.json froze at a stale ok:false,
+  // and the extinction detector re-reported a two-week-old eslint reason.
+  // stop() is the loop's cooperative cancel: it bumps the run token and the
+  // in-flight cycle bails at its next checkpoint (before the live write,
+  // between files), leaving the tree clean. Arm it for the remaining budget;
+  // the loop below then breaks on its own deadline check and export +
+  // heartbeat run with room to spare. unref: a pending timer must not hold
+  // the process open after an early return (circuit breaker / fatal).
+  let stopRequested = false;
+  const deadlineTimer = setTimeout(() => {
+    stopRequested = true;
+    console.log(`[batch] time budget (${maxMinutes}min) reached mid-cycle — requesting cooperative stop`);
+    loop.stop();
+  }, Math.max(0, DEADLINE_MS - Date.now()));
+  deadlineTimer.unref?.();
+
   let cyclesCompleted = 0;
   let cyclesAttempted = 0;
   let consecutiveCrashes = 0;
   for (let i = 0; i < maxCycles; i++) {
-    if (Date.now() > DEADLINE_MS) {
+    if (stopRequested || Date.now() > DEADLINE_MS) {
       console.log(`[batch] time budget (${maxMinutes}min) reached after ${i} cycles`);
       break;
     }
@@ -487,8 +508,15 @@ async function main(): Promise<number> {
       const result = await loop.runCycle();
       const enhanced = result.filesEnhanced ?? 0;
       const scanned = result.filesScanned ?? 0;
-      console.log(`[batch] cycle ${i + 1} done — scanned=${scanned} enhanced=${enhanced}`);
-      cyclesCompleted++;
+      if (stopRequested) {
+        // Mirror the loop's own honest counting: a stop-aborted cycle is not
+        // a completed cycle (self-enhance-loop.ts skips cyclesCompleted++
+        // on the same run-token check).
+        console.log(`[batch] cycle ${i + 1} stopped at the time budget — scanned=${scanned} enhanced=${enhanced}`);
+      } else {
+        console.log(`[batch] cycle ${i + 1} done — scanned=${scanned} enhanced=${enhanced}`);
+        cyclesCompleted++;
+      }
       consecutiveCrashes = 0;
     } catch (err) {
       consecutiveCrashes++;
@@ -519,6 +547,8 @@ async function main(): Promise<number> {
       await sleep(backoff);
     }
   }
+
+  clearTimeout(deadlineTimer);
 
   // 4. EXPORT
   console.log("[batch] step 4/5: export learning state to JSON");
