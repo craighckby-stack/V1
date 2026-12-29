@@ -167,11 +167,6 @@ export async function getProphecy(id: string): Promise<ProphecyRow | null> {
     return null;
   }
 
-  if (!db) {
-    console.error("Database connection (db) is not initialized in getProphecy.");
-    return null;
-  }
-
   try {
     const prophecy = await db.prophecy.findUnique({ where: { id } });
     if (!prophecy) {
