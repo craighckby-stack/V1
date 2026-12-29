@@ -148,6 +148,13 @@ function confidenceFor(minArmN: number): BenchmarkResult["confidence"] {
 
 /** A verdict string from the delta + confidence. */
 function verdictFor(name: string, deltaPct: number, confidence: BenchmarkResult["confidence"]): string {
+  if (!Number.isFinite(deltaPct)) {
+    return `${name} shows invalid deltaPct value`;
+  }
+  if (typeof confidence !== "string" || confidence.trim() === "") {
+    return `${name} shows invalid confidence`;
+  }
+
   if (confidence === "insufficient") {
     return `Insufficient data — need ${MIN_N_FOR_DELTA}+ attempts in each arm to call it. Accumulating results for ${name}.`;
   }
