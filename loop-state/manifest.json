@@ -1,26 +1,26 @@
 {
   "version": 1,
-  "createdAt": "2026-12-29T14:14:18.463Z",
+  "createdAt": "2026-12-29T19:45:14.557Z",
   "tables": {
     "Prophecy": {
       "file": "Prophecy.json",
-      "count": 524,
-      "sha256": "b101f2912d8830be785e92cb6ef968fe383c83f2deaf968a5984abfd5c05f867"
+      "count": 535,
+      "sha256": "09298d0cea108d2432096a93c67987f790d372ccedb0766ab23fbf3adb404e0b"
     },
     "SelfPrediction": {
       "file": "SelfPrediction.json",
       "count": 1000,
-      "sha256": "79e78ecd881944fb3079fd72e675f06b497b9342ce1aec569051fe8799af429a"
+      "sha256": "54187d9615f7593b4cf6baf6ca2a046f5a6a38cc33bc15914ae7100d48aa0d1a"
     },
     "Postmortem": {
       "file": "Postmortem.json",
-      "count": 460,
-      "sha256": "9e62eb896e9fb1a985bf3418b079efca8e3250a002e93621dd31f242489a45c6"
+      "count": 461,
+      "sha256": "521e5fae1c43dfbf5fc4e0cd607184922b78a3701b6b74f7d73ef7b3070748e3"
     },
     "MutationCorpus": {
       "file": "MutationCorpus.json",
       "count": 1000,
-      "sha256": "a31b255250e30a4c9da0c0f40464812758a544c49d6fe2152ca7ee24a3d72914"
+      "sha256": "56a5b8123ef47d3436ef0d5fa0123136fa24717624878af627327b6a6e3191a2"
     },
     "Lesson": {
       "file": "Lesson.json",
@@ -34,13 +34,13 @@
     },
     "SelfModelFile": {
       "file": "SelfModelFile.json",
-      "count": 108,
-      "sha256": "390fa5a9fb0c7336f014ac8b3e18bcadfec46fea8737dbb4e7dee3ae78122e2f"
+      "count": 109,
+      "sha256": "d94407432b6d58acc3ed31cfc4c540ec19dc6a557f49c26a1aa391c4b036c0b7"
     },
     "MetaParam": {
       "file": "MetaParam.json",
       "count": 7,
-      "sha256": "0767c78bda8a0c3044339f69e72bdd2f576e6c2b883ba6997474f425a869ead5"
+      "sha256": "288fd0463c6f48294bd427742e951d7bc07975d35525628d692e5f9dbaf85169"
     },
     "LoopGoal": {
       "file": "LoopGoal.json",
@@ -50,7 +50,7 @@
     "ExternalGraft": {
       "file": "ExternalGraft.json",
       "count": 41,
-      "sha256": "4fc0f836b69098e6e635d58434208cf75e69ae49099df2a052962b9590cd25da"
+      "sha256": "226587368ec9a0656691c2f780d6004e584aa1ee492e3ceb885dfa41341efdb7"
     }
   }
 }

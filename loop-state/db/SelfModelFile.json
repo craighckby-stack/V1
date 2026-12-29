@@ -1,35 +1,51 @@
 [
   {
-    "id": "cmy8o37dc006m2vygwyjm8rkt",
-    "filePath": "src/lib/pipeline/autonomous/runtime-stats.ts",
+    "id": "cmy940mr1001g2vss0hu3ytav",
+    "filePath": "scripts/op-push-cwd.ts",
     "attempts": 1,
     "passes": 0,
     "fails": 1,
     "zeroDiffs": 0,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-29T12:13:19.247Z",
+    "lastTouchedAt": "2026-12-29T19:39:13.068Z",
     "lastOutcome": "fail",
     "finishedScore": 0,
     "streak": 0,
-    "createdAt": "2026-12-29T12:13:19.248Z",
-    "updatedAt": "2026-12-29T12:13:19.248Z"
+    "createdAt": "2026-12-29T19:39:13.070Z",
+    "updatedAt": "2026-12-29T19:39:13.070Z"
   },
   {
-    "id": "cmy8nwj1w006b2vygmik0j2g7",
-    "filePath": "src/lib/pipeline/autonomous/efficacy-telemetry.ts",
+    "id": "cmy8o37dc006m2vygwyjm8rkt",
+    "filePath": "src/lib/pipeline/autonomous/runtime-stats.ts",
     "attempts": 2,
     "passes": 0,
     "fails": 2,
     "zeroDiffs": 0,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-29T14:01:34.819Z",
+    "lastTouchedAt": "2026-12-29T19:39:16.104Z",
     "lastOutcome": "fail",
     "finishedScore": 0,
     "streak": 0,
+    "createdAt": "2026-12-29T12:13:19.248Z",
+    "updatedAt": "2026-12-29T19:39:16.107Z"
+  },
+  {
+    "id": "cmy8nwj1w006b2vygmik0j2g7",
+    "filePath": "src/lib/pipeline/autonomous/efficacy-telemetry.ts",
+    "attempts": 3,
+    "passes": 0,
+    "fails": 2,
+    "zeroDiffs": 1,
+    "visualPolishAttempts": 0,
+    "visualPolishPasses": 0,
+    "lastTouchedAt": "2026-12-29T19:45:11.816Z",
+    "lastOutcome": "zero-diff",
+    "finishedScore": 0.25,
+    "streak": 0,
     "createdAt": "2026-12-29T12:08:07.796Z",
-    "updatedAt": "2026-12-29T14:01:34.819Z"
+    "updatedAt": "2026-12-29T19:45:11.817Z"
   },
   {
     "id": "cmy8nvn8v00622vygngti4djn",
@@ -50,34 +66,34 @@
   {
     "id": "cmy8nug0n005s2vygsuauwwns",
     "filePath": "src/lib/pipeline/autonomous/ga-watchdog.ts",
-    "attempts": 2,
+    "attempts": 3,
     "passes": 1,
-    "fails": 1,
-    "zeroDiffs": 0,
-    "visualPolishAttempts": 0,
-    "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-29T13:58:32.394Z",
-    "lastOutcome": "fail",
-    "finishedScore": 0.1,
-    "streak": 0,
-    "createdAt": "2026-12-29T12:06:30.551Z",
-    "updatedAt": "2026-12-29T13:58:32.395Z"
-  },
-  {
-    "id": "cmy8nrzqp005h2vyg1aaj7174",
-    "filePath": "prisma/schema.prisma",
-    "attempts": 2,
-    "passes": 0,
     "fails": 2,
     "zeroDiffs": 0,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-29T13:59:59.061Z",
+    "lastTouchedAt": "2026-12-29T19:41:36.970Z",
+    "lastOutcome": "fail",
+    "finishedScore": 0.1,
+    "streak": 0,
+    "createdAt": "2026-12-29T12:06:30.551Z",
+    "updatedAt": "2026-12-29T19:41:36.971Z"
+  },
+  {
+    "id": "cmy8nrzqp005h2vyg1aaj7174",
+    "filePath": "prisma/schema.prisma",
+    "attempts": 3,
+    "passes": 0,
+    "fails": 3,
+    "zeroDiffs": 0,
+    "visualPolishAttempts": 0,
+    "visualPolishPasses": 0,
+    "lastTouchedAt": "2026-12-29T19:43:37.158Z",
     "lastOutcome": "fail",
     "finishedScore": 0,
     "streak": 0,
     "createdAt": "2026-12-29T12:04:36.145Z",
-    "updatedAt": "2026-12-29T13:59:59.062Z"
+    "updatedAt": "2026-12-29T19:43:37.159Z"
   },
   {
     "id": "cmxjxtay8000m0jujb14jgxx1",
@@ -434,18 +450,18 @@
   {
     "id": "cmx2nxgzw008u21dhdm1024zi",
     "filePath": "src/components/pipeline/nvidia-panel.tsx",
-    "attempts": 66,
+    "attempts": 67,
     "passes": 0,
-    "fails": 63,
+    "fails": 64,
     "zeroDiffs": 3,
     "visualPolishAttempts": 1,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-14T01:17:10.265Z",
+    "lastTouchedAt": "2026-12-29T19:32:57.008Z",
     "lastOutcome": "fail",
     "finishedScore": 0.75,
     "streak": 0,
     "createdAt": "2026-11-30T02:42:32.397Z",
-    "updatedAt": "2026-12-14T01:17:10.266Z"
+    "updatedAt": "2026-12-29T19:32:57.009Z"
   },
   {
     "id": "cmx2nxeuj008p21dhz2i6hwme",
@@ -482,18 +498,18 @@
   {
     "id": "cmx2nxakv008f21dhpdmptnx1",
     "filePath": "src/lib/pipeline/target/target-runner.ts",
-    "attempts": 70,
+    "attempts": 71,
     "passes": 3,
-    "fails": 65,
+    "fails": 66,
     "zeroDiffs": 2,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-14T01:29:10.618Z",
+    "lastTouchedAt": "2026-12-29T19:27:27.266Z",
     "lastOutcome": "fail",
     "finishedScore": 0.5,
     "streak": 0,
     "createdAt": "2026-11-30T02:42:24.080Z",
-    "updatedAt": "2026-12-14T01:29:10.619Z"
+    "updatedAt": "2026-12-29T19:27:27.267Z"
   },
   {
     "id": "cmx2nx8nk008a21dh1iehf56g",
@@ -642,18 +658,18 @@
   {
     "id": "cmx2nwpwy007121dhko2qdmbr",
     "filePath": "src/lib/pipeline/llm/nvidia-direct.ts",
-    "attempts": 67,
+    "attempts": 68,
     "passes": 2,
-    "fails": 62,
+    "fails": 63,
     "zeroDiffs": 3,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-29T13:52:10.877Z",
-    "lastOutcome": "zero-diff",
+    "lastTouchedAt": "2026-12-29T19:39:04.862Z",
+    "lastOutcome": "fail",
     "finishedScore": 0.75,
     "streak": 0,
     "createdAt": "2026-11-30T02:41:57.299Z",
-    "updatedAt": "2026-12-29T13:52:15.883Z"
+    "updatedAt": "2026-12-29T19:39:04.863Z"
   },
   {
     "id": "cmx2nwo27006w21dhjn5dwbv5",
@@ -834,18 +850,18 @@
   {
     "id": "cmwtvpq6300la1qzqeu3lcsiz",
     "filePath": "src/app/api/route.ts",
-    "attempts": 111,
+    "attempts": 112,
     "passes": 1,
-    "fails": 103,
+    "fails": 104,
     "zeroDiffs": 7,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-14T01:24:20.098Z",
+    "lastTouchedAt": "2026-12-29T19:39:10.053Z",
     "lastOutcome": "fail",
     "finishedScore": 1,
     "streak": 0,
     "createdAt": "2026-11-23T23:10:32.380Z",
-    "updatedAt": "2026-12-14T01:24:20.099Z"
+    "updatedAt": "2026-12-29T19:39:10.054Z"
   },
   {
     "id": "cmwtvpo9b00l51qzqusqbtfge",
@@ -1490,18 +1506,18 @@
   {
     "id": "cmwtvn53400et1qzq5nfvkryu",
     "filePath": "src/lib/pipeline/autonomous/provenance-digest.ts",
-    "attempts": 113,
+    "attempts": 114,
     "passes": 3,
-    "fails": 106,
+    "fails": 107,
     "zeroDiffs": 4,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-29T13:58:22.284Z",
+    "lastTouchedAt": "2026-12-29T19:39:07.327Z",
     "lastOutcome": "fail",
     "finishedScore": 0.6,
     "streak": 0,
     "createdAt": "2026-11-23T23:08:31.744Z",
-    "updatedAt": "2026-12-29T13:58:22.288Z"
+    "updatedAt": "2026-12-29T19:39:07.343Z"
   },
   {
     "id": "cmwtvn36c00eo1qzqdkxa38aa",
@@ -1602,18 +1618,18 @@
   {
     "id": "cmwtvmq1700dq1qzqctaggc3s",
     "filePath": "src/app/api/boot/scan/route.ts",
-    "attempts": 113,
+    "attempts": 114,
     "passes": 2,
-    "fails": 104,
+    "fails": 105,
     "zeroDiffs": 7,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-14T01:24:17.516Z",
+    "lastTouchedAt": "2026-12-29T19:39:02.180Z",
     "lastOutcome": "fail",
     "finishedScore": 0.7,
     "streak": 0,
     "createdAt": "2026-11-23T23:08:12.236Z",
-    "updatedAt": "2026-12-14T01:24:17.517Z"
+    "updatedAt": "2026-12-29T19:39:02.181Z"
   },
   {
     "id": "cmwtvmo4200dl1qzqc0uj9ye5",
