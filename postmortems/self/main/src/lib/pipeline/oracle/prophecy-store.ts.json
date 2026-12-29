@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/oracle/prophecy-store.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "OTHER",
   "symptom": "Test gate failed: test failed (sandboxed): src/lib/pipeline/oracle/prophecy-store.test.ts — \nsrc/lib/pipeline/oracle/prophecy-store.test.ts:\n116 | \n117 | Example:\n118 |   await prisma.$executeRawUnsafe(\\`ALTER USER prisma WITH PASSWORD '\\${password}'\\`)\n119 | \n120 | More Information: https:/",
@@ -12,8 +12,8 @@
   "parentHash": "50ed20e00e6c89351bcbb14ca3958d8a215fad6f0e9a7b47422910aee7132ed4",
   "hash": "e1f72dc1e4e496387654f17d4fa3a20bbce96bffbbc8064d6fd2b2046ba24066",
   "lastAttemptAt": "2026-12-29T10:11:00.966Z",
-  "resolvedAt": null,
+  "resolvedAt": "2026-12-29T16:21:08.020Z",
   "createdAt": "2026-12-29T10:08:00.600Z",
-  "updatedAt": "2026-12-29T10:11:00.966Z",
+  "updatedAt": "2026-12-29T16:21:08.020Z",
   "schema": 2
 }

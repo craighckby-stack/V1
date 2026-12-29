@@ -304,6 +304,9 @@ export function extractSymbols(code: string, filePath?: string): AstSymbol[] {
 }
 
 function stripSyntheticDecorations(code: string): string {
+  if (typeof code !== 'string') {
+    throw new TypeError('stripSyntheticDecorations requires a string input');
+  }
   const syntheticDeclarationRegex = /export\s+interface\s+ExecutionContract\s*\{[\s\S]*?\}/g;
   return code
     .replace(/\/\*\*[\s\S]*?\*\/\n?|\/\/[^\n\r]*\n?|^#[^\n\r]*\n?|<!--[\s\S]*?-->\n?/gm, "")
