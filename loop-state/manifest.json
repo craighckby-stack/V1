@@ -1,26 +1,26 @@
 {
   "version": 1,
-  "createdAt": "2026-12-29T19:45:14.557Z",
+  "createdAt": "2026-12-29T23:09:01.018Z",
   "tables": {
     "Prophecy": {
       "file": "Prophecy.json",
-      "count": 535,
-      "sha256": "09298d0cea108d2432096a93c67987f790d372ccedb0766ab23fbf3adb404e0b"
+      "count": 549,
+      "sha256": "f94013c56d111ac9a5747ee2167d0d838a8966efed54e59ccf0ead2a5bb2c9ee"
     },
     "SelfPrediction": {
       "file": "SelfPrediction.json",
       "count": 1000,
-      "sha256": "54187d9615f7593b4cf6baf6ca2a046f5a6a38cc33bc15914ae7100d48aa0d1a"
+      "sha256": "d6bd71125d47896c496397115e6e6e525c9c9300f76c95bbbcd3c4b7a6bec24e"
     },
     "Postmortem": {
       "file": "Postmortem.json",
       "count": 461,
-      "sha256": "521e5fae1c43dfbf5fc4e0cd607184922b78a3701b6b74f7d73ef7b3070748e3"
+      "sha256": "1a11da9803439d6654b34834e3286272f4d34122cb9347155b80c7bdcc79cd03"
     },
     "MutationCorpus": {
       "file": "MutationCorpus.json",
       "count": 1000,
-      "sha256": "56a5b8123ef47d3436ef0d5fa0123136fa24717624878af627327b6a6e3191a2"
+      "sha256": "9bb0e0b260b2918e0b353927ac5e3c1c66d9a63067c63cc7142ee764915803a2"
     },
     "Lesson": {
       "file": "Lesson.json",
@@ -35,12 +35,12 @@
     "SelfModelFile": {
       "file": "SelfModelFile.json",
       "count": 109,
-      "sha256": "d94407432b6d58acc3ed31cfc4c540ec19dc6a557f49c26a1aa391c4b036c0b7"
+      "sha256": "a8b982120a0a7f16c8721b4a62e7e2ef359039aa52ae1111ae8a2048c5b8ee6c"
     },
     "MetaParam": {
       "file": "MetaParam.json",
       "count": 7,
-      "sha256": "288fd0463c6f48294bd427742e951d7bc07975d35525628d692e5f9dbaf85169"
+      "sha256": "482ea1a5487d5e03c61fa21515e07dbe5362551aeddc7a75795181e10f793583"
     },
     "LoopGoal": {
       "file": "LoopGoal.json",
@@ -50,7 +50,7 @@
     "ExternalGraft": {
       "file": "ExternalGraft.json",
       "count": 41,
-      "sha256": "226587368ec9a0656691c2f780d6004e584aa1ee492e3ceb885dfa41341efdb7"
+      "sha256": "7397299a0d643c8b5b810ed66dbe2a389b0f7111b244492d470e99e001ccff41"
     }
   }
 }
