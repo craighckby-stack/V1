@@ -144,9 +144,9 @@ function writeWatchdogState(s: WatchdogState): void {
  *  disk layout, and colons in filenames are a portability trap. */
 function recordIncidentScar(key: string, symptom: string, evidence: string, constraints: string): void {
   const slug = key.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  void import("../postmortem/postmortem-store").then(({ postmortemStore }) => {
-    void postmortemStore
-      .recordFailure({
+  import("../postmortem/postmortem-store")
+    .then(({ postmortemStore }) => {
+      postmortemStore.recordFailure({
         repo: "self",
         branch: "main",
         filePath: `system:ga-${slug}`,
@@ -162,9 +162,10 @@ function recordIncidentScar(key: string, symptom: string, evidence: string, cons
             `${err instanceof Error ? err.message : String(err)}`
         );
       });
-  }).catch(() => {
-    /* module load failure — best-effort */
-  });
+    })
+    .catch(() => {
+      /* module load failure — best-effort */
+    });
 }
 
 interface GhRun {
