@@ -10,16 +10,16 @@
     "lapseCount": 0,
     "lastLapseAt": null,
     "lastLapseFile": null,
-    "consecutiveHindered": 0,
+    "consecutiveHindered": 4,
     "revokedAt": null,
     "revocationReason": null,
-    "injected": 9,
+    "injected": 22,
     "helped": 0,
-    "hindered": 0,
-    "score": 1,
-    "active": true,
+    "hindered": 4,
+    "score": 0,
+    "active": false,
     "createdAt": "2026-12-29T12:13:37.003Z",
-    "updatedAt": "2026-12-29T12:13:42.606Z"
+    "updatedAt": "2026-12-29T14:14:15.742Z"
   },
   {
     "id": "cmy8o3l3200022vi6cmcvh7zn",
@@ -32,16 +32,16 @@
     "lapseCount": 0,
     "lastLapseAt": null,
     "lastLapseFile": null,
-    "consecutiveHindered": 0,
+    "consecutiveHindered": 4,
     "revokedAt": null,
     "revocationReason": null,
-    "injected": 9,
+    "injected": 19,
     "helped": 0,
-    "hindered": 0,
-    "score": 1,
-    "active": true,
+    "hindered": 4,
+    "score": 0,
+    "active": false,
     "createdAt": "2026-12-29T12:13:37.022Z",
-    "updatedAt": "2026-12-29T12:13:42.608Z"
+    "updatedAt": "2026-12-29T14:01:34.825Z"
   },
   {
     "id": "cmy8o3l3a00032vi671rzyimw",
@@ -54,15 +54,15 @@
     "lapseCount": 0,
     "lastLapseAt": null,
     "lastLapseFile": null,
-    "consecutiveHindered": 0,
+    "consecutiveHindered": 4,
     "revokedAt": null,
     "revocationReason": null,
-    "injected": 9,
+    "injected": 19,
     "helped": 0,
-    "hindered": 0,
-    "score": 1,
-    "active": true,
+    "hindered": 4,
+    "score": 0,
+    "active": false,
     "createdAt": "2026-12-29T12:13:37.031Z",
-    "updatedAt": "2026-12-29T12:13:42.609Z"
+    "updatedAt": "2026-12-29T14:01:34.827Z"
   }
 ]
