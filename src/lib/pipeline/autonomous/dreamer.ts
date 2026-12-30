@@ -131,9 +131,9 @@ async function pickDraftTarget(): Promise<{ absPath: string; relPath: string; at
 // ── the two dream tasks ──────────────────────────────────────────────
 
 async function dreamRatchetDraft(): Promise<string> {
+  if (llmCooldownMs() > 0) return "skipped (gate closed)";
   const target = await pickDraftTarget();
   if (!target) return "no draft target (all hot files pinned or missing)";
-  if (llmCooldownMs() > 0) return "skipped (gate closed)";
   try {
     const source = readFileSync(target.absPath, "utf-8");
     const rel = relative(PROJECT_ROOT, target.absPath);
