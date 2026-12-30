@@ -291,6 +291,11 @@ export async function recordLessonOutcome(ids: string[], passed: boolean): Promi
       // read+decide+write atomic per lesson. NOTE: $transaction lives on
       // the client, not the LessonDelegate — so the delegate is re-extracted
       // from the transaction client, same fail-soft shape as lessons().
+      // Explicit timeout/maxWait (2026-12-30, run 52740235896): the 5s
+      // interactive-transaction default expired under the runner's SQLite
+      // pool contention ("Transaction already closed ... 5000 ms") and the
+      // lesson bump was lost. 30s matches the workflow's socket/pool
+      // timeouts; the catch below stays fail-soft either way.
       await db.$transaction(async (client) => {
       const tx = (client as unknown as { lesson?: LessonDelegate }).lesson;
       if (!tx || typeof tx.findUnique !== "function") return;
@@ -338,7 +343,7 @@ export async function recordLessonOutcome(ids: string[], passed: boolean): Promi
             : (row.revocationReason ?? null),
         },
       });
-      });
+      }, { timeout: 30_000, maxWait: 30_000 });
     } catch {
       /* next verdict will retry the counters */
     }

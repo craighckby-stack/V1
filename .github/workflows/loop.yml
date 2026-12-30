@@ -67,7 +67,7 @@ jobs:
           # at the checkout root (scripts/loop-db-tier.ts, scripts/state-probe.ts)
           # and .env.example mandates the absolute form. Anchor to the runner
           # workspace; mkdir first because db/ holds no committed files.
-          DATABASE_URL: "file:${{ github.workspace }}/db/custom.db"
+          DATABASE_URL: "file:${{ github.workspace }}/db/custom.db?socket_timeout=60000&pool_timeout=60000&connection_limit=1"
 
       - name: Restore learning state from loop-state branch
         run: |
@@ -103,8 +103,19 @@ jobs:
           bun scripts/run-batch.ts --cycles="$CYCLES" --minutes="$MINUTES"
         env:
           # Same workspace-anchored absolute path as the db:push step above
-          # (audit 2026-12-09 — see the comment there).
-          DATABASE_URL: "file:${{ github.workspace }}/db/custom.db"
+          # (audit 2026-12-09 — see the comment there). The query params are
+          # the 2026-12-30 fix (run 52740235896): with the engine's defaults
+          # the runner's SQLite pool (one connection per core, 5s timeouts)
+          # threw "Socket timeout" on 20+ writes per batch — provenance-ledger
+          # events silently dropped, judgeProphecy and noteOutcome failures
+          # lost learning signals mid-cycle. connection_limit=1 serializes
+          # every query through ONE connection (no cross-connection file-lock
+          # contention — the documented Prisma remedy for SQLite BUSY/timeouts
+          # in a single-process batch), and the 60s socket/pool timeouts give
+          # slow runner disk room for the big Postmortem/MemoryEntry writes.
+          # Verified locally: prisma db push AND runtime queries accept the
+          # param'd URL (Prisma 6.19.2).
+          DATABASE_URL: "file:${{ github.workspace }}/db/custom.db?socket_timeout=60000&pool_timeout=60000&connection_limit=1"
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           # Second LLM leg for the runner (2026-12-30). Same secret the
           # gemini-prefetch workflow already uses; run-batch seeds it into
@@ -210,7 +221,16 @@ jobs:
           # failure is non-fatal.
           if [ -n "$(git status --porcelain postmortems gemini-queue.jsonl)" ]; then
             git add postmortems gemini-queue.jsonl
-            git commit -m "loop-batch: postmortem/queue mirror (run ${GITHUB_RUN_ID:-manual})" || true
+            # 2026-12-30 (run 52740235896): commit with a PATHSPEC. The
+            # restore step (`git checkout origin/loop-state -- loop-state/`)
+            # stages the whole learning-state snapshot into the index, and a
+            # bare `git commit` swept those staged files into the "postmortem/
+            # queue mirror" commit — 15 files / 177k insertions of DB JSON on
+            # the loop-mirror branch every run. The pathspec form commits ONLY
+            # the mirrored paths; the staged loop-state stays in the index for
+            # the plumbing-based loop-state save below (which never reads the
+            # main index anyway).
+            git commit -m "loop-batch: postmortem/queue mirror (run ${GITHUB_RUN_ID:-manual})" -- postmortems gemini-queue.jsonl || true
             if [ -n "${LOOP_PUSH_TOKEN:-}" ]; then
               # audit 2026-12-12: mirror pushes to main were the recurring
               # divergence source. This runner and the sandbox loop BOTH

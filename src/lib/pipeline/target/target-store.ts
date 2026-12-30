@@ -181,7 +181,11 @@ export async function setTargetConfig(
     branch: branchValue,
   };
 
-  // Use transaction to ensure atomic update
+  // Use transaction to ensure atomic update. Explicit timeout/maxWait
+  // (2026-12-30, run 52740235896): the 5s interactive-transaction default
+  // expired under the runner's SQLite pool contention — "Transaction API
+  // error: Transaction already closed ... 5000 ms". 30s matches the
+  // socket/pool timeouts now set in the workflow's DATABASE_URL.
   await db.$transaction(async (tx) => {
     const existing = await tx.systemFlag.findUnique({ where: { key: CONFIG_KEY } });
     if (existing) {
@@ -203,7 +207,7 @@ export async function setTargetConfig(
         },
       });
     }
-  });
+  }, { timeout: 30_000, maxWait: 30_000 });
   
   return config;
 }
@@ -265,6 +269,10 @@ export async function recordTargetRun(rec: TargetRunRecord): Promise<void> {
   
   try {
     const now = new Date().toISOString();
+    // Explicit timeout/maxWait (2026-12-30, run 52740235896): the 5s
+    // interactive-transaction default expired under the runner's SQLite
+    // pool contention — same failure mode as the CONFIG_KEY transaction
+    // above; 30s matches the workflow's socket/pool timeouts.
     await db.$transaction(async (tx) => {
       const existing = await tx.systemFlag.findUnique({ where: { key: LAST_RUN_KEY } });
       
@@ -296,7 +304,7 @@ export async function recordTargetRun(rec: TargetRunRecord): Promise<void> {
           },
         });
       }
-    });
+    }, { timeout: 30_000, maxWait: 30_000 });
   } catch (error) {
     console.error(`Failed to record target run audit trail ${LAST_RUN_KEY} for status ${rec.status}. The preceding run result is unaffected:`, error);
     // the audit trail must never crash a run that already completed
