@@ -37,21 +37,10 @@ export function getUsableToken(clientToken?: string): string | null {
   if (typeof clientToken !== 'string') {
     return null;
   }
-  
   const candidate = clientToken.trim();
-  
-  if (!candidate) {
-    // Must return null for empty string to match test behavior (returns null for empty string)
+  if (!candidate || candidate.length < MIN_TOKEN_LENGTH || isInvalidToken(candidate)) {
     return null;
   }
-  
-  if (
-    candidate.length < MIN_TOKEN_LENGTH ||
-    isInvalidToken(candidate)
-  ) {
-    return null;
-  }
-  
   return candidate;
 }
 
