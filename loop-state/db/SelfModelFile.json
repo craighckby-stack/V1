@@ -1,5 +1,21 @@
 [
   {
+    "id": "cmyaf1u5x001l2vssg7g9prx9",
+    "filePath": "scripts/loop-state-sync.ts",
+    "attempts": 1,
+    "passes": 0,
+    "fails": 1,
+    "zeroDiffs": 0,
+    "visualPolishAttempts": 0,
+    "visualPolishPasses": 0,
+    "lastTouchedAt": "2026-12-30T17:35:51.281Z",
+    "lastOutcome": "fail",
+    "finishedScore": 0,
+    "streak": 0,
+    "createdAt": "2026-12-30T17:35:51.282Z",
+    "updatedAt": "2026-12-30T17:35:51.282Z"
+  },
+  {
     "id": "cmy9fmgxp000zmr89nzttyd8f",
     "filePath": "src/lib/pipeline/api/github-helpers.ts",
     "attempts": 1,
@@ -450,18 +466,18 @@
   {
     "id": "cmx2nxokz009d21dhq19ej4kd",
     "filePath": "src/lib/pipeline/autonomous/prompt-context.ts",
-    "attempts": 67,
+    "attempts": 68,
     "passes": 0,
-    "fails": 65,
+    "fails": 66,
     "zeroDiffs": 2,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-30T13:45:40.572Z",
+    "lastTouchedAt": "2026-12-30T17:23:02.338Z",
     "lastOutcome": "fail",
     "finishedScore": 0.5,
     "streak": 0,
     "createdAt": "2026-11-30T02:42:42.227Z",
-    "updatedAt": "2026-12-30T13:45:40.572Z"
+    "updatedAt": "2026-12-30T17:23:02.338Z"
   },
   {
     "id": "cmx2nxmnp009821dh481i8emz",
@@ -690,18 +706,18 @@
   {
     "id": "cmx2nwrsn007621dhew888njb",
     "filePath": "src/lib/pipeline/autonomous/section-mutation.ts",
-    "attempts": 70,
+    "attempts": 71,
     "passes": 3,
     "fails": 61,
-    "zeroDiffs": 6,
+    "zeroDiffs": 7,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-29T22:55:00.207Z",
-    "lastOutcome": "fail",
+    "lastTouchedAt": "2026-12-30T17:24:03.632Z",
+    "lastOutcome": "zero-diff",
     "finishedScore": 1,
     "streak": 0,
     "createdAt": "2026-11-30T02:41:59.735Z",
-    "updatedAt": "2026-12-29T22:55:00.208Z"
+    "updatedAt": "2026-12-30T17:24:03.633Z"
   },
   {
     "id": "cmx2nwo27006w21dhjn5dwbv5",
@@ -962,18 +978,18 @@
   {
     "id": "cmwtvpfri00kl1qzqbgd4mi19",
     "filePath": "src/app/api/policy/route.ts",
-    "attempts": 116,
+    "attempts": 117,
     "passes": 1,
-    "fails": 111,
+    "fails": 112,
     "zeroDiffs": 4,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-29T12:04:33.663Z",
+    "lastTouchedAt": "2026-12-30T17:25:34.277Z",
     "lastOutcome": "fail",
     "finishedScore": 0.85,
     "streak": 0,
     "createdAt": "2026-11-23T23:10:18.895Z",
-    "updatedAt": "2026-12-29T12:04:33.663Z"
+    "updatedAt": "2026-12-30T17:25:34.278Z"
   },
   {
     "id": "cmwtvpdkh00kg1qzqoj6uxhrv",
@@ -1074,18 +1090,18 @@
   {
     "id": "cmwtvp1jf00jm1qzqtp714aj8",
     "filePath": "src/app/api/benchmark/route.ts",
-    "attempts": 115,
+    "attempts": 116,
     "passes": 1,
     "fails": 110,
-    "zeroDiffs": 4,
+    "zeroDiffs": 5,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-14T01:31:31.429Z",
-    "lastOutcome": "fail",
+    "lastTouchedAt": "2026-12-30T17:24:40.160Z",
+    "lastOutcome": "zero-diff",
     "finishedScore": 1,
     "streak": 0,
     "createdAt": "2026-11-23T23:10:00.460Z",
-    "updatedAt": "2026-12-14T01:31:31.430Z"
+    "updatedAt": "2026-12-30T17:24:40.161Z"
   },
   {
     "id": "cmwtvozns00jh1qzqg66fx7mr",
@@ -1218,18 +1234,18 @@
   {
     "id": "cmwtvok4l00id1qzqwrjzqa74",
     "filePath": "src/app/api/memory/entries/route.ts",
-    "attempts": 113,
+    "attempts": 114,
     "passes": 1,
     "fails": 108,
-    "zeroDiffs": 4,
+    "zeroDiffs": 5,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-13T09:27:34.283Z",
-    "lastOutcome": "fail",
-    "finishedScore": 0.85,
+    "lastTouchedAt": "2026-12-30T17:23:08.650Z",
+    "lastOutcome": "zero-diff",
+    "finishedScore": 1,
     "streak": 0,
     "createdAt": "2026-11-23T23:09:37.893Z",
-    "updatedAt": "2026-12-13T09:27:34.284Z"
+    "updatedAt": "2026-12-30T17:23:08.651Z"
   },
   {
     "id": "cmwtvoia400i81qzq57dgl1jw",
@@ -1586,18 +1602,18 @@
   {
     "id": "cmwtvmvoy00e51qzqu3of0tfm",
     "filePath": "src/lib/pipeline/autonomous/dreamer.ts",
-    "attempts": 115,
+    "attempts": 116,
     "passes": 2,
-    "fails": 111,
+    "fails": 112,
     "zeroDiffs": 2,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-13T10:56:21.528Z",
+    "lastTouchedAt": "2026-12-30T17:16:45.851Z",
     "lastOutcome": "fail",
     "finishedScore": 0.5,
     "streak": 0,
     "createdAt": "2026-11-23T23:08:19.571Z",
-    "updatedAt": "2026-12-13T10:56:21.529Z"
+    "updatedAt": "2026-12-30T17:16:45.852Z"
   },
   {
     "id": "cmwtvmtt300e01qzq8yhti9yw",
