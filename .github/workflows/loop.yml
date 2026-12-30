@@ -120,6 +120,17 @@ jobs:
         run: |
           set -euo pipefail
 
+          # 2026-12-30 (runs 52650710567 / 52710202519): actions/checkout
+          # persists its own http.<url>.extraheader (Authorization: Basic
+          # token) in the LOCAL repo config. Every push in this step that
+          # ALSO injects the PAT via GIT_CONFIG_COUNT env then sent TWO
+          # Authorization headers — GitHub answered 400 "Duplicate
+          # header" and the loop-mirror push silently failed every run.
+          # Drop the checkout credential up front: the repo is public so
+          # fetches need no auth, and all pushes below use exactly one
+          # header (the env-injected PAT).
+          git config --unset-all http.https://github.com/.extraheader 2>/dev/null || true
+
           # audit 2026-12-09: a failed export can leave loop-state/ partially
           # rewritten (new db/*.json + old manifest) — publishing that partial
           # snapshot makes the next run's restore die on checksum mismatch
@@ -227,38 +238,51 @@ jobs:
           # Preserve the loop-state branch's commit history. Keep loop-state
           # snapshots small and auditable instead of force-replacing every run
           # with an unrelated orphan branch.
-          rm -rf /tmp/loop-state-save
-          cp -r loop-state /tmp/loop-state-save
-
+          #
+          # 2026-12-30 (run 52710202519): the old implementation switched
+          # branches with porcelain (git checkout -B loop-state-tmp
+          # origin/loop-state), which ABORTS whenever any tracked file is
+          # dirty at save time — first the tracked loop-state/db exports
+          # (run 52650710567, pre-untrack), after the untrack still any
+          # source file a stopped cycle left modified (src/app/api/policy/
+          # route.ts). A dead save step loses the run's learning export
+          # AND its heartbeat. Build the commit with plumbing instead —
+          # read-tree/update-index/write-tree/commit-tree never touch the
+          # working tree, so a dirty checkout cannot break the save.
           git fetch origin loop-state 2>/dev/null || true
+          TMPIDX="$(mktemp -u)"
           if git rev-parse --verify origin/loop-state >/dev/null 2>&1; then
-            git checkout -B loop-state-tmp origin/loop-state
-          else
-            git checkout --orphan loop-state-tmp
-            git rm -rf -q . 2>/dev/null || true
+            GIT_INDEX_FILE="$TMPIDX" git read-tree origin/loop-state
           fi
 
-          rm -rf loop-state
-          cp -r /tmp/loop-state-save loop-state
-          git add loop-state/
+          # Stage the entire exported snapshot (db/*.json, manifest.json,
+          # last-run.json — whatever the export wrote) into the temp index.
+          while IFS= read -r f; do
+            BLOB=$(git hash-object -w "$f")
+            GIT_INDEX_FILE="$TMPIDX" git update-index --add --cacheinfo 100644,"$BLOB","$f"
+          done < <(find loop-state -type f | sort)
 
-          if git diff --cached --quiet; then
+          TREE=$(GIT_INDEX_FILE="$TMPIDX" git write-tree)
+          rm -f "$TMPIDX"
+
+          if git rev-parse --verify origin/loop-state >/dev/null 2>&1 \
+             && [ "$TREE" = "$(git rev-parse 'origin/loop-state^{tree}')" ]; then
             echo "loop-state unchanged — no save commit needed"
-            rm -rf /tmp/loop-state-save
             exit 0
           fi
 
-          git commit -m "loop-state: $(date -u +%Y-%m-%dT%H:%M:%SZ) — run ${{ github.run_id }}"
+          if git rev-parse --verify origin/loop-state >/dev/null 2>&1; then
+            COMMIT=$(git commit-tree "$TREE" -p "$(git rev-parse origin/loop-state)" -m "loop-state: $(date -u +%Y-%m-%dT%H:%M:%SZ) — run ${{ github.run_id }}")
+          else
+            COMMIT=$(git commit-tree "$TREE" -m "loop-state: $(date -u +%Y-%m-%dT%H:%M:%SZ) — run ${{ github.run_id }}")
+          fi
 
-          git config --unset-all http.https://github.com/.extraheader 2>/dev/null || true
-          export GIT_CONFIG_COUNT=1
-          export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
-          export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$LOOP_PUSH_TOKEN" | base64 -w0)"
-
-          git push origin "loop-state-tmp:loop-state"
+          GIT_CONFIG_COUNT=1 \
+          GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
+          GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$LOOP_PUSH_TOKEN" | base64 -w0)" \
+            git push origin "$COMMIT:refs/heads/loop-state"
 
           unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
-          rm -rf /tmp/loop-state-save
         env:
           LOOP_PUSH_TOKEN: ${{ secrets.LOOP_PUSH_TOKEN }}
 

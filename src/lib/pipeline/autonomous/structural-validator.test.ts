@@ -65,4 +65,38 @@ describe("validateStructure", () => {
     expect(result.issues).toHaveLength(1);
     expect(result.issues[0].code).toBe("LICENSE_STRIPPED");
   });
+
+  // ── size bound is RELATIVE (2026-12-30) ────────────────────────────
+  // The absolute 18KB cap made every section-scoped assembly of a >18KB
+  // file guaranteed-dead AFTER the LLM call (run 52650710567: three wasted
+  // calls on 21-39KB files). The bound now scales with the original.
+
+  test("allows a section-spliced assembly larger than 18KB when the original was already larger", () => {
+    // 23KB original (section-mutation territory), assembled 23.6KB — the
+    // exact observed shape (22973b -> 23585b, previously rejected).
+    const filler = "// stable code line that nobody touches\n".repeat(700); // ~23.1KB
+    const original = `export function a() {\n${filler}}\n`;
+    const candidate = `export function a() {\n${filler}// section grew by ~600b of legitimate guards/documentation\n${"// ".padEnd(596, "x")}\n}\n`;
+    const result = validateStructure("big-file.ts", original, candidate);
+    const sizeIssues = result.issues.filter((i) => i.code === "FILE_TOO_LARGE");
+    expect(sizeIssues).toHaveLength(0);
+  });
+
+  test("still caps whole-file mutations at 18KB when the original was small", () => {
+    // ~6.5KB original (whole-file path), ~21KB candidate — the model
+    // padded/hallucinated past the proven output envelope. The absolute
+    // cap must still fire.
+    const small = `export function a() {\n${"const x = 1;\n".repeat(500)}}\n`;
+    const bloated = `export function a() {\n${"const x = 1;\n".repeat(1600)}}\n`;
+    const result = validateStructure("small-file.ts", small, bloated);
+    expect(result.issues.some((i) => i.code === "FILE_TOO_LARGE")).toBe(true);
+  });
+
+  test("flags a section assembly that grows beyond original + section headroom", () => {
+    // ~22.6KB original + >15KB of growth — no legitimate splice can do this.
+    const big = `export function a() {\n${"const y = 2;\n".repeat(1300)}}\n`;
+    const wayBigger = `export function a() {\n${"const y = 2;\n".repeat(2600)}}\n`;
+    const result = validateStructure("cap.ts", big, wayBigger);
+    expect(result.issues.some((i) => i.code === "FILE_TOO_LARGE")).toBe(true);
+  });
 });

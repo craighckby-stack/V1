@@ -26,19 +26,48 @@ export interface StructureResult {
 }
 
 /**
- * Checks if the refactored code exceeds the maximum allowed file size (18000 bytes).
- * @param code The code content to check.
+ * Checks if the refactored code exceeds the allowed file size.
+ *
+ * The bound is RELATIVE to the original (2026-12-30). The absolute 18KB
+ * cap exists to bound the WHOLE-FILE mutation path — originals there are
+ * ≤12KB and the LLM's proven output envelope is ~15KB, so an 18KB output
+ * means the model padded or hallucinated. But a SECTION-SCOPED assembly
+ * is anchored to its ORIGINAL size: the LLM only ever emitted the section
+ * replacement (bounded separately by the ~15KB section budget in
+ * self-enhance-loop), the rest is spliced back byte-identical. The old
+ * absolute cap made every file >18KB guaranteed-dead AFTER the LLM call —
+ * observed 2026-12-30, run 52650710567: 23.5KB, 21KB and 39.2KB files,
+ * three full LLM calls, three FILE_TOO_LARGE rejections, zero possible
+ * passes. Now: whole-file path keeps the 18KB cap; section path gets
+ * original + one section budget of growth headroom.
+ *
+ * @param originalCode The file's pre-mutation content.
+ * @param refactoredCode The assembled candidate content.
  * @returns An issue if the size limit is exceeded, otherwise null.
  */
-function checkFileLength(code: string): StructureIssue | null {
+function checkFileLength(originalCode: string, refactoredCode: string): StructureIssue | null {
   const MAX_BYTES = 18000;
-  const encoded = new TextEncoder().encode(code);
-  const byteLength = encoded.length;
+  // The loop's own dispatch rule (self-enhance-loop 1a): originals
+  // ≤ WHOLE_FILE_MAX_BYTES (12KB) go WHOLE-FILE (the LLM re-emits the
+  // entire file — the 18KB absolute cap is the proven output envelope);
+  // larger originals only ever travel as SECTION assemblies (the LLM
+  // emitted just the section, bounded separately, the rest is spliced
+  // byte-identical). The bound therefore switches on the original's size:
+  const WHOLE_FILE_MAX_BYTES = 12288;
+  // SECTION_MAX_BYTES * 1.5 ≈ 15KB — the maximum growth one spliced
+  // section replacement can add to the assembled file.
+  const SECTION_HEADROOM_BYTES = 15360;
+  const originalBytes = new TextEncoder().encode(originalCode).length;
+  const allowed =
+    originalBytes <= WHOLE_FILE_MAX_BYTES
+      ? MAX_BYTES
+      : originalBytes + SECTION_HEADROOM_BYTES;
+  const byteLength = new TextEncoder().encode(refactoredCode).length;
 
-  if (byteLength > MAX_BYTES) {
+  if (byteLength > allowed) {
     return {
       code: "FILE_TOO_LARGE",
-      message: `Refactored code exceeds the maximum allowed size of ${MAX_BYTES} bytes. Current size: ${byteLength} bytes.`,
+      message: `Refactored code exceeds the allowed size of ${allowed} bytes (original ${originalBytes}b + headroom). Current size: ${byteLength} bytes.`,
     };
   }
   return null;
@@ -63,7 +92,7 @@ export function validateStructure(
   }
 
   // Check file size constraint first
-  const sizeIssue = checkFileLength(refactoredCode);
+  const sizeIssue = checkFileLength(originalCode, refactoredCode);
   if (sizeIssue) {
     issues.push(sizeIssue);
   }
