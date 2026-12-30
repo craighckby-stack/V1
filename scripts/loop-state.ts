@@ -294,9 +294,17 @@ async function cmdImport(srcArg?: string): Promise<number> {
   // exists yet, so the behavior is identical to the old full upsert — and
   // live rows written after the export are never clobbered by older
   // snapshot data.
-  const ALT_UNIQUE: Partial<Record<TableName, string>> = {
+  // Natural unique keys BESIDES the cuid id — single fields and compound
+  // keys alike. Postmortem's @@unique([targetRepo, branch, filePath]) is
+  // the compound case: the runner and the sandbox both record a scar for
+  // the same repo/branch/file with different cuids, so an id-only identity
+  // check inserts a duplicate and dies on the constraint. First observed
+  // when scripts/loop-state-sync.ts imported the runner snapshot into the
+  // populated sandbox DB — the CI fresh-empty path never overlaps rows.
+  const ALT_UNIQUE: Partial<Record<TableName, readonly string[] | string>> = {
     SelfModelFile: "filePath",
     LoopGoal: "text",
+    Postmortem: ["targetRepo", "branch", "filePath"],
   };
   let skipped = 0;
   let fkNulled = 0;
@@ -335,8 +343,18 @@ async function cmdImport(srcArg?: string): Promise<number> {
           const pkValue = row[snapshot.pkField];
           const identityKeys: Record<string, unknown>[] = [{ [snapshot.pkField]: pkValue }];
           const alt = ALT_UNIQUE[snapshot.table];
-          if (alt && row[alt] !== undefined && row[alt] !== null) {
-            identityKeys.push({ [alt]: row[alt] });
+          if (alt) {
+            const fields = typeof alt === "string" ? [alt] : alt;
+            const compound: Record<string, unknown> = {};
+            let complete = true;
+            for (const field of fields) {
+              if (row[field] === undefined || row[field] === null) {
+                complete = false;
+                break;
+              }
+              compound[field] = row[field];
+            }
+            if (complete) identityKeys.push(compound);
           }
           let exists = false;
           for (const where of identityKeys) {

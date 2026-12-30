@@ -106,6 +106,11 @@ jobs:
           # (audit 2026-12-09 — see the comment there).
           DATABASE_URL: "file:${{ github.workspace }}/db/custom.db"
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          # Second LLM leg for the runner (2026-12-30). Same secret the
+          # gemini-prefetch workflow already uses; run-batch seeds it into
+          # the ephemeral LlmConfig row so the Gemini tier-0 leg goes live
+          # alongside NVIDIA. Empty secret → no seed → behavior unchanged.
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LOOP_API_KEY: ${{ secrets.LOOP_API_KEY }}
           LOOP_PUSH_TOKEN: ${{ secrets.LOOP_PUSH_TOKEN }}
           LOOP_PUSH_REPO: ${{ secrets.LOOP_PUSH_REPO }}
@@ -123,7 +128,55 @@ jobs:
           # clears it before re-exporting; refuse to publish when the marker
           # is missing so a failed export leaves the previous good state
           # branch untouched.
-          test -f .git/info/loop-export-ok.json || { echo "::error::export marker missing — refusing to publish a partial state snapshot"; exit 1; }
+          #
+          # 2026-12-30: a missing marker also means the batch DIED before
+          # export (timeout kill mid-cycle, crash) — the old hard exit left
+          # the branch's last-run.json frozen at the previous run, and the
+          # daily detector then reported a stale age with no hint WHY. Now
+          # publish an explicit ok:false "killed before export" heartbeat —
+          # heartbeat file ONLY, never the partial db/*.json snapshot — and
+          # still fail the step (the run genuinely did not export). Git
+          # plumbing (hash-object/read-tree/update-index/commit-tree) builds
+          # the commit without touching the working tree: a killed run leaves
+          # the checkout dirty with loop-owned mirrors, and a porcelain
+          # checkout of loop-state would abort with "local changes would be
+          # overwritten" — the exact failure mode the 2026-12-10 audit closed.
+          # If the batch managed to write its own failed heartbeat before
+          # dying, publish THAT (it carries the real error) instead of the
+          # generic one.
+          if [ ! -f .git/info/loop-export-ok.json ]; then
+            echo "::error::export marker missing — batch died before export; publishing an explicit failed heartbeat (snapshot NOT published)"
+            git fetch origin loop-state 2>/dev/null || true
+            if [ -f loop-state/last-run.json ] && node -e 'JSON.parse(require("fs").readFileSync("loop-state/last-run.json","utf8"))' 2>/dev/null; then
+              echo "publishing the batch's own failed heartbeat"
+              BLOB=$(git hash-object -w loop-state/last-run.json)
+            else
+              BLOB=$(node -e 'const hb = { at: new Date().toISOString(), ok: false, cyclesAttempted: 0, cyclesCompleted: 0, frozen: false, preflight: { typecheck: false, lint: false }, error: "batch killed before export — no learning-state snapshot was published; previous good state preserved", durationMs: 0 }; process.stdout.write(JSON.stringify(hb, null, 2) + "\n")' | git hash-object -w --stdin)
+            fi
+            TMPIDX="$(mktemp -u)"
+            if git rev-parse --verify origin/loop-state >/dev/null 2>&1; then
+              GIT_INDEX_FILE="$TMPIDX" git read-tree origin/loop-state
+            fi
+            GIT_INDEX_FILE="$TMPIDX" git update-index --add --cacheinfo 100644,"$BLOB",loop-state/last-run.json
+            TREE=$(GIT_INDEX_FILE="$TMPIDX" git write-tree)
+            rm -f "$TMPIDX"
+            MSG="loop-state: heartbeat $(date -u +%Y-%m-%dT%H:%M:%SZ) — run ${GITHUB_RUN_ID:-manual} killed before export"
+            if git rev-parse --verify origin/loop-state >/dev/null 2>&1; then
+              COMMIT=$(git commit-tree "$TREE" -p "$(git rev-parse origin/loop-state)" -m "$MSG")
+            else
+              COMMIT=$(git commit-tree "$TREE" -m "$MSG")
+            fi
+            if [ -z "${LOOP_PUSH_TOKEN:-}" ]; then
+              echo "LOOP_PUSH_TOKEN is not configured — cannot publish the failed heartbeat." >&2
+              exit 1
+            fi
+            GIT_CONFIG_COUNT=1 \
+            GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
+            GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$LOOP_PUSH_TOKEN" | base64 -w0)" \
+              git push origin "$COMMIT:refs/heads/loop-state" \
+              || echo "::warn::failed-heartbeat push failed (non-fatal — the stale-age detector path still covers this)"
+            exit 1
+          fi
 
           git config user.name "loop-batch"
           git config user.email "loop-batch@noreply.githubusers.com"

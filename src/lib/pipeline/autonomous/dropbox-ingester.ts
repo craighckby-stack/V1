@@ -125,20 +125,20 @@ interface IngestResult {
 }
 
 /** Read the dedup manifest. Returns {} if absent/unreadable. */
-function readManifest(): Manifest {
+function readManifest(manifestPath: string = MANIFEST_PATH): Manifest {
   try {
-    if (!existsSync(MANIFEST_PATH)) return {};
-    return JSON.parse(readFileSync(MANIFEST_PATH, "utf8")) as Manifest;
+    if (!existsSync(manifestPath)) return {};
+    return JSON.parse(readFileSync(manifestPath, "utf8")) as Manifest;
   } catch {
     return {};
   }
 }
 
 /** Write the manifest atomically. Best-effort. */
-function writeManifest(manifest: Manifest): void {
+function writeManifest(manifest: Manifest, manifestPath: string = MANIFEST_PATH): void {
   try {
-    mkdirSync(dirname(MANIFEST_PATH), { recursive: true });
-    atomicWriteFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 2));
+    mkdirSync(dirname(manifestPath), { recursive: true });
+    atomicWriteFileSync(manifestPath, JSON.stringify(manifest, null, 2));
   } catch {
     /* best-effort */
   }
@@ -214,8 +214,8 @@ function extractText(absPath: string): { text: string; kind: string } | null {
 /** The system tag = the top-level folder name under dropbox/.
  *  `dropbox/darlek-caan/voice.ts` → "darlek-caan". "untitled" if
  *  the file is directly in dropbox/ (no system subfolder). */
-function systemTagFor(absPath: string): string {
-  const rel = relative(DROPBOX_DIR, absPath);
+function systemTagFor(absPath: string, dropboxDir: string = DROPBOX_DIR): string {
+  const rel = relative(dropboxDir, absPath);
   const top = rel.split("/")[0] ?? "";
   return top || "untitled";
 }
@@ -325,7 +325,15 @@ export async function seedCandidateLesson(
  *    - the `dropbox` console command (operator-triggered full scan)
  *    - a future pre-flight step (the boot ceremony)
  */
-export async function ingestDropbox(): Promise<IngestResult> {
+export async function ingestDropbox(
+  opts: { dropboxDir?: string; manifestPath?: string } = {},
+): Promise<IngestResult> {
+  // Dependency injection for the two host paths: production callers use
+  // the defaults; tests pass temp paths so they never depend on (or touch)
+  // the operator's real dropbox/ folder — the old tests only passed on
+  // machines where dropbox/ happened to be absent.
+  const dropboxDir = opts.dropboxDir ?? DROPBOX_DIR;
+  const manifestPath = opts.manifestPath ?? MANIFEST_PATH;
   const result: IngestResult = {
     scanned: 0,
     newFiles: 0,
@@ -335,16 +343,16 @@ export async function ingestDropbox(): Promise<IngestResult> {
     errors: [],
   };
 
-  if (!existsSync(DROPBOX_DIR)) {
+  if (!existsSync(dropboxDir)) {
     // No dropbox folder — dormant. The operator hasn't dropped anything yet.
     return result;
   }
 
-  const allFiles = walkDir(DROPBOX_DIR);
+  const allFiles = walkDir(dropboxDir);
   result.scanned = allFiles.length;
   if (allFiles.length === 0) return result;
 
-  const manifest = readManifest();
+  const manifest = readManifest(manifestPath);
 
   // Find new/changed files (hash differs or mtime changed or not in manifest).
   const toIngest: string[] = [];
@@ -375,7 +383,7 @@ export async function ingestDropbox(): Promise<IngestResult> {
 
   for (const absPath of ingestBatch) {
     const rel = relative(PROJECT_ROOT, absPath);
-    const systemTag = systemTagFor(absPath);
+    const systemTag = systemTagFor(absPath, dropboxDir);
     const extracted = extractText(absPath);
     if (!extracted) {
       result.skipped.push(`${rel} (unsupported type or extraction failed)`);
@@ -406,7 +414,7 @@ export async function ingestDropbox(): Promise<IngestResult> {
     }
   }
 
-  writeManifest(manifest);
+  writeManifest(manifest, manifestPath);
   return result;
 }
 

@@ -60,23 +60,35 @@ jobs:
             echo "reason=Heartbeat file exists but .ok is missing or unparseable — treated as unhealthy." >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if [ "$HEARTBEAT_OK" = "false" ]; then
-            HEARTBEAT_ERR=$(node -e "const j=JSON.parse(require('fs').readFileSync('loop-state/last-run.json','utf8')); console.log(String(j.error||'no error recorded'))" 2>/dev/null | tr '\n\r\t' '   ' | sed 's/  */ /g' | cut -c1-280 || echo "no error recorded")
-            echo "heartbeat_at=$HEARTBEAT_AT" >> "$GITHUB_OUTPUT"
-            echo "age_hours=0" >> "$GITHUB_OUTPUT"
-            echo "stale=true" >> "$GITHUB_OUTPUT"
-            echo "reason=Last batch run FAILED (ok:false, heartbeat is fresh but unhealthy) — $HEARTBEAT_ERR" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
+          # Real heartbeat age, computed for BOTH the ok:false and the
+          # staleness path (2026-12-30). The ok:false branch used to
+          # hardcode "age_hours=0" — a two-week-old failed heartbeat
+          # reported "Age: 0 hours" on every daily check (issue #5's
+          # comment trail), the opposite of what an extinction detector
+          # may claim. A 0 epoch here means the .at parse failed — report
+          # the honest unknown, never a fabricated fresh age.
           HEARTBEAT_EPOCH=$(date -u -d "$HEARTBEAT_AT" +%s 2>/dev/null || echo 0)
           NOW_EPOCH=$(date -u +%s)
-          AGE_HOURS=$(( (NOW_EPOCH - HEARTBEAT_EPOCH) / 3600 ))
+          if [ "$HEARTBEAT_EPOCH" -eq 0 ]; then
+            AGE_HOURS="unknown"
+          else
+            AGE_HOURS=$(( (NOW_EPOCH - HEARTBEAT_EPOCH) / 3600 ))
+          fi
 
           echo "heartbeat_at=$HEARTBEAT_AT" >> "$GITHUB_OUTPUT"
           echo "age_hours=$AGE_HOURS" >> "$GITHUB_OUTPUT"
 
-          if [ "$AGE_HOURS" -gt 24 ]; then
+          if [ "$HEARTBEAT_OK" = "false" ]; then
+            HEARTBEAT_ERR=$(node -e "const j=JSON.parse(require('fs').readFileSync('loop-state/last-run.json','utf8')); console.log(String(j.error||'no error recorded'))" 2>/dev/null | tr '\n\r\t' '   ' | sed 's/  */ /g' | cut -c1-280 || echo "no error recorded")
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            echo "reason=Last batch run FAILED (ok:false; heartbeat is ${AGE_HOURS} hours old) — $HEARTBEAT_ERR" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$AGE_HOURS" = "unknown" ]; then
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            echo "reason=Heartbeat .at timestamp could not be parsed — treated as stale." >> "$GITHUB_OUTPUT"
+          elif [ "$AGE_HOURS" -gt 24 ]; then
             echo "stale=true" >> "$GITHUB_OUTPUT"
             echo "reason=Heartbeat is $AGE_HOURS hours old (threshold: 24h). Two or more consecutive batches missed (observed cadence ~12h due to GitHub cron delays)." >> "$GITHUB_OUTPUT"
           else
