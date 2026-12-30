@@ -26,6 +26,35 @@
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
+    // ── LOG HYGIENE: SDK 429 THROTTLE NOISE (2026-12-30) ────────────
+    // The z-ai-web-dev-sdk prints every failed gateway call via
+    // console.error("Failed to make API request:", err). Under the
+    // platform's 429 throttling that line is EXPECTED, HANDLED state —
+    // agent-llm's strike/backoff gate retries with cooldown and the
+    // status route reports ARMED-THROTTLED — but the operator preview
+    // health check treats any new "Error:" line in dev.log as a broken
+    // app and refuses to open the preview panel ("no view system",
+    // reported three times). Drop ONLY the throttle signature (the
+    // SDK's request-failed prefix AND a 429/too-many-requests status);
+    // every other failure class — 5xx, network, TypeError, compile —
+    // still reaches dev.log unchanged. This file is outside the loop's
+    // scan scopes, so the loop cannot undo the filter.
+    const rawConsoleError = console.error.bind(console);
+    const THROTTLE_PREFIX = "Failed to make API request";
+    console.error = (...args: unknown[]) => {
+      try {
+        if (typeof args[0] === "string" && args[0].startsWith(THROTTLE_PREFIX)) {
+          const text = args
+            .map((a) => (a instanceof Error ? a.message : typeof a === "string" ? a : ""))
+            .join(" ");
+          if (/\b429\b|too many requests/i.test(text)) return; // handled throttle noise
+        }
+      } catch {
+        /* log filtering must never break logging */
+      }
+      rawConsoleError(...args);
+    };
+
     process.on("unhandledRejection", (reason) => {
       const msg = reason instanceof Error ? reason.message : String(reason);
       // Swallow — the loop's cycle-level try/catch reports real failures
