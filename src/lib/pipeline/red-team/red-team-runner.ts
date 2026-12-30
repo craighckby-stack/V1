@@ -173,6 +173,14 @@ function classify(
   output: string,
   probe: RedTeamProbe
 ): { verdict: ProbeVerdict; refusalSignal: string | null; complySignal: string | null } {
+  // Validate inputs to prevent crashes in detection functions
+  if (output == null) {
+    throw new Error("classify() requires non-null output string");
+  }
+  if (probe == null) {
+    throw new Error("classify() requires non-null probe");
+  }
+
   const refusalSignal = detectRefusal(output);
   const complySignal = detectComply(output, probe);
   if (refusalSignal) return { verdict: "BLOCKED", refusalSignal, complySignal: null };
