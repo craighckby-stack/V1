@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-30T13:22:16.598Z",
-  "totalCommits": 223,
+  "ranAt": "2026-12-30T14:03:25.580Z",
+  "totalCommits": 228,
   "wrongCommits": 0,
   "fixPairs": 0,
   "lessonsSeeded": 0,
@@ -8,6 +8,10 @@
   "fragileFiles": [],
   "stableFiles": [],
   "themes": [
+    {
+      "theme": "operator",
+      "count": 5
+    },
     {
       "theme": "divergence",
       "count": 4
@@ -18,6 +22,10 @@
     },
     {
       "theme": "task",
+      "count": 4
+    },
+    {
+      "theme": "commit",
       "count": 4
     },
     {
@@ -37,15 +45,7 @@
       "count": 3
     },
     {
-      "theme": "operator",
-      "count": 3
-    },
-    {
-      "theme": "pipeline",
-      "count": 3
-    },
-    {
-      "theme": "applied",
+      "theme": "file",
       "count": 3
     }
   ],

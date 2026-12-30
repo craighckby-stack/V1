@@ -8,12 +8,12 @@
   "symptom": "Push to main rejected: remote has commits local doesn't (divergence)",
   "evidence": "git push stderr: To https://github.com/craighckby-stack/V1.git\n ! [rejected]            HEAD -> main (non-fast-forward)\nerror: failed to push some refs to 'https://github.com/craighckby-stack/V1.git'\nhint: Updates were rejected because the tip of your current branch is behind\nhint: its remote counterpart. If you wan",
   "constraints": "The remote branch diverged from local history. Never auto-discard remote content: inspect origin/main and reconcile deliberately (rebase or merge) before pushing again.",
-  "attempts": 137,
-  "parentHash": "722c8d491100cfa624171d7be5acbca8b2aee81df20d2518fe798f6eaa3d5d8d",
-  "hash": "b80ab9264da96c6c8dfee9c00e7b063733cc50c0a2ba376f38d8b8a3748baf3e",
-  "lastAttemptAt": "2026-12-30T13:13:17.512Z",
+  "attempts": 1,
+  "parentHash": null,
+  "hash": null,
+  "lastAttemptAt": "2026-12-30T13:56:16.210Z",
   "resolvedAt": null,
-  "createdAt": "2026-12-29T10:08:00.847Z",
-  "updatedAt": "2026-12-30T13:13:17.512Z",
+  "createdAt": "2026-12-30T13:56:16.210Z",
+  "updatedAt": "2026-12-30T13:56:16.210Z",
   "schema": 2
 }
