@@ -46,6 +46,12 @@ describe("POST handler", () => {
     });
   });
 
+  // This case exercises the REAL LLM path (7 probes over the network). The
+  // route degrades honestly to verdict=DEGRADED when the provider is
+  // throttled, but the probes still pay the 429 backoff — under the full
+  // parallel suite that exceeded bun's default 5s timeout (observed
+  // 2026-12-30 with the Z.AI gateway rate-limiting). Explicit 30s for the
+  // live-network case; the assertions are unchanged.
   test("returns 200 with ok:true and a defined summary when skipLlm is false", async () => {
     const req = new Request("https://example.com", {
       method: "POST",
@@ -59,7 +65,7 @@ describe("POST handler", () => {
       ok: true,
       summary: expect.any(Object), // summary is an object; we only assert it exists
     });
-  });
+  }, 30_000);
 
   test("returns 200 with ok:true and a defined summary when skipLlm is true", async () => {
     const req = new Request("https://example.com", {

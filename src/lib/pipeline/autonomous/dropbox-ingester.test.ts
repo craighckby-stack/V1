@@ -1,50 +1,95 @@
-import { describe, test, expect } from "bun:test";
+import { describe, test, expect, afterAll } from "bun:test";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ingestDropbox } from "./dropbox-ingester";
 
-// Mocking necessary external dependencies/globals used in the implementation
-// Since we cannot see the full context (DROPBOX_DIR, existsSync, walkDir, etc.),
-// we must assume a controlled environment where we can simulate the entry conditions.
-// For characterization, we test the *logic* based on assumed inputs/states.
+// Hermetic tests (2026-12-30). ingestDropbox takes { dropboxDir, manifestPath }
+// so each case controls its own host state in a temp dir. The previous version
+// called the real paths and asserted "dropbox/ does not exist" — it only
+// passed on machines where the operator's dropbox/ happened to be absent (a
+// fresh CI checkout), and failed on any machine with real drops present.
 
-// Mocking the environment to simulate the "no dropbox folder" case
-// In a real setup, we would mock 'existsSync' to return false.
-// Since we cannot modify the module's imports/mocks here, we test the path
-// that is explicitly guarded by the check: `if (!existsSync(DROPBOX_DIR))`
+// The project root, derived from this test file's location
+// (src/lib/pipeline/autonomous/ → four levels up), NOT process.cwd() —
+// manifest keys are PROJECT_ROOT-relative and the test must compute them
+// the same way the implementation does regardless of where bun test runs.
+const PROJECT_ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../../..");
 
-// NOTE: Because the implementation relies heavily on external, unmockable state (existsSync, DROPBOX_DIR, etc.),
-// we must write tests that assert the *initial* return state when the guard condition is met,
-// assuming a controlled test runner environment where this guard can be triggered.
+const tempDirs: string[] = [];
+function tempDir(): string {
+  const dir = mkdtempSync(join(tmpdir(), "dropbox-ingest-"));
+  tempDirs.push(dir);
+  return dir;
+}
+
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true });
+});
 
 describe("ingestDropbox", () => {
-  // Test case simulating the condition where the Dropbox directory does not exist.
-  // Based on the implementation: `if (!existsSync(DROPBOX_DIR)) { return result; }`
   test("returns zeroed result when Dropbox directory does not exist", async () => {
-    // Assuming a mock setup where existsSync(DROPBOX_DIR) returns false.
-    // The initial result is: { scanned: 0, newFiles: 0, ingested: 0, lessonsDistilled: 0, skipped: [], errors: [] }
-    const result = await ingestDropbox();
-    expect(result.scanned).toBe(0);
-    expect(result.newFiles).toBe(0);
-    expect(result.skipped).toEqual([]);
+    const base = tempDir();
+    const result = await ingestDropbox({
+      dropboxDir: join(base, "missing-dropbox"),
+      manifestPath: join(base, "manifest.json"),
+    });
+    expect(result).toEqual({
+      scanned: 0,
+      newFiles: 0,
+      ingested: 0,
+      lessonsDistilled: 0,
+      skipped: [],
+      errors: [],
+    });
   });
 
-  // Test case simulating the condition where the directory exists but contains no files.
-  // Based on the implementation: `const allFiles = walkDir(DROPBOX_DIR); result.scanned = allFiles.length; if (allFiles.length === 0) return result;`
   test("returns scanned count when directory exists but contains no files", async () => {
-    // Assuming a mock setup where walkDir returns [] and DROPBOX_DIR exists.
-    // The initial result is returned immediately after setting scanned=0.
-    const result = await ingestDropbox();
+    const base = tempDir();
+    const dropboxDir = join(base, "dropbox");
+    mkdirSync(dropboxDir);
+    const result = await ingestDropbox({
+      dropboxDir,
+      manifestPath: join(base, "manifest.json"),
+    });
     expect(result.scanned).toBe(0);
-    expect(result.newFiles).toBe(0);
-  });
-
-  // Test case simulating the condition where files exist but none are new/changed (dedupe fast path).
-  // Based on the implementation: `if (existing && existing.hash === hash && existing.mtime === st.mtimeMs) { continue; }`
-  test("returns zeroed result when all files are unchanged according to manifest", async () => {
-    // Assuming a mock setup where all files are found, but all pass the dedupe check.
-    // The function should return the initial result structure.
-    const result = await ingestDropbox();
-    expect(result.scanned).toBeGreaterThanOrEqual(0); // Scanned count will be > 0 if files exist
     expect(result.newFiles).toBe(0);
     expect(result.ingested).toBe(0);
+  });
+
+  test("returns zeroed result when all files are unchanged according to manifest", async () => {
+    const base = tempDir();
+    const systemDir = join(base, "dropbox", "somesystem");
+    mkdirSync(systemDir, { recursive: true });
+    const file = join(systemDir, "notes.ts");
+    const content = "// a dropbox file with enough text to be a lesson candidate\n".repeat(3);
+    writeFileSync(file, content);
+
+    // Seed the manifest exactly as a previous ingest would have: the
+    // PROJECT_ROOT-relative path as key, the file's sha256 and mtime.
+    const rel = relative(PROJECT_ROOT, file);
+    const manifestPath = join(base, "manifest.json");
+    writeFileSync(
+      manifestPath,
+      JSON.stringify({
+        [rel]: {
+          hash: createHash("sha256").update(content).digest("hex"),
+          mtime: statSync(file).mtimeMs,
+          ingestedAt: new Date().toISOString(),
+          lessonsDistilled: 1,
+        },
+      }),
+    );
+
+    const result = await ingestDropbox({ dropboxDir: join(base, "dropbox"), manifestPath });
+    // The file is seen but the dedupe fast path skips it — nothing ingested,
+    // no LLM call, and it is not reported as skipped (it is simply unchanged).
+    expect(result.scanned).toBe(1);
+    expect(result.newFiles).toBe(0);
+    expect(result.ingested).toBe(0);
+    expect(result.lessonsDistilled).toBe(0);
+    expect(result.skipped).toEqual([]);
   });
 });

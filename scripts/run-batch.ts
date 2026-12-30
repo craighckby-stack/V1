@@ -403,6 +403,39 @@ async function main(): Promise<number> {
     console.error(`[batch] llm-config seed failed (non-fatal):`, err instanceof Error ? err.message : err);
   }
 
+  // SEED GEMINI LEG (operator, 2026-12-30): the same fresh-runner problem
+  // as the NVIDIA seed above — the Gemini leg reads its key from the
+  // LlmConfig row (gemini-direct.ts getGeminiConfig), and the CI DB never
+  // has one, so the chain had exactly ONE live leg. With a single leg,
+  // every LLM call serializes through one provider and a slow or failed
+  // call costs the whole cycle (observed 2026-12-29: cyclesAttempted 1,
+  // cyclesCompleted 0 in a 22-minute run). The GEMINI_API_KEY secret —
+  // already present for gemini-prefetch.yml — feeds the tier-0 leg here.
+  // GitHub runners egress from US IPs, which Google serves directly, so
+  // no geo-bypass proxy is involved (GEMINI_PROXY_BASE_URL stays unset →
+  // DIRECT_BASE). The key is sealed via sealToken when a vault key exists
+  // on the host; otherwise openToken passes legacy plaintext through and
+  // the ephemeral runner DB dies with the job. Env wins when present;
+  // absent env leaves any existing row untouched. The key is NEVER logged.
+  try {
+    const gemKey = (process.env.GEMINI_API_KEY || "").trim();
+    if (gemKey) {
+      const { db } = await import("../src/lib/db");
+      const { sealToken } = await import("../src/lib/pipeline/crypto/token-vault");
+      // sealToken is fail-open: no vault key on this host → plaintext
+      // (the ephemeral runner DB dies with the job).
+      const stored = sealToken(gemKey);
+      await db.llmConfig.upsert({
+        where: { id: "singleton" },
+        create: { id: "singleton", geminiApiKey: stored },
+        update: { geminiApiKey: stored },
+      });
+      console.log("[batch] llm-config seeded from GEMINI_API_KEY env — Gemini tier-0 leg live (default model: gemini-2.5-flash, direct endpoint)");
+    }
+  } catch (err) {
+    console.error(`[batch] gemini llm-config seed failed (non-fatal):`, err instanceof Error ? err.message : err);
+  }
+
   // SEED PUSH TARGET (operator, 2026-12-01): with a live LLM the loop now
   // produces REAL gauntlet-passing mutations — which then died on the
   // runner at "No push target configured" (the vault is DB/file tiers;
