@@ -1,5 +1,53 @@
 [
   {
+    "id": "cmya6tv9x000s2vsj818khtej",
+    "filePath": "src/components/pipeline/nvidia-panel.tsx",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": "fail",
+    "cycleNumber": 1661,
+    "reason": "empirical 1% over 67 attempt(s), global 3%, exhaustion 0.75",
+    "skipProbe": true,
+    "createdAt": "2026-12-30T13:45:42.549Z",
+    "resolvedAt": "2026-12-30T13:51:50.832Z"
+  },
+  {
+    "id": "cmya6sjew000k2vsjk32s4qfy",
+    "filePath": "src/lib/pipeline/autonomous/prompt-context.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": "fail",
+    "cycleNumber": 1661,
+    "reason": "empirical 1% over 66 attempt(s), global 3%, exhaustion 0.50",
+    "skipProbe": true,
+    "createdAt": "2026-12-30T13:44:40.520Z",
+    "resolvedAt": "2026-12-30T13:45:40.546Z"
+  },
+  {
+    "id": "cmya6ojt5000a2vsj53jpmdyv",
+    "filePath": "src/lib/pipeline/target/target-store.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": "fail",
+    "cycleNumber": 1661,
+    "reason": "empirical 1% over 109 attempt(s), global 3%, exhaustion 0.50",
+    "skipProbe": true,
+    "createdAt": "2026-12-30T13:41:34.408Z",
+    "resolvedAt": "2026-12-30T13:44:38.516Z"
+  },
+  {
+    "id": "cmya6moqj00062vsjceo2nmw8",
+    "filePath": "src/components/pipeline/loop-control-panel.tsx",
+    "mode": "visual-polish",
+    "confidence": 0.06372817157944956,
+    "outcome": "zero-diff",
+    "cycleNumber": 1661,
+    "reason": "empirical 7% over 55 attempt(s), global 3%, exhaustion 0.00",
+    "skipProbe": false,
+    "createdAt": "2026-12-30T13:40:07.483Z",
+    "resolvedAt": "2026-12-30T13:41:34.400Z"
+  },
+  {
     "id": "cmya2e5hc000yp8xfm9g2053d",
     "filePath": "mini-services/fleet-harvester/index.ts",
     "mode": "refactor",
@@ -11950,53 +11998,5 @@
     "skipProbe": false,
     "createdAt": "2026-12-13T09:24:19.380Z",
     "resolvedAt": "2026-12-13T09:24:19.988Z"
-  },
-  {
-    "id": "cmxln06s501060jv0vgogy9vx",
-    "filePath": "src/app/api/evolution/debate/route.ts",
-    "mode": "refactor",
-    "confidence": 0.05,
-    "outcome": "fail",
-    "cycleNumber": 14,
-    "reason": "empirical 1% over 114 attempt(s), global 3%, exhaustion 0.00",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:24:16.854Z",
-    "resolvedAt": "2026-12-13T09:24:17.376Z"
-  },
-  {
-    "id": "cmxln04tg01000jv01cjgvav4",
-    "filePath": "src/app/api/dropbox/route.ts",
-    "mode": "refactor",
-    "confidence": 0.05,
-    "outcome": "fail",
-    "cycleNumber": 14,
-    "reason": "empirical 5% over 114 attempt(s), global 3%, exhaustion 0.00",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:24:14.308Z",
-    "resolvedAt": "2026-12-13T09:24:14.850Z"
-  },
-  {
-    "id": "cmxln02y800zu0jv0pnhkie29",
-    "filePath": "src/app/api/engines/catalog/route.ts",
-    "mode": "refactor",
-    "confidence": 0.05,
-    "outcome": "fail",
-    "cycleNumber": 14,
-    "reason": "empirical 3% over 114 attempt(s), global 3%, exhaustion 0.00",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:24:11.889Z",
-    "resolvedAt": "2026-12-13T09:24:12.303Z"
-  },
-  {
-    "id": "cmxln010n00zo0jv00ea52gfn",
-    "filePath": "src/lib/pipeline/autonomous/reflection.ts",
-    "mode": "refactor",
-    "confidence": 0.05,
-    "outcome": "fail",
-    "cycleNumber": 14,
-    "reason": "empirical 5% over 114 attempt(s), global 3%, exhaustion 0.00",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:24:09.383Z",
-    "resolvedAt": "2026-12-13T09:24:09.885Z"
   }
 ]

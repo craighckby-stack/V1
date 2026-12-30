@@ -1,5 +1,47 @@
 [
   {
+    "id": "cmya71rg3000x2vsjclpkh85l",
+    "cycleNumber": 1661,
+    "branchNumber": 5,
+    "filePath": "src/components/pipeline/nvidia-panel.tsx",
+    "gateOutcome": "stopped",
+    "failureType": null,
+    "originalSha": "ffd568aab777a3c0",
+    "mutatedSha": null,
+    "postmortemId": null,
+    "lessonIdsInjected": "[]",
+    "transformSummary": null,
+    "createdAt": "2026-12-30T13:51:50.832Z"
+  },
+  {
+    "id": "cmya6ttr3000q2vsjtmme57kd",
+    "cycleNumber": 1661,
+    "branchNumber": 5,
+    "filePath": "src/lib/pipeline/autonomous/prompt-context.ts",
+    "gateOutcome": "typecheck-fail",
+    "failureType": "COMPILE_ERROR",
+    "originalSha": "368c1e3d1b8b1b07",
+    "mutatedSha": "8f43f3dcb3cc0a2e",
+    "postmortemId": "cmy8jm1w9009zo65j5g82g95w",
+    "lessonIdsInjected": "[\"cmy8jm0cq0000o69eb3trfjwi\"]",
+    "transformSummary": "Added null‑ish guards for `h.evidence` and `h.targetHints` to prevent runtime errors when those fields are missing or not arrays.",
+    "createdAt": "2026-12-30T13:45:40.573Z"
+  },
+  {
+    "id": "cmya6shvh000i2vsjw10kt6hx",
+    "cycleNumber": 1661,
+    "branchNumber": 5,
+    "filePath": "src/lib/pipeline/target/target-store.ts",
+    "gateOutcome": "test-fail",
+    "failureType": "OTHER",
+    "originalSha": "5ce0420fd6d6ad9c",
+    "mutatedSha": "79d37b2be71597f4",
+    "postmortemId": "cmy8jm24i0075o69ebtielb62",
+    "lessonIdsInjected": "[\"cmy8jm0cq0000o69eb3trfjwi\"]",
+    "transformSummary": "Added validation that `row.value` is a string before calling `JSON.parse` to avoid TypeError on non‑string payloads.",
+    "createdAt": "2026-12-30T13:44:38.523Z"
+  },
+  {
     "id": "cmya2m42g0014p8xfdf5obg5z",
     "cycleNumber": 1660,
     "branchNumber": 5,
@@ -13956,47 +13998,5 @@
     "lessonIdsInjected": "[]",
     "transformSummary": null,
     "createdAt": "2026-12-13T09:23:36.763Z"
-  },
-  {
-    "id": "cmxlmz9yb00xg0jv0k8r37q8w",
-    "cycleNumber": 14,
-    "branchNumber": 23,
-    "filePath": "src/components/pipeline/defense-panel.tsx",
-    "gateOutcome": "llm-unavailable",
-    "failureType": null,
-    "originalSha": "4f3fac683df7552d",
-    "mutatedSha": null,
-    "postmortemId": null,
-    "lessonIdsInjected": "[]",
-    "transformSummary": null,
-    "createdAt": "2026-12-13T09:23:34.307Z"
-  },
-  {
-    "id": "cmxlmz7pi00xa0jv0tp3v6ve4",
-    "cycleNumber": 14,
-    "branchNumber": 23,
-    "filePath": "src/components/pipeline/auto-runner.tsx",
-    "gateOutcome": "llm-unavailable",
-    "failureType": null,
-    "originalSha": "b157b4a7370ff74f",
-    "mutatedSha": null,
-    "postmortemId": null,
-    "lessonIdsInjected": "[]",
-    "transformSummary": null,
-    "createdAt": "2026-12-13T09:23:31.398Z"
-  },
-  {
-    "id": "cmxlmz5se00x30jv06s1j1lg7",
-    "cycleNumber": 14,
-    "branchNumber": 23,
-    "filePath": "src/components/pipeline/gemini-panel.tsx",
-    "gateOutcome": "llm-unavailable",
-    "failureType": null,
-    "originalSha": "212195ca02692fb7",
-    "mutatedSha": null,
-    "postmortemId": null,
-    "lessonIdsInjected": "[]",
-    "transformSummary": null,
-    "createdAt": "2026-12-13T09:23:28.910Z"
   }
 ]
