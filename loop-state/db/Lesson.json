@@ -10,16 +10,16 @@
     "lapseCount": 0,
     "lastLapseAt": null,
     "lastLapseFile": null,
-    "consecutiveHindered": 1,
+    "consecutiveHindered": 3,
     "revokedAt": null,
     "revocationReason": null,
-    "injected": 66,
+    "injected": 71,
     "helped": 0,
-    "hindered": 1,
+    "hindered": 3,
     "score": 0,
     "active": true,
     "createdAt": "2026-12-29T10:07:58.538Z",
-    "updatedAt": "2026-12-30T01:04:51.190Z"
+    "updatedAt": "2026-12-30T11:47:47.240Z"
   },
   {
     "id": "cmy8jo4z9000ho6et1cp5tcdz",

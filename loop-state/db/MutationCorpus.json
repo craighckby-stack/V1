@@ -1,5 +1,47 @@
 [
   {
+    "id": "cmya2m42g0014p8xfdf5obg5z",
+    "cycleNumber": 1660,
+    "branchNumber": 5,
+    "filePath": "mini-services/fleet-harvester/index.ts",
+    "gateOutcome": "no-change",
+    "failureType": null,
+    "originalSha": "16ced79a47d54ade",
+    "mutatedSha": "16ced79a47d54ade",
+    "postmortemId": null,
+    "lessonIdsInjected": "[\"cmy8jm0cq0000o69eb3trfjwi\"]",
+    "transformSummary": "Cleaned up the file without modifying any imports, exports, symbols, or observable behaviors, ensuring absolute compatibility with the typecheck and past constraints.",
+    "createdAt": "2026-12-30T11:47:42.232Z"
+  },
+  {
+    "id": "cmya262bo000pp8xfqafluxqm",
+    "cycleNumber": 1660,
+    "branchNumber": 5,
+    "filePath": "mini-services/fleet-harvester/src/harvest/cli.ts",
+    "gateOutcome": "truncation",
+    "failureType": "COMPILE_ERROR",
+    "originalSha": "21a396fec9b6b309",
+    "mutatedSha": "733417ff39ec78b3",
+    "postmortemId": "cmy8jm1a8003no65js267vgct",
+    "lessonIdsInjected": "[\"cmy8jm0cq0000o69eb3trfjwi\"]",
+    "transformSummary": null,
+    "createdAt": "2026-12-30T11:35:13.476Z"
+  },
+  {
+    "id": "cmya1xoid000bp8xfsyvlww7k",
+    "cycleNumber": 1660,
+    "branchNumber": 5,
+    "filePath": "mini-services/fleet-harvester/src/harvest/runner.ts",
+    "gateOutcome": "no-change",
+    "failureType": null,
+    "originalSha": "4380ff87d128baf6",
+    "mutatedSha": "9cc2da786d380c0c",
+    "postmortemId": null,
+    "lessonIdsInjected": "[\"cmy8jm0cq0000o69eb3trfjwi\"]",
+    "transformSummary": "No changes needed; the `HarvestResult` interface is already well‑defined with appropriate fields and no evident bugs, validation gaps, or performance issues in this section.",
+    "createdAt": "2026-12-30T11:28:42.325Z"
+  },
+  {
     "id": "cmy9fng5t001fmr89j23313et",
     "cycleNumber": 1659,
     "branchNumber": 5,
@@ -13956,47 +13998,5 @@
     "lessonIdsInjected": "[]",
     "transformSummary": null,
     "createdAt": "2026-12-13T09:23:28.910Z"
-  },
-  {
-    "id": "cmxlmz3ta00wy0jv0erdwqq9q",
-    "cycleNumber": 14,
-    "branchNumber": 23,
-    "filePath": "src/app/api/provenance/route.ts",
-    "gateOutcome": "llm-unavailable",
-    "failureType": null,
-    "originalSha": "cc3c71a5d6f974b0",
-    "mutatedSha": null,
-    "postmortemId": null,
-    "lessonIdsInjected": "[]",
-    "transformSummary": null,
-    "createdAt": "2026-12-13T09:23:26.350Z"
-  },
-  {
-    "id": "cmxlmz1yw00ws0jv0ufgzbai0",
-    "cycleNumber": 14,
-    "branchNumber": 23,
-    "filePath": "src/components/pipeline/oracle-panel.tsx",
-    "gateOutcome": "llm-unavailable",
-    "failureType": null,
-    "originalSha": "91c487011a23be9e",
-    "mutatedSha": null,
-    "postmortemId": null,
-    "lessonIdsInjected": "[]",
-    "transformSummary": null,
-    "createdAt": "2026-12-13T09:23:23.961Z"
-  },
-  {
-    "id": "cmxlmyzyc00wm0jv0d6exyose",
-    "cycleNumber": 14,
-    "branchNumber": 23,
-    "filePath": "mini-services/fleet-harvester/src/lib/aiOrchestrator.ts",
-    "gateOutcome": "llm-unavailable",
-    "failureType": null,
-    "originalSha": "945744863bb93f8f",
-    "mutatedSha": null,
-    "postmortemId": null,
-    "lessonIdsInjected": "[]",
-    "transformSummary": null,
-    "createdAt": "2026-12-13T09:23:21.349Z"
   }
 ]

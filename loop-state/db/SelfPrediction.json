@@ -1,5 +1,65 @@
 [
   {
+    "id": "cmya2e5hc000yp8xfm9g2053d",
+    "filePath": "mini-services/fleet-harvester/index.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": null,
+    "cycleNumber": 1660,
+    "reason": "empirical 1% over 114 attempt(s), global 3%, exhaustion 0.50",
+    "skipProbe": true,
+    "createdAt": "2026-12-30T11:41:30.816Z",
+    "resolvedAt": null
+  },
+  {
+    "id": "cmya263v9000rp8xfyz4b3jyu",
+    "filePath": "src/lib/pipeline/autonomous/provenance-digest.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": null,
+    "cycleNumber": 1660,
+    "reason": "empirical 3% over 114 attempt(s), global 3%, exhaustion 0.60",
+    "skipProbe": true,
+    "createdAt": "2026-12-30T11:35:15.477Z",
+    "resolvedAt": null
+  },
+  {
+    "id": "cmya1z912000jp8xfcrw2iiwy",
+    "filePath": "mini-services/fleet-harvester/src/harvest/cli.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": "fail",
+    "cycleNumber": 1660,
+    "reason": "empirical 2% over 109 attempt(s), global 3%, exhaustion 0.85",
+    "skipProbe": true,
+    "createdAt": "2026-12-30T11:29:55.574Z",
+    "resolvedAt": "2026-12-30T11:35:13.473Z"
+  },
+  {
+    "id": "cmya1xsdl000dp8xfdt5ebv69",
+    "filePath": "src/lib/pipeline/target/target-runner.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": null,
+    "cycleNumber": 1660,
+    "reason": "empirical 5% over 71 attempt(s), global 3%, exhaustion 0.50",
+    "skipProbe": true,
+    "createdAt": "2026-12-30T11:28:47.338Z",
+    "resolvedAt": null
+  },
+  {
+    "id": "cmya1wwaa0006p8xfre0rvw2q",
+    "filePath": "mini-services/fleet-harvester/src/harvest/runner.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": null,
+    "cycleNumber": 1660,
+    "reason": "empirical 1% over 65 attempt(s), global 3%, exhaustion 0.50",
+    "skipProbe": true,
+    "createdAt": "2026-12-30T11:28:05.746Z",
+    "resolvedAt": null
+  },
+  {
     "id": "cmy9fne43001amr89cvbc04zb",
     "filePath": "src/lib/pipeline/oracle/prophecy-store.ts",
     "mode": "refactor",
@@ -11938,65 +11998,5 @@
     "skipProbe": false,
     "createdAt": "2026-12-13T09:24:09.383Z",
     "resolvedAt": "2026-12-13T09:24:09.885Z"
-  },
-  {
-    "id": "cmxlmzz2d00zi0jv01yw5i0fi",
-    "filePath": "src/lib/pipeline/autonomous/operator-touch.ts",
-    "mode": "refactor",
-    "confidence": 0.05580519585592837,
-    "outcome": "fail",
-    "cycleNumber": 14,
-    "reason": "empirical 6% over 114 attempt(s), global 3%, exhaustion 0.20",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:24:06.853Z",
-    "resolvedAt": "2026-12-13T09:24:07.377Z"
-  },
-  {
-    "id": "cmxlmzwua00zc0jv0pa58vs5g",
-    "filePath": "src/components/pipeline/self-model-panel.tsx",
-    "mode": "refactor",
-    "confidence": 0.05,
-    "outcome": "fail",
-    "cycleNumber": 14,
-    "reason": "empirical 4% over 67 attempt(s), global 3%, exhaustion 0.25",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:24:03.971Z",
-    "resolvedAt": "2026-12-13T09:24:04.849Z"
-  },
-  {
-    "id": "cmxlmzuv700z60jv0eteazx6w",
-    "filePath": "src/lib/pipeline/autonomous/armed-state.ts",
-    "mode": "refactor",
-    "confidence": 0.05580628192944086,
-    "outcome": "fail",
-    "cycleNumber": 14,
-    "reason": "empirical 6% over 114 attempt(s), global 3%, exhaustion 0.10",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:24:01.411Z",
-    "resolvedAt": "2026-12-13T09:24:01.967Z"
-  },
-  {
-    "id": "cmxlmzsz700z00jv0m74dhgum",
-    "filePath": "mini-services/fleet-harvester/src/lib/rateLimiter.ts",
-    "mode": "refactor",
-    "confidence": 0.05,
-    "outcome": "fail",
-    "cycleNumber": 14,
-    "reason": "empirical 3% over 114 attempt(s), global 3%, exhaustion 0.25",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:23:58.963Z",
-    "resolvedAt": "2026-12-13T09:23:59.408Z"
-  },
-  {
-    "id": "cmxlmzr1p00yu0jv0679yy70z",
-    "filePath": "src/app/api/evolution/coherence-gate/route.ts",
-    "mode": "refactor",
-    "confidence": 0.05,
-    "outcome": "fail",
-    "cycleNumber": 14,
-    "reason": "empirical 5% over 114 attempt(s), global 3%, exhaustion 0.00",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:23:56.461Z",
-    "resolvedAt": "2026-12-13T09:23:56.959Z"
   }
 ]

@@ -1,5 +1,31 @@
 [
   {
+    "id": "cmya1wvlo0000p8xf3zusrnuw",
+    "studyId": "siphon-20261230112725-2d8e",
+    "systemId": "evoskill",
+    "repoUrl": "https://github.com/sentient-agi/EvoSkill",
+    "licence": "Apache-2.0",
+    "lesson": "Skills are packaged as self-contained modular directories with strict YAML frontmatter validation to ensure runtime metadata integrity before distribution.",
+    "evidence": "[{\"path\":\".claude/skills/skill-creator/scripts/quick_validate.py\",\"why\":\"Enforces schema constraints, allowed frontmatter properties, naming conventions, and length limits on skill definitions.\"},{\"path\":\".claude/skills/skill-creator/scripts/package_skill.py\",\"why\":\"Validates skill structural integrity before packing it into a distributable archive.\"}]",
+    "targetHints": "[\"lesson/skill retention\",\"mutation gating\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-30T11:28:07.150Z",
+    "createdAt": "2026-12-30T11:28:04.860Z"
+  },
+  {
+    "id": "cmya1wvlp0003p8xfsiusfz44",
+    "studyId": "siphon-20261230112725-2d8e",
+    "systemId": "evoskill",
+    "repoUrl": "https://github.com/sentient-agi/EvoSkill",
+    "licence": "Apache-2.0",
+    "lesson": "Agent configuration states, prompts, and learned skills are version-controlled directly via distinct git branches per iteration, allowing seamless rollback and state inspection.",
+    "evidence": "[{\"path\":\"README.md\",\"why\":\"Documents that every iteration produces a new agent program stored on a separate git branch (e.g., program/iter-skill-3).\"},{\"path\":\".gitignore\",\"why\":\"Explicitly preserves .claude/program.yaml and .claude/skills/ while ignoring general transient files.\"}]",
+    "targetHints": "[\"state persistence across runs\",\"worktree or sandbox isolation\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-30T11:28:07.150Z",
+    "createdAt": "2026-12-30T11:28:04.860Z"
+  },
+  {
     "id": "cmy8ncqf200012vyg3v4r8u6r",
     "studyId": "siphon-20261229115209-5516",
     "systemId": "dalek-caan",
@@ -113,7 +139,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"A verification gate checks real git/`gh` state, not the agent's self-report, and opens the PR itself if code was written but no PR exists.\"},{\"path\":\"docs/architecture.md\",\"why\":\"The `verify.ts` module implements the verification gate, resolving ground truth via `resolveGroundTruth`.\"}]",
     "targetHints": "[\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-29T22:55:04.725Z",
+    "injectedAt": "2026-12-30T11:41:31.175Z",
     "createdAt": "2026-12-12T04:50:19.752Z"
   },
   {
@@ -126,7 +152,7 @@
     "evidence": "[{\"path\":\"docs/reliability.md\",\"why\":\"It guarantees nothing silently vanishes via durable queue, lease watchdog, and retries.\"},{\"path\":\"docs/architecture.md\",\"why\":\"The SQLite store manages job state, and `recoverOnStartup` requeues stranded jobs.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-29T22:55:02.276Z",
+    "injectedAt": "2026-12-30T11:35:15.834Z",
     "createdAt": "2026-12-12T04:50:19.751Z"
   },
   {
@@ -139,7 +165,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"Each job runs in its own git worktree, with per-repo setup and teardown.\"},{\"path\":\"docs/architecture.md\",\"why\":\"The `worktree.ts` module handles `createWorktree`, `attachWorktree`, and `teardownWorktree`.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-29T22:55:02.276Z",
+    "injectedAt": "2026-12-30T11:41:31.175Z",
     "createdAt": "2026-12-12T04:50:19.751Z"
   },
   {
@@ -191,7 +217,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"Configuration includes `max_prs_per_run` and `max_github_issues` to cap output.\"},{\"path\":\"README.md\",\"why\":\"The safety section lists rate-limited controls to prevent spam.\"}]",
     "targetHints": "[\"rate-limit survival\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-29T22:54:59.763Z",
+    "injectedAt": "2026-12-30T11:35:15.834Z",
     "createdAt": "2026-12-11T09:56:04.191Z"
   },
   {
@@ -204,7 +230,7 @@
     "evidence": "[{\"path\":\".sigil/memory/\",\"why\":\"This directory stores persistent repo knowledge used by the agent.\"},{\"path\":\".sigil/attempts.jsonl\",\"why\":\"This file records execution history, enabling learning from past runs.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-29T22:48:54.686Z",
+    "injectedAt": "2026-12-30T11:29:55.918Z",
     "createdAt": "2026-12-11T09:56:04.189Z"
   },
   {
@@ -217,7 +243,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The documentation explicitly states code changes happen in isolated git worktrees.\"},{\"path\":\"README.md\",\"why\":\"The execution stage description confirms isolation before publishing.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-29T22:54:59.763Z",
+    "injectedAt": "2026-12-30T11:29:55.918Z",
     "createdAt": "2026-12-11T09:56:04.189Z"
   },
   {
@@ -230,7 +256,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The system supports 'Harbor' mode, which runs tasks within sandboxed containers.\"},{\"path\":\"Dockerfile\",\"why\":\"The Dockerfile defines a self-contained environment with specific system dependencies and a non-root user for execution.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-29T22:48:54.686Z",
+    "injectedAt": "2026-12-30T11:28:47.965Z",
     "createdAt": "2026-12-11T08:39:04.283Z"
   },
   {
@@ -243,7 +269,7 @@
     "evidence": "[{\"path\":\".claude/skills/skill-creator/scripts/package_skill.py\",\"why\":\"This script enforces validation before creating the distributable .skill zip file.\"},{\"path\":\".claude/skills/skill-creator/scripts/quick_validate.py\",\"why\":\"This script defines the strict structural and naming conventions required for a skill to be considered valid.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-29T19:44:58.542Z",
+    "injectedAt": "2026-12-30T11:28:07.150Z",
     "createdAt": "2026-12-11T08:39:04.282Z"
   },
   {
@@ -256,7 +282,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The documentation mentions initialization creates a configuration file in the .evoskill/ directory.\"},{\"path\":\".gitignore\",\"why\":\"The exclusion of the .evoskill/ directory suggests it holds run-specific state that should not be committed globally, yet its existence implies state tracking.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-29T19:44:58.542Z",
+    "injectedAt": "2026-12-30T11:28:47.965Z",
     "createdAt": "2026-12-11T08:39:04.282Z"
   },
   {
@@ -347,7 +373,7 @@
     "evidence": "[{\"path\":\"packages/core/worktree.ts\",\"why\":\"This file manages the creation, attachment, and teardown of isolated git worktrees for each job.\"},{\"path\":\"README.md\",\"why\":\"The documentation explicitly states each job runs in its own git worktree.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-29T22:55:02.276Z",
+    "injectedAt": "2026-12-30T11:35:15.834Z",
     "createdAt": "2026-12-10T04:34:47.738Z"
   },
   {
@@ -360,7 +386,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The system guarantees 'Never silently fail to start' because polling acts as the durable record, not webhooks.\"},{\"path\":\"docs/reliability.md\",\"why\":\"This document details the two sacred invariants, emphasizing the poll-backstop.\"}]",
     "targetHints": "[\"state persistence across runs\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-29T22:55:04.725Z",
+    "injectedAt": "2026-12-30T11:41:31.175Z",
     "createdAt": "2026-12-10T04:34:47.738Z"
   },
   {
@@ -425,7 +451,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It defines pre_hooks (failure aborts) and post_hooks (failure retries) in configuration.\"},{\"path\":\".claude/skills/commit-review/SKILL.md\",\"why\":\"The skill uses pre-commit checks and decision rules (Blocker/Warning) to gate commits.\"}]",
     "targetHints": "[\"mutation gating\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-29T22:54:59.763Z",
+    "injectedAt": "2026-12-30T11:29:55.918Z",
     "createdAt": "2026-12-01T09:16:54.335Z"
   },
   {
@@ -438,7 +464,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It states code changes happen in isolated git worktrees, never the main working tree.\"},{\"path\":\".sigil/worktrees/\",\"why\":\"This directory is designated for temporary isolated execution sandboxes.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\",\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-29T22:48:54.686Z",
+    "injectedAt": "2026-12-30T11:28:47.965Z",
     "createdAt": "2026-12-01T09:16:54.334Z"
   },
   {
