@@ -1,51 +1,51 @@
 {
   "version": 1,
-  "createdAt": "2026-12-29T23:09:01.018Z",
+  "createdAt": "2026-12-30T01:05:10.424Z",
   "tables": {
     "Prophecy": {
       "file": "Prophecy.json",
-      "count": 549,
-      "sha256": "f94013c56d111ac9a5747ee2167d0d838a8966efed54e59ccf0ead2a5bb2c9ee"
+      "count": 572,
+      "sha256": "30deabb2e0d066f4a94df8816a973dd67d58ce86e71e1b44f3e3e4adc5cf2c9c"
     },
     "SelfPrediction": {
       "file": "SelfPrediction.json",
       "count": 1000,
-      "sha256": "d6bd71125d47896c496397115e6e6e525c9c9300f76c95bbbcd3c4b7a6bec24e"
+      "sha256": "5a42f7a2e61d2a51a9cb8a0a1412d860f7beee1e7d005b233c3acafdeaed77da"
     },
     "Postmortem": {
       "file": "Postmortem.json",
-      "count": 461,
-      "sha256": "1a11da9803439d6654b34834e3286272f4d34122cb9347155b80c7bdcc79cd03"
+      "count": 1831,
+      "sha256": "3c7f887f3d3cddaf647986f4eb57cbe8205b467e0bc5b860ff3ac2bfcd32e942"
     },
     "MutationCorpus": {
       "file": "MutationCorpus.json",
       "count": 1000,
-      "sha256": "9bb0e0b260b2918e0b353927ac5e3c1c66d9a63067c63cc7142ee764915803a2"
+      "sha256": "1bf6ed45a33077fbaba8dc3bc9e817902304a201a7f7526c72dc9f8dabfff48a"
     },
     "Lesson": {
       "file": "Lesson.json",
-      "count": 3,
-      "sha256": "8595d038d8171ededcd7c5776d31db809e52ba273d4f32e9f53b28b626c08724"
+      "count": 13,
+      "sha256": "c68ccb249639b5ff280335a0a98c82487ee452fe042a23d2bd86fa00b324be85"
     },
     "MemoryEntry": {
       "file": "MemoryEntry.json",
-      "count": 0,
-      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+      "count": 9182,
+      "sha256": "a0b845d1bbc5250f25e121d6a6ed1cbedf6b4bcabc7f45f700ddec7af7483d55"
     },
     "SelfModelFile": {
       "file": "SelfModelFile.json",
-      "count": 109,
-      "sha256": "a8b982120a0a7f16c8721b4a62e7e2ef359039aa52ae1111ae8a2048c5b8ee6c"
+      "count": 110,
+      "sha256": "2361115e2fd8cb9465863669a33724f0c69cef3cb78c58e27698c82388ddef14"
     },
     "MetaParam": {
       "file": "MetaParam.json",
       "count": 7,
-      "sha256": "482ea1a5487d5e03c61fa21515e07dbe5362551aeddc7a75795181e10f793583"
+      "sha256": "ee25d68f9160e73aa7b17075fe6e721f9bf27e5077499c13e4a6f8d5d5a6a620"
     },
     "LoopGoal": {
       "file": "LoopGoal.json",
       "count": 3,
-      "sha256": "1ad354f2d05dcf5a71a84a81049d68483c7660959345375e5c44035d07c44c7a"
+      "sha256": "71c07b3925c12fc84844e210e93b33b54d2877b6671bfbfafae865fa1cd2b9b9"
     },
     "ExternalGraft": {
       "file": "ExternalGraft.json",
