@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": "dropbox/darlek-caan/dispatcher.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "AST_STRUCTURAL_DRIFT",
+  "symptom": "Structural drift exceeded safe threshold",
+  "evidence": "AST score: 75/100\nSymbol map: orig=0 proposed=2 retained=0\nViolation [high] AST_STRUCTURAL_DRIFT: Structural drift exceeds safe threshold (100%)\nReview consensus: REJECTED\nSecurity findings: \nLead summary: Review skipped: AST gate failed (score 75/100) — structurally-broken proposal.\nHalt reason: CONSECUTIVE_FAILURE_LIMIT",
+  "constraints": "Keep the structural drift under 65%. The last attempt drifted 100%.\nMake minimal, surgical changes — do not restructure the file.",
+  "attempts": 1,
+  "parentHash": "8af722354dd645d9dc02183c44bdf8ec45622abfb679791f25addd540ff3eb66",
+  "hash": "3604c38db4cf219a59ed87b7e825dd5605b9edfdf0c1d4bb6155f2023e6fc982",
+  "lastAttemptAt": "2026-12-30T01:23:57.800Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-30T01:23:57.801Z",
+  "updatedAt": "2026-12-30T01:23:57.801Z",
+  "schema": 2
+}

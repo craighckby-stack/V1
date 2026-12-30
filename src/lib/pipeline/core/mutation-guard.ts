@@ -468,6 +468,76 @@ function computeLineDiff(
   return { added, removed };
 }
 
+/** A constructed-error throw — the one BEHAVIORAL_SIGNAL that can also be
+ *  merely the rejection body of a guard. */
+const GUARD_THROW_RE = /\bthrow\s+new\s+\w*Error\b/;
+
+/** Lines (trimmed) of `code` that are `throw new XError(...)` statements
+ *  INSIDE the body of a guard `if` — a condition matching the
+ *  CONVERGENT_MOVE_LEXICON guard forms (null/undefined/typeof/!
+ *  checks). Such a throw is the guard's rejection body, not new
+ *  behavioral surface area.
+ *
+ *  WHY (2026-12-30): the behavioral-signal escape hatch counted ANY
+ *  constructed throw as "real work", and the loop walked straight
+ *  through it — loop-04 added two `if (param == null) { throw new
+ *  Error(...) }` blocks in red-team-runner.ts classify() on parameters
+ *  TypeScript already guarantees non-null. Dead code in practice, yet
+ *  "adds behavioral signal" let it pass. The guard-throw exclusion
+ *  closes that door without weakening the escape hatch for legitimate
+ *  work: a genuinely new function still carries its own declaration
+ *  line as a behavioral signal, and a throw outside any guard block is
+ *  still counted.
+ *
+ *  Handles the three syntactic forms: braced block (`if (!x) {\n throw
+ *  ...\n }`), brace-less single statement (`if (!x)\n throw ...`), and
+ *  inline (`if (!x) throw new Error(...)`). */
+function guardBodyThrowLines(code: string): Set<string> {
+  const lines = stripComments(code).split("\n");
+  const out = new Set<string>();
+  let inGuard = false;
+  let depth = 0;
+  let pendingSingle = false;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (line.length === 0) continue;
+    if (inGuard) {
+      if (GUARD_THROW_RE.test(line)) out.add(line);
+      for (const ch of line) {
+        if (ch === "{") depth++;
+        else if (ch === "}") depth--;
+      }
+      if (depth <= 0) inGuard = false;
+      continue;
+    }
+    if (pendingSingle) {
+      // The statement after a brace-less guard `if (...)`: its body.
+      if (GUARD_THROW_RE.test(line)) out.add(line);
+      pendingSingle = false;
+      continue;
+    }
+    const isGuardIf = /^if\s*\(/.test(line) && CONVERGENT_MOVE_LEXICON.some((re) => re.test(line));
+    if (!isGuardIf) continue;
+    if (GUARD_THROW_RE.test(line)) {
+      // Inline form: `if (!x) throw new Error(...)`.
+      out.add(line);
+      continue;
+    }
+    let opens = 0;
+    for (const ch of line) {
+      if (ch === "{") opens++;
+      else if (ch === "}") opens--;
+    }
+    if (opens > 0) {
+      inGuard = true;
+      depth = opens;
+    } else {
+      pendingSingle = true;
+    }
+  }
+  return out;
+}
+
 export interface ConvergentMoveResult {
   convergent: boolean;
   reason: string;
@@ -586,7 +656,15 @@ export function detectConvergentMove(
   //     the multiset diff). Comments are stripped first (audit 8,
   //     round 2): a comment mentioning "export function" is
   //     documentation, not surface area.
-  const addedCode = stripComments(added.join("\n"));
+  //
+  //     GUARD-THROW EXCLUSION (2026-12-30): a constructed throw that is
+  //     merely the body of a guard `if` (see guardBodyThrowLines) is
+  //     removed from the behavioral test — otherwise two dead
+  //     `if (x == null) throw` guards count as "real work" and walk
+  //     through the escape hatch (observed: loop-04 on red-team-runner).
+  //     Everything else about the escape hatch is unchanged.
+  const guardThrows = guardBodyThrowLines(evolvedCode);
+  const addedCode = stripComments(added.filter((l) => !guardThrows.has(l)).join("\n"));
   for (const re of BEHAVIORAL_SIGNAL_LEXICON) {
     if (re.test(addedCode)) {
       return {

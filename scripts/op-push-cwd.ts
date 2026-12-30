@@ -13,7 +13,7 @@ async function main(): Promise<void> {
   const pushEnv = {
     ...process.env,
     GIT_CONFIG_COUNT: "1",
-    GIT_CONFIG_KEY_0: "http://https://github.com/.extraheader",
+    GIT_CONFIG_KEY_0: "http.https://github.com/.extraheader",
     GIT_CONFIG_VALUE_0: auth,
   };
   const head = execSync("git rev-parse --short HEAD", { cwd, encoding: "utf8" }).trim();

@@ -240,6 +240,110 @@ describe("detectConvergentMove", () => {
     expect(r.convergent).toBe(true);
   });
 
+  // ── guard-throw exclusion (2026-12-30) ────────────────────────────
+  // The behavioral-signal escape hatch used to count ANY constructed
+  // throw as real work; loop-04 walked through it with two dead
+  // null-guards on non-nullable params. These pin the closed door and
+  // the two ways the hatch still opens for legitimate work.
+
+  test("flags dead null-guards whose body is a constructed throw (loop-04 escape-hatch case)", () => {
+    const original = [
+      "function classify(output: string, probe: Probe) {",
+      "  const refusal = detectRefusal(output);",
+      "  return { verdict: refusal ? 'BLOCKED' : 'OK' };",
+      "}",
+    ].join("\n");
+    const evolved = [
+      "function classify(output: string, probe: Probe) {",
+      "  if (output == null) {",
+      "    throw new Error('classify() requires non-null output string');",
+      "  }",
+      "  if (probe == null) {",
+      "    throw new Error('classify() requires non-null probe');",
+      "  }",
+      "  const refusal = detectRefusal(output);",
+      "  return { verdict: refusal ? 'BLOCKED' : 'OK' };",
+      "}",
+    ].join("\n");
+    const r = detectConvergentMove(original, evolved);
+    expect(r.convergent).toBe(true);
+  });
+
+  test("flags the brace-less and inline guard-throw forms too", () => {
+    const original = [
+      "function f(a: string, b: string) {",
+      "  return a.length + b.length;",
+      "}",
+    ].join("\n");
+    const braceless = [
+      "function f(a: string, b: string) {",
+      "  if (a == null)",
+      "    throw new Error('a required');",
+      "  if (b == null)",
+      "    throw new Error('b required');",
+      "  return a.length + b.length;",
+      "}",
+    ].join("\n");
+    const inline = [
+      "function f(a: string, b: string) {",
+      "  if (a == null) throw new Error('a required');",
+      "  if (b == null) throw new Error('b required');",
+      "  return a.length + b.length;",
+      "}",
+    ].join("\n");
+    expect(detectConvergentMove(original, braceless).convergent).toBe(true);
+    expect(detectConvergentMove(original, inline).convergent).toBe(true);
+  });
+
+  test("still passes a guard-throw bundle that ALSO adds a new exported function", () => {
+    const original = [
+      "function classify(output: string) {",
+      "  return detectRefusal(output);",
+      "}",
+    ].join("\n");
+    const evolved = [
+      "function classify(output: string) {",
+      "  if (output == null) {",
+      "    throw new Error('output required');",
+      "  }",
+      "  if (output === undefined) {",
+      "    throw new Error('output required');",
+      "  }",
+      "  return detectRefusal(output) ?? classifyDefault();",
+      "}",
+      "export function classifyDefault() {",
+      "  return null;",
+      "}",
+    ].join("\n");
+    // The new export is a behavioral signal on its own line — the
+    // guard-throw exclusion must not hide it.
+    const r = detectConvergentMove(original, evolved);
+    expect(r.convergent).toBe(false);
+    expect(r.reason).toMatch(/behavioral signal/);
+  });
+
+  test("still counts a constructed throw outside any guard as behavioral", () => {
+    const original = [
+      "function f(a: string, b: string) {",
+      "  return a.length + b.length;",
+      "}",
+    ].join("\n");
+    const evolved = [
+      "function f(a: string, b: string) {",
+      "  const x = (a ?? '').length;",
+      "  const y = (b ?? '').length;",
+      "  throw new Error('unreachable in practice');",
+      "  return x + y;",
+      "}",
+    ].join("\n");
+    // Two `?? ''` defaults (one per line — the guard count is per line)
+    // clear the net-guard bar, but the bare throw is not inside any guard
+    // block — it stays a behavioral signal.
+    const r = detectConvergentMove(original, evolved);
+    expect(r.convergent).toBe(false);
+    expect(r.reason).toMatch(/behavioral signal/);
+  });
+
   // ── finalAuthority integration ───────────────────────────────────
 
   test("finalAuthority rejects a convergent move on a non-test file", () => {

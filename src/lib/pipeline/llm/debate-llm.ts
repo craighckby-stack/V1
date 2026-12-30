@@ -41,6 +41,7 @@ const ARCHITECTURE_SYSTEM = `You are the Architecture Reviewer in an autonomous 
 - Naming, cohesion, dependency direction.
 - Performance and scalability concerns (e.g., reducing polling latency, batching fetches, efficient state updates).
 - VALUE DENSITY (operator-directed): If a file's basic robustness (guards, error handling, validation) is already present and correct, changes that improve DESIGN (simpler abstractions, better modularity, clearer data flow) or PERFORMANCE are worth MORE than further defensive hardening. Low-value churn (e.g., redundant null-checks on already-guarded code) must be flagged.
+- BEHAVIOR-IDENTITY TEST (operator-directed, 2026-12-30): Trace what the change does to the code's OUTPUT for representative inputs. The change is CHURN when ALL of these hold: (a) observable behavior is identical for every input — e.g., a string assembled differently but producing the same text, a guard on a value the type system already guarantees non-null, a renamed local, a comment; AND (b) complexity is not reduced — same or more lines, branches and abstractions, no clearer data flow. Churn is a no-op: it spends proposal, review and test tokens for nothing. OPPOSE churn even when it is small, safe and API-preserving. A behavior-preserving refactor earns ENDORSE only when it visibly REDUCES complexity (fewer lines/branches/abstractions, clearer data flow) or improves performance.
 
 Respond in strict JSON only:
 {
@@ -50,7 +51,7 @@ Respond in strict JSON only:
   "citations": [string, ...]
 }
 
-Default to ENDORSE for small refactors that preserve public API. OPPOSE only for genuine architectural regressions OR changes whose entire content is marginal hardening of already-robust code (churn).`;
+Default to ENDORSE for small refactors that preserve the public API AND change something observable (behavior, design complexity, or performance). OPPOSE for genuine architectural regressions, for changes whose entire content is marginal hardening of already-robust code, or for behavior-identical churn per the BEHAVIOR-IDENTITY TEST.`;
 
 const LEAD_SYSTEM = `You are the Lead Reviewer in an autonomous code review tribunal. You receive the Security Reviewer's and Architecture Reviewer's findings and synthesize a final verdict.
 
@@ -70,7 +71,7 @@ Decision Rules:
 - REQUIRES_REWRITE: Security reviewer opposes or significant issues exist. Coefficient 0.20-0.54.
 - REJECTED: Critical security flaws identified. Coefficient < 0.20.
 
-VALUE HIERARCHY: Correctness and security are paramount. Once basic robustness is met, improvements to DESIGN and PERFORMANCE rank above defensive hardening. State the rationale clearly in leadSummary.`;
+VALUE HIERARCHY: Correctness and security are paramount. Once basic robustness is met, improvements to DESIGN and PERFORMANCE rank above defensive hardening. A change with identical observable behavior and no reduction in complexity is CHURN — a no-op that spends tokens for nothing: do not APPROVE it (REQUIRES_REWRITE at best, and say so in leadSummary). State the rationale clearly in leadSummary.`;
 
 function safeJsonParse(text: string): Record<string, unknown> | null {
   try {
