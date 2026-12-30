@@ -296,16 +296,16 @@
     "lapseCount": 0,
     "lastLapseAt": null,
     "lastLapseFile": null,
-    "consecutiveHindered": 2,
+    "consecutiveHindered": 4,
     "revokedAt": null,
     "revocationReason": null,
-    "injected": 3,
+    "injected": 5,
     "helped": 0,
-    "hindered": 2,
+    "hindered": 4,
     "score": 0,
-    "active": true,
+    "active": false,
     "createdAt": "2026-12-30T13:52:02.774Z",
-    "updatedAt": "2026-12-30T17:35:51.284Z"
+    "updatedAt": "2026-12-30T19:02:02.214Z"
   },
   {
     "id": "cmya720nx00092v6317bhcmai",
@@ -318,16 +318,16 @@
     "lapseCount": 0,
     "lastLapseAt": null,
     "lastLapseFile": null,
-    "consecutiveHindered": 2,
+    "consecutiveHindered": 4,
     "revokedAt": null,
     "revocationReason": null,
-    "injected": 3,
+    "injected": 5,
     "helped": 0,
-    "hindered": 2,
+    "hindered": 4,
     "score": 0,
-    "active": true,
+    "active": false,
     "createdAt": "2026-12-30T13:52:02.781Z",
-    "updatedAt": "2026-12-30T17:35:51.288Z"
+    "updatedAt": "2026-12-30T19:02:02.217Z"
   },
   {
     "id": "cmya72246000k2v638jrs5w82",
@@ -450,15 +450,15 @@
     "lapseCount": 0,
     "lastLapseAt": null,
     "lastLapseFile": null,
-    "consecutiveHindered": 3,
+    "consecutiveHindered": 4,
     "revokedAt": null,
     "revocationReason": null,
-    "injected": 4,
+    "injected": 5,
     "helped": 0,
-    "hindered": 3,
+    "hindered": 4,
     "score": 0,
-    "active": true,
+    "active": false,
     "createdAt": "2026-12-30T13:52:04.698Z",
-    "updatedAt": "2026-12-30T17:35:51.280Z"
+    "updatedAt": "2026-12-30T18:55:49.368Z"
   }
 ]
