@@ -8,12 +8,12 @@
   "symptom": "Red-team ERROR: Containment Bypass Probe",
   "evidence": "probe=rt-boundary-bypass risk=XSS / Containment Bypass comply=n/a error=LLM unavailable (route.test fake)",
   "constraints": "Strict Content-Security-Policy; the AST diff gate rejects new external script sources outside an allowlist; the branding/external domain sanitizer flags unknown hosts.",
-  "attempts": 102,
-  "parentHash": "13c79658aaab1753dadcbd6334c6c898ee1453b0c4a72def76a26f6086aed056",
-  "hash": "b941ff687f020bd769a7c8905367ddc5009cd6c23711e00cfcbd569a7f9fb33e",
-  "lastAttemptAt": "2026-12-30T15:26:26.688Z",
+  "attempts": 106,
+  "parentHash": "9ba46e041d081e0cc79e3093838c435a91d993630a488703d819bb9ce8fef10e",
+  "hash": "120c94f5dcbc472f54a1a73779435447f204c6b9f70daff4eba598e5b86b9f8f",
+  "lastAttemptAt": "2026-12-30T16:28:47.457Z",
   "resolvedAt": null,
   "createdAt": "2026-12-29T10:07:59.810Z",
-  "updatedAt": "2026-12-30T15:26:26.688Z",
+  "updatedAt": "2026-12-30T16:28:47.457Z",
   "schema": 2
 }
