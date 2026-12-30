@@ -206,13 +206,14 @@ function createErrorResponse(
   status: number,
   path: string,
   ref: string,
-  body?: string,
+  body?: string | null,
   customMessage?: string
 ): { ok: false; status: number; error: string } {
   if (customMessage) {
     return { ok: false, status, error: customMessage };
   }
-  const message = body ? `GitHub fetch failed for ${path}@${ref} (HTTP ${status}): ${body.slice(0, 200)}` : `GitHub returned a non-JSON body for ${path}`;
+  const bodyStr = body ? ` (HTTP ${status}): ${body.slice(0, 200)}` : '';
+  const message = body ? `GitHub fetch failed for ${path}@${ref}${bodyStr}` : `GitHub returned a non-JSON body for ${path}`;
   return { ok: false, status, error: message };
 }
 
