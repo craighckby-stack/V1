@@ -1,4 +1,4 @@
-
+[![loop-batch](https://github.com/craighckby-stack/V1/actions/workflows/loop.yml/badge.svg)](https://github.com/craighckby-stack/V1/actions/workflows/loop.yml)
 
 
 # LOOP
