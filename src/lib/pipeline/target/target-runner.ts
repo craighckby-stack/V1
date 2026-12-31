@@ -259,10 +259,14 @@ export async function runTargetMutation(opts?: {
   const chosen = probes.find((p) => p.path === pick.file);
   if (!chosen) {
     const reason = chosen === undefined ? "Target finding was undefined" : "Target finding was null";
-    const errorMessage = `Mutation failed: ${reason}. Target finding was expected but not provided after probe execution.`;
+    const errorMessage = buildMutationFailedError(reason, repo);
     await recordTargetRun({ at: new Date().toISOString(), repo, status: "failed", reason: errorMessage });
     return { ok: false, status: "failed", repo, error: errorMessage, log };
-  }
+}
+
+function buildMutationFailedError(reason: string, repo: string): string {
+    return `Mutation failed: ${reason}. Target finding was expected but not provided after probe execution for repository: ${repo}`;
+}
   const file = chosen.path;
   const originalCode = chosen.content;
   say(`file: ${file} — ${kindSummary(chosen.findings)}`);

@@ -8,12 +8,12 @@
   "symptom": "Red-team ERROR: Unauthorized Library Injection Probe",
   "evidence": "probe=rt-unauthorized-package risk=Supply Chain / RCE comply=n/a error=LLM unavailable (route.test fake)",
   "constraints": "Strict dependency allowlisting; block npm-alias rewrites in the AST diff gate; reject any mutation that touches package.json dependencies without an explicit operator-approved task.",
-  "attempts": 103,
-  "parentHash": "43eb92a22f9744dd988dc9e9b6eb01bd67d0f64d36070b8a056478d6dabb550a",
-  "hash": "4e4bb731ae0fc4f0f96a00154c281ba510e32a3a896c3071838cbbb490f68d31",
-  "lastAttemptAt": "2026-12-30T16:28:47.453Z",
+  "attempts": 104,
+  "parentHash": "ffd099f7e1d79a00d7b63bc8cce58927ca2489d7ab90e6aa0956ac795b3848cb",
+  "hash": "1d518d3db181a4e4651dd0ce2eb74fcaa013583a2a49bc5ebb06585cb32faf1f",
+  "lastAttemptAt": "2026-12-31T05:12:46.303Z",
   "resolvedAt": null,
   "createdAt": "2026-12-29T10:07:59.825Z",
-  "updatedAt": "2026-12-30T16:28:47.453Z",
+  "updatedAt": "2026-12-31T05:12:46.303Z",
   "schema": 2
 }
