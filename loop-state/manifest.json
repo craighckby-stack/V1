@@ -1,26 +1,26 @@
 {
   "version": 1,
-  "createdAt": "2026-12-31T01:08:52.938Z",
+  "createdAt": "2026-12-31T08:40:24.271Z",
   "tables": {
     "Prophecy": {
       "file": "Prophecy.json",
-      "count": 610,
-      "sha256": "97e198ebbecd8f85d4fab5ea488ca3602c71925198d1ae66c060b9c9077689ee"
+      "count": 617,
+      "sha256": "2e29cd4e6a8165412c2781bcb60872e26a2347e96ab69ed723c803716ee49326"
     },
     "SelfPrediction": {
       "file": "SelfPrediction.json",
       "count": 1000,
-      "sha256": "0130ce66a048e06270053bb1d5317c09c81f6f245f641eed0f425218c7c0bbd6"
+      "sha256": "a736ea48709a9fb0f771d640537c50945a1b51f0edcb4976f97a5a741ac11315"
     },
     "Postmortem": {
       "file": "Postmortem.json",
       "count": 1832,
-      "sha256": "7b1fedfb0c76c04538da08ff8f54be6766d7a5c67773a9a8fdb1b7c01ad563e5"
+      "sha256": "de27d6c020cb8129c69e165caae6cc43ae57729aad3f23a0a8104d95e3505498"
     },
     "MutationCorpus": {
       "file": "MutationCorpus.json",
       "count": 1000,
-      "sha256": "ef50e51c26d2a5b48d0268346c5b6d9644fd2e4085ff9a5f88f31f3287991652"
+      "sha256": "62cfdb51b8d1cba52ce94777e34d9a1bcbe6d20d9d72451d65485aae558ca30b"
     },
     "Lesson": {
       "file": "Lesson.json",
@@ -35,12 +35,12 @@
     "SelfModelFile": {
       "file": "SelfModelFile.json",
       "count": 112,
-      "sha256": "8ddcd4da93ab822d6662283b72940f71f1ba1101aa0c0d341eb8b29dced1eeef"
+      "sha256": "286f89e0f8d87b38da3fe2a12d835b96a686175d4118ee9c6c93ba977261d58f"
     },
     "MetaParam": {
       "file": "MetaParam.json",
       "count": 7,
-      "sha256": "57644b0045b634f38b08ce9a6030ce0ce353da7d9de1c999db5640773b125afb"
+      "sha256": "ee0cc3a38a046640b47399134b16e674e8bf13a8b512b1d0cd6e4bda012d14e3"
     },
     "LoopGoal": {
       "file": "LoopGoal.json",
@@ -49,8 +49,8 @@
     },
     "ExternalGraft": {
       "file": "ExternalGraft.json",
-      "count": 56,
-      "sha256": "8eefdc4bd070f8963d9320ad11f3b97f4fef5f1ca986474ad365f4d791e1af97"
+      "count": 59,
+      "sha256": "34d08b1dbb06044d10d6aca8ac921a21af32f7049e7b158a858778dffadea3af"
     }
   }
 }
