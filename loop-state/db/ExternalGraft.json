@@ -1,5 +1,44 @@
 [
   {
+    "id": "cmybi10pi00012vyw87yx8aew",
+    "studyId": "siphon-20261231114626-4829",
+    "systemId": "evoskill",
+    "repoUrl": "https://github.com/sentient-agi/EvoSkill",
+    "licence": "Apache-2.0",
+    "lesson": "EvoSkill validates each skill's metadata before merging, gating invalid mutations that could break the agent program.",
+    "evidence": "[{\"path\":\".claude/skills/skill-creator/scripts/quick_validate.py\",\"why\":\"The script checks required frontmatter fields and naming rules, ensuring only valid skills are packaged.\"}]",
+    "targetHints": "[\"mutation gating\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-31T11:47:00.518Z",
+    "createdAt": "2026-12-31T11:46:58.134Z"
+  },
+  {
+    "id": "cmybi10pl00032vywl6xtynwn",
+    "studyId": "siphon-20261231114626-4829",
+    "systemId": "evoskill",
+    "repoUrl": "https://github.com/sentient-agi/EvoSkill",
+    "licence": "Apache-2.0",
+    "lesson": "Self‑modification is protected by a .gitignore that excludes all .claude files except program.yaml and the skills folder, preventing accidental overwrites during evolution.",
+    "evidence": "[{\"path\":\".gitignore\",\"why\":\"It excludes the .claude directory except whitelisted files, isolating core configuration from unintended changes.\"}]",
+    "targetHints": "[\"self-modification safety\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-31T11:47:00.518Z",
+    "createdAt": "2026-12-31T11:46:58.134Z"
+  },
+  {
+    "id": "cmybi10pm00042vywhhlv0f1m",
+    "studyId": "siphon-20261231114626-4829",
+    "systemId": "evoskill",
+    "repoUrl": "https://github.com/sentient-agi/EvoSkill",
+    "licence": "Apache-2.0",
+    "lesson": "Each evolution step is recorded in a progress table that shows iteration, accuracy, and status, allowing the loop to resume after failures.",
+    "evidence": "[{\"path\":\"README.md\",\"why\":\"The table displays per‑iteration metrics and a status column, indicating episodic scheduling and resumable runs.\"}]",
+    "targetHints": "[\"episodic scheduling\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-31T11:47:00.518Z",
+    "createdAt": "2026-12-31T11:46:58.134Z"
+  },
+  {
     "id": "cmybao5ht00035a6rp3t6dulw",
     "studyId": "siphon-20261231082023-096c",
     "systemId": "dalek-caan",
@@ -152,7 +191,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It notes that after a restart, steps already finished are not repeated, indicating mutation is gated post‑test.\"}]",
     "targetHints": "[\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:07:48.978Z",
+    "injectedAt": "2026-12-31T11:55:45.528Z",
     "createdAt": "2026-12-30T17:14:31.867Z"
   },
   {
@@ -165,7 +204,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It describes schedule_prompt and cron scheduling that queues prompts for later execution, supporting unattended episodic operation.\"}]",
     "targetHints": "[\"episodic scheduling\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:07:48.978Z",
+    "injectedAt": "2026-12-31T12:01:53.124Z",
     "createdAt": "2026-12-30T17:14:31.867Z"
   },
   {
@@ -178,7 +217,7 @@
     "evidence": "[{\"path\":\"docs/adr/0002-pi-durable-foundation.md\",\"why\":\"The ADR states that history, compaction summaries, attachments and cron jobs migrate, showing state persistence without self‑modification.\"}]",
     "targetHints": "[\"self-modification safety\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:07:48.978Z",
+    "injectedAt": "2026-12-31T12:01:53.124Z",
     "createdAt": "2026-12-30T17:14:31.867Z"
   },
   {
@@ -269,7 +308,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The choose_selfimproves function implements methods like 'score_child_prop' to weight selection based on both score and descendant count.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:07:52.933Z",
+    "injectedAt": "2026-12-31T12:02:25.069Z",
     "createdAt": "2026-12-12T23:31:46.174Z"
   },
   {
@@ -282,7 +321,7 @@
     "evidence": "[{\"path\":\"coding_agent.py\",\"why\":\"The AgenticSystem constructor accepts a git_tempdir, ensuring modifications are isolated to that workspace.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:07:52.933Z",
+    "injectedAt": "2026-12-31T12:02:25.069Z",
     "createdAt": "2026-12-12T23:31:46.173Z"
   },
   {
@@ -295,7 +334,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The initialization logic checks for a previous run directory to load the existing archive and generation count.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:01:33.551Z",
+    "injectedAt": "2026-12-31T11:55:45.528Z",
     "createdAt": "2026-12-12T23:31:46.172Z"
   },
   {
@@ -386,7 +425,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The documentation explicitly states that a session picks up where it stopped after a deploy or restart via pi-durable.\"},{\"path\":\"What's new\",\"why\":\"The 'pi-durable agent loop' update confirms that every step is saved to SQLite, allowing mid-turn resumption.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:01:30.933Z",
+    "injectedAt": "2026-12-31T11:50:26.335Z",
     "createdAt": "2026-12-12T02:43:43.942Z"
   },
   {
@@ -399,7 +438,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The prompt example demonstrates scheduling one-off and recurring cron jobs which run later as new messages in the same session.\"},{\"path\":\"What's new\",\"why\":\"The 'The agent schedules its own work' feature confirms internal queue management for scheduled prompts.\"}]",
     "targetHints": "[\"episodic scheduling\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:01:30.933Z",
+    "injectedAt": "2026-12-31T11:50:26.335Z",
     "createdAt": "2026-12-12T02:43:43.942Z"
   },
   {
@@ -412,7 +451,7 @@
     "evidence": "[{\"path\":\"CONTEXT.md\",\"why\":\"The CodingAgent DO is defined as owning 'one Think session, one Workspace, one SessionLifecycle,' ensuring per-session isolation.\"},{\"path\":\"Architecture\",\"why\":\"The architecture diagram shows CodingAgent as a per-session DO, distinct from UserControl (per-user) and SharedIndex (global).\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:01:33.551Z",
+    "injectedAt": "2026-12-31T11:55:45.528Z",
     "createdAt": "2026-12-12T02:43:43.942Z"
   },
   {
@@ -503,7 +542,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The choose_selfimproves function implements 'score_child_prop' which weights score by children count for parent selection.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:01:27.896Z",
+    "injectedAt": "2026-12-31T11:47:57.053Z",
     "createdAt": "2026-12-10T19:05:09.712Z"
   },
   {
@@ -529,7 +568,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The initialize_run function loads metadata from a previous run directory to set the starting generation number and archive.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:01:27.896Z",
+    "injectedAt": "2026-12-31T11:47:57.053Z",
     "createdAt": "2026-12-10T19:05:09.711Z"
   },
   {
@@ -620,7 +659,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The documentation explicitly states a deploy or restart mid-turn resumes the session without restarting from the beginning.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:09:02.313Z",
+    "injectedAt": "2026-12-31T12:02:25.069Z",
     "createdAt": "2026-12-04T18:15:29.202Z"
   },
   {
@@ -737,7 +776,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The `dgm_metadata.jsonl` file is loaded to reconstruct the `archive` and `generation` count for continuation.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:07:52.933Z",
+    "injectedAt": "2026-12-31T12:01:53.124Z",
     "createdAt": "2026-12-01T05:48:10.477Z"
   },
   {
@@ -750,7 +789,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The function `choose_selfimproves` implements methods like 'score_child_prop' which weight score by children count.\"}]",
     "targetHints": "[\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:01:33.551Z",
+    "injectedAt": "2026-12-31T11:50:26.335Z",
     "createdAt": "2026-12-01T05:48:10.475Z"
   },
   {
@@ -763,7 +802,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The initialization logic loads a previous run's archive to determine the starting point for the current generation.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-30T23:01:30.933Z",
+    "injectedAt": "2026-12-31T11:47:57.053Z",
     "createdAt": "2026-12-01T05:48:10.473Z"
   }
 ]

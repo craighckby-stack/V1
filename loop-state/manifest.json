@@ -1,26 +1,26 @@
 {
   "version": 1,
-  "createdAt": "2026-12-31T08:40:24.271Z",
+  "createdAt": "2026-12-31T12:09:44.685Z",
   "tables": {
     "Prophecy": {
       "file": "Prophecy.json",
-      "count": 617,
-      "sha256": "2e29cd4e6a8165412c2781bcb60872e26a2347e96ab69ed723c803716ee49326"
+      "count": 624,
+      "sha256": "8c1fd4e26760bdf61f21798736b57d9b643775c73d4b2633901cf1d72f91e1eb"
     },
     "SelfPrediction": {
       "file": "SelfPrediction.json",
       "count": 1000,
-      "sha256": "a736ea48709a9fb0f771d640537c50945a1b51f0edcb4976f97a5a741ac11315"
+      "sha256": "95b2190852a4f1e22c6c6a9d7483284b93e836b8fa9efb8a1c0bc3dceea71c98"
     },
     "Postmortem": {
       "file": "Postmortem.json",
       "count": 1832,
-      "sha256": "de27d6c020cb8129c69e165caae6cc43ae57729aad3f23a0a8104d95e3505498"
+      "sha256": "bb139fadea7285d1561f1aafa956699ebef4b44e2cd309284d3f094cf5c3d664"
     },
     "MutationCorpus": {
       "file": "MutationCorpus.json",
       "count": 1000,
-      "sha256": "62cfdb51b8d1cba52ce94777e34d9a1bcbe6d20d9d72451d65485aae558ca30b"
+      "sha256": "fcf7c4aa58682a22ccbb53e822599480dbaeb380487b144f74148632bb1a0073"
     },
     "Lesson": {
       "file": "Lesson.json",
@@ -35,12 +35,12 @@
     "SelfModelFile": {
       "file": "SelfModelFile.json",
       "count": 112,
-      "sha256": "286f89e0f8d87b38da3fe2a12d835b96a686175d4118ee9c6c93ba977261d58f"
+      "sha256": "3e9b2797a8e49cdc6de8d915fe48dae619137450ca25a8ad19108f228788ed34"
     },
     "MetaParam": {
       "file": "MetaParam.json",
       "count": 7,
-      "sha256": "ee0cc3a38a046640b47399134b16e674e8bf13a8b512b1d0cd6e4bda012d14e3"
+      "sha256": "3c035b7fed70214dca4e3645f4158cfdf762a9caecc2e250a6616326b23ec56a"
     },
     "LoopGoal": {
       "file": "LoopGoal.json",
@@ -49,8 +49,8 @@
     },
     "ExternalGraft": {
       "file": "ExternalGraft.json",
-      "count": 59,
-      "sha256": "34d08b1dbb06044d10d6aca8ac921a21af32f7049e7b158a858778dffadea3af"
+      "count": 62,
+      "sha256": "b8f956d32deaa722d6c44918dd36da727bf86dca5dc28cb6468a22eac65fcaad"
     }
   }
 }
