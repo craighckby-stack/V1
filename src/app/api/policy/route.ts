@@ -40,3 +40,14 @@ export async function POST(request: Request) {
   const report = await buildPolicyReport();
   return NextResponse.json(report);
 }
+
+export async function HEAD() {
+  // Lightweight health check - just verify the endpoint is accessible
+  // without generating the full report
+  return new NextResponse(null, { status: 200 });
+}
+
+export async function OPTIONS() {
+  // Allow CORS preflight requests
+  return new NextResponse(null, { status: 204 });
+}
