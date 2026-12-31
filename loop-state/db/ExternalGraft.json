@@ -1,5 +1,31 @@
 [
   {
+    "id": "cmyby33xv00005aypr4jytuy7",
+    "studyId": "siphon-20261231191556-12f7",
+    "systemId": "dodo",
+    "repoUrl": "https://github.com/jonnyparris/dodo",
+    "licence": "MIT",
+    "lesson": "Cron-driven autonomous worker loops must decouple execution state from ephemeral compute by persisting every model turn and tool call immediately to durable storage. This enables seamless recovery from restarts or upgrades mid-task without repeating completed steps.",
+    "evidence": "[{\"path\":\"README.md\",\"why\":\"Documents how the agent loop saves each step to SQLite via pi-durable so deployments or restarts resume mid-turn without starting over.\"},{\"path\":\"AGENTS.md\",\"why\":\"Describes the durable fibers architecture ensuring async prompts survive Durable Object eviction.\"}]",
+    "targetHints": "[\"mutation gating\",\"state persistence\",\"episodic scheduling\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-31T19:16:31.781Z",
+    "createdAt": "2026-12-31T19:16:29.491Z"
+  },
+  {
+    "id": "cmyby33xy00025ayput4a03ln",
+    "studyId": "siphon-20261231191556-12f7",
+    "systemId": "dodo",
+    "repoUrl": "https://github.com/jonnyparris/dodo",
+    "licence": "MIT",
+    "lesson": "Safe self-improvement and deployment workflows require a multi-stage gating pipeline combining local typechecks/lints with automated external verification runs before pushing changes or merging to main.",
+    "evidence": "[{\"path\":\".github/workflows/dodo-verify.yml\",\"why\":\"External workflow that acts as a typecheck, lint, and test gate for dispatches before creating a pull request.\"},{\"path\":\"README.md\",\"why\":\"Details `deploy.safe` verifying health probes and git checkouts before finalising operational pushes.\"}]",
+    "targetHints": "[\"mutation gating\",\"unattended failure recovery\"]",
+    "status": "candidate",
+    "injectedAt": "2026-12-31T19:16:31.781Z",
+    "createdAt": "2026-12-31T19:16:29.491Z"
+  },
+  {
     "id": "cmybu7che00022vsjvvddx77s",
     "studyId": "siphon-20261231172712-e835",
     "systemId": "sigil",
@@ -61,7 +87,7 @@
     "evidence": "[{\"path\":\"src/lib/v1/safety-state.ts\",\"why\":\"it applies exponential lockouts on files producing repeated no‑op or rejected mutations, ensuring rate‑limit survival and sandbox isolation.\"}]",
     "targetHints": "[\"rate-limit survival\",\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:22:12.314Z",
+    "injectedAt": "2026-12-31T19:19:15.499Z",
     "createdAt": "2026-12-31T08:21:00.489Z"
   },
   {
@@ -74,7 +100,7 @@
     "evidence": "[{\"path\":\"src/lib/v1/safety-state.ts\",\"why\":\"it defines the Safe‑Mode circuit breaker and lastOperatorTouchIso timeout that stop autonomous runs after failure thresholds or inactivity.\"}]",
     "targetHints": "[\"self-modification safety\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:22:12.314Z",
+    "injectedAt": "2026-12-31T19:19:15.499Z",
     "createdAt": "2026-12-31T08:21:00.489Z"
   },
   {
@@ -87,7 +113,7 @@
     "evidence": "[{\"path\":\"src/lib/v1/commit-guard.ts\",\"why\":\"it enforces a server‑side pre‑commit firewall that runs protected‑files, mutation guard, secret scan, structural validator, AST diff, and approval gates before any commit.\"}]",
     "targetHints": "[\"mutation gating\",\"self-modification safety\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:22:12.314Z",
+    "injectedAt": "2026-12-31T19:16:42.102Z",
     "createdAt": "2026-12-31T08:21:00.488Z"
   },
   {
@@ -126,7 +152,7 @@
     "evidence": "[{\"path\":\".cargo/config.toml\",\"why\":\"Configures environment variables that opt out of telemetry and explicitly refuse to bootstrap tests using the account's live kernel virtual environment.\"}]",
     "targetHints": "[\"state persistence\",\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:34:05.518Z",
+    "injectedAt": "2026-12-31T19:34:30.082Z",
     "createdAt": "2026-12-30T22:54:14.869Z"
   },
   {
@@ -243,7 +269,7 @@
     "evidence": "[{\"path\":\".github/workflows/integration.yml\",\"why\":\"Defines matrix jobs across six model providers with fail-fast set to false.\"}]",
     "targetHints": "[\"rate-limit survival\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:28:49.511Z",
+    "injectedAt": "2026-12-31T19:26:55.582Z",
     "createdAt": "2026-12-30T13:40:06.625Z"
   },
   {
@@ -256,7 +282,7 @@
     "evidence": "[{\"path\":\".claude/skills/commit-review/SKILL.md\",\"why\":\"Outlines a mandatory multi-step review incorporating security scanners and simplification checks before commit authorization.\"},{\"path\":\".claude/settings.json\",\"why\":\"Wires up post-tool execution hooks to trigger validation checks automatically on bash command output.\"}]",
     "targetHints": "[\"mutation gating\",\"self-modification safety\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:28:49.511Z",
+    "injectedAt": "2026-12-31T19:26:55.582Z",
     "createdAt": "2026-12-30T13:40:06.625Z"
   },
   {
@@ -295,7 +321,7 @@
     "evidence": "[{\"path\":\"loop-state/counter-patches.json\",\"why\":\"It documents patches that removed runaway timer interval patterns, showing the system applies exponential lockouts to files with repeated no‑op or rejected mutations.\"}]",
     "targetHints": "[\"rate-limit survival\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:34:05.518Z",
+    "injectedAt": "2026-12-31T19:33:10.487Z",
     "createdAt": "2026-12-29T11:52:44.222Z"
   },
   {
@@ -308,7 +334,7 @@
     "evidence": "[{\"path\":\"src/lib/v1/self-improve-proof.ts\",\"why\":\"It records baseline GateIntegrityProbe and executes deterministic truncation, broken‑TS, broken‑Python, and differential tsc revert checks before applying mutations.\"}]",
     "targetHints": "[\"self-modification safety\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:34:05.518Z",
+    "injectedAt": "2026-12-31T19:34:30.082Z",
     "createdAt": "2026-12-29T11:52:44.222Z"
   },
   {
@@ -360,7 +386,7 @@
     "evidence": "[{\"path\":\".changes/disc-3783-rebind-superseded-child-active-session-id.md\",\"why\":\"It reconciles session IDs to stop watchers from polling superseded worker IDs and emitting incorrect completion notices.\"}]",
     "targetHints": "[\"episodic scheduling\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:22:39.973Z",
+    "injectedAt": "2026-12-31T19:23:10.038Z",
     "createdAt": "2026-12-12T20:57:44.349Z"
   },
   {
@@ -373,7 +399,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It explicitly states daemon-backed agents keep running when the terminal disconnects and can be reattached later.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:32:18.572Z",
+    "injectedAt": "2026-12-31T19:33:10.487Z",
     "createdAt": "2026-12-12T20:57:44.349Z"
   },
   {
@@ -386,7 +412,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The harness can refine by applying small, evidence-backed updates to supplemental harness state without rewriting the immutable base system prompt.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:32:18.572Z",
+    "injectedAt": "2026-12-31T19:33:10.487Z",
     "createdAt": "2026-12-12T20:57:44.349Z"
   },
   {
@@ -399,7 +425,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"A verification gate checks real git/`gh` state, not the agent's self-report, and opens the PR itself if code was written but no PR exists.\"},{\"path\":\"docs/architecture.md\",\"why\":\"The `verify.ts` module implements the verification gate, resolving ground truth via `resolveGroundTruth`.\"}]",
     "targetHints": "[\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:22:39.973Z",
+    "injectedAt": "2026-12-31T19:23:10.038Z",
     "createdAt": "2026-12-12T04:50:19.752Z"
   },
   {
@@ -412,7 +438,7 @@
     "evidence": "[{\"path\":\"docs/reliability.md\",\"why\":\"It guarantees nothing silently vanishes via durable queue, lease watchdog, and retries.\"},{\"path\":\"docs/architecture.md\",\"why\":\"The SQLite store manages job state, and `recoverOnStartup` requeues stranded jobs.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T01:04:52.945Z",
+    "injectedAt": "2026-12-31T19:16:42.102Z",
     "createdAt": "2026-12-12T04:50:19.751Z"
   },
   {
@@ -425,7 +451,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"Each job runs in its own git worktree, with per-repo setup and teardown.\"},{\"path\":\"docs/architecture.md\",\"why\":\"The `worktree.ts` module handles `createWorktree`, `attachWorktree`, and `teardownWorktree`.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:22:39.973Z",
+    "injectedAt": "2026-12-31T19:19:15.499Z",
     "createdAt": "2026-12-12T04:50:19.751Z"
   },
   {
@@ -477,7 +503,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"Configuration includes `max_prs_per_run` and `max_github_issues` to cap output.\"},{\"path\":\"README.md\",\"why\":\"The safety section lists rate-limited controls to prevent spam.\"}]",
     "targetHints": "[\"rate-limit survival\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T01:04:52.945Z",
+    "injectedAt": "2026-12-31T19:16:42.102Z",
     "createdAt": "2026-12-11T09:56:04.191Z"
   },
   {
@@ -646,7 +672,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The system guarantees 'Never silently fail to start' because polling acts as the durable record, not webhooks.\"},{\"path\":\"docs/reliability.md\",\"why\":\"This document details the two sacred invariants, emphasizing the poll-backstop.\"}]",
     "targetHints": "[\"state persistence across runs\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T01:04:52.945Z",
+    "injectedAt": "2026-12-31T19:16:31.781Z",
     "createdAt": "2026-12-10T04:34:47.738Z"
   },
   {
@@ -750,7 +776,7 @@
     "evidence": "[{\"path\":\"/ README.md\",\"why\":\"It describes Harbor mode which runs tasks in sandboxed containers and reads verifier rewards.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:37:01.950Z",
+    "injectedAt": "2026-12-31T19:34:30.082Z",
     "createdAt": "2026-12-01T06:01:31.349Z"
   },
   {
@@ -763,7 +789,7 @@
     "evidence": "[{\"path\":\"/ README.md\",\"why\":\"It states skills are packaged as reusable folders with instructions and metadata, compatible with many coding agents.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:32:18.572Z",
+    "injectedAt": "2026-12-31T19:26:55.582Z",
     "createdAt": "2026-12-01T06:01:31.340Z"
   },
   {
@@ -776,7 +802,7 @@
     "evidence": "[{\"path\":\"/ .claude/skills/skill-creator/SKILL.md\",\"why\":\"The file details a three-level loading system: Metadata, SKILL.md body, and Bundled resources.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T08:28:49.511Z",
+    "injectedAt": "2026-12-31T19:23:10.038Z",
     "createdAt": "2026-12-01T06:01:31.330Z"
   },
   {
