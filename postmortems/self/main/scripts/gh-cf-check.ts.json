@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "scripts/gh-cf-check.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "LLM output truncated: parse error at end of output: Unexpected keyword or identifier.",
+  "evidence": "Original: 1115b, Refactored: 360b. The LLM hit its output token limit before finishing.",
+  "constraints": "The previous refactor of scripts/gh-cf-check.ts was truncated by the LLM's output limit. Make smaller, more targeted changes — do not rewrite the whole file.",
+  "attempts": 1,
+  "parentHash": "9cafe4997dfb18ee11e89d2e0a753ceb7403b6930ecf67f360b18881a861d564",
+  "hash": "92a0a00b071b00757ee84fa7522a5ec20e0cae5b978c0bd0903f965fdf17c410",
+  "lastAttemptAt": "2026-12-31T23:05:20.959Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-31T23:05:20.960Z",
+  "updatedAt": "2026-12-31T23:05:20.960Z",
+  "schema": 2
+}

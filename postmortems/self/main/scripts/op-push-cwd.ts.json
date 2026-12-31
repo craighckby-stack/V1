@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "scripts/op-push-cwd.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "REVIEW_REJECTED",
+  "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security reviewer flags a critical command‑injection vulnerability caused by directly concatenating the untrusted `cwd` argument into `execSync` calls, which can lead to arbitrary command execution. Although the architecture reviewer endorses the added import and validation for robustness, they do not mitigate the injection risk, and the change leaves the security flaw unresolved. Therefore the PR must be rewritten to safely handle the `cwd` argument (e.g., via proper quoting or avoiding shell interpolation) before approval.",
+  "evidence": "Change summary: ## Changes\n- Added `import * as fs from \"fs\"` and validated that the provided checkout directory exists, is a directory, and contains a Git repository, yielding clearer error messages.\n- Trimmed the `cwd` argument and ensured it is non‑empty (rejecting whitespace‑only inputs).\n- Validated that the resolved token is non‑empty (including whitespace) before constructing the auth header.\n- These guards prevent silent failures when an invalid path or empty token is supplied.",
+  "constraints": "The previous refactor of scripts/op-push-cwd.ts was rejected by the debate tribunal (REQUIRES_REWRITE). Address the review feedback before retrying.",
+  "attempts": 1,
+  "parentHash": "f79ca8ba1a7462fbdeef1224f51e178c8e1903ed353ddb0f180e80e9ce8ca6a7",
+  "hash": "9cafe4997dfb18ee11e89d2e0a753ceb7403b6930ecf67f360b18881a861d564",
+  "lastAttemptAt": "2026-12-31T23:01:09.055Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-31T23:01:09.056Z",
+  "updatedAt": "2026-12-31T23:01:09.056Z",
+  "schema": 2
+}
