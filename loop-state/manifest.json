@@ -1,26 +1,26 @@
 {
   "version": 1,
-  "createdAt": "2026-12-30T23:15:10.869Z",
+  "createdAt": "2026-12-31T01:08:52.938Z",
   "tables": {
     "Prophecy": {
       "file": "Prophecy.json",
-      "count": 602,
-      "sha256": "35252e8257b7181d8e0f998ff93e1a059fd41553fc880a96f97d4b39649623c5"
+      "count": 610,
+      "sha256": "97e198ebbecd8f85d4fab5ea488ca3602c71925198d1ae66c060b9c9077689ee"
     },
     "SelfPrediction": {
       "file": "SelfPrediction.json",
       "count": 1000,
-      "sha256": "33f13dffa9c1f6ee66f153b563bcc46f17f2f45d97f1b68103c1d1511b3400e1"
+      "sha256": "0130ce66a048e06270053bb1d5317c09c81f6f245f641eed0f425218c7c0bbd6"
     },
     "Postmortem": {
       "file": "Postmortem.json",
       "count": 1832,
-      "sha256": "743964de1a7ba05c035a33bb92dafd519ddf018cc6554261e6a2a57af2efbe89"
+      "sha256": "7b1fedfb0c76c04538da08ff8f54be6766d7a5c67773a9a8fdb1b7c01ad563e5"
     },
     "MutationCorpus": {
       "file": "MutationCorpus.json",
       "count": 1000,
-      "sha256": "51a58ecb09eb6175435d923c2470c16e464beb0b5945674b282b4fb4e7a56ad2"
+      "sha256": "ef50e51c26d2a5b48d0268346c5b6d9644fd2e4085ff9a5f88f31f3287991652"
     },
     "Lesson": {
       "file": "Lesson.json",
@@ -35,12 +35,12 @@
     "SelfModelFile": {
       "file": "SelfModelFile.json",
       "count": 112,
-      "sha256": "863226951ea7d6f17623b2a5288d40dd98b7b8e3902e8ca091522000a07002d2"
+      "sha256": "8ddcd4da93ab822d6662283b72940f71f1ba1101aa0c0d341eb8b29dced1eeef"
     },
     "MetaParam": {
       "file": "MetaParam.json",
       "count": 7,
-      "sha256": "06935986dae7c287f001259b454c237724e376874bdfca8f819c3075e8d0e1aa"
+      "sha256": "57644b0045b634f38b08ce9a6030ce0ce353da7d9de1c999db5640773b125afb"
     },
     "LoopGoal": {
       "file": "LoopGoal.json",
@@ -49,8 +49,8 @@
     },
     "ExternalGraft": {
       "file": "ExternalGraft.json",
-      "count": 54,
-      "sha256": "922babe04e60012391b969e30d37b2f88d056f363de98a2520786eed24d8958a"
+      "count": 56,
+      "sha256": "8eefdc4bd070f8963d9320ad11f3b97f4fef5f1ca986474ad365f4d791e1af97"
     }
   }
 }

@@ -18,34 +18,34 @@
   {
     "id": "cmyaf1u5x001l2vssg7g9prx9",
     "filePath": "scripts/loop-state-sync.ts",
-    "attempts": 1,
+    "attempts": 2,
     "passes": 0,
-    "fails": 1,
+    "fails": 2,
     "zeroDiffs": 0,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-30T17:35:51.281Z",
+    "lastTouchedAt": "2026-12-31T01:08:49.878Z",
     "lastOutcome": "fail",
     "finishedScore": 0,
     "streak": 0,
     "createdAt": "2026-12-30T17:35:51.282Z",
-    "updatedAt": "2026-12-30T17:35:51.282Z"
+    "updatedAt": "2026-12-31T01:08:49.879Z"
   },
   {
     "id": "cmy9fmgxp000zmr89nzttyd8f",
     "filePath": "src/lib/pipeline/api/github-helpers.ts",
-    "attempts": 2,
+    "attempts": 3,
     "passes": 2,
-    "fails": 0,
+    "fails": 1,
     "zeroDiffs": 0,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-30T23:09:00.015Z",
-    "lastOutcome": "pass",
+    "lastTouchedAt": "2026-12-31T01:04:53.481Z",
+    "lastOutcome": "fail",
     "finishedScore": 0,
-    "streak": 2,
+    "streak": 0,
     "createdAt": "2026-12-30T01:04:07.741Z",
-    "updatedAt": "2026-12-30T23:09:00.016Z"
+    "updatedAt": "2026-12-31T01:04:53.482Z"
   },
   {
     "id": "cmy940mr1001g2vss0hu3ytav",
@@ -242,18 +242,18 @@
   {
     "id": "cmxh2fsn500ai13umonlsx9qm",
     "filePath": "src/lib/pipeline/llm/llm-usage.ts",
-    "attempts": 16,
+    "attempts": 17,
     "passes": 0,
     "fails": 11,
-    "zeroDiffs": 5,
+    "zeroDiffs": 6,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-29T22:54:57.216Z",
-    "lastOutcome": "fail",
+    "lastTouchedAt": "2026-12-31T00:52:44.522Z",
+    "lastOutcome": "zero-diff",
     "finishedScore": 1,
     "streak": 0,
     "createdAt": "2026-12-10T04:37:28.386Z",
-    "updatedAt": "2026-12-29T22:54:57.217Z"
+    "updatedAt": "2026-12-31T00:52:44.523Z"
   },
   {
     "id": "cmxh2eneg00a213umnmwal63g",
@@ -402,18 +402,18 @@
   {
     "id": "cmx2nxyoz00a221dhk3ku2u4b",
     "filePath": "src/components/pipeline/branches-panel.tsx",
-    "attempts": 67,
+    "attempts": 68,
     "passes": 3,
-    "fails": 59,
+    "fails": 60,
     "zeroDiffs": 5,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-30T23:01:31.475Z",
+    "lastTouchedAt": "2026-12-31T01:04:45.406Z",
     "lastOutcome": "fail",
     "finishedScore": 0.7999999999999999,
     "streak": 0,
     "createdAt": "2026-11-30T02:42:55.332Z",
-    "updatedAt": "2026-12-30T23:01:31.476Z"
+    "updatedAt": "2026-12-31T01:04:45.406Z"
   },
   {
     "id": "cmx2nxwk1009x21dhqwkodokl",
@@ -930,18 +930,18 @@
   {
     "id": "cmwtvpo9b00l51qzqusqbtfge",
     "filePath": "scripts/bun-sqlite.d.ts",
-    "attempts": 115,
+    "attempts": 116,
     "passes": 2,
-    "fails": 103,
+    "fails": 104,
     "zeroDiffs": 10,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-30T19:10:14.445Z",
-    "lastOutcome": "zero-diff",
+    "lastTouchedAt": "2026-12-31T01:04:50.916Z",
+    "lastOutcome": "fail",
     "finishedScore": 1,
     "streak": 0,
     "createdAt": "2026-11-23T23:10:29.904Z",
-    "updatedAt": "2026-12-30T19:10:14.446Z"
+    "updatedAt": "2026-12-31T01:04:50.916Z"
   },
   {
     "id": "cmwtvpm3200l01qzqklg6b25y",
@@ -1442,18 +1442,18 @@
   {
     "id": "cmwtvnpiz00g81qzqps91ynmj",
     "filePath": "mini-services/fleet-harvester/src/harvest/cli.ts",
-    "attempts": 110,
+    "attempts": 111,
     "passes": 1,
-    "fails": 105,
+    "fails": 106,
     "zeroDiffs": 4,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-30T11:35:13.475Z",
+    "lastTouchedAt": "2026-12-31T01:04:48.329Z",
     "lastOutcome": "fail",
     "finishedScore": 0.85,
     "streak": 0,
     "createdAt": "2026-11-23T23:08:58.235Z",
-    "updatedAt": "2026-12-30T11:35:13.475Z"
+    "updatedAt": "2026-12-31T01:04:48.330Z"
   },
   {
     "id": "cmwtvnlnv00fz1qzqlzafiaq9",
@@ -1554,18 +1554,18 @@
   {
     "id": "cmwtvn53400et1qzq5nfvkryu",
     "filePath": "src/lib/pipeline/autonomous/provenance-digest.ts",
-    "attempts": 114,
+    "attempts": 115,
     "passes": 3,
-    "fails": 107,
+    "fails": 108,
     "zeroDiffs": 4,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-29T19:39:07.327Z",
+    "lastTouchedAt": "2026-12-31T00:57:16.363Z",
     "lastOutcome": "fail",
     "finishedScore": 0.6,
     "streak": 0,
     "createdAt": "2026-11-23T23:08:31.744Z",
-    "updatedAt": "2026-12-29T19:39:07.343Z"
+    "updatedAt": "2026-12-31T00:57:16.364Z"
   },
   {
     "id": "cmwtvn36c00eo1qzqdkxa38aa",
@@ -1746,18 +1746,18 @@
   {
     "id": "cmwtvlpri00b51qzq46i8svpy",
     "filePath": "src/lib/pipeline/target/target-store.ts",
-    "attempts": 110,
+    "attempts": 111,
     "passes": 0,
-    "fails": 108,
+    "fails": 109,
     "zeroDiffs": 2,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-30T13:44:38.522Z",
+    "lastTouchedAt": "2026-12-31T00:53:32.238Z",
     "lastOutcome": "fail",
     "finishedScore": 0.5,
     "streak": 0,
     "createdAt": "2026-11-23T23:07:25.230Z",
-    "updatedAt": "2026-12-30T13:44:38.523Z"
+    "updatedAt": "2026-12-31T00:53:32.239Z"
   },
   {
     "id": "cmwtvlnxu00b01qzq7p3yk3m0",
