@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "scripts/op-push-cwd.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: scripts/op-push-cwd.ts(20,20): error TS2304: Cannot find name 'path'.",
+  "evidence": "Original: 1410 bytes, Refactored: 1858 bytes. Errors: scripts/op-push-cwd.ts(20,20): error TS2304: Cannot find name 'path'.",
+  "constraints": "The previous refactor of scripts/op-push-cwd.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 2,
+  "parentHash": "037693af5b6cf3de8e52dad9b88df40b9bcc79bbfc3f316faec3fd48a2e4e6b7",
+  "hash": "726af6e149ae410f87efb83839ce42b4215c3de85b3072084c6c4cd2e82bbae1",
+  "lastAttemptAt": "2027-01-01T17:56:18.168Z",
+  "resolvedAt": null,
+  "createdAt": "2026-12-31T23:01:09.056Z",
+  "updatedAt": "2027-01-01T17:56:18.168Z",
+  "schema": 2
+}
