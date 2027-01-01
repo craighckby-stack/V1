@@ -160,22 +160,38 @@ async function fetchBlobBySha(
   sha: string,
   token: string | null
 ): Promise<{ ok: true; content: string; size: number } | { ok: false; status: number; error: string }> {
+  // Validate inputs
+  if (typeof repo !== 'string' || !repo.trim()) {
+    return { ok: false, status: 400, error: 'Invalid repository name' };
+  }
+  if (typeof sha !== 'string' || !sha.trim()) {
+    return { ok: false, status: 400, error: 'Invalid SHA' };
+  }
+
   const url = `https://api.github.com/${repoApiBase(repo)}/git/blobs/${encodeURIComponent(sha)}`;
-  const res = await fetch(url, { headers: githubHeaders(token) });
+  let res;
+  try {
+    res = await fetch(url, { headers: githubHeaders(token) });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Unknown fetch error';
+    return { ok: false, status: 0, error: `Network error contacting GitHub: ${msg}` };
+  }
+
   if (!res.ok) {
-    const body = await res.text().catch(() => "");
+    const body = await res.text().catch(() => '');
     return {
       ok: false,
       status: res.status,
       error: `GitHub blob fetch failed for ${sha} (HTTP ${res.status}): ${body.slice(0, 200)}`,
     };
   }
+
   const data = (await res.json().catch(() => null)) as {
     content?: string;
     encoding?: string;
     size?: number;
   } | null;
-  
+
   if (!data || !data.content || data.encoding !== "base64" || typeof data.content !== "string") {
     return {
       ok: false,
@@ -183,8 +199,19 @@ async function fetchBlobBySha(
       error: `GitHub blob API returned unexpected shape for ${sha} (encoding: ${data?.encoding}, content: ${data?.content ? "present" : "missing"})`,
     };
   }
-  
-  const decodedBytes = data.size ?? Buffer.byteLength(data.content, "base64") * 0.75;
+
+  // Compute decoded size safely
+  const sizeFromData = typeof data.size === 'number' && !isNaN(data.size) ? data.size : 0;
+  const contentBytes = data.content ? Buffer.byteLength(atob(data.content), 'base64') * 0.75 : 0;
+  const decodedBytes = sizeFromData > 0 ? sizeFromData : contentBytes;
+  if (decodedBytes < 0) {
+    return {
+      ok: false,
+      status: res.status,
+      error: 'Invalid decoded size',
+    };
+  }
+
   if (decodedBytes > MAX_DECODED_BYTES) {
     return {
       ok: false,
@@ -192,7 +219,9 @@ async function fetchBlobBySha(
       error: `File is ${(decodedBytes / 1048576).toFixed(1)} MB — over the ${MAX_DECODED_BYTES / 1048576} MB decode guard (the pipeline cannot use a blob this big anyway)`,
     };
   }
-  return { ok: true, content: Buffer.from(data.content, "base64").toString("utf-8"), size: data.size ?? decodedBytes };
+
+  const content = Buffer.from(data.content, "base64").toString("utf-8");
+  return { ok: true, content, size: data.size ?? decodedBytes };
 }
 
 /**
