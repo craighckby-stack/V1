@@ -1,5 +1,44 @@
 [
   {
+    "id": "cmycqza4t00045asnl12mjuut",
+    "studyId": "siphon-20270101084452-343d",
+    "systemId": "dgm",
+    "repoUrl": "https://github.com/jennyzzt/dgm",
+    "licence": "Apache-2.0",
+    "lesson": "Isolate autonomous modification attempts in separate temporary work directories or containers to prevent failed edits or infinite error loops from corrupting the core system.",
+    "evidence": "[{\"path\":\"coding_agent.py\",\"why\":\"Executes coding tasks against isolated git temporary directories and tracks diffs versus base commits.\"},{\"path\":\"Dockerfile\",\"why\":\"Provides a containerized execution environment for running untrusted model-generated code safely.\"}]",
+    "targetHints": "[\"worktree or sandbox isolation\",\"unattended failure recovery\"]",
+    "status": "candidate",
+    "injectedAt": "2027-01-01T08:45:22.088Z",
+    "createdAt": "2027-01-01T08:45:19.751Z"
+  },
+  {
+    "id": "cmycqza4n00015asnev2wj6mk",
+    "studyId": "siphon-20270101084452-343d",
+    "systemId": "dgm",
+    "repoUrl": "https://github.com/jennyzzt/dgm",
+    "licence": "Apache-2.0",
+    "lesson": "Implement multi-tier evaluation budgets where cheaper shallow evaluations filter out non-compiling or failing variants before expensive benchmark suites run.",
+    "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"Defines filtering mechanisms for compiled self-improvement runs and manages shallow versus full evaluations.\"},{\"path\":\"analysis/visualize_archive.py\",\"why\":\" Tracks evaluation quantity tiers (small, medium, big) across archive nodes.\"}]",
+    "targetHints": "[\"mutation gating\",\"rate-limit survival\"]",
+    "status": "candidate",
+    "injectedAt": "2027-01-01T08:45:22.088Z",
+    "createdAt": "2027-01-01T08:45:19.750Z"
+  },
+  {
+    "id": "cmycqza4p00025asnalrorsgg",
+    "studyId": "siphon-20270101084452-343d",
+    "systemId": "dgm",
+    "repoUrl": "https://github.com/jennyzzt/dgm",
+    "licence": "Apache-2.0",
+    "lesson": "Maintain a version-controlled lineage archive of agent variants and their performance metadata to enable parent selection based on score propagation and lineage tracking.",
+    "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"Implements candidate archiving, parent selection strategies (score-proportional and child-count penalization), and archive updates.\"},{\"path\":\"analysis/plot_comparison.py\",\"why\":\"Loads generational archive metadata to compute best, average, and cumulative scores over iterations.\"}]",
+    "targetHints": "[\"state persistence across runs\",\"lesson/skill retention\",\"episodic scheduling\"]",
+    "status": "candidate",
+    "injectedAt": "2027-01-01T08:45:22.088Z",
+    "createdAt": "2027-01-01T08:45:19.750Z"
+  },
+  {
     "id": "cmycag9if00025a61g3wn4w2a",
     "studyId": "siphon-20270101010221-9636",
     "systemId": "prime-agent",
@@ -126,7 +165,7 @@
     "evidence": "[{\"path\":\".claude/skills/skill-creator/scripts/quick_validate.py\",\"why\":\"The script checks required frontmatter fields and naming rules, ensuring only valid skills are packaged.\"}]",
     "targetHints": "[\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:54:18.103Z",
+    "injectedAt": "2027-01-01T08:55:28.575Z",
     "createdAt": "2026-12-31T11:46:58.134Z"
   },
   {
@@ -139,7 +178,7 @@
     "evidence": "[{\"path\":\".gitignore\",\"why\":\"It excludes the .claude directory except whitelisted files, isolating core configuration from unintended changes.\"}]",
     "targetHints": "[\"self-modification safety\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:55:00.041Z",
+    "injectedAt": "2027-01-01T09:01:42.473Z",
     "createdAt": "2026-12-31T11:46:58.134Z"
   },
   {
@@ -152,7 +191,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The table displays per‑iteration metrics and a status column, indicating episodic scheduling and resumable runs.\"}]",
     "targetHints": "[\"episodic scheduling\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:55:00.041Z",
+    "injectedAt": "2027-01-01T09:01:42.473Z",
     "createdAt": "2026-12-31T11:46:58.134Z"
   },
   {
@@ -243,7 +282,7 @@
     "evidence": "[{\"path\":\".changes/fix-daemon-hot-path-perf.md\",\"why\":\"Documents fixing daemon stalls by ensuring spawning, listing, and deleting sessions avoid replaying whole subagent ledgers.\"},{\"path\":\".changes/perf-archive-and-refine-tail.md\",\"why\":\"Shows performance improvements that stop root session closures and /refine commands from reading or rewriting entire transcripts.\"}]",
     "targetHints": "[\"state persistence\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:50:50.756Z",
+    "injectedAt": "2027-01-01T08:52:08.608Z",
     "createdAt": "2026-12-30T22:54:14.869Z"
   },
   {
@@ -256,7 +295,7 @@
     "evidence": "[{\"path\":\".changes/fix-name-freeze.md\",\"why\":\"Describes decoupling naming commands and session renames so they do not freeze the main chat interface.\"},{\"path\":\".changes/fix-tui-nonblocking-commands.md\",\"why\":\"Details keeping the screen updating and non-blocking while slash commands wait on daemon responses.\"}]",
     "targetHints": "[\"episodic scheduling\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:50:50.756Z",
+    "injectedAt": "2027-01-01T08:52:08.608Z",
     "createdAt": "2026-12-30T22:54:14.869Z"
   },
   {
@@ -542,7 +581,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The documentation explicitly states that a session picks up where it stopped after a deploy or restart via pi-durable.\"},{\"path\":\"What's new\",\"why\":\"The 'pi-durable agent loop' update confirms that every step is saved to SQLite, allowing mid-turn resumption.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:56:25.656Z",
+    "injectedAt": "2027-01-01T09:01:56.200Z",
     "createdAt": "2026-12-12T02:43:43.942Z"
   },
   {
@@ -659,7 +698,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The choose_selfimproves function implements 'score_child_prop' which weights score by children count for parent selection.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:55:13.548Z",
+    "injectedAt": "2027-01-01T09:01:56.200Z",
     "createdAt": "2026-12-10T19:05:09.712Z"
   },
   {
@@ -672,7 +711,7 @@
     "evidence": "[{\"path\":\"coding_agent.py\",\"why\":\"The AgenticSystem constructor accepts a git_tempdir, ensuring modifications are isolated from the main repository state.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:54:18.103Z",
+    "injectedAt": "2027-01-01T08:55:28.575Z",
     "createdAt": "2026-12-10T19:05:09.711Z"
   },
   {
@@ -685,7 +724,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The initialize_run function loads metadata from a previous run directory to set the starting generation number and archive.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:55:13.548Z",
+    "injectedAt": "2027-01-01T09:01:56.200Z",
     "createdAt": "2026-12-10T19:05:09.711Z"
   },
   {
@@ -711,7 +750,7 @@
     "evidence": "[{\"path\":\".changes/disc-3783-rebind-superseded-child-active-session-id.md\",\"why\":\"Changes are documented in specific, small fragments tied to PRs, allowing precise tracking of state reconciliation.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:54:18.103Z",
+    "injectedAt": "2027-01-01T08:52:08.608Z",
     "createdAt": "2026-12-10T15:43:40.523Z"
   },
   {
@@ -906,7 +945,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The function `choose_selfimproves` implements methods like 'score_child_prop' which weight score by children count.\"}]",
     "targetHints": "[\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:55:13.548Z",
+    "injectedAt": "2027-01-01T09:01:42.473Z",
     "createdAt": "2026-12-01T05:48:10.475Z"
   },
   {
@@ -919,7 +958,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The initialization logic loads a previous run's archive to determine the starting point for the current generation.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:55:00.041Z",
+    "injectedAt": "2027-01-01T08:55:28.575Z",
     "createdAt": "2026-12-01T05:48:10.473Z"
   }
 ]

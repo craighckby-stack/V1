@@ -530,18 +530,18 @@
   {
     "id": "cmx2nxgzw008u21dhdm1024zi",
     "filePath": "src/components/pipeline/nvidia-panel.tsx",
-    "attempts": 70,
+    "attempts": 71,
     "passes": 0,
-    "fails": 66,
+    "fails": 67,
     "zeroDiffs": 4,
     "visualPolishAttempts": 1,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2027-01-01T01:10:51.934Z",
-    "lastOutcome": "zero-diff",
+    "lastTouchedAt": "2027-01-01T09:01:40.163Z",
+    "lastOutcome": "fail",
     "finishedScore": 1,
     "streak": 0,
     "createdAt": "2026-11-30T02:42:32.397Z",
-    "updatedAt": "2027-01-01T01:10:51.935Z"
+    "updatedAt": "2027-01-01T09:01:40.164Z"
   },
   {
     "id": "cmx2nxeuj008p21dhz2i6hwme",
@@ -562,18 +562,18 @@
   {
     "id": "cmx2nxclu008k21dhnhlt16la",
     "filePath": "mini-services/fleet-harvester/src/harvest/runner.ts",
-    "attempts": 67,
+    "attempts": 68,
     "passes": 0,
-    "fails": 64,
+    "fails": 65,
     "zeroDiffs": 3,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-30T19:02:50.830Z",
+    "lastTouchedAt": "2027-01-01T08:52:27.339Z",
     "lastOutcome": "fail",
     "finishedScore": 0.75,
     "streak": 0,
     "createdAt": "2026-11-30T02:42:26.707Z",
-    "updatedAt": "2026-12-30T19:02:50.830Z"
+    "updatedAt": "2027-01-01T08:52:27.340Z"
   },
   {
     "id": "cmx2nxakv008f21dhpdmptnx1",
@@ -866,18 +866,18 @@
   {
     "id": "cmwva228l008k1quf6tchz33n",
     "filePath": "src/lib/pipeline/autonomous/net-status.ts",
-    "attempts": 109,
-    "passes": 5,
+    "attempts": 110,
+    "passes": 6,
     "fails": 100,
     "zeroDiffs": 4,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-31T08:28:46.973Z",
-    "lastOutcome": "fail",
-    "finishedScore": 0.45,
-    "streak": 0,
+    "lastTouchedAt": "2027-01-01T08:52:06.024Z",
+    "lastOutcome": "pass",
+    "finishedScore": 0.3,
+    "streak": 1,
     "createdAt": "2026-11-24T22:39:48.693Z",
-    "updatedAt": "2026-12-31T08:28:46.974Z"
+    "updatedAt": "2027-01-01T08:52:06.024Z"
   },
   {
     "id": "cmwtvptx200lk1qzq2fuz1cer",
@@ -1122,18 +1122,18 @@
   {
     "id": "cmwtvozns00jh1qzqg66fx7mr",
     "filePath": "mini-services/fleet-harvester/index.ts",
-    "attempts": 116,
+    "attempts": 117,
     "passes": 0,
-    "fails": 113,
+    "fails": 114,
     "zeroDiffs": 3,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2027-01-01T01:11:44.491Z",
+    "lastTouchedAt": "2027-01-01T09:01:54.162Z",
     "lastOutcome": "fail",
     "finishedScore": 0.75,
     "streak": 0,
     "createdAt": "2026-11-23T23:09:58.024Z",
-    "updatedAt": "2027-01-01T01:11:44.492Z"
+    "updatedAt": "2027-01-01T09:01:54.163Z"
   },
   {
     "id": "cmwtvoxf200jc1qzqc2rgjtdl",
@@ -1250,18 +1250,18 @@
   {
     "id": "cmwtvok4l00id1qzqwrjzqa74",
     "filePath": "src/app/api/memory/entries/route.ts",
-    "attempts": 114,
+    "attempts": 115,
     "passes": 1,
-    "fails": 108,
+    "fails": 109,
     "zeroDiffs": 5,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-30T17:23:08.650Z",
-    "lastOutcome": "zero-diff",
+    "lastTouchedAt": "2027-01-01T09:05:32.993Z",
+    "lastOutcome": "fail",
     "finishedScore": 1,
     "streak": 0,
     "createdAt": "2026-11-23T23:09:37.893Z",
-    "updatedAt": "2026-12-30T17:23:08.651Z"
+    "updatedAt": "2027-01-01T09:05:32.994Z"
   },
   {
     "id": "cmwtvoia400i81qzq57dgl1jw",

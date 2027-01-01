@@ -1,5 +1,65 @@
 [
   {
+    "id": "cmycrkmyj00175asnppbu0fs3",
+    "filePath": "src/app/api/memory/entries/route.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": "fail",
+    "cycleNumber": 1672,
+    "reason": "empirical 2% over 114 attempt(s), global 3%, exhaustion 1.00",
+    "skipProbe": true,
+    "createdAt": "2027-01-01T09:01:56.156Z",
+    "resolvedAt": "2027-01-01T09:05:32.990Z"
+  },
+  {
+    "id": "cmycrkc5r000y5asnimw9jp2g",
+    "filePath": "mini-services/fleet-harvester/index.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": "fail",
+    "cycleNumber": 1672,
+    "reason": "empirical 1% over 116 attempt(s), global 3%, exhaustion 0.75",
+    "skipProbe": true,
+    "createdAt": "2027-01-01T09:01:42.160Z",
+    "resolvedAt": "2027-01-01T09:01:54.154Z"
+  },
+  {
+    "id": "cmycr8hli000p5asncwkvstxv",
+    "filePath": "src/components/pipeline/nvidia-panel.tsx",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": "fail",
+    "cycleNumber": 1672,
+    "reason": "empirical 1% over 70 attempt(s), global 3%, exhaustion 1.00",
+    "skipProbe": true,
+    "createdAt": "2027-01-01T08:52:29.335Z",
+    "resolvedAt": "2027-01-01T09:01:40.156Z"
+  },
+  {
+    "id": "cmycr815d000i5asnb5invr2w",
+    "filePath": "mini-services/fleet-harvester/src/harvest/runner.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": "fail",
+    "cycleNumber": 1672,
+    "reason": "empirical 1% over 67 attempt(s), global 3%, exhaustion 0.75",
+    "skipProbe": true,
+    "createdAt": "2027-01-01T08:52:08.018Z",
+    "resolvedAt": "2027-01-01T08:52:27.332Z"
+  },
+  {
+    "id": "cmycqzats00075asnu1mitwfp",
+    "filePath": "src/lib/pipeline/autonomous/net-status.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": "pass",
+    "cycleNumber": 1672,
+    "reason": "empirical 5% over 109 attempt(s), global 3%, exhaustion 0.45",
+    "skipProbe": true,
+    "createdAt": "2027-01-01T08:45:20.656Z",
+    "resolvedAt": "2027-01-01T08:52:06.013Z"
+  },
+  {
     "id": "cmycazik1002e5a614jrc4lmr",
     "filePath": "scripts/loop-state-sync.ts",
     "mode": "refactor",
@@ -11938,65 +11998,5 @@
     "skipProbe": false,
     "createdAt": "2026-12-13T09:27:57.788Z",
     "resolvedAt": "2026-12-13T09:27:58.370Z"
-  },
-  {
-    "id": "cmxln4vc501ei0jv0m6lyfpdb",
-    "filePath": "src/components/pipeline/ast-diff-modal.tsx",
-    "mode": "refactor",
-    "confidence": 0.2430808355161329,
-    "outcome": "fail",
-    "cycleNumber": 16,
-    "reason": "empirical 31% over 14 attempt(s), global 3%, exhaustion 0.65",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:27:55.301Z",
-    "resolvedAt": "2026-12-13T09:27:55.784Z"
-  },
-  {
-    "id": "cmxln4td601ec0jv06x7tri2e",
-    "filePath": "src/lib/pipeline/autonomous/main-sync.ts",
-    "mode": "refactor",
-    "confidence": 0.1744653488925935,
-    "outcome": "fail",
-    "cycleNumber": 16,
-    "reason": "empirical 20% over 8 attempt(s), global 3%, exhaustion 0.35",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:27:52.747Z",
-    "resolvedAt": "2026-12-13T09:27:53.298Z"
-  },
-  {
-    "id": "cmxln4ri701e60jv0s26bjk7e",
-    "filePath": "src/app/api/supervise/status/route.ts",
-    "mode": "refactor",
-    "confidence": 0.2700908806716685,
-    "outcome": "fail",
-    "cycleNumber": 16,
-    "reason": "empirical 31% over 14 attempt(s), global 3%, exhaustion 0.00",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:27:50.336Z",
-    "resolvedAt": "2026-12-13T09:27:50.743Z"
-  },
-  {
-    "id": "cmxln4pyc01e20jv0x8v0mm7y",
-    "filePath": "prisma/schema.prisma",
-    "mode": "refactor",
-    "confidence": 0.07679528403001072,
-    "outcome": "excluded",
-    "cycleNumber": 16,
-    "reason": "no history on this file — global rate 3%",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:27:48.324Z",
-    "resolvedAt": "2026-12-13T09:27:48.332Z"
-  },
-  {
-    "id": "cmxln4np401dw0jv0khus7pdo",
-    "filePath": "src/app/api/policy/route.ts",
-    "mode": "refactor",
-    "confidence": 0.05,
-    "outcome": "fail",
-    "cycleNumber": 16,
-    "reason": "empirical 2% over 109 attempt(s), global 3%, exhaustion 0.85, calib -0.05 (range-aware correction)",
-    "skipProbe": true,
-    "createdAt": "2026-12-13T09:27:45.400Z",
-    "resolvedAt": "2026-12-13T09:27:46.321Z"
   }
 ]
