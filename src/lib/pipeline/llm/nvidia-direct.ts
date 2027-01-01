@@ -204,13 +204,14 @@ export async function getNvidiaConfigPublic(): Promise<{
   try {
     const row = await db.llmConfig.findUnique({ where: { id: SINGLETON_ID } });
     if (!row || !row.nvidiaApiKey) return { configured: false };
+    const lastUsedAt = row.nvidiaLastUsedAt;
+    const lastUsedAtIso = lastUsedAt instanceof Date ? lastUsedAt.toISOString() : null;
     return {
       configured: true,
       model: row.nvidiaModel,
-      lastUsedAt: row.nvidiaLastUsedAt?.toISOString() ?? null,
+      lastUsedAt: lastUsedAtIso,
     };
   } catch (error) {
-    // Log the error contextually instead of failing silently or crashing
     console.error(`Failed to retrieve Nvidia configuration for ID ${SINGLETON_ID}:`, error);
     return { configured: false };
   }
