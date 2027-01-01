@@ -143,6 +143,7 @@ interface EfficacyTelemetryPayload {
     trend: string | null;
   };
   generatedAt: string;
+  diagnostic?: string; // new field for hidden failure diagnostics
 }
 
 interface Props {
