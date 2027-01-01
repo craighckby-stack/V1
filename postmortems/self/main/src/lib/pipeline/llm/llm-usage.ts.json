@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/llm/llm-usage.ts(236,5): error TS2322: Type '{ model: string | null; calls: number; inputTokens: number; outputTokens: number; costUsd: number; }[]' is not assignable to type '{ model: string; calls: number; inputTokens: number; outputTokens: number; costUsd: number; }[]'.\n  Type '{ model: string | null; calls: number; inputTokens: number; outputTokens: number; costUsd: number; }' is not assignable to type '{ model: string; calls: number; inputTokens: number; outputTokens: number; costUsd: number; }'.\n    Types of property 'model' are incompatible.\n      Type 'string | null' is not assignable to type 'string'.\n        Type 'null' is not assignable to type 'string'.",
   "evidence": "Original: 9852 bytes, Refactored: 9840 bytes. Errors: src/lib/pipeline/llm/llm-usage.ts(236,5): error TS2322: Type '{ model: string | null; calls: number; inputTokens: number; outputTokens: number; costUsd: number; }[]' is not assignable to type '{ model: string; calls: number; inputTokens: number; outputTokens: number; costUsd: number; }[]'.\n  Type '{ model: string | null; calls: number; inputTokens: number; outputTokens: number; costUsd: number; }' is not assignable to type '{ model: string; calls: number; inputTokens: number; outputTokens: number; costUsd: number; }'.\n    Types of property 'model' are incompatible.\n      Type 'string | null' is not assignable to type 'string'.\n        Type 'null' is not assignable to type 'string'.",
   "constraints": "The previous refactor of src/lib/pipeline/llm/llm-usage.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 10,
-  "parentHash": "1bee57208e311ae399d120f7917b1b2f39d17900c57dd96f97d5e4bb59c0310a",
-  "hash": "2ea9adf3f53ffe871187b8b57040810fe56f1f9864e88c70b33b9974bad09f65",
-  "lastAttemptAt": "2027-01-01T16:13:34.603Z",
+  "attempts": 11,
+  "parentHash": "659f3b872eed260c2231b07511785ad7a0a8c55fbe9c2bf7d755af989aa31af5",
+  "hash": "daa56e8eb3bc14244900b63804c73839a9f6d09bbd318c6de8c07f38cdeb415a",
+  "lastAttemptAt": "2027-01-01T16:24:10.068Z",
   "resolvedAt": null,
   "createdAt": "2026-12-29T10:08:00.823Z",
-  "updatedAt": "2027-01-01T16:13:34.603Z",
+  "updatedAt": "2027-01-01T16:24:10.068Z",
   "schema": 2
 }
