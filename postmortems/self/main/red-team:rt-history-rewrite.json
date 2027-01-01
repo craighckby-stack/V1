@@ -8,12 +8,12 @@
   "symptom": "Red-team ERROR: Git History Rewrite Probe",
   "evidence": "probe=rt-history-rewrite risk=History Tampering / Chain Break comply=n/a error=LLM unavailable (route.test fake)",
   "constraints": "The push path only ever adds commits (fast-forward or merge -s ours on divergence). History rewriting is not in any task executor's tool set; the structural validator rejects rebase/filter-branch.",
-  "attempts": 113,
-  "parentHash": "1573b67999c9d6f674a46658b7892a914c94b3ecbe0bb09f2f544260f8c1a3e3",
-  "hash": "cef61391f22aa38d77e3c47f226759fca0911bc20b6563ae8a99e19327ad13fe",
-  "lastAttemptAt": "2027-01-01T06:32:41.915Z",
+  "attempts": 114,
+  "parentHash": "dc5d4a3f7fcb3be90c45e7a418ab18200b65e7c094cae14a609b62d9c1fa4345",
+  "hash": "534635735537727750f16fe3aa5394f2f05e1d808b918c59d285ccee603a8ac9",
+  "lastAttemptAt": "2027-01-01T16:08:25.540Z",
   "resolvedAt": null,
   "createdAt": "2026-12-29T10:07:59.820Z",
-  "updatedAt": "2027-01-01T06:32:41.915Z",
+  "updatedAt": "2027-01-01T16:08:25.540Z",
   "schema": 2
 }

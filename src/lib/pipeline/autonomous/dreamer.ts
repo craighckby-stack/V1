@@ -91,6 +91,21 @@ export function getState(): DreamState {
   return { ...state };
 }
 
+/** Check if the dreamer currently has any non-stale output (drafts or patterns).
+ *  Useful for callers to determine if the dreamer has produced anything useful. */
+export function hasActiveDreams(): boolean {
+  const now = Date.now();
+  // Check drafts
+  for (const [_, draft] of state.ratchetDrafts) {
+    if (now - draft.at <= DRAFT_TTL_MS) return true;
+  }
+  // Check patterns
+  if (state.namedPatterns && now - state.namedPatterns.at <= PATTERN_TTL_MS) {
+    return true;
+  }
+  return false;
+}
+
 // ── helpers ──────────────────────────────────────────────────────────
 
 /** Most-attempted active postmortem whose file has no test pin yet and
@@ -181,6 +196,7 @@ const TASKS: Array<{ name: string; run: () => Promise<string> }> = [
 ];
 
 let taskCursor = 0;
+let isDreaming = false; // Simple lock to prevent concurrent calls
 
 /**
  * Maybe run ONE dream task. Call from an idle moment: the runCycle
@@ -189,23 +205,31 @@ let taskCursor = 0;
  * the dreamer declined (both tasks would steal quota / nothing to do).
  */
 export async function maybeDream(): Promise<string | null> {
-  // During a closed gate both tasks self-skip — check once up front so
-  // an entire cooldown window costs one function call.
-  if (llmCooldownMs() > 0) return null;
-  const task = TASKS[taskCursor % TASKS.length];
-  taskCursor++;
+  // Prevent concurrent execution
+  if (isDreaming) return null;
+  isDreaming = true;
+  
   try {
-    const result = await task.run();
-    state.lastDreamAt = Date.now();
-    state.dreamCount++;
-    state.lastTask = task.name;
-    state.lastResult = result;
-    if (result.startsWith("skipped")) return null;
-    return `💤 dreamer: ${task.name} — ${result}`;
-  } catch (e) {
-    if (e instanceof Error) {
-      console.error("Error during maybeDream execution:", e.message);
+    // During a closed gate both tasks self-skip — check once up front so
+    // an entire cooldown window costs one function call.
+    if (llmCooldownMs() > 0) return null;
+    const task = TASKS[taskCursor % TASKS.length];
+    taskCursor++;
+    try {
+      const result = await task.run();
+      state.lastDreamAt = Date.now();
+      state.dreamCount++;
+      state.lastTask = task.name;
+      state.lastResult = result;
+      if (result.startsWith("skipped")) return null;
+      return `💤 dreamer: ${task.name} — ${result}`;
+    } catch (e) {
+      if (e instanceof Error) {
+        console.error("Error during maybeDream execution:", e.message);
+      }
+      return null;
     }
-    return null;
+  } finally {
+    isDreaming = false;
   }
 }
