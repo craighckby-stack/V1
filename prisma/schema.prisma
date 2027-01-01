@@ -863,6 +863,8 @@ model ExternalGraft {
   /// Last time this lesson rode a proposal prompt (injection counter)
   injectedAt  DateTime?
   createdAt   DateTime @default(now())
+  /// The git commit SHA of the source repository at lesson creation
+  sourceCommit String @default("")
 
   @@index([status, createdAt])
   @@index([systemId])
