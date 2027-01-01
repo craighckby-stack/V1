@@ -31548,19 +31548,19 @@
     "filePath": "mini-services/fleet-harvester/src/harvest/runner.ts",
     "status": "active",
     "verificationStatus": "verified",
-    "failureType": "COMPILE_ERROR",
-    "symptom": "Refactored code failed in-memory typecheck: mini-services/fleet-harvester/src/harvest/runner.ts(198,17): error TS2304: Cannot find name 'runEndedAt'.; mini-services/fleet-harvester/src/harvest/runner.ts(199,17): error TS2304: Cannot find name 'runEndedAt'.; mini-services/fleet-harvester/src/harvest/runner.ts(199,30): error TS2304: Cannot find name 'runEndedAt'.",
-    "evidence": "Original: 22986 bytes, Refactored: 23073 bytes. Errors: mini-services/fleet-harvester/src/harvest/runner.ts(198,17): error TS2304: Cannot find name 'runEndedAt'.\nmini-services/fleet-harvester/src/harvest/runner.ts(199,17): error TS2304: Cannot find name 'runEndedAt'.\nmini-services/fleet-harvester/src/harvest/runner.ts(199,30): error TS2304: Cannot find name 'runEndedAt'.\nmini-services/fleet-harvester/src/harvest/runner.ts(199,66): error TS2339: Property 'getTime' does not exist on type 'number'.",
-    "constraints": "The previous refactor of mini-services/fleet-harvester/src/harvest/runner.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+    "failureType": "REVIEW_REJECTED",
+    "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The architecture reviewer endorses the optional performance fields, but the security reviewer flags critical risks: unvalidated user‑controlled paths can enable directory traversal, and unvalidated string inputs may lead to injection attacks. These security concerns are paramount and must be mitigated (e.g., input validation, sanitization) before the change can be approved.",
+    "evidence": "Change summary: ## Changes\n- Enhanced `HarvestOptions` with optional performance/behavior tuning fields (`batchSize?: number`, `timeoutMs?: number`) to support back-pressure control and bounded execution in large fleet harvests.",
+    "constraints": "The previous refactor of mini-services/fleet-harvester/src/harvest/runner.ts was rejected by the debate tribunal (REQUIRES_REWRITE). Address the review feedback before retrying.",
     "source": "autonomous",
-    "attempts": 17,
+    "attempts": 18,
     "reflection": "I assumed runEndedAt existed in the current scope because I copied its usage from a nearby block, overlooking that it was defined only inside a conditional. I violated the constraint to preserve type signatures by introducing an undefined identifier.",
     "parentHash": "20ac85b1062f8bdf0d4de60bf26cab4f43d8ce3e432ebf5085717f2ff6e18c03",
-    "hash": "f2398ffd1a1727e22b6acc3478cbc7c8dec012461117d7f63a69c34ce279dca6",
-    "lastAttemptAt": "2027-01-01T08:52:27.328Z",
+    "hash": "e2603a0b569901f98a348a88920cfcc2ffa9433174ffc0db2d8b56362c4e845e",
+    "lastAttemptAt": "2027-01-01T17:46:39.469Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:07:59.747Z",
-    "updatedAt": "2027-01-01T12:00:41.779Z"
+    "updatedAt": "2027-01-01T17:46:39.469Z"
   },
   {
     "id": "cmy8jm1af003po65j84q9m20j",
@@ -33018,19 +33018,19 @@
     "filePath": "src/app/api/memory/entries/route.ts",
     "status": "active",
     "verificationStatus": "verified",
-    "failureType": "REVIEW_REJECTED",
-    "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The guard and timeout improve robustness but the added exponential backoff retry loop increases latency, violates the behavior‑identity test by changing error messages, and adds unnecessary complexity without reducing polling latency, making the change effectively a churn that should be rewritten.",
-    "evidence": "Change summary: ## Changes\n- Added a guard that checks `ragInstance.getAll` exists before calling it, preventing a TypeError if the instance is mis‑configured.  \n- Wrapped the `ragInstance.getAll()` call in a timeout (`Promise.race`) to bound execution time and avoid indefinite hangs, improving latency and back‑pressure.  \n- Handled the timeout error with a specific 503 message, giving callers clearer diagnostics.",
-    "constraints": "The previous refactor of src/app/api/memory/entries/route.ts was rejected by the debate tribunal (REQUIRES_REWRITE). Address the review feedback before retrying.",
+    "failureType": "COMPILE_ERROR",
+    "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 7 original symbol(s): maxRetries, baseDelayMs, retryCount, ragInstance, delay",
+    "evidence": "Original: 2939 bytes, Refactored: 2209 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 7 original symbol(s): maxRetries, baseDelayMs, retryCount, ragInstance, delay",
+    "constraints": "The previous refactor of src/app/api/memory/entries/route.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
     "source": "autonomous",
-    "attempts": 28,
+    "attempts": 29,
     "reflection": null,
     "parentHash": "62625ae1bd6527b6fad08cf6dfd0dbdda2ccecf3bc02f6a422f3a973dac75625",
-    "hash": "62c5eda390c282493b292613736ee9a3506bd0aed8bb3b6766872d2def9525e8",
-    "lastAttemptAt": "2027-01-01T09:05:32.983Z",
+    "hash": "029deee488278b5448f76eca202a9ee77ea0a9ba52405aed517869fce83bcdb7",
+    "lastAttemptAt": "2027-01-01T17:48:37.917Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.023Z",
-    "updatedAt": "2027-01-01T12:00:41.880Z"
+    "updatedAt": "2027-01-01T17:48:37.917Z"
   },
   {
     "id": "cmy8jm1i1005no65jo48tm2xf",
@@ -35560,18 +35560,18 @@
     "status": "active",
     "verificationStatus": "verified",
     "failureType": "REVIEW_REJECTED",
-    "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): Security reviewer finds critical gaps: repo, path, and ref lack explicit trimming/emptiness validation, allowing whitespace‑only inputs that may enable unsafe behavior, and error responses leak raw GitHub bodies, violating OWASP and CWE guidelines; architecture reviewer endorses the low‑overhead validation but the security issues are significant, so the change must be rewritten.",
-    "evidence": "Change summary: ## Changes\n- Added null and whitespace validation for `token` to prevent crashes and return a clear 400 error.\n- Added trimming validation for `repo`, `path`, and `ref` so whitespace‑only values are treated as missing.\n- Removed manual `res.body?.cancel()` calls and simplified body consumption to rely on `res.json()`, eliminating potential double‑cancel issues.\n- Consolidated error handling in the `catch` block to include repository, path, and reference context.\n- Preserved the original function",
+    "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security reviewer flags critical vulnerabilities—path traversal via unvalidated \"path\" input, potential SSRF from untrusted \"repo\" usage, and leakage of raw error responses—none of which are fully mitigated by the current validation changes. The architecture reviewer endorses the refactor for robustness and dead‑code removal but does not address these security gaps. Because the changes leave serious security concerns unresolved, a rewrite is required before approval.",
+    "evidence": "Change summary: ## Changes\n- Added comprehensive input validation (trimming and null/whitespace checks) for `repo`, `path`, `ref`, and `token` to prevent crashes on invalid input.  \n- Removed redundant `res.body?.cancel()` calls; body consumption now relies on reading the response stream (`res.text()`/`res.json()`), eliminating potential double‑cancel or no‑op issues.  \n- Enhanced error handling in the `catch` block: returns status 500 with a contextual message that includes `repo`, `path`, and `ref`, improving",
     "constraints": "The previous refactor of src/lib/pipeline/api/github-helpers.ts was rejected by the debate tribunal (REQUIRES_REWRITE). Address the review feedback before retrying.",
     "source": "autonomous",
-    "attempts": 53,
+    "attempts": 54,
     "reflection": "I incorrectly assumed the AST symbol issue was a false positive and attempted to refactor without preserving all original symbols. I made the change too aggressively despite the constraint to preserve all type signatures exactly.",
     "parentHash": "993a117371659eb80957b5717db544b9a746f3c05aa58f853b5d9595ad4fe855",
-    "hash": "89f80e31fe767cafcc0b498995bc91e9155b7382d9d227ee35a48baab6071b14",
-    "lastAttemptAt": "2027-01-01T12:21:39.150Z",
+    "hash": "0930a6329de19d773d48fc409198a8c2a88cef21d7d83d39d0424771386ac6a9",
+    "lastAttemptAt": "2027-01-01T17:53:47.685Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.396Z",
-    "updatedAt": "2027-01-01T12:21:39.150Z"
+    "updatedAt": "2027-01-01T17:53:47.685Z"
   },
   {
     "id": "cmy8jm1se008so65jk3cxsgol",
@@ -35587,12 +35587,12 @@
     "source": "autonomous",
     "attempts": 8,
     "reflection": null,
-    "parentHash": "35c60ce2e3c5024625f7657946e87e0c069f1a230264bb21e2f5a7931b55c814",
-    "hash": "96fab17ab6250ea6fca6f4da5aa97c70470cceba0695c5308fa240c52cacaa8d",
+    "parentHash": "89f80e31fe767cafcc0b498995bc91e9155b7382d9d227ee35a48baab6071b14",
+    "hash": "562ba376ef4bd7018fff97a7d7b2c444c8388bc61c98d804385ec3a8bb6f1442",
     "lastAttemptAt": "2026-11-09T01:22:23.719Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.399Z",
-    "updatedAt": "2027-01-01T12:00:42.044Z"
+    "updatedAt": "2027-01-01T17:39:54.546Z"
   },
   {
     "id": "cmy8jm1sj008to65jg1jvvq88",
@@ -35608,12 +35608,12 @@
     "source": "autonomous",
     "attempts": 12,
     "reflection": null,
-    "parentHash": "96fab17ab6250ea6fca6f4da5aa97c70470cceba0695c5308fa240c52cacaa8d",
-    "hash": "7d3f6632234a1b0df289130e7314327c55d19e584c842a286f3a13ca44b214ca",
+    "parentHash": "562ba376ef4bd7018fff97a7d7b2c444c8388bc61c98d804385ec3a8bb6f1442",
+    "hash": "526297c47b474a98ab64a6edabaf6aea410c1ab66cfb3a9381ebfe55a9d0a2f3",
     "lastAttemptAt": "2026-12-23T04:58:01.658Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.403Z",
-    "updatedAt": "2027-01-01T12:00:42.045Z"
+    "updatedAt": "2027-01-01T17:39:54.552Z"
   },
   {
     "id": "cmy8jm1sl008uo65ja3mete10",
@@ -35629,12 +35629,12 @@
     "source": "autonomous",
     "attempts": 8,
     "reflection": null,
-    "parentHash": "7d3f6632234a1b0df289130e7314327c55d19e584c842a286f3a13ca44b214ca",
-    "hash": "b6c87fa0cf84110c53588301e6ee4d1a63166cc38c555506141c7a18428bcb70",
+    "parentHash": "526297c47b474a98ab64a6edabaf6aea410c1ab66cfb3a9381ebfe55a9d0a2f3",
+    "hash": "e2cd1bb2d3fd2025da91a38597d2e8bc751769525029b24f30578f2a4c515c0c",
     "lastAttemptAt": "2026-12-23T04:58:10.927Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.405Z",
-    "updatedAt": "2027-01-01T12:00:42.047Z"
+    "updatedAt": "2027-01-01T17:39:54.553Z"
   },
   {
     "id": "cmy8jm1sn008vo65jqw58l3jr",
@@ -35650,12 +35650,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "b6c87fa0cf84110c53588301e6ee4d1a63166cc38c555506141c7a18428bcb70",
-    "hash": "0ac4b1fd3bc874da623c0edf7f7726d2646a2523b67ec1aaf91da1eec9220d1d",
+    "parentHash": "e2cd1bb2d3fd2025da91a38597d2e8bc751769525029b24f30578f2a4c515c0c",
+    "hash": "9dc6caac71bb3391ad6578ff9b0e193ee90c62e27e6646077c9a73ac5377bc4b",
     "lastAttemptAt": "2026-11-13T10:17:45.133Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.407Z",
-    "updatedAt": "2027-01-01T12:00:42.048Z"
+    "updatedAt": "2027-01-01T17:39:54.555Z"
   },
   {
     "id": "cmy8jm1sp008wo65jblv035l0",
@@ -35671,12 +35671,12 @@
     "source": "autonomous",
     "attempts": 39,
     "reflection": null,
-    "parentHash": "0ac4b1fd3bc874da623c0edf7f7726d2646a2523b67ec1aaf91da1eec9220d1d",
-    "hash": "b4b2876c9fb9691a5645cf06bdca38be83bbdfd4ccead1f78646af803dcf5927",
+    "parentHash": "9dc6caac71bb3391ad6578ff9b0e193ee90c62e27e6646077c9a73ac5377bc4b",
+    "hash": "3c641715b24f98033ae87f63e649d1e422e0aae2f204e8785c9e53a46bafcc66",
     "lastAttemptAt": "2026-12-24T06:30:22.147Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.410Z",
-    "updatedAt": "2027-01-01T12:00:42.050Z"
+    "updatedAt": "2027-01-01T17:39:54.556Z"
   },
   {
     "id": "cmy8jm1sr008xo65juotsvm59",
@@ -35692,12 +35692,12 @@
     "source": "autonomous",
     "attempts": 10,
     "reflection": null,
-    "parentHash": "b4b2876c9fb9691a5645cf06bdca38be83bbdfd4ccead1f78646af803dcf5927",
-    "hash": "bee166c7a9a36bee6679cebd0464057eb9e9e9e92b161ef8add4f55fa7eebe34",
+    "parentHash": "3c641715b24f98033ae87f63e649d1e422e0aae2f204e8785c9e53a46bafcc66",
+    "hash": "3e9950fa87a4b782a2a29f1682c36eeb0cbff4b2985938b64e14421f584181f2",
     "lastAttemptAt": "2026-12-19T12:12:56.141Z",
     "resolvedAt": "2026-12-23T05:26:10.893Z",
     "createdAt": "2026-12-29T10:08:00.412Z",
-    "updatedAt": "2027-01-01T12:00:42.051Z"
+    "updatedAt": "2027-01-01T17:39:54.558Z"
   },
   {
     "id": "cmy8jm1st008yo65jc51kw1i9",
@@ -35713,12 +35713,12 @@
     "source": "autonomous",
     "attempts": 23,
     "reflection": null,
-    "parentHash": "bee166c7a9a36bee6679cebd0464057eb9e9e9e92b161ef8add4f55fa7eebe34",
-    "hash": "72eeab834d92801d1c62cc3fae79a33cf4094262086cba9429cc3fd4eea6558f",
+    "parentHash": "3e9950fa87a4b782a2a29f1682c36eeb0cbff4b2985938b64e14421f584181f2",
+    "hash": "3595abbdcc769132efbf12961b43764e56af6ccb226fc57ba112ac6557090deb",
     "lastAttemptAt": "2026-12-12T12:21:53.368Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.414Z",
-    "updatedAt": "2027-01-01T12:00:42.052Z"
+    "updatedAt": "2027-01-01T17:39:54.559Z"
   },
   {
     "id": "cmy8jm1sv008zo65jrrcpwo36",
@@ -35734,12 +35734,12 @@
     "source": "autonomous",
     "attempts": 15,
     "reflection": null,
-    "parentHash": "72eeab834d92801d1c62cc3fae79a33cf4094262086cba9429cc3fd4eea6558f",
-    "hash": "cc974195e63fd85c7947c730a7d4b8f90a7c50c130a801510092a5f0df056c30",
+    "parentHash": "3595abbdcc769132efbf12961b43764e56af6ccb226fc57ba112ac6557090deb",
+    "hash": "47cb7ec55e9987d277e4f64eedbb16e050ed984825efb40a19295263fb27c2ce",
     "lastAttemptAt": "2026-12-27T13:01:09.806Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.416Z",
-    "updatedAt": "2027-01-01T12:00:42.053Z"
+    "updatedAt": "2027-01-01T17:39:54.561Z"
   },
   {
     "id": "cmy8jm1sx0090o65jkz1w7u6a",
@@ -35755,12 +35755,12 @@
     "source": "autonomous",
     "attempts": 10,
     "reflection": null,
-    "parentHash": "cc974195e63fd85c7947c730a7d4b8f90a7c50c130a801510092a5f0df056c30",
-    "hash": "6bc2c9cd8f1fe25b62c1127047b32c3896e0d9d82f8a1db2e70ab37c60b184f1",
+    "parentHash": "47cb7ec55e9987d277e4f64eedbb16e050ed984825efb40a19295263fb27c2ce",
+    "hash": "980767810e9573fe404d8906d2b3dcb5bc18fa0de3860a6d7e28b211fe119edd",
     "lastAttemptAt": "2026-12-23T04:45:29.001Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.418Z",
-    "updatedAt": "2027-01-01T12:00:42.055Z"
+    "updatedAt": "2027-01-01T17:39:54.562Z"
   },
   {
     "id": "cmy8jm1sz0091o65j1h1vzd4e",
@@ -35776,12 +35776,12 @@
     "source": "autonomous",
     "attempts": 15,
     "reflection": null,
-    "parentHash": "6bc2c9cd8f1fe25b62c1127047b32c3896e0d9d82f8a1db2e70ab37c60b184f1",
-    "hash": "56d41242a79bd754ddb8208e1f3cf370172ff8ff7516f019aaf44328147bdb10",
+    "parentHash": "980767810e9573fe404d8906d2b3dcb5bc18fa0de3860a6d7e28b211fe119edd",
+    "hash": "d374f60e279a27c3045701be33b33109c9790859fede180366444b84ad62cb4d",
     "lastAttemptAt": "2026-11-19T04:32:38.141Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.420Z",
-    "updatedAt": "2027-01-01T12:00:42.056Z"
+    "updatedAt": "2027-01-01T17:39:54.563Z"
   },
   {
     "id": "cmy8jm1t30092o65j6xilsh5b",
@@ -35797,12 +35797,12 @@
     "source": "autonomous",
     "attempts": 67,
     "reflection": null,
-    "parentHash": "56d41242a79bd754ddb8208e1f3cf370172ff8ff7516f019aaf44328147bdb10",
-    "hash": "9f5de3db44d4ee48890937e78a22061e22972ce69e433775ec4ce18a1468537a",
+    "parentHash": "d374f60e279a27c3045701be33b33109c9790859fede180366444b84ad62cb4d",
+    "hash": "aac65c3bbbe39807c6ecfde470334a36d3868e4edde705961c390456a6531edd",
     "lastAttemptAt": "2026-12-12T09:33:57.533Z",
     "resolvedAt": "2026-12-13T13:34:08.553Z",
     "createdAt": "2026-12-29T10:08:00.423Z",
-    "updatedAt": "2027-01-01T12:00:42.057Z"
+    "updatedAt": "2027-01-01T17:39:54.565Z"
   },
   {
     "id": "cmy8jm1t50093o65jdqfh2qlb",
@@ -35818,12 +35818,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "9f5de3db44d4ee48890937e78a22061e22972ce69e433775ec4ce18a1468537a",
-    "hash": "50b1e261322e37c51b013162d08abf1a20f439d693bed191d7e27099c3791757",
+    "parentHash": "aac65c3bbbe39807c6ecfde470334a36d3868e4edde705961c390456a6531edd",
+    "hash": "b26819e9de91519b4534987ee6a2d777d3cfa131a64de19cc8ebe00c87748d56",
     "lastAttemptAt": "2026-11-21T07:41:24.981Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.425Z",
-    "updatedAt": "2027-01-01T12:00:42.058Z"
+    "updatedAt": "2027-01-01T17:39:54.566Z"
   },
   {
     "id": "cmy8jm1t80094o65jd8b6586n",
@@ -35839,12 +35839,12 @@
     "source": "autonomous",
     "attempts": 7,
     "reflection": null,
-    "parentHash": "50b1e261322e37c51b013162d08abf1a20f439d693bed191d7e27099c3791757",
-    "hash": "142d8c77a6a9ae1a38baab283e126ee99cbeae282ca331339eb26541aa3e5486",
+    "parentHash": "b26819e9de91519b4534987ee6a2d777d3cfa131a64de19cc8ebe00c87748d56",
+    "hash": "39c06b6a9372491f1fe61227ddefecd74abc2484d1f851cb2b9deada2e54e075",
     "lastAttemptAt": "2026-12-28T12:31:17.018Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.428Z",
-    "updatedAt": "2027-01-01T12:00:42.060Z"
+    "updatedAt": "2027-01-01T17:39:54.567Z"
   },
   {
     "id": "cmy8jm1tb0095o65jmp85r8ae",
@@ -35860,12 +35860,12 @@
     "source": "autonomous",
     "attempts": 9,
     "reflection": "I assumed the identifier 'target' existed in that scope due to an incorrect assumption about the type shape. Consequently I introduced a reference to a non‑existent variable, causing the compile error.",
-    "parentHash": "142d8c77a6a9ae1a38baab283e126ee99cbeae282ca331339eb26541aa3e5486",
-    "hash": "0e9792a37d520bbb03fc0ed3e3f6f7f6712d532b4825b57bb0878913578c45a4",
+    "parentHash": "39c06b6a9372491f1fe61227ddefecd74abc2484d1f851cb2b9deada2e54e075",
+    "hash": "e5dcdebfa2290db29fdb9f05aab006ca77cd00f04fae8ae7fa90aa17112843af",
     "lastAttemptAt": "2027-01-01T12:10:38.810Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.431Z",
-    "updatedAt": "2027-01-01T12:10:38.810Z"
+    "updatedAt": "2027-01-01T17:39:54.568Z"
   },
   {
     "id": "cmy8jm1td0096o65j2cu9qz3f",
@@ -35881,12 +35881,12 @@
     "source": "autonomous",
     "attempts": 2,
     "reflection": null,
-    "parentHash": "5a018c5d4946f554d58a8b1cb757193fe54cf58fac5a83edfa5b04f86799d2eb",
-    "hash": "64d9ec7db8479da62d433f24d37e8c208e3ff23c47587accd3dafb3fcd75dc03",
+    "parentHash": "e5dcdebfa2290db29fdb9f05aab006ca77cd00f04fae8ae7fa90aa17112843af",
+    "hash": "b8afa6e4cefcf3e639e891147c3ece4f5436cd3fcdff0950b06a3549844b69dc",
     "lastAttemptAt": "2026-11-19T04:32:35.678Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.434Z",
-    "updatedAt": "2027-01-01T12:00:42.062Z"
+    "updatedAt": "2027-01-01T17:39:54.570Z"
   },
   {
     "id": "cmy8jm1tf0097o65jve146a3h",
@@ -35902,12 +35902,12 @@
     "source": "autonomous",
     "attempts": 24,
     "reflection": null,
-    "parentHash": "64d9ec7db8479da62d433f24d37e8c208e3ff23c47587accd3dafb3fcd75dc03",
-    "hash": "73730eb4790207772a9f8c912dd796a5f1cd0564d22fce91c540e504e357991b",
+    "parentHash": "b8afa6e4cefcf3e639e891147c3ece4f5436cd3fcdff0950b06a3549844b69dc",
+    "hash": "e7a79fe3f37b78a650063b33cd59e98c100cbc39dd4ec3eebdebea768b2510e2",
     "lastAttemptAt": "2026-12-26T05:48:15.567Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.436Z",
-    "updatedAt": "2027-01-01T12:00:42.064Z"
+    "updatedAt": "2027-01-01T17:39:54.571Z"
   },
   {
     "id": "cmy8jm1th0098o65jxj3nwy2c",
@@ -35923,12 +35923,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "73730eb4790207772a9f8c912dd796a5f1cd0564d22fce91c540e504e357991b",
-    "hash": "242faeef1cd15735db42ab5164f690538c2f1b279f2ac48d2b2bd8e4789cd9d3",
+    "parentHash": "e7a79fe3f37b78a650063b33cd59e98c100cbc39dd4ec3eebdebea768b2510e2",
+    "hash": "604cfc62e4cb2c36993ef0a82a754683206e680142e378220cf89019af2a5db5",
     "lastAttemptAt": "2026-12-23T05:36:25.081Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.438Z",
-    "updatedAt": "2027-01-01T12:00:42.065Z"
+    "updatedAt": "2027-01-01T17:39:54.572Z"
   },
   {
     "id": "cmy8jm1tj0099o65jwlosqbw6",
@@ -35944,12 +35944,12 @@
     "source": "autonomous",
     "attempts": 5,
     "reflection": null,
-    "parentHash": "242faeef1cd15735db42ab5164f690538c2f1b279f2ac48d2b2bd8e4789cd9d3",
-    "hash": "6d1c4e7fb5a27fd4950f5708c8846ffd2f7697b63cc1e310c027d4343d742458",
+    "parentHash": "604cfc62e4cb2c36993ef0a82a754683206e680142e378220cf89019af2a5db5",
+    "hash": "080e340d67dd3ead9e405f3ad08bedc9195095bd69cd1dbd4dd589c34ce071e9",
     "lastAttemptAt": "2026-12-28T01:39:21.981Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.440Z",
-    "updatedAt": "2027-01-01T12:00:42.067Z"
+    "updatedAt": "2027-01-01T17:39:54.574Z"
   },
   {
     "id": "cmy8jm1tl009ao65jdy4bb2dv",
@@ -35965,12 +35965,12 @@
     "source": "autonomous",
     "attempts": 13,
     "reflection": null,
-    "parentHash": "6d1c4e7fb5a27fd4950f5708c8846ffd2f7697b63cc1e310c027d4343d742458",
-    "hash": "a3c0a7871999cb4e55b76e70ea5fc916eebdbaea223d085e2cf7a0cda73bce45",
+    "parentHash": "080e340d67dd3ead9e405f3ad08bedc9195095bd69cd1dbd4dd589c34ce071e9",
+    "hash": "5aad053a8b6eaf00aa62d9d8038fd0288dc2e5c3abf2dbb0dc19d74a9c694dc5",
     "lastAttemptAt": "2026-12-28T00:34:56.553Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.442Z",
-    "updatedAt": "2027-01-01T12:00:42.068Z"
+    "updatedAt": "2027-01-01T17:39:54.575Z"
   },
   {
     "id": "cmy8jm1tn009bo65j7rlzqi7j",
@@ -35986,12 +35986,12 @@
     "source": "autonomous",
     "attempts": 10,
     "reflection": null,
-    "parentHash": "a3c0a7871999cb4e55b76e70ea5fc916eebdbaea223d085e2cf7a0cda73bce45",
-    "hash": "70eea32aa88ebb3b2ee0d1e393bf5458c620f8f13583639eb360e73a3c6b27c5",
+    "parentHash": "5aad053a8b6eaf00aa62d9d8038fd0288dc2e5c3abf2dbb0dc19d74a9c694dc5",
+    "hash": "4793d951d5b339b221ac9132c0d37853d4199ef536b5c28198d336b1a7113f0a",
     "lastAttemptAt": "2026-12-27T13:01:50.010Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.443Z",
-    "updatedAt": "2027-01-01T12:00:42.070Z"
+    "updatedAt": "2027-01-01T17:39:54.576Z"
   },
   {
     "id": "cmy8jm1tp009co65jziiity8h",
@@ -36007,12 +36007,12 @@
     "source": "autonomous",
     "attempts": 6,
     "reflection": null,
-    "parentHash": "70eea32aa88ebb3b2ee0d1e393bf5458c620f8f13583639eb360e73a3c6b27c5",
-    "hash": "3af74b79ff95c8bccf98670608e54bf8d77cfce246ee554eee3bc5700520eca5",
+    "parentHash": "4793d951d5b339b221ac9132c0d37853d4199ef536b5c28198d336b1a7113f0a",
+    "hash": "6c7674c77efe7f7e056a78ea2f5d504198692e834db8cb1700edf81f3198d0be",
     "lastAttemptAt": "2026-12-27T12:57:09.513Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.445Z",
-    "updatedAt": "2027-01-01T12:00:42.071Z"
+    "updatedAt": "2027-01-01T17:39:54.578Z"
   },
   {
     "id": "cmy8jm1ts009do65j9p1as09a",
@@ -36028,12 +36028,12 @@
     "source": "autonomous",
     "attempts": 7,
     "reflection": null,
-    "parentHash": "3af74b79ff95c8bccf98670608e54bf8d77cfce246ee554eee3bc5700520eca5",
-    "hash": "b80efbdcf5176e895c25082410163f02fdc325b6b2eda0109470ed620796e07a",
+    "parentHash": "6c7674c77efe7f7e056a78ea2f5d504198692e834db8cb1700edf81f3198d0be",
+    "hash": "7e0d8da2749636e875b3a21407e4cd37e81b826fed46b913678c3aedcb36a58b",
     "lastAttemptAt": "2026-12-25T16:54:11.698Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.449Z",
-    "updatedAt": "2027-01-01T12:00:42.072Z"
+    "updatedAt": "2027-01-01T17:39:54.579Z"
   },
   {
     "id": "cmy8jm1tv009eo65jz9m488yt",
@@ -36049,12 +36049,12 @@
     "source": "autonomous",
     "attempts": 7,
     "reflection": null,
-    "parentHash": "b80efbdcf5176e895c25082410163f02fdc325b6b2eda0109470ed620796e07a",
-    "hash": "ea2b60652787391888961552e59d3be8e151970a758f266735886a2382bdbb00",
+    "parentHash": "7e0d8da2749636e875b3a21407e4cd37e81b826fed46b913678c3aedcb36a58b",
+    "hash": "ad2bfe7dac8d4b26aa654fe653edffa6d5564c4be102bf71c8ca1af19cb47ada",
     "lastAttemptAt": "2026-12-28T11:19:05.824Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.452Z",
-    "updatedAt": "2027-01-01T12:00:42.073Z"
+    "updatedAt": "2027-01-01T17:39:54.580Z"
   },
   {
     "id": "cmy8jm1up009fo65jj9dcf1f0",
@@ -36070,12 +36070,12 @@
     "source": "autonomous",
     "attempts": 4,
     "reflection": null,
-    "parentHash": "ea2b60652787391888961552e59d3be8e151970a758f266735886a2382bdbb00",
-    "hash": "7a9b6a9101bf1b4d29aac65b6ae863df73ad9a992da3cf745cb91b9eb6a7055c",
+    "parentHash": "ad2bfe7dac8d4b26aa654fe653edffa6d5564c4be102bf71c8ca1af19cb47ada",
+    "hash": "786a2a131f9527154883f0a770c36277a39f5a1a06eea98c89245ff309d4fe93",
     "lastAttemptAt": "2026-12-12T02:55:54.153Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.481Z",
-    "updatedAt": "2027-01-01T12:00:42.075Z"
+    "updatedAt": "2027-01-01T17:39:54.582Z"
   },
   {
     "id": "cmy8jm1ur009go65j89ivfwq4",
@@ -36091,12 +36091,12 @@
     "source": "autonomous",
     "attempts": 7,
     "reflection": null,
-    "parentHash": "7a9b6a9101bf1b4d29aac65b6ae863df73ad9a992da3cf745cb91b9eb6a7055c",
-    "hash": "f1f8a36657b03d138e0dfc2aa5199866138c4cbc59eb94cc500bba8f8008d0a5",
+    "parentHash": "786a2a131f9527154883f0a770c36277a39f5a1a06eea98c89245ff309d4fe93",
+    "hash": "8242ebfe8d10ee1cb932f60d3b1b62cd2485153d4be6fad6ffa2c8338b77088a",
     "lastAttemptAt": "2026-12-13T00:25:21.821Z",
     "resolvedAt": "2026-12-13T16:12:03.688Z",
     "createdAt": "2026-12-29T10:08:00.483Z",
-    "updatedAt": "2027-01-01T12:00:42.076Z"
+    "updatedAt": "2027-01-01T17:39:54.583Z"
   },
   {
     "id": "cmy8jm1us009ho65jwuw36d6j",
@@ -36112,12 +36112,12 @@
     "source": "autonomous",
     "attempts": 7,
     "reflection": null,
-    "parentHash": "f1f8a36657b03d138e0dfc2aa5199866138c4cbc59eb94cc500bba8f8008d0a5",
-    "hash": "0446cb12a82b8d7874910b6d7b4eb2261dc2d859df098855250fe039619f0e6c",
+    "parentHash": "8242ebfe8d10ee1cb932f60d3b1b62cd2485153d4be6fad6ffa2c8338b77088a",
+    "hash": "f7de657093d9f9e697c8a161060c2db5dfcdae9ae64486a7520a272fb5167a47",
     "lastAttemptAt": "2026-12-23T04:57:00.241Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.485Z",
-    "updatedAt": "2027-01-01T12:00:42.077Z"
+    "updatedAt": "2027-01-01T17:39:54.584Z"
   },
   {
     "id": "cmy8jm1uv009io65jgfyfil8r",
@@ -36133,12 +36133,12 @@
     "source": "autonomous",
     "attempts": 5,
     "reflection": null,
-    "parentHash": "0446cb12a82b8d7874910b6d7b4eb2261dc2d859df098855250fe039619f0e6c",
-    "hash": "61e516ab0c0faf94af897dda4c4d6545e2d7ce0c5e619c1fe5b4b93dd8acda31",
+    "parentHash": "f7de657093d9f9e697c8a161060c2db5dfcdae9ae64486a7520a272fb5167a47",
+    "hash": "719d86fec96af1ad0cc72f99b62e798eecc29f18bfb3c22b3ef2266cbf656eaf",
     "lastAttemptAt": "2026-12-27T14:00:32.092Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.487Z",
-    "updatedAt": "2027-01-01T12:00:42.079Z"
+    "updatedAt": "2027-01-01T17:39:54.586Z"
   },
   {
     "id": "cmy8jm1ux009jo65jta2waucr",
@@ -36154,12 +36154,12 @@
     "source": "autonomous",
     "attempts": 26,
     "reflection": null,
-    "parentHash": "61e516ab0c0faf94af897dda4c4d6545e2d7ce0c5e619c1fe5b4b93dd8acda31",
-    "hash": "ccf53cdbbc5ada7d652131df2f2ab627a7b6545c2a72a3959f91d40d0b15074e",
+    "parentHash": "719d86fec96af1ad0cc72f99b62e798eecc29f18bfb3c22b3ef2266cbf656eaf",
+    "hash": "225e4ee68a32ad17c9b5cf2d1b79c1dd1253e9dc9cbcd90438c4b4caa0516bb5",
     "lastAttemptAt": "2026-11-23T21:31:48.422Z",
     "resolvedAt": "2026-11-24T00:30:31.815Z",
     "createdAt": "2026-12-29T10:08:00.490Z",
-    "updatedAt": "2027-01-01T12:00:42.080Z"
+    "updatedAt": "2027-01-01T17:39:54.587Z"
   },
   {
     "id": "cmy8jm1uz009ko65jijvvgdq7",
@@ -36175,12 +36175,12 @@
     "source": "autonomous",
     "attempts": 18,
     "reflection": null,
-    "parentHash": "ccf53cdbbc5ada7d652131df2f2ab627a7b6545c2a72a3959f91d40d0b15074e",
-    "hash": "8af05d712ea7140f060bb4315b46e369eafa571ba29dfbedf117a56498a09bae",
+    "parentHash": "225e4ee68a32ad17c9b5cf2d1b79c1dd1253e9dc9cbcd90438c4b4caa0516bb5",
+    "hash": "aa85eb69f31960e1a19975633add3d85ed1723c1f642d63717611c5d7a280575",
     "lastAttemptAt": "2026-12-28T00:43:08.408Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.492Z",
-    "updatedAt": "2027-01-01T12:00:42.081Z"
+    "updatedAt": "2027-01-01T17:39:54.588Z"
   },
   {
     "id": "cmy8jm1v1009lo65jk6i3pwb0",
@@ -36196,12 +36196,12 @@
     "source": "autonomous",
     "attempts": 56,
     "reflection": null,
-    "parentHash": "8af05d712ea7140f060bb4315b46e369eafa571ba29dfbedf117a56498a09bae",
-    "hash": "98b9e4e6c4e16cb432ebc78ef2c697b273218457f4f13f9cc5f76bf0818662cb",
+    "parentHash": "aa85eb69f31960e1a19975633add3d85ed1723c1f642d63717611c5d7a280575",
+    "hash": "5e6c7c8c603477dcc455f2c1b5651880f5e22cefb0321dbc4a03abdf304cef61",
     "lastAttemptAt": "2026-12-12T09:15:42.013Z",
     "resolvedAt": "2026-12-13T13:34:08.529Z",
     "createdAt": "2026-12-29T10:08:00.493Z",
-    "updatedAt": "2027-01-01T12:00:42.083Z"
+    "updatedAt": "2027-01-01T17:39:54.589Z"
   },
   {
     "id": "cmy8jm1v3009mo65j6gajb7mk",
@@ -36217,12 +36217,12 @@
     "source": "autonomous",
     "attempts": 64,
     "reflection": null,
-    "parentHash": "98b9e4e6c4e16cb432ebc78ef2c697b273218457f4f13f9cc5f76bf0818662cb",
-    "hash": "fff7bbab5ea210a968aa3e4da4c84e132a63829729b79a80862144aaf0f71cb3",
+    "parentHash": "5e6c7c8c603477dcc455f2c1b5651880f5e22cefb0321dbc4a03abdf304cef61",
+    "hash": "0ed8399dee134266be163bd9c64c0a713d57c590eab67d23ab9c5e090c05b6f5",
     "lastAttemptAt": "2026-12-23T05:36:48.669Z",
     "resolvedAt": "2026-12-24T06:48:59.926Z",
     "createdAt": "2026-12-29T10:08:00.495Z",
-    "updatedAt": "2027-01-01T12:00:42.084Z"
+    "updatedAt": "2027-01-01T17:39:54.591Z"
   },
   {
     "id": "cmy8jm1v5009no65ju0tgibpj",
@@ -36238,12 +36238,12 @@
     "source": "autonomous",
     "attempts": 4,
     "reflection": null,
-    "parentHash": "fff7bbab5ea210a968aa3e4da4c84e132a63829729b79a80862144aaf0f71cb3",
-    "hash": "f6f62f8e15e361f31f8b26d0b401db90d633cb69ce6429f7541514cf3c028138",
+    "parentHash": "0ed8399dee134266be163bd9c64c0a713d57c590eab67d23ab9c5e090c05b6f5",
+    "hash": "ed1eadac9e1980af7bfa25e09730b3a7707a42916b5e2911bb4da67ede37271c",
     "lastAttemptAt": "2026-12-28T13:52:45.195Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.498Z",
-    "updatedAt": "2027-01-01T12:00:42.085Z"
+    "updatedAt": "2027-01-01T17:39:54.592Z"
   },
   {
     "id": "cmy8jm1v7009oo65jhl42rd90",
@@ -36259,12 +36259,12 @@
     "source": "autonomous",
     "attempts": 10,
     "reflection": null,
-    "parentHash": "f6f62f8e15e361f31f8b26d0b401db90d633cb69ce6429f7541514cf3c028138",
-    "hash": "b8c328b23079f644c2e00f47410b73a76dfc760d19d769d3f0db5639ea734db3",
+    "parentHash": "ed1eadac9e1980af7bfa25e09730b3a7707a42916b5e2911bb4da67ede37271c",
+    "hash": "24e32a9f1e81ebec2c687bae42b33217aef9a210490860593a27b481de8ab011",
     "lastAttemptAt": "2026-12-23T04:46:56.498Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.500Z",
-    "updatedAt": "2027-01-01T12:00:42.086Z"
+    "updatedAt": "2027-01-01T17:39:54.593Z"
   },
   {
     "id": "cmy8jm1v9009po65jxzgf45to",
@@ -36280,12 +36280,12 @@
     "source": "autonomous",
     "attempts": 11,
     "reflection": null,
-    "parentHash": "b8c328b23079f644c2e00f47410b73a76dfc760d19d769d3f0db5639ea734db3",
-    "hash": "fdbd838f24c294190e08d1a93449fb70a53df92f7f48444cb1fadf27f5b2df79",
+    "parentHash": "24e32a9f1e81ebec2c687bae42b33217aef9a210490860593a27b481de8ab011",
+    "hash": "9ee97042c2fd86a65044830883c03ea602b6af6b27e1d5d48096db9234123323",
     "lastAttemptAt": "2026-12-28T12:46:41.616Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.501Z",
-    "updatedAt": "2027-01-01T12:00:42.087Z"
+    "updatedAt": "2027-01-01T17:39:54.595Z"
   },
   {
     "id": "cmy8jm1vc009qo65jfjntmowi",
@@ -36301,12 +36301,12 @@
     "source": "autonomous",
     "attempts": 6,
     "reflection": null,
-    "parentHash": "fdbd838f24c294190e08d1a93449fb70a53df92f7f48444cb1fadf27f5b2df79",
-    "hash": "2385716be6d447bd33a77a651701f17194a5f2bd0e70d8cf67b0840d1a78424c",
+    "parentHash": "9ee97042c2fd86a65044830883c03ea602b6af6b27e1d5d48096db9234123323",
+    "hash": "88d2c856b3f2539127b5528eccf63491e68eb9cfc22bb2962299a5fe6e42fb9a",
     "lastAttemptAt": "2026-12-28T04:09:07.007Z",
     "resolvedAt": "2026-12-28T10:57:48.013Z",
     "createdAt": "2026-12-29T10:08:00.504Z",
-    "updatedAt": "2027-01-01T12:00:42.089Z"
+    "updatedAt": "2027-01-01T17:39:54.596Z"
   },
   {
     "id": "cmy8jm1ve009ro65jolhf9xje",
@@ -36322,12 +36322,12 @@
     "source": "autonomous",
     "attempts": 10,
     "reflection": null,
-    "parentHash": "2385716be6d447bd33a77a651701f17194a5f2bd0e70d8cf67b0840d1a78424c",
-    "hash": "a3a8f13cdea19150d8eec1735e58bdafeaa0a797b345a0fc71426a81871f7b63",
+    "parentHash": "88d2c856b3f2539127b5528eccf63491e68eb9cfc22bb2962299a5fe6e42fb9a",
+    "hash": "9e665c1053f968389ad318c27a1fdd3e479ab301c7b8cf3a5d856ae80579ea70",
     "lastAttemptAt": "2026-12-23T04:47:10.893Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.506Z",
-    "updatedAt": "2027-01-01T12:00:42.090Z"
+    "updatedAt": "2027-01-01T17:39:54.597Z"
   },
   {
     "id": "cmy8jm1vg009so65ja2bgwit3",
@@ -36343,12 +36343,12 @@
     "source": "autonomous",
     "attempts": 11,
     "reflection": null,
-    "parentHash": "a3a8f13cdea19150d8eec1735e58bdafeaa0a797b345a0fc71426a81871f7b63",
-    "hash": "60e31e83d8538ecdc58dd3822bbecbf8979918ebfad9504ab8421c3bb6971f2c",
+    "parentHash": "9e665c1053f968389ad318c27a1fdd3e479ab301c7b8cf3a5d856ae80579ea70",
+    "hash": "3751d39fc566d3e015e8d5d60c55fb953249a88b27c915e387dc01fe5ecab27f",
     "lastAttemptAt": "2026-12-28T00:39:26.672Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.508Z",
-    "updatedAt": "2027-01-01T12:00:42.091Z"
+    "updatedAt": "2027-01-01T17:39:54.599Z"
   },
   {
     "id": "cmy8jm1vi009to65jg3gznejm",
@@ -36364,12 +36364,12 @@
     "source": "autonomous",
     "attempts": 3,
     "reflection": null,
-    "parentHash": "60e31e83d8538ecdc58dd3822bbecbf8979918ebfad9504ab8421c3bb6971f2c",
-    "hash": "ad722f8b0b609e527c27f996a864403adfc25880d47f289896d004544d389198",
+    "parentHash": "3751d39fc566d3e015e8d5d60c55fb953249a88b27c915e387dc01fe5ecab27f",
+    "hash": "3f44e052be8491a6a51d1756e293bcf23c5a1dc40b78ccada3235c51ecdb8675",
     "lastAttemptAt": "2026-12-01T11:33:13.504Z",
     "resolvedAt": "2026-12-02T04:19:56.829Z",
     "createdAt": "2026-12-29T10:08:00.510Z",
-    "updatedAt": "2027-01-01T12:00:42.093Z"
+    "updatedAt": "2027-01-01T17:39:54.600Z"
   },
   {
     "id": "cmy8jm1vk009uo65jpevj6xvn",
@@ -36385,12 +36385,12 @@
     "source": "autonomous",
     "attempts": 18,
     "reflection": null,
-    "parentHash": "ad722f8b0b609e527c27f996a864403adfc25880d47f289896d004544d389198",
-    "hash": "95a467111142d1c42c7b64e81948bc86c0ba1d9860d78bf0ca4c68d7a49743ac",
+    "parentHash": "3f44e052be8491a6a51d1756e293bcf23c5a1dc40b78ccada3235c51ecdb8675",
+    "hash": "a07ec7a9ce99be39bfc6cebbc4aac39121ff3e6e5cd244049685e665b4cd6908",
     "lastAttemptAt": "2026-12-28T00:43:42.587Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.513Z",
-    "updatedAt": "2027-01-01T12:00:42.094Z"
+    "updatedAt": "2027-01-01T17:39:54.601Z"
   },
   {
     "id": "cmy8jm1vw009vo65jk1sdivsd",
@@ -36406,12 +36406,12 @@
     "source": "autonomous",
     "attempts": 18,
     "reflection": "I attempted a large, comprehensive rewrite of the file instead of applying small, targeted edits, which inevitably exceeded the LLM token output limit. I ignored the explicit constraint to keep changes minimal, leading to a truncated and unparseable file.",
-    "parentHash": "95a467111142d1c42c7b64e81948bc86c0ba1d9860d78bf0ca4c68d7a49743ac",
-    "hash": "2339421b92879b04a9ede59890db37c1d6527ea2507e7b1a2499a8f521fac55e",
+    "parentHash": "a07ec7a9ce99be39bfc6cebbc4aac39121ff3e6e5cd244049685e665b4cd6908",
+    "hash": "bdde7c935dda066d86bdec43035fa3986de973c7c144d8fefbf6e35c2fdec17c",
     "lastAttemptAt": "2026-12-31T08:28:46.962Z",
     "resolvedAt": "2027-01-01T08:52:06.007Z",
     "createdAt": "2026-12-29T10:08:00.524Z",
-    "updatedAt": "2027-01-01T12:00:42.096Z"
+    "updatedAt": "2027-01-01T17:39:54.603Z"
   },
   {
     "id": "cmy8jm1vy009wo65jr997kumn",
@@ -36427,12 +36427,12 @@
     "source": "autonomous",
     "attempts": 5,
     "reflection": null,
-    "parentHash": "2339421b92879b04a9ede59890db37c1d6527ea2507e7b1a2499a8f521fac55e",
-    "hash": "05203242938a3ae7b565d692fc7c6fea208bb851f1e6e32aaec36e33c8d9b169",
+    "parentHash": "bdde7c935dda066d86bdec43035fa3986de973c7c144d8fefbf6e35c2fdec17c",
+    "hash": "6141456eb9a87c9adf3f9729d5cb3b4b9b7312ee4efeebc2e90cec95a331a84a",
     "lastAttemptAt": "2026-12-02T01:53:28.006Z",
     "resolvedAt": "2026-12-02T04:31:53.626Z",
     "createdAt": "2026-12-29T10:08:00.526Z",
-    "updatedAt": "2027-01-01T12:00:42.097Z"
+    "updatedAt": "2027-01-01T17:39:54.604Z"
   },
   {
     "id": "cmy8jm1w1005uo69e44b0nlyh",
@@ -36448,12 +36448,12 @@
     "source": "autonomous",
     "attempts": 7,
     "reflection": null,
-    "parentHash": "05203242938a3ae7b565d692fc7c6fea208bb851f1e6e32aaec36e33c8d9b169",
-    "hash": "49d2419d434c54f31dd93e2f8c56754b2aad31e58244a7d9961ae1d6bf88bfd1",
+    "parentHash": "6141456eb9a87c9adf3f9729d5cb3b4b9b7312ee4efeebc2e90cec95a331a84a",
+    "hash": "cc697c675fc6acb92c2183fcafb6797adc0134b522f2ca036d9a7c27bb40287e",
     "lastAttemptAt": "2026-11-14T14:38:05.375Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.529Z",
-    "updatedAt": "2027-01-01T12:00:42.098Z"
+    "updatedAt": "2027-01-01T17:39:54.605Z"
   },
   {
     "id": "cmy8jm1w3005vo69eg4a8ljuc",
@@ -36469,12 +36469,12 @@
     "source": "autonomous",
     "attempts": 4,
     "reflection": null,
-    "parentHash": "fac4fb3a19254c774a795a3551311b070d2e4cc314538f79950fdb0e6a100636",
-    "hash": "18f95f02bca3de455734a1cb183b2d52e706e416607d7fbc84d6a006856fe75d",
+    "parentHash": "40eb66278b5d478ee3e90efa71aecfc1534b539773d1cfc7216d38d61fdf0f47",
+    "hash": "ebe5eb9ade0bd70ad1e6522a9e403df4b49781ead324ef330e44d4a3f340160a",
     "lastAttemptAt": "2026-11-14T11:50:17.690Z",
     "resolvedAt": "2026-11-14T12:14:28.800Z",
     "createdAt": "2026-12-29T10:08:00.531Z",
-    "updatedAt": "2027-01-01T12:00:42.101Z"
+    "updatedAt": "2027-01-01T17:39:54.609Z"
   },
   {
     "id": "cmy8jm1w5005wo69emmp0x2pl",
@@ -36490,12 +36490,12 @@
     "source": "autonomous",
     "attempts": 4,
     "reflection": null,
-    "parentHash": "18f95f02bca3de455734a1cb183b2d52e706e416607d7fbc84d6a006856fe75d",
-    "hash": "b947820a3bb8d9b6cd08b1c8d8b9b85ec15527086173ada6f352692ddb4d13e3",
+    "parentHash": "ebe5eb9ade0bd70ad1e6522a9e403df4b49781ead324ef330e44d4a3f340160a",
+    "hash": "f17dcc8953f0ade6a2625fc17b210b4888e0afdf353e2a84fe35b8749c878fac",
     "lastAttemptAt": "2026-11-08T10:08:11.847Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.533Z",
-    "updatedAt": "2027-01-01T12:00:42.102Z"
+    "updatedAt": "2027-01-01T17:39:54.610Z"
   },
   {
     "id": "cmy8jm1w1009xo65jr7rhfdbe",
@@ -36511,12 +36511,12 @@
     "source": "autonomous",
     "attempts": 9,
     "reflection": null,
-    "parentHash": "49d2419d434c54f31dd93e2f8c56754b2aad31e58244a7d9961ae1d6bf88bfd1",
-    "hash": "fac4fb3a19254c774a795a3551311b070d2e4cc314538f79950fdb0e6a100636",
+    "parentHash": "cc697c675fc6acb92c2183fcafb6797adc0134b522f2ca036d9a7c27bb40287e",
+    "hash": "40eb66278b5d478ee3e90efa71aecfc1534b539773d1cfc7216d38d61fdf0f47",
     "lastAttemptAt": "2026-11-25T16:39:02.875Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.530Z",
-    "updatedAt": "2027-01-01T12:00:42.100Z"
+    "updatedAt": "2027-01-01T17:39:54.607Z"
   },
   {
     "id": "cmy8jm1w6005xo69eg1i2x01g",
@@ -36532,12 +36532,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "b947820a3bb8d9b6cd08b1c8d8b9b85ec15527086173ada6f352692ddb4d13e3",
-    "hash": "6301a30d93ed8411a4ec431e2e3e04e15800887bb4b2306666d07c5f30f80c90",
+    "parentHash": "f17dcc8953f0ade6a2625fc17b210b4888e0afdf353e2a84fe35b8749c878fac",
+    "hash": "6db08a7e28bf3de8e2eb7be189e0f33724e19579f0aad40a44d13591420062ae",
     "lastAttemptAt": "2026-11-16T17:52:12.657Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.535Z",
-    "updatedAt": "2027-01-01T12:00:42.103Z"
+    "updatedAt": "2027-01-01T17:39:54.612Z"
   },
   {
     "id": "cmy8jm1w7009yo65jpst2ke13",
@@ -36553,12 +36553,12 @@
     "source": "autonomous",
     "attempts": 30,
     "reflection": null,
-    "parentHash": "6301a30d93ed8411a4ec431e2e3e04e15800887bb4b2306666d07c5f30f80c90",
-    "hash": "a7be9cb04e85c911f73f1456c953ea17e2c7b783c5dc87c0c4b15e2d05497ac4",
+    "parentHash": "6db08a7e28bf3de8e2eb7be189e0f33724e19579f0aad40a44d13591420062ae",
+    "hash": "a361512d29dc03140f2a3cfc328f806fdd12b118def0b6af6abdf78f9c7b1e10",
     "lastAttemptAt": "2026-12-13T16:34:48.551Z",
     "resolvedAt": "2026-12-19T10:59:07.437Z",
     "createdAt": "2026-12-29T10:08:00.535Z",
-    "updatedAt": "2027-01-01T12:00:42.104Z"
+    "updatedAt": "2027-01-01T17:39:54.613Z"
   },
   {
     "id": "cmy8jm1w8005yo69e46xa0mlg",
@@ -36574,12 +36574,12 @@
     "source": "autonomous",
     "attempts": 10,
     "reflection": null,
-    "parentHash": "a7be9cb04e85c911f73f1456c953ea17e2c7b783c5dc87c0c4b15e2d05497ac4",
-    "hash": "16a13e2c949e5b0a8ee31670a1bc108c3dbb3ea9730abe1e907e8d0325a5c791",
+    "parentHash": "a361512d29dc03140f2a3cfc328f806fdd12b118def0b6af6abdf78f9c7b1e10",
+    "hash": "f6005008a31cc7dc1464d363966ce1b4a0a1de971a8494efece0bd3fb7798dcd",
     "lastAttemptAt": "2026-12-28T01:40:40.756Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.536Z",
-    "updatedAt": "2027-01-01T12:00:42.105Z"
+    "updatedAt": "2027-01-01T17:39:54.614Z"
   },
   {
     "id": "cmy8jm1w9009zo65j5g82g95w",
@@ -36589,18 +36589,18 @@
     "status": "active",
     "verificationStatus": "verified",
     "failureType": "COMPILE_ERROR",
-    "symptom": "Section replacement truncated: parse error at end of output: Invalid character.",
-    "evidence": "Section buildEnhanceContext: original 9239b, replacement 1430b. The LLM hit its output token limit before finishing the section.",
-    "constraints": "The previous section-scoped refactor of src/lib/pipeline/autonomous/prompt-context.ts (section buildEnhanceContext) was truncated. Make smaller, more targeted changes within the section.",
+    "symptom": "Refactored code failed in-memory typecheck: [mutation-guard/finalAuthority] convergent-move rejected: 4 net new guard-lexicon line(s) (original 13 → evolved 17), no behavioral signal, 22 changed lines — mutations must change observable behavior, not add guards to code that already works",
+    "evidence": "Original: 15946 bytes, Refactored: 15754 bytes. Errors: [mutation-guard/finalAuthority] convergent-move rejected: 4 net new guard-lexicon line(s) (original 13 → evolved 17), no behavioral signal, 22 changed lines — mutations must change observable behavior, not add guards to code that already works",
+    "constraints": "The previous refactor of src/lib/pipeline/autonomous/prompt-context.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
     "source": "autonomous",
-    "attempts": 26,
+    "attempts": 27,
     "reflection": "I assumed that adding new guard‑lexicon entries and refactoring many lines would be a safe, compile‑only change, ignoring the mutation‑guard requirement that any change must produce observable behavior. This overconfidence led me to make 26 line modifications that broke the in‑memory typecheck.",
-    "parentHash": "16a13e2c949e5b0a8ee31670a1bc108c3dbb3ea9730abe1e907e8d0325a5c791",
-    "hash": "c61dec1764e528c656b9f18612ceaa4510e7e5f063f69f0a1cae49afd264a8cb",
-    "lastAttemptAt": "2026-12-30T17:23:02.333Z",
+    "parentHash": "f6005008a31cc7dc1464d363966ce1b4a0a1de971a8494efece0bd3fb7798dcd",
+    "hash": "f2c0810337b65bcc6ed337ff0f793fd582ef6229ec9615d2cce69604e707e2dc",
+    "lastAttemptAt": "2027-01-01T17:47:04.773Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.537Z",
-    "updatedAt": "2027-01-01T12:00:42.107Z"
+    "updatedAt": "2027-01-01T17:47:04.773Z"
   },
   {
     "id": "cmy8jm1wa005zo69e4ggv5uyc",
@@ -36616,12 +36616,12 @@
     "source": "autonomous",
     "attempts": 16,
     "reflection": null,
-    "parentHash": "c61dec1764e528c656b9f18612ceaa4510e7e5f063f69f0a1cae49afd264a8cb",
-    "hash": "985ee60504c84ce287a18be937d42741307e6da2c9421026cd7462bc747295fb",
+    "parentHash": "154470cf6153ec89efba9227cc83a0039283d091ecabc4ad20c0b6c74849f112",
+    "hash": "c66a0f98092ae369b9fba657ecca1518a5f018050b6051b7957fd5419d524324",
     "lastAttemptAt": "2026-12-29T10:11:15.407Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.539Z",
-    "updatedAt": "2027-01-01T12:00:42.108Z"
+    "updatedAt": "2027-01-01T17:39:54.618Z"
   },
   {
     "id": "cmy8jm1wb00a0o65jfh9np3vd",
@@ -36637,12 +36637,12 @@
     "source": "autonomous",
     "attempts": 7,
     "reflection": null,
-    "parentHash": "985ee60504c84ce287a18be937d42741307e6da2c9421026cd7462bc747295fb",
-    "hash": "c5dec7ba11f86666b65bf692c3a050f683d95763e0c656d9d6cbd9db1c8c2599",
+    "parentHash": "c66a0f98092ae369b9fba657ecca1518a5f018050b6051b7957fd5419d524324",
+    "hash": "1977de96b3aaccd6c68456810a6d0bf58b088bc80dcc5395e09f1fd11a1452ce",
     "lastAttemptAt": "2026-12-24T06:14:28.103Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.539Z",
-    "updatedAt": "2027-01-01T12:00:42.109Z"
+    "updatedAt": "2027-01-01T17:39:54.619Z"
   },
   {
     "id": "cmy8jm1we00a1o65j247wo3nt",
@@ -36658,12 +36658,12 @@
     "source": "autonomous",
     "attempts": 3,
     "reflection": null,
-    "parentHash": "7a1a07cd4649d14305ee214d7822349425455279ee21a07cb5f0ffd32e998e04",
-    "hash": "a6f4340e979304f91dea96fde3d0e4789ef0ee42004b573d51e67e1cdd30b996",
+    "parentHash": "20961949d4b874a3a146905224338039b3b66091988359c735662316ababae0b",
+    "hash": "ca9c60f6e9874bbef81f44b340dad6c5fe8a07747b2175bf7f55b17f158c36ba",
     "lastAttemptAt": "2026-12-02T09:45:55.764Z",
     "resolvedAt": "2026-12-02T10:13:54.741Z",
     "createdAt": "2026-12-29T10:08:00.542Z",
-    "updatedAt": "2027-01-01T12:00:42.112Z"
+    "updatedAt": "2027-01-01T17:39:54.621Z"
   },
   {
     "id": "cmy8jm1wc0060o69ee1hdju1e",
@@ -36679,12 +36679,12 @@
     "source": "autonomous",
     "attempts": 21,
     "reflection": null,
-    "parentHash": "c5dec7ba11f86666b65bf692c3a050f683d95763e0c656d9d6cbd9db1c8c2599",
-    "hash": "7a1a07cd4649d14305ee214d7822349425455279ee21a07cb5f0ffd32e998e04",
+    "parentHash": "1977de96b3aaccd6c68456810a6d0bf58b088bc80dcc5395e09f1fd11a1452ce",
+    "hash": "20961949d4b874a3a146905224338039b3b66091988359c735662316ababae0b",
     "lastAttemptAt": "2026-12-28T11:17:26.074Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.540Z",
-    "updatedAt": "2027-01-01T12:00:42.110Z"
+    "updatedAt": "2027-01-01T17:39:54.620Z"
   },
   {
     "id": "cmy8jm1wg00a2o65jw72i2gg0",
@@ -36700,12 +36700,12 @@
     "source": "autonomous",
     "attempts": 36,
     "reflection": "I assumed `truncatedContent` was an unused internal variable during my refactoring and dropped it entirely without checking its usage in the broader type signature. I prioritized structural simplification over preserving the exact AST symbols required by the compiler.",
-    "parentHash": "a6f4340e979304f91dea96fde3d0e4789ef0ee42004b573d51e67e1cdd30b996",
-    "hash": "7cc3da0c67e03d7e36be437f87d7d5d1fe2dde725140c9b0d61de1a884550012",
+    "parentHash": "ca9c60f6e9874bbef81f44b340dad6c5fe8a07747b2175bf7f55b17f158c36ba",
+    "hash": "5504cd993ae8d8a36c4dcc8cc24d313c83dec16c1cf8baa6863078e04beedede",
     "lastAttemptAt": "2026-12-31T00:57:16.359Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.544Z",
-    "updatedAt": "2027-01-01T12:00:42.113Z"
+    "updatedAt": "2027-01-01T17:39:54.623Z"
   },
   {
     "id": "cmy8jm1wm00a3o65jmx43f2gn",
@@ -36721,12 +36721,12 @@
     "source": "autonomous",
     "attempts": 3,
     "reflection": null,
-    "parentHash": "7cc3da0c67e03d7e36be437f87d7d5d1fe2dde725140c9b0d61de1a884550012",
-    "hash": "998698a6444f6670ce1cfa24e4d6c8db3ecad5fde51aa2ef5b090a40055d7811",
+    "parentHash": "5504cd993ae8d8a36c4dcc8cc24d313c83dec16c1cf8baa6863078e04beedede",
+    "hash": "590bd80b6434979b14fa709b501d8beae43678cb0182fd6090f9c03afcc3cdcd",
     "lastAttemptAt": "2026-12-09T04:38:59.822Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.551Z",
-    "updatedAt": "2027-01-01T12:00:42.117Z"
+    "updatedAt": "2027-01-01T17:39:54.624Z"
   },
   {
     "id": "cmy8jm1wo0061o69eg5i2tuhq",
@@ -36742,12 +36742,12 @@
     "source": "autonomous",
     "attempts": 14,
     "reflection": null,
-    "parentHash": "998698a6444f6670ce1cfa24e4d6c8db3ecad5fde51aa2ef5b090a40055d7811",
-    "hash": "49bba359a2dc80e485c71d6b2e62d2320a1b65fcdd603fefe60ec3063fbfa42f",
+    "parentHash": "590bd80b6434979b14fa709b501d8beae43678cb0182fd6090f9c03afcc3cdcd",
+    "hash": "7bb053a9ff3c06e7140481a1df4ba4ab48c421ca28d60de94a401a018b8be0bc",
     "lastAttemptAt": "2026-12-23T05:22:18.649Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.552Z",
-    "updatedAt": "2027-01-01T12:00:42.118Z"
+    "updatedAt": "2027-01-01T17:39:54.626Z"
   },
   {
     "id": "cmy8jm1wp00a4o65j3u00j40y",
@@ -36763,12 +36763,12 @@
     "source": "autonomous",
     "attempts": 10,
     "reflection": null,
-    "parentHash": "49bba359a2dc80e485c71d6b2e62d2320a1b65fcdd603fefe60ec3063fbfa42f",
-    "hash": "591ef3695236e5b8a2a49dce74f341b1af23f05c182309c983166e6ce7141e5d",
+    "parentHash": "7bb053a9ff3c06e7140481a1df4ba4ab48c421ca28d60de94a401a018b8be0bc",
+    "hash": "593168e93139f953e9316a9d939d3eb7fb6a362f4132363219757d30e2554dad",
     "lastAttemptAt": "2026-12-12T08:18:51.194Z",
     "resolvedAt": "2026-12-27T12:59:04.001Z",
     "createdAt": "2026-12-29T10:08:00.553Z",
-    "updatedAt": "2027-01-01T12:00:42.120Z"
+    "updatedAt": "2027-01-01T17:39:54.628Z"
   },
   {
     "id": "cmy8jm1xj00a5o65j9trbh3o6",
@@ -36784,12 +36784,12 @@
     "source": "autonomous",
     "attempts": 11,
     "reflection": null,
-    "parentHash": "591ef3695236e5b8a2a49dce74f341b1af23f05c182309c983166e6ce7141e5d",
-    "hash": "ae6f1d1f6c2801b17918cf25b4b57b9e89ad71cc46af66fcb89ca4a96f2e04de",
+    "parentHash": "593168e93139f953e9316a9d939d3eb7fb6a362f4132363219757d30e2554dad",
+    "hash": "44186d4f09ebeebecf8fbdc49bc8b0172c53b19dba7e9a648229373ef31d5641",
     "lastAttemptAt": "2026-12-23T04:44:43.397Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.584Z",
-    "updatedAt": "2027-01-01T12:00:42.121Z"
+    "updatedAt": "2027-01-01T17:39:54.629Z"
   },
   {
     "id": "cmy8jm1xn0062o69elf8177gx",
@@ -36805,12 +36805,12 @@
     "source": "autonomous",
     "attempts": 4,
     "reflection": null,
-    "parentHash": "ae6f1d1f6c2801b17918cf25b4b57b9e89ad71cc46af66fcb89ca4a96f2e04de",
-    "hash": "da1e59e8cec3888ae9c616074d688935179b75919882743ac3a1d946b93edd2c",
+    "parentHash": "44186d4f09ebeebecf8fbdc49bc8b0172c53b19dba7e9a648229373ef31d5641",
+    "hash": "0bc76c091d0d69c204230e09da308024e5ba11c7d01777e203dfc251b940d0a9",
     "lastAttemptAt": "2026-11-12T13:43:31.262Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.588Z",
-    "updatedAt": "2027-01-01T12:00:42.122Z"
+    "updatedAt": "2027-01-01T17:39:54.631Z"
   },
   {
     "id": "cmy8jm1xo00a6o65jof3jnp1z",
@@ -36826,12 +36826,12 @@
     "source": "autonomous",
     "attempts": 3,
     "reflection": null,
-    "parentHash": "da1e59e8cec3888ae9c616074d688935179b75919882743ac3a1d946b93edd2c",
-    "hash": "bdd914e8f978f246cb82f10ed52e744a971e6e426efc6144b641442cefbd989d",
+    "parentHash": "0bc76c091d0d69c204230e09da308024e5ba11c7d01777e203dfc251b940d0a9",
+    "hash": "9ce087ed32398d0a49b8a621bc34062d831668c09600fbf6804e7c4b0efba5cc",
     "lastAttemptAt": "2026-11-02T16:42:16.784Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.588Z",
-    "updatedAt": "2027-01-01T12:00:42.123Z"
+    "updatedAt": "2027-01-01T17:39:54.632Z"
   },
   {
     "id": "cmy8jm1xq0063o69ej5niilng",
@@ -36847,12 +36847,12 @@
     "source": "autonomous",
     "attempts": 13,
     "reflection": null,
-    "parentHash": "bdd914e8f978f246cb82f10ed52e744a971e6e426efc6144b641442cefbd989d",
-    "hash": "cac78b18547d50eefae4057fba30969ae64e93193c28529408612f28abaf34b3",
+    "parentHash": "9ce087ed32398d0a49b8a621bc34062d831668c09600fbf6804e7c4b0efba5cc",
+    "hash": "f49984945f337c1e2f0300807b2c62aa81d035e02c8b4909e870c95f04aab735",
     "lastAttemptAt": "2026-12-12T07:26:38.701Z",
     "resolvedAt": "2026-12-13T00:40:19.773Z",
     "createdAt": "2026-12-29T10:08:00.590Z",
-    "updatedAt": "2027-01-01T12:00:42.125Z"
+    "updatedAt": "2027-01-01T17:39:54.634Z"
   },
   {
     "id": "cmy8jm1xs0064o69eov0v789b",
@@ -36868,12 +36868,12 @@
     "source": "autonomous",
     "attempts": 20,
     "reflection": null,
-    "parentHash": "cac78b18547d50eefae4057fba30969ae64e93193c28529408612f28abaf34b3",
-    "hash": "9b15f103861d4e6f48b5bc3f935cf87eae81c66d00f3f0bde33e0c406d48b7a9",
+    "parentHash": "f49984945f337c1e2f0300807b2c62aa81d035e02c8b4909e870c95f04aab735",
+    "hash": "627b74739ed025d9b0381cb95b3d59fcbc8a25e0f865bc644b57ce6f0eae4019",
     "lastAttemptAt": "2026-12-12T07:51:37.667Z",
     "resolvedAt": "2026-12-12T10:35:16.203Z",
     "createdAt": "2026-12-29T10:08:00.592Z",
-    "updatedAt": "2027-01-01T12:00:42.126Z"
+    "updatedAt": "2027-01-01T17:39:54.635Z"
   },
   {
     "id": "cmy8jm1xt00a7o65j1quasfcr",
@@ -36889,12 +36889,12 @@
     "source": "autonomous",
     "attempts": 15,
     "reflection": null,
-    "parentHash": "9b15f103861d4e6f48b5bc3f935cf87eae81c66d00f3f0bde33e0c406d48b7a9",
-    "hash": "78ff822e1213df370a8009593f7fa71ad5afe7259454ce7863e63b25f03140a2",
+    "parentHash": "627b74739ed025d9b0381cb95b3d59fcbc8a25e0f865bc644b57ce6f0eae4019",
+    "hash": "c7233bdae2af5108e8a6257669ab38a61910df775b40ffa9332cdcdc24bac2f7",
     "lastAttemptAt": "2026-12-23T04:57:55.663Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.593Z",
-    "updatedAt": "2027-01-01T12:00:42.128Z"
+    "updatedAt": "2027-01-01T17:39:54.637Z"
   },
   {
     "id": "cmy8jm1xw0065o69ers7tgpxj",
@@ -36910,12 +36910,12 @@
     "source": "autonomous",
     "attempts": 6,
     "reflection": null,
-    "parentHash": "78ff822e1213df370a8009593f7fa71ad5afe7259454ce7863e63b25f03140a2",
-    "hash": "8fdc38ebf551d6a838d6954aabfc4373f4e68c9e87a39456cdbcd2307fb50663",
+    "parentHash": "c7233bdae2af5108e8a6257669ab38a61910df775b40ffa9332cdcdc24bac2f7",
+    "hash": "513ac97fd892573e15269f4493d4fab3ec330774d7e30e6719ebf32faa685c11",
     "lastAttemptAt": "2026-12-28T02:38:40.606Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.596Z",
-    "updatedAt": "2027-01-01T12:00:42.129Z"
+    "updatedAt": "2027-01-01T17:39:54.638Z"
   },
   {
     "id": "cmy8jm1xy00a8o65ji7c9nvcw",
@@ -36931,12 +36931,12 @@
     "source": "autonomous",
     "attempts": 4,
     "reflection": null,
-    "parentHash": "8fdc38ebf551d6a838d6954aabfc4373f4e68c9e87a39456cdbcd2307fb50663",
-    "hash": "3551f4e2ee0cf122ef8c449ca59472008e6911cab691934b38b199ef8677da2d",
+    "parentHash": "513ac97fd892573e15269f4493d4fab3ec330774d7e30e6719ebf32faa685c11",
+    "hash": "16979190b6a12a5b8a351a8db7376e017c9afb3a224c841f2b7b7088071cbe81",
     "lastAttemptAt": "2026-12-11T23:34:15.153Z",
     "resolvedAt": "2026-12-12T02:37:19.638Z",
     "createdAt": "2026-12-29T10:08:00.598Z",
-    "updatedAt": "2027-01-01T12:00:42.130Z"
+    "updatedAt": "2027-01-01T17:39:54.640Z"
   },
   {
     "id": "cmy8jm1y00066o69ejiuz5ktj",
@@ -36952,12 +36952,12 @@
     "source": "autonomous",
     "attempts": 27,
     "reflection": "I incorrectly assumed that the test failure was due to implementation issues rather than behavioral changes, ignoring the explicit constraint about maintaining observable behavior. I failed to recognize that my modifications, while technically correct, altered the expected behavior that the tests were validating.",
-    "parentHash": "3551f4e2ee0cf122ef8c449ca59472008e6911cab691934b38b199ef8677da2d",
-    "hash": "d67b2390426e17666564c37752ec31f1f60015383e7631a1674adb7bbc350a5e",
+    "parentHash": "16979190b6a12a5b8a351a8db7376e017c9afb3a224c841f2b7b7088071cbe81",
+    "hash": "d4951e10cb0d50339848d18069b92297e53de01855801e75eb2897e9c7a1d7e8",
     "lastAttemptAt": "2026-12-29T10:11:00.966Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.600Z",
-    "updatedAt": "2027-01-01T12:00:42.132Z"
+    "updatedAt": "2027-01-01T17:39:54.641Z"
   },
   {
     "id": "cmy8jm1y000a9o65j2xlvazgd",
@@ -36973,12 +36973,12 @@
     "source": "autonomous",
     "attempts": 5,
     "reflection": null,
-    "parentHash": "d67b2390426e17666564c37752ec31f1f60015383e7631a1674adb7bbc350a5e",
-    "hash": "bf3cc05b6d066124021243bca376a8a67d9b205797a3b405c3e85da75c138c7d",
+    "parentHash": "d4951e10cb0d50339848d18069b92297e53de01855801e75eb2897e9c7a1d7e8",
+    "hash": "99f349af46e1dd26ee1582e3e8d31ed4347e6964f03840f99dbe30c6142568b8",
     "lastAttemptAt": "2026-12-12T10:18:03.148Z",
     "resolvedAt": "2026-12-23T16:31:59.180Z",
     "createdAt": "2026-12-29T10:08:00.600Z",
-    "updatedAt": "2027-01-01T12:00:42.133Z"
+    "updatedAt": "2027-01-01T17:39:54.643Z"
   },
   {
     "id": "cmy8jm1y20067o69erjzfkzod",
@@ -36994,12 +36994,12 @@
     "source": "autonomous",
     "attempts": 5,
     "reflection": null,
-    "parentHash": "bf3cc05b6d066124021243bca376a8a67d9b205797a3b405c3e85da75c138c7d",
-    "hash": "70a7a21472a56ea6ded0d5413c9c5cd5a69e0917915172da59e199f00b933e38",
+    "parentHash": "99f349af46e1dd26ee1582e3e8d31ed4347e6964f03840f99dbe30c6142568b8",
+    "hash": "027b7bf32af362211e1bc8b41a493b2419cb9c8753fc7c9e705103a259a01b4d",
     "lastAttemptAt": "2026-12-28T11:28:17.638Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.603Z",
-    "updatedAt": "2027-01-01T12:00:42.134Z"
+    "updatedAt": "2027-01-01T17:39:54.645Z"
   },
   {
     "id": "cmy8jm1y40068o69eae0hbfrx",
@@ -37015,12 +37015,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "70a7a21472a56ea6ded0d5413c9c5cd5a69e0917915172da59e199f00b933e38",
-    "hash": "e11bde592c191b0a2ac3ab47437080f6586d59bfc4e49760285bd29afb05fb1c",
+    "parentHash": "027b7bf32af362211e1bc8b41a493b2419cb9c8753fc7c9e705103a259a01b4d",
+    "hash": "3c6e9463dd87ec5823e37a61e16ab62ecd71260d13bedfb71d6443ddf5913029",
     "lastAttemptAt": "2026-12-22T16:15:17.577Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.604Z",
-    "updatedAt": "2027-01-01T12:00:42.135Z"
+    "updatedAt": "2027-01-01T17:39:54.646Z"
   },
   {
     "id": "cmy8jm1y60069o69evjce2t79",
@@ -37036,12 +37036,12 @@
     "source": "autonomous",
     "attempts": 6,
     "reflection": "I ignored the explicit constraint to make smaller changes and instead attempted a large-scale refactor that dramatically increased the file size. I failed to recognize that the previous attempts already established a pattern requiring incremental changes rather than comprehensive rewrites.",
-    "parentHash": "e11bde592c191b0a2ac3ab47437080f6586d59bfc4e49760285bd29afb05fb1c",
-    "hash": "8c1979774ccc330d3954f633bde4bf393ca9c3deb6d549384b7bd4c7be963b30",
+    "parentHash": "3c6e9463dd87ec5823e37a61e16ab62ecd71260d13bedfb71d6443ddf5913029",
+    "hash": "43e544208956d3fda95b62d96d9ada7c28d078d0a095a5ac8af9ef663323db29",
     "lastAttemptAt": "2026-12-29T10:11:50.114Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.606Z",
-    "updatedAt": "2027-01-01T12:00:42.137Z"
+    "updatedAt": "2027-01-01T17:39:54.647Z"
   },
   {
     "id": "cmy8jm1y600aao65jgtbqm9zk",
@@ -37057,12 +37057,12 @@
     "source": "autonomous",
     "attempts": 9,
     "reflection": null,
-    "parentHash": "8c1979774ccc330d3954f633bde4bf393ca9c3deb6d549384b7bd4c7be963b30",
-    "hash": "5f821510856e0b80943a085609cb426895fcd57f9f68b72b0830b9af79f42249",
+    "parentHash": "43e544208956d3fda95b62d96d9ada7c28d078d0a095a5ac8af9ef663323db29",
+    "hash": "5434ed4d53160acdf2d2293f44fbde64aee58839530d37127ade150d91b0f259",
     "lastAttemptAt": "2026-12-28T00:13:14.602Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.607Z",
-    "updatedAt": "2027-01-01T12:00:42.138Z"
+    "updatedAt": "2027-01-01T17:39:54.650Z"
   },
   {
     "id": "cmy8jm1y8006ao69emg73waxt",
@@ -37078,12 +37078,12 @@
     "source": "autonomous",
     "attempts": 7,
     "reflection": "I ignored the explicit constraint to make smaller changes and instead attempted a comprehensive refactor that significantly increased the file size beyond the allowed limit. I failed to break down the refactoring into smaller, incremental changes that would have preserved the type signatures while staying within the size constraints.",
-    "parentHash": "5f821510856e0b80943a085609cb426895fcd57f9f68b72b0830b9af79f42249",
-    "hash": "2e8260299defae7ceb1992046bc480a3cd66b1de234ca20ffb14617ea82e7aaa",
+    "parentHash": "5434ed4d53160acdf2d2293f44fbde64aee58839530d37127ade150d91b0f259",
+    "hash": "7097f069b815b1bf4eba5d4d3db9985b2144b7f5e1ecd44fe308f2d9e5dcc25b",
     "lastAttemptAt": "2026-12-29T10:11:34.070Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.609Z",
-    "updatedAt": "2027-01-01T12:00:42.139Z"
+    "updatedAt": "2027-01-01T17:39:54.651Z"
   },
   {
     "id": "cmy8jm1yg006bo69e3w31apx4",
@@ -37099,12 +37099,12 @@
     "source": "autonomous",
     "attempts": 3,
     "reflection": null,
-    "parentHash": "2e8260299defae7ceb1992046bc480a3cd66b1de234ca20ffb14617ea82e7aaa",
-    "hash": "67bda2de69ab19766d7033cca6e9b66ad25eb444f42b6e92423c536b2227974b",
+    "parentHash": "7097f069b815b1bf4eba5d4d3db9985b2144b7f5e1ecd44fe308f2d9e5dcc25b",
+    "hash": "510ea3238b38af4b8d6b750342beadeee42df5fda47e652d63410b686a2b906d",
     "lastAttemptAt": "2026-11-11T13:17:50.548Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.616Z",
-    "updatedAt": "2027-01-01T12:00:42.140Z"
+    "updatedAt": "2027-01-01T17:39:54.652Z"
   },
   {
     "id": "cmy8jm1yh006co69e3cs88pkd",
@@ -37120,12 +37120,12 @@
     "source": "autonomous",
     "attempts": 28,
     "reflection": null,
-    "parentHash": "67bda2de69ab19766d7033cca6e9b66ad25eb444f42b6e92423c536b2227974b",
-    "hash": "c38ee2173ac31573a6b9cc6b071208b07df0c8e91a8fbb5ed20bfcb86c645d4e",
+    "parentHash": "510ea3238b38af4b8d6b750342beadeee42df5fda47e652d63410b686a2b906d",
+    "hash": "629b9854ff608c02456393cd455c426de2d93d2cf59c81da98dfb9a898a4109e",
     "lastAttemptAt": "2026-12-23T05:37:46.078Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.617Z",
-    "updatedAt": "2027-01-01T12:00:42.142Z"
+    "updatedAt": "2027-01-01T17:39:54.654Z"
   },
   {
     "id": "cmy8jm1yj006do69et9mtuqwe",
@@ -37141,12 +37141,12 @@
     "source": "autonomous",
     "attempts": 2,
     "reflection": null,
-    "parentHash": "c38ee2173ac31573a6b9cc6b071208b07df0c8e91a8fbb5ed20bfcb86c645d4e",
-    "hash": "e4033ccaa0f0f9a00ded20d52e173774cb0bacb5840b78735fa170ce2ae16b5a",
+    "parentHash": "629b9854ff608c02456393cd455c426de2d93d2cf59c81da98dfb9a898a4109e",
+    "hash": "58c0e2f928b5b57ed43e872af461020a420ead3164ed256c48c5e56176346064",
     "lastAttemptAt": "2026-12-27T14:06:52.423Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.620Z",
-    "updatedAt": "2027-01-01T12:00:42.144Z"
+    "updatedAt": "2027-01-01T17:39:54.655Z"
   },
   {
     "id": "cmy8jm1yl006eo69enrblug34",
@@ -37162,12 +37162,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "e4033ccaa0f0f9a00ded20d52e173774cb0bacb5840b78735fa170ce2ae16b5a",
-    "hash": "8b09e4139a2598f4a9191cbc9bc3ed08897fff9beb48e16d59dd0bda07a5e74e",
+    "parentHash": "58c0e2f928b5b57ed43e872af461020a420ead3164ed256c48c5e56176346064",
+    "hash": "2fa6dda4c75dd63bafd4a27d63f909d7f96589d1ba80a26164091740d28d7b46",
     "lastAttemptAt": "2026-12-28T17:37:45.351Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.621Z",
-    "updatedAt": "2027-01-01T12:00:42.145Z"
+    "updatedAt": "2027-01-01T17:39:54.656Z"
   },
   {
     "id": "cmy8jm1ym006fo69emos98ddm",
@@ -37183,12 +37183,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "8b09e4139a2598f4a9191cbc9bc3ed08897fff9beb48e16d59dd0bda07a5e74e",
-    "hash": "333cf9d0b5c5bb51b74a03e1c293cc4dbfa7d85cb2562c2890cb0a61ac57dfa0",
+    "parentHash": "2fa6dda4c75dd63bafd4a27d63f909d7f96589d1ba80a26164091740d28d7b46",
+    "hash": "652800d2334d9f290ac6116c10fa3989f2f58c6fb762c755111fe90ede504366",
     "lastAttemptAt": "2026-12-22T16:21:12.551Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.623Z",
-    "updatedAt": "2027-01-01T12:00:42.147Z"
+    "updatedAt": "2027-01-01T17:39:54.658Z"
   },
   {
     "id": "cmy8jm1yn00abo65jlgsm3k2p",
@@ -37204,12 +37204,12 @@
     "source": "autonomous",
     "attempts": 22,
     "reflection": null,
-    "parentHash": "333cf9d0b5c5bb51b74a03e1c293cc4dbfa7d85cb2562c2890cb0a61ac57dfa0",
-    "hash": "b1c4a616033b1dc241ccbfb852702c12102348dc724daf833d8b841dbe7e3197",
+    "parentHash": "652800d2334d9f290ac6116c10fa3989f2f58c6fb762c755111fe90ede504366",
+    "hash": "4621c41bd489a8b544908d0ec3231ea45e7da0cea7646974ab53043f9bdb5746",
     "lastAttemptAt": "2026-12-31T11:47:54.476Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.623Z",
-    "updatedAt": "2027-01-01T12:00:42.148Z"
+    "updatedAt": "2027-01-01T17:39:54.659Z"
   },
   {
     "id": "cmy8jm1z3006go69ev7twjkzt",
@@ -37225,12 +37225,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "b1c4a616033b1dc241ccbfb852702c12102348dc724daf833d8b841dbe7e3197",
-    "hash": "3484da0d8b4a845f9e5ce02d86af390652da7206ae9ad8ef8899eaf939f66bfa",
+    "parentHash": "4621c41bd489a8b544908d0ec3231ea45e7da0cea7646974ab53043f9bdb5746",
+    "hash": "7d1fb910a4f2821560edbbf3c9d82a3f0bc7f2ed1ea1fb033dc7f8a7b457e009",
     "lastAttemptAt": "2026-12-24T06:45:12.669Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.639Z",
-    "updatedAt": "2027-01-01T12:00:42.150Z"
+    "updatedAt": "2027-01-01T17:39:54.660Z"
   },
   {
     "id": "cmy8jm1z600aco65jkxzcn6bh",
@@ -37246,12 +37246,12 @@
     "source": "autonomous",
     "attempts": 11,
     "reflection": null,
-    "parentHash": "3484da0d8b4a845f9e5ce02d86af390652da7206ae9ad8ef8899eaf939f66bfa",
-    "hash": "d4bf35cd698278f2c83cac3b31e664ccffb4c0d6ce850c08c717545d733bd10e",
+    "parentHash": "7d1fb910a4f2821560edbbf3c9d82a3f0bc7f2ed1ea1fb033dc7f8a7b457e009",
+    "hash": "2e69908753d514ab2560ad869d6bbd68aaa0d5fff356b478c40397e34943e7fe",
     "lastAttemptAt": "2026-12-02T10:37:15.616Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.642Z",
-    "updatedAt": "2027-01-01T12:00:42.151Z"
+    "updatedAt": "2027-01-01T17:39:54.662Z"
   },
   {
     "id": "cmy8jm1z6006ho69en8fnkxyb",
@@ -37267,12 +37267,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "d4bf35cd698278f2c83cac3b31e664ccffb4c0d6ce850c08c717545d733bd10e",
-    "hash": "7ae9ec79a28583982e6623d6ecb0f146626851200c9f500d8b5226a38d7edc82",
+    "parentHash": "2e69908753d514ab2560ad869d6bbd68aaa0d5fff356b478c40397e34943e7fe",
+    "hash": "d5812734fdd8ce2a8772851d320998b3bb48ffeb02729775935da58b5cca080a",
     "lastAttemptAt": "2026-12-22T16:20:36.084Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.643Z",
-    "updatedAt": "2027-01-01T12:00:42.152Z"
+    "updatedAt": "2027-01-01T17:39:54.663Z"
   },
   {
     "id": "cmy8jm1z8006io69e1lpo1rdy",
@@ -37288,12 +37288,12 @@
     "source": "autonomous",
     "attempts": 6,
     "reflection": "I assumed I could safely remove properties from the return type without checking the complete interface definition. I failed to preserve all required type signatures as instructed.",
-    "parentHash": "7ae9ec79a28583982e6623d6ecb0f146626851200c9f500d8b5226a38d7edc82",
-    "hash": "0cdef5292400569a67427de09afebf5096e79760b1ccac312f45f51ace8801d7",
+    "parentHash": "d5812734fdd8ce2a8772851d320998b3bb48ffeb02729775935da58b5cca080a",
+    "hash": "dfb02fb414e22e2bb49e30ef7b5f4156eb6c78b0a4f5c956dcd9f203d20a77d6",
     "lastAttemptAt": "2026-12-29T16:32:57.401Z",
     "resolvedAt": "2026-12-30T01:04:45.726Z",
     "createdAt": "2026-12-29T10:08:00.645Z",
-    "updatedAt": "2027-01-01T12:00:42.154Z"
+    "updatedAt": "2027-01-01T17:39:54.664Z"
   },
   {
     "id": "cmy8jm1zb00ado65jjtyoy07s",
@@ -37309,12 +37309,12 @@
     "source": "autonomous",
     "attempts": 6,
     "reflection": null,
-    "parentHash": "0cdef5292400569a67427de09afebf5096e79760b1ccac312f45f51ace8801d7",
-    "hash": "ba0d69d8ac1508081b636dde415fcb7cfad8066bb06fdb993f052c6754fb9729",
+    "parentHash": "dfb02fb414e22e2bb49e30ef7b5f4156eb6c78b0a4f5c956dcd9f203d20a77d6",
+    "hash": "566d5f957234e1cf1f76d6be3af19bb84dddc02ed6a8cc161c64dd866547ce94",
     "lastAttemptAt": "2026-12-02T10:54:10.818Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.647Z",
-    "updatedAt": "2027-01-01T12:00:42.155Z"
+    "updatedAt": "2027-01-01T17:39:54.665Z"
   },
   {
     "id": "cmy8jm1zd006jo69ertzsiafs",
@@ -37330,12 +37330,12 @@
     "source": "autonomous",
     "attempts": 9,
     "reflection": null,
-    "parentHash": "ba0d69d8ac1508081b636dde415fcb7cfad8066bb06fdb993f052c6754fb9729",
-    "hash": "2ab6d24fad7cf4f819e594cc6cb87c4139c6ccf0026b77e1fe30da15352db5a2",
+    "parentHash": "566d5f957234e1cf1f76d6be3af19bb84dddc02ed6a8cc161c64dd866547ce94",
+    "hash": "efe4ddeeda516093f3db5fa68fd05abd02cfbe4b35cf21adc3421e56ca73c727",
     "lastAttemptAt": "2026-12-24T06:07:59.571Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.649Z",
-    "updatedAt": "2027-01-01T12:00:42.156Z"
+    "updatedAt": "2027-01-01T17:39:54.667Z"
   },
   {
     "id": "cmy8jm1zf006ko69eyh4me2m9",
@@ -37351,12 +37351,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "2ab6d24fad7cf4f819e594cc6cb87c4139c6ccf0026b77e1fe30da15352db5a2",
-    "hash": "f7fd1c0728868778fa5ea059d45b752a09367bee7a842285dc1cec9e32098ceb",
+    "parentHash": "efe4ddeeda516093f3db5fa68fd05abd02cfbe4b35cf21adc3421e56ca73c727",
+    "hash": "fef49fafcc47a2003f5622ee29a8f9dbb0e5df8e0b1036a6824fbde3da63554b",
     "lastAttemptAt": "2026-12-22T16:20:16.867Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.652Z",
-    "updatedAt": "2027-01-01T12:00:42.158Z"
+    "updatedAt": "2027-01-01T17:39:54.668Z"
   },
   {
     "id": "cmy8jm1zg00aeo65j6wv0h4n5",
@@ -37372,12 +37372,12 @@
     "source": "autonomous",
     "attempts": 16,
     "reflection": null,
-    "parentHash": "f7fd1c0728868778fa5ea059d45b752a09367bee7a842285dc1cec9e32098ceb",
-    "hash": "0f391e68de73657fb464737941dfb71f8982ef3e2a12fc65f7083fc53bcd9462",
+    "parentHash": "fef49fafcc47a2003f5622ee29a8f9dbb0e5df8e0b1036a6824fbde3da63554b",
+    "hash": "e1c5b6c98d312c5614360e771c87ebb56bff311e355bd0ae830421177d60730b",
     "lastAttemptAt": "2026-12-27T13:00:11.409Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.653Z",
-    "updatedAt": "2027-01-01T12:00:42.159Z"
+    "updatedAt": "2027-01-01T17:39:54.670Z"
   },
   {
     "id": "cmy8jm207006lo69eex305dog",
@@ -37393,12 +37393,12 @@
     "source": "autonomous",
     "attempts": 8,
     "reflection": null,
-    "parentHash": "0f391e68de73657fb464737941dfb71f8982ef3e2a12fc65f7083fc53bcd9462",
-    "hash": "8566790c2b7c97b15116aa938c316456d5bc0629227b6359866a0646e00615db",
+    "parentHash": "e1c5b6c98d312c5614360e771c87ebb56bff311e355bd0ae830421177d60730b",
+    "hash": "e7e30b99531aca4ff6d65ce65d9b4e842d3452b8116e565b641c9de6d64fcefa",
     "lastAttemptAt": "2026-12-12T08:42:41.132Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.680Z",
-    "updatedAt": "2027-01-01T12:00:42.160Z"
+    "updatedAt": "2027-01-01T17:39:54.671Z"
   },
   {
     "id": "cmy8jm20800afo65j97g16hkz",
@@ -37414,12 +37414,12 @@
     "source": "autonomous",
     "attempts": 15,
     "reflection": null,
-    "parentHash": "8566790c2b7c97b15116aa938c316456d5bc0629227b6359866a0646e00615db",
-    "hash": "98e6e1f44ec395615347eeceea8058b739d59ce1b86a10eb2022cd83ea822775",
+    "parentHash": "e7e30b99531aca4ff6d65ce65d9b4e842d3452b8116e565b641c9de6d64fcefa",
+    "hash": "a303f9a5ce07a81a60f5c5184d78a2526a757e36ed661b324b35f6cd666185de",
     "lastAttemptAt": "2026-12-26T04:14:08.372Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.681Z",
-    "updatedAt": "2027-01-01T12:00:42.162Z"
+    "updatedAt": "2027-01-01T17:39:54.672Z"
   },
   {
     "id": "cmy8jm20c00ago65jrc4fpp28",
@@ -37435,12 +37435,12 @@
     "source": "autonomous",
     "attempts": 5,
     "reflection": null,
-    "parentHash": "98e6e1f44ec395615347eeceea8058b739d59ce1b86a10eb2022cd83ea822775",
-    "hash": "e43f81b7c0a9eecff8c6e73aa644f4a3ee6d35ad512a600ab80169722585e4a7",
+    "parentHash": "a303f9a5ce07a81a60f5c5184d78a2526a757e36ed661b324b35f6cd666185de",
+    "hash": "b561e74aa5d69e62176030a294088c210a2877ba1f0a728beae59c0b7d597cdd",
     "lastAttemptAt": "2026-12-23T16:24:11.870Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.684Z",
-    "updatedAt": "2027-01-01T12:00:42.163Z"
+    "updatedAt": "2027-01-01T17:39:54.673Z"
   },
   {
     "id": "cmy8jm20d006mo69exqym4viu",
@@ -37456,12 +37456,12 @@
     "source": "autonomous",
     "attempts": 18,
     "reflection": null,
-    "parentHash": "e43f81b7c0a9eecff8c6e73aa644f4a3ee6d35ad512a600ab80169722585e4a7",
-    "hash": "1dd35787895a824814e7962bdc9a791dca316147576f0929c66ac81671395ec2",
+    "parentHash": "b561e74aa5d69e62176030a294088c210a2877ba1f0a728beae59c0b7d597cdd",
+    "hash": "f4b6b991464c21f4c27021c5f4df61254ddbc76ae263dfc48bbd91bea560e8eb",
     "lastAttemptAt": "2026-12-28T00:55:16.940Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.685Z",
-    "updatedAt": "2027-01-01T12:00:42.165Z"
+    "updatedAt": "2027-01-01T17:39:54.675Z"
   },
   {
     "id": "cmy8jm20e00aho65j87pflbwp",
@@ -37477,12 +37477,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "1dd35787895a824814e7962bdc9a791dca316147576f0929c66ac81671395ec2",
-    "hash": "e0075376bea241be69d435b5eb33f7e8ec8fa0164098a18bbd29f9e147d7c5d6",
+    "parentHash": "f4b6b991464c21f4c27021c5f4df61254ddbc76ae263dfc48bbd91bea560e8eb",
+    "hash": "bc25deb5219751ad9dcc5188ecf2867383efb2095a0c84243dcdef5b14729ce4",
     "lastAttemptAt": "2026-12-23T04:46:04.901Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.686Z",
-    "updatedAt": "2027-01-01T12:00:42.166Z"
+    "updatedAt": "2027-01-01T17:39:54.676Z"
   },
   {
     "id": "cmy8jm20g006no69e8h1um766",
@@ -37498,12 +37498,12 @@
     "source": "autonomous",
     "attempts": 5,
     "reflection": null,
-    "parentHash": "e0075376bea241be69d435b5eb33f7e8ec8fa0164098a18bbd29f9e147d7c5d6",
-    "hash": "3a879e7939f8a0e467a4ac84e5bca7ce45b65f7f402f59a0f9cc4bf7212749ea",
+    "parentHash": "bc25deb5219751ad9dcc5188ecf2867383efb2095a0c84243dcdef5b14729ce4",
+    "hash": "2d1a03d161388337aeff43ed95fa416ce261b1a8b3adf8ee4a74ae09645bffc3",
     "lastAttemptAt": "2026-12-12T07:05:33.573Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.688Z",
-    "updatedAt": "2027-01-01T12:00:42.167Z"
+    "updatedAt": "2027-01-01T17:39:54.678Z"
   },
   {
     "id": "cmy8jm20h00aio65jtzz3cy9k",
@@ -37519,12 +37519,12 @@
     "source": "autonomous",
     "attempts": 13,
     "reflection": null,
-    "parentHash": "3a879e7939f8a0e467a4ac84e5bca7ce45b65f7f402f59a0f9cc4bf7212749ea",
-    "hash": "1aff45ce7cd4b63969281ad8607aee188b2de3ad8eb3f920fc2322ccfc62adea",
+    "parentHash": "2d1a03d161388337aeff43ed95fa416ce261b1a8b3adf8ee4a74ae09645bffc3",
+    "hash": "b309c945361cc1ba50dcea824046adccdd7a5220c4a21de60295c81023e4de7a",
     "lastAttemptAt": "2026-12-28T00:35:37.887Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.689Z",
-    "updatedAt": "2027-01-01T12:00:42.168Z"
+    "updatedAt": "2027-01-01T17:39:54.679Z"
   },
   {
     "id": "cmy8jm20i006oo69eo870nuhy",
@@ -37540,12 +37540,12 @@
     "source": "autonomous",
     "attempts": 8,
     "reflection": null,
-    "parentHash": "1aff45ce7cd4b63969281ad8607aee188b2de3ad8eb3f920fc2322ccfc62adea",
-    "hash": "2ebf7ac68f79a4af15c5d2c372da9147d3dbf6509dd03f28906758c0fd4f8c9f",
+    "parentHash": "b309c945361cc1ba50dcea824046adccdd7a5220c4a21de60295c81023e4de7a",
+    "hash": "8e22d242997df3997ec01fba1a543b78431bad6ad362e6b15754acbba72c7a99",
     "lastAttemptAt": "2026-12-12T10:14:18.181Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.690Z",
-    "updatedAt": "2027-01-01T12:00:42.169Z"
+    "updatedAt": "2027-01-01T17:39:54.681Z"
   },
   {
     "id": "cmy8jm20k00ajo65j7s4bzwta",
@@ -37561,12 +37561,12 @@
     "source": "autonomous",
     "attempts": 5,
     "reflection": null,
-    "parentHash": "2ebf7ac68f79a4af15c5d2c372da9147d3dbf6509dd03f28906758c0fd4f8c9f",
-    "hash": "bbc20236745519bfddeb72dae65941f5934b8672561ceeee2be37bd99347b7a2",
+    "parentHash": "8e22d242997df3997ec01fba1a543b78431bad6ad362e6b15754acbba72c7a99",
+    "hash": "14178912d6f3695aec7bf1b82e63e7fed313155927d19cb3a9aecde9d67142de",
     "lastAttemptAt": "2026-12-11T05:21:25.200Z",
     "resolvedAt": "2026-12-12T08:02:04.152Z",
     "createdAt": "2026-12-29T10:08:00.692Z",
-    "updatedAt": "2027-01-01T12:00:42.171Z"
+    "updatedAt": "2027-01-01T17:39:54.682Z"
   },
   {
     "id": "cmy8jm20k006po69ekk6if6zg",
@@ -37582,12 +37582,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "bbc20236745519bfddeb72dae65941f5934b8672561ceeee2be37bd99347b7a2",
-    "hash": "c1661d2b54b913f376e81309e647370820679873d472225caad3bcda813ce32f",
+    "parentHash": "14178912d6f3695aec7bf1b82e63e7fed313155927d19cb3a9aecde9d67142de",
+    "hash": "8aa9d92fff50bc986a30575b910e43209e175f4d20c7ae623662536e0ee077f6",
     "lastAttemptAt": "2026-12-01T20:26:59.234Z",
     "resolvedAt": "2026-12-10T14:58:19.446Z",
     "createdAt": "2026-12-29T10:08:00.693Z",
-    "updatedAt": "2027-01-01T12:00:42.172Z"
+    "updatedAt": "2027-01-01T17:39:54.683Z"
   },
   {
     "id": "cmy8jm20m00ako65jpydxu73e",
@@ -37603,12 +37603,12 @@
     "source": "autonomous",
     "attempts": 2,
     "reflection": null,
-    "parentHash": "c1661d2b54b913f376e81309e647370820679873d472225caad3bcda813ce32f",
-    "hash": "3a0c9cd6e2d3e193ec4c87ffeeb500769ac7eae0adef01100f35eb03e7c2d336",
+    "parentHash": "8aa9d92fff50bc986a30575b910e43209e175f4d20c7ae623662536e0ee077f6",
+    "hash": "2d4f9bb54e5aded88e6f7b45cdf4d119c5e1d0f68e6c909b0c281404e421219c",
     "lastAttemptAt": "2026-12-01T05:08:39.213Z",
     "resolvedAt": "2026-12-01T11:31:54.069Z",
     "createdAt": "2026-12-29T10:08:00.694Z",
-    "updatedAt": "2027-01-01T12:00:42.173Z"
+    "updatedAt": "2027-01-01T17:39:54.685Z"
   },
   {
     "id": "cmy8jm20n006qo69elklmj0lu",
@@ -37624,12 +37624,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "3a0c9cd6e2d3e193ec4c87ffeeb500769ac7eae0adef01100f35eb03e7c2d336",
-    "hash": "8c44bba474026225648a3c2c42a395f6e58f9af9aa577924ff88cb4d6feb07b5",
+    "parentHash": "2d4f9bb54e5aded88e6f7b45cdf4d119c5e1d0f68e6c909b0c281404e421219c",
+    "hash": "448d679069d6cbecf6f8ed958ed38a24d8aee60d909b0a8576b251a7aa688962",
     "lastAttemptAt": "2026-11-21T07:40:53.300Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.695Z",
-    "updatedAt": "2027-01-01T12:00:42.174Z"
+    "updatedAt": "2027-01-01T17:39:54.686Z"
   },
   {
     "id": "cmy8jm20o00alo65jnv2x7cyr",
@@ -37645,12 +37645,12 @@
     "source": "autonomous",
     "attempts": 9,
     "reflection": null,
-    "parentHash": "8c44bba474026225648a3c2c42a395f6e58f9af9aa577924ff88cb4d6feb07b5",
-    "hash": "8a0d1cd349d5ea874b66c5168cc584a8560cd8c1b6df18167f03b91b65cb44c4",
+    "parentHash": "448d679069d6cbecf6f8ed958ed38a24d8aee60d909b0a8576b251a7aa688962",
+    "hash": "fbc6b569eebbcedaeb5da47961a9a958d2dd8c756ea35b8b0d2eec1cba5c1985",
     "lastAttemptAt": "2026-12-28T01:55:45.154Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.696Z",
-    "updatedAt": "2027-01-01T12:00:42.176Z"
+    "updatedAt": "2027-01-01T17:39:54.687Z"
   },
   {
     "id": "cmy8jm20o006ro69ek4poglmr",
@@ -37666,12 +37666,12 @@
     "source": "autonomous",
     "attempts": 3,
     "reflection": null,
-    "parentHash": "8a0d1cd349d5ea874b66c5168cc584a8560cd8c1b6df18167f03b91b65cb44c4",
-    "hash": "1f3197e96ef2b3152a05b54d0a221b7e534f643461a19bc4d5511ddc9e69833b",
+    "parentHash": "fbc6b569eebbcedaeb5da47961a9a958d2dd8c756ea35b8b0d2eec1cba5c1985",
+    "hash": "df6d69457ce0b513cd7ff59ac43033dcc5463a724a26914a65c8ce249c1f590e",
     "lastAttemptAt": "2026-12-11T21:55:47.184Z",
     "resolvedAt": "2026-12-11T22:42:32.282Z",
     "createdAt": "2026-12-29T10:08:00.697Z",
-    "updatedAt": "2027-01-01T12:00:42.178Z"
+    "updatedAt": "2027-01-01T17:39:54.688Z"
   },
   {
     "id": "cmy8jm20r00amo65jgdhmc4aw",
@@ -37687,12 +37687,12 @@
     "source": "autonomous",
     "attempts": 11,
     "reflection": null,
-    "parentHash": "1f3197e96ef2b3152a05b54d0a221b7e534f643461a19bc4d5511ddc9e69833b",
-    "hash": "02bffaa48f31ab9b67f0844add7dcee7be4eebd8425cf6cc647226f38aa9de9c",
+    "parentHash": "df6d69457ce0b513cd7ff59ac43033dcc5463a724a26914a65c8ce249c1f590e",
+    "hash": "97cac760309803e9a9d5cf5c9b171b1779bd1931ece787dc73f7e17f744ffde8",
     "lastAttemptAt": "2026-12-25T16:33:19.688Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.699Z",
-    "updatedAt": "2027-01-01T12:00:42.179Z"
+    "updatedAt": "2027-01-01T17:39:54.689Z"
   },
   {
     "id": "cmy8jm20s006so69eo6xvngbd",
@@ -37708,12 +37708,12 @@
     "source": "autonomous",
     "attempts": 7,
     "reflection": null,
-    "parentHash": "02bffaa48f31ab9b67f0844add7dcee7be4eebd8425cf6cc647226f38aa9de9c",
-    "hash": "09bc818b6131dfcc32b0386d6392000049f610eda6f48575521b1a2b3403c530",
+    "parentHash": "97cac760309803e9a9d5cf5c9b171b1779bd1931ece787dc73f7e17f744ffde8",
+    "hash": "6dfb2ef841d4fc4d5a5d2f359f6c401d263e9a46c585ee71599785fe27f3bcd9",
     "lastAttemptAt": "2026-12-28T00:46:47.383Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.700Z",
-    "updatedAt": "2027-01-01T12:00:42.181Z"
+    "updatedAt": "2027-01-01T17:39:54.691Z"
   },
   {
     "id": "cmy8jm20v006to69e7sbaovm7",
@@ -37729,12 +37729,12 @@
     "source": "autonomous",
     "attempts": 9,
     "reflection": null,
-    "parentHash": "09bc818b6131dfcc32b0386d6392000049f610eda6f48575521b1a2b3403c530",
-    "hash": "b4706e77137c1a9288d36670b9eeb1a55715c9493c56e3d142f566199f416d58",
+    "parentHash": "6dfb2ef841d4fc4d5a5d2f359f6c401d263e9a46c585ee71599785fe27f3bcd9",
+    "hash": "46d8769d2a201bd139b007eb3a2e176e0c967395d084ad972af8bff85ae65f3c",
     "lastAttemptAt": "2026-12-26T04:58:53.179Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.703Z",
-    "updatedAt": "2027-01-01T12:00:42.182Z"
+    "updatedAt": "2027-01-01T17:39:54.692Z"
   },
   {
     "id": "cmy8jm20x006uo69eu8ar6xlh",
@@ -37750,12 +37750,12 @@
     "source": "autonomous",
     "attempts": 12,
     "reflection": null,
-    "parentHash": "b4706e77137c1a9288d36670b9eeb1a55715c9493c56e3d142f566199f416d58",
-    "hash": "8073de131cbc38bfdb376ef43ce331e7c5342634b78be91b51899521cf0ad87d",
+    "parentHash": "46d8769d2a201bd139b007eb3a2e176e0c967395d084ad972af8bff85ae65f3c",
+    "hash": "f194afb4e35762d958f954f898c9342d46eb6913c23a5186e24a2a5aaf0d5ebe",
     "lastAttemptAt": "2026-12-25T16:11:08.115Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.705Z",
-    "updatedAt": "2027-01-01T12:00:42.183Z"
+    "updatedAt": "2027-01-01T17:39:54.694Z"
   },
   {
     "id": "cmy8jm20y006vo69e2ycw79sz",
@@ -37771,12 +37771,12 @@
     "source": "autonomous",
     "attempts": 3,
     "reflection": null,
-    "parentHash": "8073de131cbc38bfdb376ef43ce331e7c5342634b78be91b51899521cf0ad87d",
-    "hash": "ee42fad7cb55f05c8c1ffeac0eb38648b0054ecc150723fcbabe4f26aa5ac8d4",
+    "parentHash": "f194afb4e35762d958f954f898c9342d46eb6913c23a5186e24a2a5aaf0d5ebe",
+    "hash": "fccfcb9f4fbb7ea7da5d87d50fe79d6abb94c28bc85bb327dea1ae1f494abc12",
     "lastAttemptAt": "2026-12-28T12:38:44.315Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.707Z",
-    "updatedAt": "2027-01-01T12:00:42.185Z"
+    "updatedAt": "2027-01-01T17:39:54.695Z"
   },
   {
     "id": "cmy8jm21000ano65jmdis35au",
@@ -37792,12 +37792,12 @@
     "source": "autonomous",
     "attempts": 10,
     "reflection": null,
-    "parentHash": "ee42fad7cb55f05c8c1ffeac0eb38648b0054ecc150723fcbabe4f26aa5ac8d4",
-    "hash": "d2068b5e16639ca82da4d9793480e7897c1a729c3207eea001e14102cfa9b2db",
+    "parentHash": "fccfcb9f4fbb7ea7da5d87d50fe79d6abb94c28bc85bb327dea1ae1f494abc12",
+    "hash": "d690294403af4e6a7d21e7c2bff48c5fe15f7d273cdf5ce2a1b513ae8a199a9b",
     "lastAttemptAt": "2026-12-28T11:10:37.290Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.708Z",
-    "updatedAt": "2027-01-01T12:00:42.186Z"
+    "updatedAt": "2027-01-01T17:39:54.696Z"
   },
   {
     "id": "cmy8jm21100aoo65jnex4hgaj",
@@ -37813,12 +37813,12 @@
     "source": "autonomous",
     "attempts": 3,
     "reflection": null,
-    "parentHash": "d2068b5e16639ca82da4d9793480e7897c1a729c3207eea001e14102cfa9b2db",
-    "hash": "31c68e639a3fc5d0e85309eab15249ee44ca7f04f7d225ba2686cbbe1d8399e2",
+    "parentHash": "d690294403af4e6a7d21e7c2bff48c5fe15f7d273cdf5ce2a1b513ae8a199a9b",
+    "hash": "ce203810c0bf28ec7428e9622bc52c535a5095697b66221b3765200bef4b4775",
     "lastAttemptAt": "2026-12-10T00:33:50.020Z",
     "resolvedAt": "2026-12-10T14:57:09.994Z",
     "createdAt": "2026-12-29T10:08:00.710Z",
-    "updatedAt": "2027-01-01T12:00:42.188Z"
+    "updatedAt": "2027-01-01T17:39:54.698Z"
   },
   {
     "id": "cmy8jm211006wo69ep1x02jqv",
@@ -37834,12 +37834,12 @@
     "source": "autonomous",
     "attempts": 8,
     "reflection": null,
-    "parentHash": "31c68e639a3fc5d0e85309eab15249ee44ca7f04f7d225ba2686cbbe1d8399e2",
-    "hash": "dcb001be5ec1150bb833150b151ec3c64516c35fe4a1913f405ea4693dab7eca",
+    "parentHash": "ce203810c0bf28ec7428e9622bc52c535a5095697b66221b3765200bef4b4775",
+    "hash": "d6722d70d7b6f0305dbc61ee9ab6c1e261c7dd803c6e34fde00c09375d5b6eda",
     "lastAttemptAt": "2026-12-23T05:25:26.512Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.710Z",
-    "updatedAt": "2027-01-01T12:00:42.189Z"
+    "updatedAt": "2027-01-01T17:39:54.699Z"
   },
   {
     "id": "cmy8jm21300apo65jgyir4hyo",
@@ -37855,12 +37855,12 @@
     "source": "autonomous",
     "attempts": 5,
     "reflection": null,
-    "parentHash": "dcb001be5ec1150bb833150b151ec3c64516c35fe4a1913f405ea4693dab7eca",
-    "hash": "696753e24363a62957f0afdc5a8dccfe3d63f6a4d819fe383b33eef0e33b41ce",
+    "parentHash": "d6722d70d7b6f0305dbc61ee9ab6c1e261c7dd803c6e34fde00c09375d5b6eda",
+    "hash": "62109440c029f3d934c3f8f8554e5bf1eca5364e6718b5319a819ffd90b4a1cd",
     "lastAttemptAt": "2026-12-28T02:58:07.472Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.712Z",
-    "updatedAt": "2027-01-01T12:00:42.191Z"
+    "updatedAt": "2027-01-01T17:39:54.700Z"
   },
   {
     "id": "cmy8jm214006xo69emd18fj6s",
@@ -37876,12 +37876,12 @@
     "source": "autonomous",
     "attempts": 7,
     "reflection": null,
-    "parentHash": "696753e24363a62957f0afdc5a8dccfe3d63f6a4d819fe383b33eef0e33b41ce",
-    "hash": "cebed7395ebc2f7d00b922ada993e9e37efc3de2459ed68e51ded9f7553799fd",
+    "parentHash": "62109440c029f3d934c3f8f8554e5bf1eca5364e6718b5319a819ffd90b4a1cd",
+    "hash": "f4c6908d3d409ca84d984abac09e820ee0e35bacda1a319c31ecec972d89ee70",
     "lastAttemptAt": "2026-12-28T02:05:06.676Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.713Z",
-    "updatedAt": "2027-01-01T12:00:42.192Z"
+    "updatedAt": "2027-01-01T17:39:54.701Z"
   },
   {
     "id": "cmy8jm216006yo69e2juh2qlu",
@@ -37897,12 +37897,12 @@
     "source": "autonomous",
     "attempts": 10,
     "reflection": null,
-    "parentHash": "cebed7395ebc2f7d00b922ada993e9e37efc3de2459ed68e51ded9f7553799fd",
-    "hash": "99ecb39503afbbcb52b61541822ea96a47ad61ea5685278a58731947486feeef",
+    "parentHash": "f4c6908d3d409ca84d984abac09e820ee0e35bacda1a319c31ecec972d89ee70",
+    "hash": "69515dcf176dac32e4bd07749370d7e340c433d7f3fc8b736d235a73beac273d",
     "lastAttemptAt": "2026-12-26T04:59:42.997Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.715Z",
-    "updatedAt": "2027-01-01T12:00:42.194Z"
+    "updatedAt": "2027-01-01T17:39:54.703Z"
   },
   {
     "id": "cmy8jm219006zo69ec4t8z62y",
@@ -37918,12 +37918,12 @@
     "source": "autonomous",
     "attempts": 5,
     "reflection": null,
-    "parentHash": "99ecb39503afbbcb52b61541822ea96a47ad61ea5685278a58731947486feeef",
-    "hash": "0ead1609fdc015ab81c62492e3c6e3614f9c9b4b69463d9946f7cc1f4d085139",
+    "parentHash": "69515dcf176dac32e4bd07749370d7e340c433d7f3fc8b736d235a73beac273d",
+    "hash": "7525ec42ee4200a4613483b8c56165634c40c9da6ce4b051381d9b0eed2c458a",
     "lastAttemptAt": "2026-12-12T00:25:22.898Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.717Z",
-    "updatedAt": "2027-01-01T12:00:42.195Z"
+    "updatedAt": "2027-01-01T17:39:54.704Z"
   },
   {
     "id": "cmy8jm21i0070o69erwffilfn",
@@ -37939,12 +37939,12 @@
     "source": "autonomous",
     "attempts": 10,
     "reflection": null,
-    "parentHash": "0ead1609fdc015ab81c62492e3c6e3614f9c9b4b69463d9946f7cc1f4d085139",
-    "hash": "36dcfd2c45f3bf41d51bf5c48f33ee77d68cc558b7a317a6a60ec9f8c92bb5b7",
+    "parentHash": "7525ec42ee4200a4613483b8c56165634c40c9da6ce4b051381d9b0eed2c458a",
+    "hash": "f934e6ba1f39a81d2e2659c7b74168ef726fd3fb57176c57dd330120ba2e8bbf",
     "lastAttemptAt": "2026-12-12T10:44:20.489Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.726Z",
-    "updatedAt": "2027-01-01T12:00:42.197Z"
+    "updatedAt": "2027-01-01T17:39:54.705Z"
   },
   {
     "id": "cmy8jm21l0071o69eo7dqbllv",
@@ -37960,12 +37960,12 @@
     "source": "autonomous",
     "attempts": 7,
     "reflection": null,
-    "parentHash": "36dcfd2c45f3bf41d51bf5c48f33ee77d68cc558b7a317a6a60ec9f8c92bb5b7",
-    "hash": "a28f2388420fb0c1d283d662eff0905c7dd6b542306d14a7e2ed75237fd2edd0",
+    "parentHash": "f934e6ba1f39a81d2e2659c7b74168ef726fd3fb57176c57dd330120ba2e8bbf",
+    "hash": "3f87a039cdcbfe9ae16f25fba5dd74af13a6508a02ff889b20da7cc293d513bf",
     "lastAttemptAt": "2026-12-28T10:53:32.247Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.730Z",
-    "updatedAt": "2027-01-01T12:00:42.198Z"
+    "updatedAt": "2027-01-01T17:39:54.707Z"
   },
   {
     "id": "cmy8jm21p00aro65jrrdd7kg5",
@@ -37981,12 +37981,12 @@
     "source": "autonomous",
     "attempts": 8,
     "reflection": null,
-    "parentHash": "a28f2388420fb0c1d283d662eff0905c7dd6b542306d14a7e2ed75237fd2edd0",
-    "hash": "d64e9eeab72beb709fd77acdb24d9429b74376340036cf1b41ed71d08cb02ba4",
+    "parentHash": "3f87a039cdcbfe9ae16f25fba5dd74af13a6508a02ff889b20da7cc293d513bf",
+    "hash": "f50481c276fe9592a38d5e99d9f4ed78c99034e1060d857d5a3ece21108802ae",
     "lastAttemptAt": "2026-12-22T22:11:27.167Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.734Z",
-    "updatedAt": "2027-01-01T12:00:42.199Z"
+    "updatedAt": "2027-01-01T17:39:54.708Z"
   },
   {
     "id": "cmy8jm23100aso65jud5w7a6r",
@@ -38002,12 +38002,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "d64e9eeab72beb709fd77acdb24d9429b74376340036cf1b41ed71d08cb02ba4",
-    "hash": "64164ca73add69ebb3932b16632170eaba7c68f7258372877c8212ec78dbdaaa",
+    "parentHash": "f50481c276fe9592a38d5e99d9f4ed78c99034e1060d857d5a3ece21108802ae",
+    "hash": "d45d41b2b8f746c663d9263f60263311e45cdc45c6518049d000dbaf6e4c7af0",
     "lastAttemptAt": "2026-12-22T16:21:23.943Z",
     "resolvedAt": "2026-12-24T16:11:20.777Z",
     "createdAt": "2026-12-29T10:08:00.781Z",
-    "updatedAt": "2027-01-01T12:00:42.201Z"
+    "updatedAt": "2027-01-01T17:39:54.710Z"
   },
   {
     "id": "cmy8jm23300ato65jjctzaaj4",
@@ -38023,12 +38023,12 @@
     "source": "autonomous",
     "attempts": 8,
     "reflection": null,
-    "parentHash": "64164ca73add69ebb3932b16632170eaba7c68f7258372877c8212ec78dbdaaa",
-    "hash": "8dddc6f1f5ae02f3a1cff98a860df0ad63c33e2b50cafb04eb2a885a0a0521d5",
+    "parentHash": "d45d41b2b8f746c663d9263f60263311e45cdc45c6518049d000dbaf6e4c7af0",
+    "hash": "0923ff42d1cbdac386b4ae13f576bcc0a8c83cb624817cb8a1acc09633fd7ef3",
     "lastAttemptAt": "2026-12-15T11:36:10.983Z",
     "resolvedAt": "2026-12-22T16:23:32.812Z",
     "createdAt": "2026-12-29T10:08:00.783Z",
-    "updatedAt": "2027-01-01T12:00:42.202Z"
+    "updatedAt": "2027-01-01T17:39:54.711Z"
   },
   {
     "id": "cmy8jm23600auo65j6c8n9wve",
@@ -38044,12 +38044,12 @@
     "source": "autonomous",
     "attempts": 6,
     "reflection": null,
-    "parentHash": "8dddc6f1f5ae02f3a1cff98a860df0ad63c33e2b50cafb04eb2a885a0a0521d5",
-    "hash": "59cf9b8f679945d3ab8522e08414b5f336c64bd674738b4744d90cc049897177",
+    "parentHash": "0923ff42d1cbdac386b4ae13f576bcc0a8c83cb624817cb8a1acc09633fd7ef3",
+    "hash": "eedd04f4dfc884561546e204a73f0890d0af4a8cf6f5c1645d29a631af0532d3",
     "lastAttemptAt": "2026-12-12T00:05:42.750Z",
     "resolvedAt": "2026-12-22T16:24:55.829Z",
     "createdAt": "2026-12-29T10:08:00.786Z",
-    "updatedAt": "2027-01-01T12:00:42.203Z"
+    "updatedAt": "2027-01-01T17:39:54.712Z"
   },
   {
     "id": "cmy8jm23900avo65jir5gwmey",
@@ -38065,12 +38065,12 @@
     "source": "autonomous",
     "attempts": 9,
     "reflection": null,
-    "parentHash": "59cf9b8f679945d3ab8522e08414b5f336c64bd674738b4744d90cc049897177",
-    "hash": "25aae2c0410150904b18499381806af3a4bd8f64c95e181d269a3225d04aa7d8",
+    "parentHash": "eedd04f4dfc884561546e204a73f0890d0af4a8cf6f5c1645d29a631af0532d3",
+    "hash": "9f0c8dd3fd1ca1c67b7fa11cabad462c74807aa8d0957cea4d98e59929f74fe9",
     "lastAttemptAt": "2026-12-28T13:01:00.689Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.790Z",
-    "updatedAt": "2027-01-01T12:00:42.204Z"
+    "updatedAt": "2027-01-01T17:39:54.713Z"
   },
   {
     "id": "cmy8jm23d00awo65jqsaaew36",
@@ -38086,12 +38086,12 @@
     "source": "autonomous",
     "attempts": 7,
     "reflection": "I made a critical error by ignoring the explicit constraint to make smaller changes and instead attempted a comprehensive refactor that tripled the file size. I failed to recognize that the system's file size limit was a hard boundary that couldn't be bypassed with incremental improvements.",
-    "parentHash": "25aae2c0410150904b18499381806af3a4bd8f64c95e181d269a3225d04aa7d8",
-    "hash": "950cc01606023d1184586e82a5b67eb70f2c6f61b9a7507bbaf4cd94037add1d",
+    "parentHash": "9f0c8dd3fd1ca1c67b7fa11cabad462c74807aa8d0957cea4d98e59929f74fe9",
+    "hash": "5df3dff051d6becd739d229aec37ae1df1d3adb25902b1a02fe64bf5d90d2454",
     "lastAttemptAt": "2026-12-29T16:33:06.383Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.794Z",
-    "updatedAt": "2027-01-01T12:00:42.206Z"
+    "updatedAt": "2027-01-01T17:39:54.715Z"
   },
   {
     "id": "cmy8jm23m00axo65jaq2wvxox",
@@ -38107,12 +38107,12 @@
     "source": "autonomous",
     "attempts": 4,
     "reflection": null,
-    "parentHash": "950cc01606023d1184586e82a5b67eb70f2c6f61b9a7507bbaf4cd94037add1d",
-    "hash": "a852a57942c3c9da1de58f939a9d236468260487ca459c0ff55b1a674066ad97",
+    "parentHash": "5df3dff051d6becd739d229aec37ae1df1d3adb25902b1a02fe64bf5d90d2454",
+    "hash": "4842921cd8735e7b282b108e542bcf2173015c89e6f720f1fcfd466f970de7c0",
     "lastAttemptAt": "2026-12-23T16:25:51.547Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.803Z",
-    "updatedAt": "2027-01-01T12:00:42.207Z"
+    "updatedAt": "2027-01-01T17:39:54.716Z"
   },
   {
     "id": "cmy8jm24400ayo65jnt960kf0",
@@ -38128,12 +38128,12 @@
     "source": "autonomous",
     "attempts": 15,
     "reflection": "I ignored the explicit constraint to make smaller changes and instead attempted a large-scale refactoring that quadrupled the file size. I failed to break down the work into incremental, size-conscious modifications as required by the gate.",
-    "parentHash": "a852a57942c3c9da1de58f939a9d236468260487ca459c0ff55b1a674066ad97",
-    "hash": "896bb94d65a3b885a981ac570a7c2839059f8f63ecf736434f7f652b438bc257",
+    "parentHash": "4842921cd8735e7b282b108e542bcf2173015c89e6f720f1fcfd466f970de7c0",
+    "hash": "6b0d6b8522b1dd42bcc23d2e728731dde1fa907060cbd1f0acd90d69a660bd92",
     "lastAttemptAt": "2026-12-29T16:33:34.084Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.820Z",
-    "updatedAt": "2027-01-01T12:00:42.209Z"
+    "updatedAt": "2027-01-01T17:39:54.717Z"
   },
   {
     "id": "cmy8jm24700azo65jt2d3q4p0",
@@ -38149,12 +38149,12 @@
     "source": "autonomous",
     "attempts": 11,
     "reflection": null,
-    "parentHash": "896bb94d65a3b885a981ac570a7c2839059f8f63ecf736434f7f652b438bc257",
-    "hash": "3776c3ad8734002806d9836bda290b4f5d35a1d3cad5529cce5557610e7f49bf",
+    "parentHash": "6b0d6b8522b1dd42bcc23d2e728731dde1fa907060cbd1f0acd90d69a660bd92",
+    "hash": "f0ee672343e0866b4ea4077b507be37b4e36e2e33f5e9da29eb632469f424334",
     "lastAttemptAt": "2027-01-01T01:03:58.716Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.823Z",
-    "updatedAt": "2027-01-01T12:00:42.210Z"
+    "updatedAt": "2027-01-01T17:39:54.718Z"
   },
   {
     "id": "cmy8jm24f0073o69ed49wgj7h",
@@ -38170,19 +38170,19 @@
     "source": "autonomous",
     "attempts": 4,
     "reflection": "I assumed the size limit was a soft constraint and added extensive refactorings, causing the file to exceed 18000 bytes. I failed to respect the explicit requirement to make smaller, safer changes that preserve type signatures exactly.",
-    "parentHash": "3776c3ad8734002806d9836bda290b4f5d35a1d3cad5529cce5557610e7f49bf",
-    "hash": "e080fc15ca373753fa550508f43922a06b49806fb2687ab1c7572090b0e0437b",
+    "parentHash": "f0ee672343e0866b4ea4077b507be37b4e36e2e33f5e9da29eb632469f424334",
+    "hash": "dca75e35d16f03b3fa2736bb4b7b0c2c067b70cff02ecaede01255c583d4f280",
     "lastAttemptAt": "2026-12-30T11:29:50.560Z",
     "resolvedAt": "2026-12-30T22:55:12.363Z",
     "createdAt": "2026-12-29T10:08:00.832Z",
-    "updatedAt": "2027-01-01T12:00:42.211Z"
+    "updatedAt": "2027-01-01T17:39:54.720Z"
   },
   {
     "id": "cmy8jm24f00b0o65jl6vvwh4v",
     "targetRepo": "self",
     "branch": "main",
     "filePath": "src/lib/pipeline/llm/nvidia-direct.ts",
-    "status": "active",
+    "status": "resolved",
     "verificationStatus": "verified",
     "failureType": "COMPILE_ERROR",
     "symptom": "Refactored code failed in-memory typecheck: src/lib/pipeline/llm/nvidia-direct.ts(580,9): error TS18046: 'err' is of type 'unknown'.",
@@ -38191,12 +38191,12 @@
     "source": "autonomous",
     "attempts": 35,
     "reflection": null,
-    "parentHash": "e080fc15ca373753fa550508f43922a06b49806fb2687ab1c7572090b0e0437b",
-    "hash": "b0a903278005ac5461140d6358e6b3d348a2e5dc4bbbde14eb8c83b213fbd45b",
+    "parentHash": "dca75e35d16f03b3fa2736bb4b7b0c2c067b70cff02ecaede01255c583d4f280",
+    "hash": "5f549c0e51162fa81764f32998bf1ae947ef0a5d44b823ccd590a998b036ecc4",
     "lastAttemptAt": "2027-01-01T01:12:36.704Z",
-    "resolvedAt": null,
+    "resolvedAt": "2027-01-01T17:50:09.742Z",
     "createdAt": "2026-12-29T10:08:00.832Z",
-    "updatedAt": "2027-01-01T12:00:42.213Z"
+    "updatedAt": "2027-01-01T17:50:09.742Z"
   },
   {
     "id": "cmy8jm24h0074o69e46me4ed6",
@@ -38212,12 +38212,12 @@
     "source": "autonomous",
     "attempts": 45,
     "reflection": null,
-    "parentHash": "b0a903278005ac5461140d6358e6b3d348a2e5dc4bbbde14eb8c83b213fbd45b",
-    "hash": "9a1bf96d1c268f5138023c6cf3e4f42fad43e1345784d7b63cf1a0c16b90a7a4",
+    "parentHash": "5f549c0e51162fa81764f32998bf1ae947ef0a5d44b823ccd590a998b036ecc4",
+    "hash": "16e243bc5bfc53f2f8406cf2a7e35a6332788b709ac0722336f1e809f257cc6d",
     "lastAttemptAt": "2026-12-23T05:01:10.546Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.833Z",
-    "updatedAt": "2027-01-01T12:00:42.214Z"
+    "updatedAt": "2027-01-01T17:39:54.723Z"
   },
   {
     "id": "cmy8jm24i0075o69ebtielb62",
@@ -38233,12 +38233,12 @@
     "source": "autonomous",
     "attempts": 9,
     "reflection": "I assumed the test assertions about constant values were incorrect and could be overridden by my refactor. I changed the constant derivation in target-store.ts, causing the observable behavior to differ from the original implementation.",
-    "parentHash": "9a1bf96d1c268f5138023c6cf3e4f42fad43e1345784d7b63cf1a0c16b90a7a4",
-    "hash": "ed2d25e6c320ecb870260960fce0e38fee605b885eefeb0753447c8bba529b1f",
+    "parentHash": "16e243bc5bfc53f2f8406cf2a7e35a6332788b709ac0722336f1e809f257cc6d",
+    "hash": "fd20c2dca32b3af20ae3f890508bb73def8825ed1094630c5c459426e56cad12",
     "lastAttemptAt": "2027-01-01T12:07:34.718Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.834Z",
-    "updatedAt": "2027-01-01T12:07:34.718Z"
+    "updatedAt": "2027-01-01T17:39:54.724Z"
   },
   {
     "id": "cmy8jm24i00b1o65jq983oyv4",
@@ -38254,12 +38254,12 @@
     "source": "autonomous",
     "attempts": 5,
     "reflection": null,
-    "parentHash": "0a192ec7e2a860ffa32055c3172a1b2673003b932bfa84c3772ddc290e4cc8f0",
-    "hash": "e2fdf186bce8142193acfc10ca8ed082d77da440d9407812705470976edb384d",
+    "parentHash": "fd20c2dca32b3af20ae3f890508bb73def8825ed1094630c5c459426e56cad12",
+    "hash": "01dd1ddae607d21819565a26b2ca6a1c335a56950fd266851f2148a303b13055",
     "lastAttemptAt": "2026-12-09T04:38:48.424Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.835Z",
-    "updatedAt": "2027-01-01T12:00:42.217Z"
+    "updatedAt": "2027-01-01T17:39:54.726Z"
   },
   {
     "id": "cmy8jm24j0076o69exs7jc0w6",
@@ -38275,12 +38275,12 @@
     "source": "autonomous",
     "attempts": 2,
     "reflection": null,
-    "parentHash": "e2fdf186bce8142193acfc10ca8ed082d77da440d9407812705470976edb384d",
-    "hash": "3716caab7999c34dadb743d840c00563047f39b037c73dc430b0c9db37817797",
+    "parentHash": "01dd1ddae607d21819565a26b2ca6a1c335a56950fd266851f2148a303b13055",
+    "hash": "61e185f6f6f86a2739912ae4cd3a66aa91fcea4d60f7062fc1d8638a071e1b86",
     "lastAttemptAt": "2026-12-23T04:59:47.804Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.836Z",
-    "updatedAt": "2027-01-01T12:00:42.218Z"
+    "updatedAt": "2027-01-01T17:39:54.727Z"
   },
   {
     "id": "cmy8jm24k00b2o65jnsktsnl1",
@@ -38296,12 +38296,12 @@
     "source": "autonomous",
     "attempts": 2,
     "reflection": null,
-    "parentHash": "3716caab7999c34dadb743d840c00563047f39b037c73dc430b0c9db37817797",
-    "hash": "21d8393e7f90f6a0dad90dc0b1253f4092dc0ce89b41f3142edea8df3e1b16c2",
+    "parentHash": "61e185f6f6f86a2739912ae4cd3a66aa91fcea4d60f7062fc1d8638a071e1b86",
+    "hash": "922c7d40b8b871a77799c3f3b2d608350d05b20cf29d88c03b8d84c3084dff00",
     "lastAttemptAt": "2026-12-19T10:17:58.808Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.836Z",
-    "updatedAt": "2027-01-01T12:00:42.219Z"
+    "updatedAt": "2027-01-01T17:39:54.728Z"
   },
   {
     "id": "cmy8jm24p0077o69ergixt0yz",
@@ -38317,12 +38317,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "21d8393e7f90f6a0dad90dc0b1253f4092dc0ce89b41f3142edea8df3e1b16c2",
-    "hash": "cb10c74f246f86ee6c068c07e7a715964bad1cf0765062248f54322eae425981",
+    "parentHash": "922c7d40b8b871a77799c3f3b2d608350d05b20cf29d88c03b8d84c3084dff00",
+    "hash": "7fa8fd4cce03cedc835665a5f71d292607c51c21e047bc2b2dbcaa67d3a98a61",
     "lastAttemptAt": "2026-11-10T06:56:49.000Z",
     "resolvedAt": "2026-11-11T06:11:04.000Z",
     "createdAt": "2026-12-29T10:08:00.842Z",
-    "updatedAt": "2027-01-01T12:00:42.220Z"
+    "updatedAt": "2027-01-01T17:39:54.730Z"
   },
   {
     "id": "cmy8jm24t0078o69e2y5yc61s",
@@ -38338,12 +38338,12 @@
     "source": "autonomous",
     "attempts": 0,
     "reflection": null,
-    "parentHash": "cb10c74f246f86ee6c068c07e7a715964bad1cf0765062248f54322eae425981",
-    "hash": "16d20bef2ff7673e57f0703c35b3de30c44748aa4313fe330e3bd29e875bf2d1",
+    "parentHash": "7fa8fd4cce03cedc835665a5f71d292607c51c21e047bc2b2dbcaa67d3a98a61",
+    "hash": "131b7fd3d35fec88128396fc440cd5e03ab32a227e37707e31ea055e37563aed",
     "lastAttemptAt": "2026-11-11T06:26:47.000Z",
     "resolvedAt": "2026-11-11T06:26:47.000Z",
     "createdAt": "2026-12-29T10:08:00.845Z",
-    "updatedAt": "2027-01-01T12:00:42.222Z"
+    "updatedAt": "2027-01-01T17:39:54.731Z"
   },
   {
     "id": "cmy8jm24u0079o69e7lepgawc",
@@ -38359,12 +38359,12 @@
     "source": "autonomous",
     "attempts": 136,
     "reflection": null,
-    "parentHash": "16d20bef2ff7673e57f0703c35b3de30c44748aa4313fe330e3bd29e875bf2d1",
-    "hash": "2a8254040f35a8c76fe0fd726003edfac6170de3060d61ef75f0e48ef82390a1",
+    "parentHash": "131b7fd3d35fec88128396fc440cd5e03ab32a227e37707e31ea055e37563aed",
+    "hash": "f9d4bfa8d8bbed8795d99524f8072bf608aedb4bfe007c56fe785d7a534eab6c",
     "lastAttemptAt": "2026-12-30T00:56:08.988Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.847Z",
-    "updatedAt": "2027-01-01T12:00:42.224Z"
+    "updatedAt": "2027-01-01T17:39:54.732Z"
   },
   {
     "id": "cmy8jm24w007ao69ez9cszxsw",
@@ -38380,12 +38380,12 @@
     "source": "autonomous",
     "attempts": 9,
     "reflection": null,
-    "parentHash": "2a8254040f35a8c76fe0fd726003edfac6170de3060d61ef75f0e48ef82390a1",
-    "hash": "a032dd24c0111e1def8f505d6e4c9e29cd570aad73068d83229673f8f946bd72",
+    "parentHash": "f9d4bfa8d8bbed8795d99524f8072bf608aedb4bfe007c56fe785d7a534eab6c",
+    "hash": "92cc59bf14f90751ac6f5577178877b3b9beea163f70b330c8dcbb97ec1f582a",
     "lastAttemptAt": "2026-12-08T04:19:46.172Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.849Z",
-    "updatedAt": "2027-01-01T12:00:42.228Z"
+    "updatedAt": "2027-01-01T17:39:54.734Z"
   },
   {
     "id": "cmy8jm25s007bo69eboinwjy5",
@@ -38401,12 +38401,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "a032dd24c0111e1def8f505d6e4c9e29cd570aad73068d83229673f8f946bd72",
-    "hash": "2d1d3fd201ed4a83ec8359ac650706a67b72e5e3398fd1e3609d062c7de070c7",
+    "parentHash": "92cc59bf14f90751ac6f5577178877b3b9beea163f70b330c8dcbb97ec1f582a",
+    "hash": "b9a6c91d55679bb1d93b2c692ea1d2fb3b3be870040bcb634c645fe3571edb1f",
     "lastAttemptAt": "2026-11-02T05:24:28.143Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.881Z",
-    "updatedAt": "2027-01-01T12:00:42.230Z"
+    "updatedAt": "2027-01-01T17:39:54.735Z"
   },
   {
     "id": "cmy8jm25x00b3o65jibrkesle",
@@ -38422,12 +38422,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "2d1d3fd201ed4a83ec8359ac650706a67b72e5e3398fd1e3609d062c7de070c7",
-    "hash": "b9868f3fc2c524d0b5ab8611d5b199bc6072abc081c23ef341bd196a5825bf88",
+    "parentHash": "b9a6c91d55679bb1d93b2c692ea1d2fb3b3be870040bcb634c645fe3571edb1f",
+    "hash": "a9351e0c0e8a98d8cd72e835f880e6651db523a4afee50a42c68a44b969ae165",
     "lastAttemptAt": "2026-11-04T05:27:45.045Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T10:08:00.886Z",
-    "updatedAt": "2027-01-01T12:00:42.231Z"
+    "updatedAt": "2027-01-01T17:39:54.736Z"
   },
   {
     "id": "cmy943ps3001v2vss97notzhn",
@@ -38443,12 +38443,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "b9868f3fc2c524d0b5ab8611d5b199bc6072abc081c23ef341bd196a5825bf88",
-    "hash": "6125fcab328c3d05d54cd9df81f412a24c9ce4968a70c3750d69900df99a1240",
+    "parentHash": "a9351e0c0e8a98d8cd72e835f880e6651db523a4afee50a42c68a44b969ae165",
+    "hash": "d7072a6e1f38b65351603eafb2b32caafafa7c5e88efb8e0d15ee3cbaf829c1f",
     "lastAttemptAt": "2026-12-29T19:41:36.963Z",
     "resolvedAt": null,
     "createdAt": "2026-12-29T19:41:36.964Z",
-    "updatedAt": "2027-01-01T12:00:42.232Z"
+    "updatedAt": "2027-01-01T17:39:54.738Z"
   },
   {
     "id": "cmyaf1u5l001k2vss4jvm1peg",
@@ -38464,12 +38464,12 @@
     "source": "autonomous",
     "attempts": 2,
     "reflection": null,
-    "parentHash": "6125fcab328c3d05d54cd9df81f412a24c9ce4968a70c3750d69900df99a1240",
-    "hash": "dd14f55909999a6b10fedd70f93568899383f50343cc281f4e01cfd18debd13d",
+    "parentHash": "d7072a6e1f38b65351603eafb2b32caafafa7c5e88efb8e0d15ee3cbaf829c1f",
+    "hash": "037693af5b6cf3de8e52dad9b88df40b9bcc79bbfc3f316faec3fd48a2e4e6b7",
     "lastAttemptAt": "2027-01-01T01:26:24.029Z",
     "resolvedAt": null,
     "createdAt": "2026-12-30T17:35:51.274Z",
-    "updatedAt": "2027-01-01T12:00:42.234Z"
+    "updatedAt": "2027-01-01T17:39:54.739Z"
   },
   {
     "id": "cmyc640u8001v5at34046oqsc",
@@ -38478,19 +38478,19 @@
     "filePath": "scripts/op-push-cwd.ts",
     "status": "active",
     "verificationStatus": "verified",
-    "failureType": "REVIEW_REJECTED",
-    "symptom": "Debate rejected the refactor: Debate rejected (REQUIRES_REWRITE): The security reviewer flags a critical command‑injection vulnerability caused by directly concatenating the untrusted `cwd` argument into `execSync` calls, which can lead to arbitrary command execution. Although the architecture reviewer endorses the added import and validation for robustness, they do not mitigate the injection risk, and the change leaves the security flaw unresolved. Therefore the PR must be rewritten to safely handle the `cwd` argument (e.g., via proper quoting or avoiding shell interpolation) before approval.",
-    "evidence": "Change summary: ## Changes\n- Added `import * as fs from \"fs\"` and validated that the provided checkout directory exists, is a directory, and contains a Git repository, yielding clearer error messages.\n- Trimmed the `cwd` argument and ensured it is non‑empty (rejecting whitespace‑only inputs).\n- Validated that the resolved token is non‑empty (including whitespace) before constructing the auth header.\n- These guards prevent silent failures when an invalid path or empty token is supplied.",
-    "constraints": "The previous refactor of scripts/op-push-cwd.ts was rejected by the debate tribunal (REQUIRES_REWRITE). Address the review feedback before retrying.",
+    "failureType": "COMPILE_ERROR",
+    "symptom": "Refactored code failed in-memory typecheck: scripts/op-push-cwd.ts(20,20): error TS2304: Cannot find name 'path'.",
+    "evidence": "Original: 1410 bytes, Refactored: 1858 bytes. Errors: scripts/op-push-cwd.ts(20,20): error TS2304: Cannot find name 'path'.",
+    "constraints": "The previous refactor of scripts/op-push-cwd.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
     "source": "autonomous",
-    "attempts": 1,
+    "attempts": 2,
     "reflection": null,
-    "parentHash": "dd14f55909999a6b10fedd70f93568899383f50343cc281f4e01cfd18debd13d",
-    "hash": "90e08059229441a20accee01b18e06c35bc82be2b336e2e962b03b72f812212f",
-    "lastAttemptAt": "2026-12-31T23:01:09.055Z",
+    "parentHash": "037693af5b6cf3de8e52dad9b88df40b9bcc79bbfc3f316faec3fd48a2e4e6b7",
+    "hash": "726af6e149ae410f87efb83839ce42b4215c3de85b3072084c6c4cd2e82bbae1",
+    "lastAttemptAt": "2027-01-01T17:56:18.168Z",
     "resolvedAt": null,
     "createdAt": "2026-12-31T23:01:09.056Z",
-    "updatedAt": "2027-01-01T12:00:42.235Z"
+    "updatedAt": "2027-01-01T17:56:18.168Z"
   },
   {
     "id": "cmyc69f7k002e5at3xpxq4vjx",
@@ -38506,12 +38506,12 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "90e08059229441a20accee01b18e06c35bc82be2b336e2e962b03b72f812212f",
-    "hash": "a6c9e7d30db797db289a95aa03b18841c54a5c308bce9a1bce192915906a161e",
+    "parentHash": "50c11cb9b65f8a49a094217a1ba498a68b93a9628fb3799e097955e2c1a498f2",
+    "hash": "259dd35fbc750451dc0b6d39461c8269dd6fa8daafe6d1a305d87410ac198b64",
     "lastAttemptAt": "2026-12-31T23:05:20.959Z",
     "resolvedAt": null,
     "createdAt": "2026-12-31T23:05:20.960Z",
-    "updatedAt": "2027-01-01T12:00:42.236Z"
+    "updatedAt": "2027-01-01T17:39:54.742Z"
   },
   {
     "id": "cmycay0a5001y5a613d19hvmf",
@@ -38527,11 +38527,11 @@
     "source": "autonomous",
     "attempts": 1,
     "reflection": null,
-    "parentHash": "a6c9e7d30db797db289a95aa03b18841c54a5c308bce9a1bce192915906a161e",
-    "hash": "59a9b323675e8086c68a77a96fe8ab02d49d4f3edefcfe58178e1e6d1e4cc8e4",
+    "parentHash": "259dd35fbc750451dc0b6d39461c8269dd6fa8daafe6d1a305d87410ac198b64",
+    "hash": "e1c5d458e65e22c482d3edc0d9cff15a824c1fd8af66b895803c4376a415d70a",
     "lastAttemptAt": "2027-01-01T01:16:26.477Z",
     "resolvedAt": null,
     "createdAt": "2027-01-01T01:16:26.478Z",
-    "updatedAt": "2027-01-01T12:00:42.237Z"
+    "updatedAt": "2027-01-01T17:39:54.744Z"
   }
 ]
