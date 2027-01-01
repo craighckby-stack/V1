@@ -12,16 +12,24 @@ const nextConfig: NextConfig = {
   // this dev server. Over ~2h of that, next-server's RSS grew past 1.5GB
   // and the kernel OOM-killer shot it (dmesg: "Killed process 1764
   // (next-server)"), leaving the dashboard dark while the loop kept
-  // running. The limit below is Turbopack's own memory target — when
-  // exceeded, the dev server tears down and restarts cleanly instead of
-  // being killed at random. Value is in BYTES (per Next 16's
-  // config-shared.d.ts: "A target memory limit for turbo, in bytes") —
-  // 1 GiB on this 4 GiB box leaves headroom for the loop-worker,
-  // gate child-processes (eslint/tsc spikes ~500MB), and the gateway.
-  // The in-app supervisor (src/lib/supervise/supervisor.ts) respawns the
-  // worker and guards server memory — belt and suspenders.
+  // running. The limit below is Turbopack's own memory target, in BYTES
+  // (per Next 16's config-shared.d.ts: "A target memory limit for turbo,
+  // in bytes").
+  // MEMGUARD ALIGNMENT (2027-01-01): with the worker split done, the dev
+  // server no longer runs gate child-processes, and the dev-watchdog
+  // memguard recycles next-server when its ANON memory passes 900MB
+  // (kernel OOM kill observed at ~1.3GB — see mini-services/dev-watchdog).
+  // A 1 GiB Turbopack target sat ABOVE that ceiling: every loop mutation
+  // of src/ recompiled the dashboard and Turbopack retained old module
+  // graphs toward its 1 GiB allowance, so the server breached 900MB anon
+  // ~5.5 min after every boot and the memguard recycled it — the UI died
+  // every few minutes (2026-12-31 operator audit: 702MB → 1031MB in 90s
+  // during a burst; steady ~45-50MB/min with the dashboard polling).
+  // 512 MiB makes Turbopack offload/evict cache well before the guard
+  // trips; measured fresh-boot baseline with polling is ~410-500MB total
+  // anon, so ~812MB worst case stays under the 900MB ceiling.
   experimental: {
-    turbopackMemoryLimit: 1073741824,
+    turbopackMemoryLimit: 536870912,
   },
   // Type errors FAIL the build. tsc currently reports 0 errors across src/ —
   // the previous `ignoreBuildErrors: true` was a temporary scaffold-era
