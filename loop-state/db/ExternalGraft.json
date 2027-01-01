@@ -48,7 +48,7 @@
     "evidence": "[{\"path\":\".changes/agents-view-cold-start-fast-path.md\",\"why\":\"Describes caching compact root metadata and lazy loading of passive children, improving agent view loading speed.\"}]",
     "targetHints": "[\"session persistence\",\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2027-01-01T01:03:14.715Z",
+    "injectedAt": "2027-01-01T12:17:08.734Z",
     "createdAt": "2027-01-01T01:02:38.628Z"
   },
   {
@@ -61,7 +61,7 @@
     "evidence": "[{\"path\":\".changes/fix-daemon-hot-path-perf.md\",\"why\":\"Shows fixes to daemon stalls on large session stores, ensuring background tasks continue without blocking.\"}]",
     "targetHints": "[\"background task management\",\"state persistence\"]",
     "status": "candidate",
-    "injectedAt": "2027-01-01T01:03:14.715Z",
+    "injectedAt": "2027-01-01T12:18:04.448Z",
     "createdAt": "2027-01-01T01:02:38.628Z"
   },
   {
@@ -74,7 +74,7 @@
     "evidence": "[{\"path\":\".changes/fix-tui-nonblocking-commands.md\",\"why\":\"Indicates the chat view no longer freezes and heartbeat can pause/resume, maintaining continuity.\"}]",
     "targetHints": "[\"episodic scheduling\",\"unattended failure recovery\"]",
     "status": "candidate",
-    "injectedAt": "2027-01-01T01:03:14.715Z",
+    "injectedAt": "2027-01-01T12:18:04.448Z",
     "createdAt": "2027-01-01T01:02:38.628Z"
   },
   {
@@ -152,7 +152,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"Describes the worktrees directory as a temporary isolated execution sandbox that never commits changes to the main repo.\"}]",
     "targetHints": "[\"worktree isolation\",\"self-modification safety\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T23:05:23.392Z",
+    "injectedAt": "2027-01-01T12:17:08.734Z",
     "createdAt": "2026-12-31T17:27:48.720Z"
   },
   {
@@ -347,7 +347,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It notes that after a restart, steps already finished are not repeated, indicating mutation is gated post‑test.\"}]",
     "targetHints": "[\"mutation gating\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:58:58.064Z",
+    "injectedAt": "2027-01-01T12:07:37.356Z",
     "createdAt": "2026-12-30T17:14:31.867Z"
   },
   {
@@ -360,7 +360,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It describes schedule_prompt and cron scheduling that queues prompts for later execution, supporting unattended episodic operation.\"}]",
     "targetHints": "[\"episodic scheduling\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T23:01:11.507Z",
+    "injectedAt": "2027-01-01T12:10:41.261Z",
     "createdAt": "2026-12-30T17:14:31.867Z"
   },
   {
@@ -373,7 +373,7 @@
     "evidence": "[{\"path\":\"docs/adr/0002-pi-durable-foundation.md\",\"why\":\"The ADR states that history, compaction summaries, attachments and cron jobs migrate, showing state persistence without self‑modification.\"}]",
     "targetHints": "[\"self-modification safety\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T23:01:11.507Z",
+    "injectedAt": "2027-01-01T12:10:41.261Z",
     "createdAt": "2026-12-30T17:14:31.867Z"
   },
   {
@@ -464,7 +464,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The choose_selfimproves function implements methods like 'score_child_prop' to weight selection based on both score and descendant count.\"}]",
     "targetHints": "[\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T23:04:42.819Z",
+    "injectedAt": "2027-01-01T12:10:59.687Z",
     "createdAt": "2026-12-12T23:31:46.174Z"
   },
   {
@@ -477,7 +477,7 @@
     "evidence": "[{\"path\":\"coding_agent.py\",\"why\":\"The AgenticSystem constructor accepts a git_tempdir, ensuring modifications are isolated to that workspace.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T23:04:42.819Z",
+    "injectedAt": "2027-01-01T12:10:59.687Z",
     "createdAt": "2026-12-12T23:31:46.173Z"
   },
   {
@@ -490,7 +490,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The initialization logic checks for a previous run directory to load the existing archive and generation count.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:58:58.064Z",
+    "injectedAt": "2027-01-01T12:07:37.356Z",
     "createdAt": "2026-12-12T23:31:46.172Z"
   },
   {
@@ -594,7 +594,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The prompt example demonstrates scheduling one-off and recurring cron jobs which run later as new messages in the same session.\"},{\"path\":\"What's new\",\"why\":\"The 'The agent schedules its own work' feature confirms internal queue management for scheduled prompts.\"}]",
     "targetHints": "[\"episodic scheduling\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:56:25.656Z",
+    "injectedAt": "2027-01-01T12:00:42.418Z",
     "createdAt": "2026-12-12T02:43:43.942Z"
   },
   {
@@ -607,7 +607,7 @@
     "evidence": "[{\"path\":\"CONTEXT.md\",\"why\":\"The CodingAgent DO is defined as owning 'one Think session, one Workspace, one SessionLifecycle,' ensuring per-session isolation.\"},{\"path\":\"Architecture\",\"why\":\"The architecture diagram shows CodingAgent as a per-session DO, distinct from UserControl (per-user) and SharedIndex (global).\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:56:25.656Z",
+    "injectedAt": "2027-01-01T12:00:42.418Z",
     "createdAt": "2026-12-12T02:43:43.942Z"
   },
   {
@@ -737,7 +737,7 @@
     "evidence": "[{\"path\":\".changes/fix-a2a-and-acp-e2e-ci-flakes.md\",\"why\":\"SIGTERM/SIGINT handlers are installed before readiness announcement to prevent default signal exits during fast shutdown.\"}]",
     "targetHints": "[\"unattended failure recovery\",\"worktree or sandbox isolation\",\"rate-limit survival\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T23:05:23.392Z",
+    "injectedAt": "2027-01-01T12:17:08.734Z",
     "createdAt": "2026-12-10T15:43:40.525Z"
   },
   {
@@ -763,7 +763,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The Continual Harness stores supplemental prompts and memories as durable state local to the session.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T23:04:42.819Z",
+    "injectedAt": "2027-01-01T12:10:41.261Z",
     "createdAt": "2026-12-10T15:43:40.523Z"
   },
   {
@@ -815,7 +815,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"The documentation explicitly states a deploy or restart mid-turn resumes the session without restarting from the beginning.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T23:01:11.507Z",
+    "injectedAt": "2027-01-01T12:07:37.356Z",
     "createdAt": "2026-12-04T18:15:29.202Z"
   },
   {
@@ -828,7 +828,7 @@
     "evidence": "[{\"path\":\"CONTEXT.md\",\"why\":\"Each session maps to a distinct `CodingAgent` Durable Object, which encapsulates its workspace and state.\"}]",
     "targetHints": "[\"worktree or sandbox isolation\"]",
     "status": "candidate",
-    "injectedAt": "2027-01-01T01:04:42.770Z",
+    "injectedAt": "2027-01-01T12:18:04.448Z",
     "createdAt": "2026-12-04T18:15:29.202Z"
   },
   {
@@ -880,7 +880,7 @@
     "evidence": "[{\"path\":\"README.md\",\"why\":\"It explicitly mentions updating knowledge and saving ideas to .sigil/.\"},{\"path\":\".sigil/ideas/\",\"why\":\"This directory is designated for overflow ideas saved for future runs.\"}]",
     "targetHints": "[\"state persistence across runs\",\"lesson/skill retention\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T23:05:23.392Z",
+    "injectedAt": "2027-01-01T12:10:59.687Z",
     "createdAt": "2026-12-01T09:16:54.332Z"
   },
   {
@@ -932,7 +932,7 @@
     "evidence": "[{\"path\":\"DGM_outer.py\",\"why\":\"The `dgm_metadata.jsonl` file is loaded to reconstruct the `archive` and `generation` count for continuation.\"}]",
     "targetHints": "[\"state persistence across runs\"]",
     "status": "candidate",
-    "injectedAt": "2026-12-31T22:58:58.064Z",
+    "injectedAt": "2027-01-01T12:00:42.418Z",
     "createdAt": "2026-12-01T05:48:10.477Z"
   },
   {

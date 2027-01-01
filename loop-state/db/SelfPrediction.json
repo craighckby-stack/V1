@@ -1,5 +1,77 @@
 [
   {
+    "id": "cmycykv7500185ae2zsmxlysr",
+    "filePath": "src/lib/pipeline/api/github-helpers.ts",
+    "mode": "refactor",
+    "confidence": 0.3820107261325392,
+    "outcome": "fail",
+    "cycleNumber": 1673,
+    "reason": "empirical 44% over 7 attempt(s), global 3%, exhaustion 0.00",
+    "skipProbe": false,
+    "createdAt": "2027-01-01T12:18:04.146Z",
+    "resolvedAt": "2027-01-01T12:21:39.155Z"
+  },
+  {
+    "id": "cmycyjo4u000x5ae2uxlsug7z",
+    "filePath": "src/app/api/benchmark/route.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": "pass",
+    "cycleNumber": 1673,
+    "reason": "empirical 2% over 116 attempt(s), global 3%, exhaustion 1.00",
+    "skipProbe": true,
+    "createdAt": "2027-01-01T12:17:08.334Z",
+    "resolvedAt": "2027-01-01T12:18:02.141Z"
+  },
+  {
+    "id": "cmycybrms000q5ae2wezrh7og",
+    "filePath": "mini-services/fleet-harvester/src/harvest/cli.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": "zero-diff",
+    "cycleNumber": 1673,
+    "reason": "empirical 2% over 116 attempt(s), global 3%, exhaustion 0.85",
+    "skipProbe": true,
+    "createdAt": "2027-01-01T12:10:59.621Z",
+    "resolvedAt": "2027-01-01T12:17:06.330Z"
+  },
+  {
+    "id": "cmycybd4h000j5ae2gdj47hx0",
+    "filePath": "src/lib/pipeline/autonomous/prompt-context.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": "zero-diff",
+    "cycleNumber": 1673,
+    "reason": "empirical 1% over 70 attempt(s), global 3%, exhaustion 1.00",
+    "skipProbe": true,
+    "createdAt": "2027-01-01T12:10:40.817Z",
+    "resolvedAt": "2027-01-01T12:10:57.618Z"
+  },
+  {
+    "id": "cmycy7f2x000c5ae28c8tez15",
+    "filePath": "src/lib/pipeline/autonomous/dreamer.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": "fail",
+    "cycleNumber": 1673,
+    "reason": "empirical 2% over 120 attempt(s), global 3%, exhaustion 0.50",
+    "skipProbe": true,
+    "createdAt": "2027-01-01T12:07:36.730Z",
+    "resolvedAt": "2027-01-01T12:10:38.813Z"
+  },
+  {
+    "id": "cmycxyib400025ae2jnhchih0",
+    "filePath": "src/lib/pipeline/target/target-store.ts",
+    "mode": "refactor",
+    "confidence": 0.05,
+    "outcome": "fail",
+    "cycleNumber": 1673,
+    "reason": "empirical 1% over 115 attempt(s), global 3%, exhaustion 0.50",
+    "skipProbe": true,
+    "createdAt": "2027-01-01T12:00:41.008Z",
+    "resolvedAt": "2027-01-01T12:07:34.722Z"
+  },
+  {
     "id": "cmycrkmyj00175asnppbu0fs3",
     "filePath": "src/app/api/memory/entries/route.ts",
     "mode": "refactor",
@@ -11926,77 +11998,5 @@
     "skipProbe": false,
     "createdAt": "2026-12-13T09:28:13.043Z",
     "resolvedAt": "2026-12-13T09:28:13.522Z"
-  },
-  {
-    "id": "cmxln574401fi0jv0yj3idz9n",
-    "filePath": "scripts/push-main.ts",
-    "mode": "refactor",
-    "confidence": 0.1228160603619003,
-    "outcome": "fail",
-    "cycleNumber": 16,
-    "reason": "empirical 14% over 77 attempt(s), global 3%, exhaustion 0.00",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:28:10.564Z",
-    "resolvedAt": "2026-12-13T09:28:11.040Z"
-  },
-  {
-    "id": "cmxln553k01fc0jv0obo4rixh",
-    "filePath": "src/lib/pipeline/autonomous/autofork-ingester.ts",
-    "mode": "refactor",
-    "confidence": 0.1122086397490129,
-    "outcome": "fail",
-    "cycleNumber": 16,
-    "reason": "empirical 13% over 69 attempt(s), global 3%, exhaustion 0.00",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:28:07.953Z",
-    "resolvedAt": "2026-12-13T09:28:08.560Z"
-  },
-  {
-    "id": "cmxln535h01f60jv0x2y540k0",
-    "filePath": "src/app/display/console-stream.tsx",
-    "mode": "refactor",
-    "confidence": 0.1600964947126529,
-    "outcome": "fail",
-    "cycleNumber": 16,
-    "reason": "empirical 18% over 69 attempt(s), global 3%, exhaustion 0.00",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:28:05.430Z",
-    "resolvedAt": "2026-12-13T09:28:05.949Z"
-  },
-  {
-    "id": "cmxln518301f00jv00fg5onl3",
-    "filePath": "scripts/env-heal.ts",
-    "mode": "refactor",
-    "confidence": 0.1107132230421328,
-    "outcome": "fail",
-    "cycleNumber": 16,
-    "reason": "empirical 13% over 14 attempt(s), global 3%, exhaustion 0.35",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:28:02.931Z",
-    "resolvedAt": "2026-12-13T09:28:03.425Z"
-  },
-  {
-    "id": "cmxln4z9101eu0jv0bty5a1oa",
-    "filePath": "src/lib/pipeline/autonomous/model-independence.ts",
-    "mode": "refactor",
-    "confidence": 0.05,
-    "outcome": "fail",
-    "cycleNumber": 16,
-    "reason": "empirical 6% over 14 attempt(s), global 3%, exhaustion 0.25, calib -0.05 (range-aware correction)",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:28:00.374Z",
-    "resolvedAt": "2026-12-13T09:28:00.927Z"
-  },
-  {
-    "id": "cmxln4x9801eo0jv03zsvtwlv",
-    "filePath": "src/lib/pipeline/llm/usage-snapshot.ts",
-    "mode": "refactor",
-    "confidence": 0.1107142857142857,
-    "outcome": "fail",
-    "cycleNumber": 16,
-    "reason": "empirical 13% over 14 attempt(s), global 3%, exhaustion 0.10",
-    "skipProbe": false,
-    "createdAt": "2026-12-13T09:27:57.788Z",
-    "resolvedAt": "2026-12-13T09:27:58.370Z"
   }
 ]

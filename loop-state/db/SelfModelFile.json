@@ -34,18 +34,18 @@
   {
     "id": "cmy9fmgxp000zmr89nzttyd8f",
     "filePath": "src/lib/pipeline/api/github-helpers.ts",
-    "attempts": 7,
+    "attempts": 8,
     "passes": 3,
-    "fails": 4,
+    "fails": 5,
     "zeroDiffs": 0,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2027-01-01T01:14:31.702Z",
-    "lastOutcome": "pass",
+    "lastTouchedAt": "2027-01-01T12:21:39.158Z",
+    "lastOutcome": "fail",
     "finishedScore": 0,
-    "streak": 1,
+    "streak": 0,
     "createdAt": "2026-12-30T01:04:07.741Z",
-    "updatedAt": "2027-01-01T01:14:31.702Z"
+    "updatedAt": "2027-01-01T12:21:39.159Z"
   },
   {
     "id": "cmy940mr1001g2vss0hu3ytav",
@@ -482,18 +482,18 @@
   {
     "id": "cmx2nxokz009d21dhq19ej4kd",
     "filePath": "src/lib/pipeline/autonomous/prompt-context.ts",
-    "attempts": 70,
+    "attempts": 71,
     "passes": 0,
     "fails": 66,
-    "zeroDiffs": 4,
+    "zeroDiffs": 5,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-31T19:19:36.985Z",
+    "lastTouchedAt": "2027-01-01T12:10:57.625Z",
     "lastOutcome": "zero-diff",
     "finishedScore": 1,
     "streak": 0,
     "createdAt": "2026-11-30T02:42:42.227Z",
-    "updatedAt": "2026-12-31T19:19:36.986Z"
+    "updatedAt": "2027-01-01T12:10:57.626Z"
   },
   {
     "id": "cmx2nxmnp009821dh481i8emz",
@@ -1106,18 +1106,18 @@
   {
     "id": "cmwtvp1jf00jm1qzqtp714aj8",
     "filePath": "src/app/api/benchmark/route.ts",
-    "attempts": 116,
-    "passes": 1,
+    "attempts": 117,
+    "passes": 2,
     "fails": 110,
     "zeroDiffs": 5,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-30T17:24:40.160Z",
-    "lastOutcome": "zero-diff",
-    "finishedScore": 1,
-    "streak": 0,
+    "lastTouchedAt": "2027-01-01T12:18:02.147Z",
+    "lastOutcome": "pass",
+    "finishedScore": 0.85,
+    "streak": 1,
     "createdAt": "2026-11-23T23:10:00.460Z",
-    "updatedAt": "2026-12-30T17:24:40.161Z"
+    "updatedAt": "2027-01-01T12:18:02.148Z"
   },
   {
     "id": "cmwtvozns00jh1qzqg66fx7mr",
@@ -1442,18 +1442,18 @@
   {
     "id": "cmwtvnpiz00g81qzqps91ynmj",
     "filePath": "mini-services/fleet-harvester/src/harvest/cli.ts",
-    "attempts": 116,
+    "attempts": 117,
     "passes": 1,
     "fails": 111,
-    "zeroDiffs": 4,
+    "zeroDiffs": 5,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-31T22:56:23.203Z",
-    "lastOutcome": "fail",
-    "finishedScore": 0.85,
+    "lastTouchedAt": "2027-01-01T12:17:06.335Z",
+    "lastOutcome": "zero-diff",
+    "finishedScore": 1,
     "streak": 0,
     "createdAt": "2026-11-23T23:08:58.235Z",
-    "updatedAt": "2026-12-31T22:56:23.203Z"
+    "updatedAt": "2027-01-01T12:17:06.336Z"
   },
   {
     "id": "cmwtvnlnv00fz1qzqlzafiaq9",
@@ -1618,18 +1618,18 @@
   {
     "id": "cmwtvmvoy00e51qzqu3of0tfm",
     "filePath": "src/lib/pipeline/autonomous/dreamer.ts",
-    "attempts": 120,
+    "attempts": 121,
     "passes": 2,
-    "fails": 116,
+    "fails": 117,
     "zeroDiffs": 2,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-31T22:54:57.569Z",
+    "lastTouchedAt": "2027-01-01T12:10:38.815Z",
     "lastOutcome": "fail",
     "finishedScore": 0.5,
     "streak": 0,
     "createdAt": "2026-11-23T23:08:19.571Z",
-    "updatedAt": "2026-12-31T22:54:57.570Z"
+    "updatedAt": "2027-01-01T12:10:38.815Z"
   },
   {
     "id": "cmwtvmtt300e01qzq8yhti9yw",
@@ -1746,18 +1746,18 @@
   {
     "id": "cmwtvlpri00b51qzq46i8svpy",
     "filePath": "src/lib/pipeline/target/target-store.ts",
-    "attempts": 115,
+    "attempts": 116,
     "passes": 0,
-    "fails": 113,
+    "fails": 114,
     "zeroDiffs": 2,
     "visualPolishAttempts": 0,
     "visualPolishPasses": 0,
-    "lastTouchedAt": "2026-12-31T22:54:15.626Z",
+    "lastTouchedAt": "2027-01-01T12:07:34.726Z",
     "lastOutcome": "fail",
     "finishedScore": 0.5,
     "streak": 0,
     "createdAt": "2026-11-23T23:07:25.230Z",
-    "updatedAt": "2026-12-31T22:54:15.626Z"
+    "updatedAt": "2027-01-01T12:07:34.727Z"
   },
   {
     "id": "cmwtvlnxu00b01qzq7p3yk3m0",
