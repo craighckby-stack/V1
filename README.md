@@ -3,6 +3,8 @@
 
 # LOOP
 
+update been booted from z.ai  , system still running.  
+
 > **A program that improves itself while it runs — and has to prove every change before it lands.** LOOP reads its own source, asks an LLM for one small improvement at a time, runs each proposal through a compiler + AST + test + debate gate chain, and pushes the survivors to GitHub as `loop-NN` branches. Failures become postmortems; postmortems become lessons; lessons are injected into the next attempt. The loop cannot rewrite its own OFF switch.
 
 ![Boot splash — BIOS POST with live vitals](./docs/screenshots/01-splash-post.png)
