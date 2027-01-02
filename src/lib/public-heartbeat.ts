@@ -21,6 +21,9 @@ export interface LoopHeartbeat {
   /** Pusher-side UTC timestamp (ISO). */
   pushedAt: string;
   worker: { ok: boolean; running: boolean; continuous: boolean; pid: number };
+  /** Operator state chips (2027-01-02): mutation freeze + unrestricted-files.
+   *  Optional — heartbeats pushed before this field existed lack it. */
+  flags?: { freeze: boolean; unrestricted: boolean };
   /** Curated subset of /api/autonomous/status. */
   autonomous: {
     status: string;

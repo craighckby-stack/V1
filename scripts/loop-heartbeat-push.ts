@@ -63,6 +63,35 @@ async function main(): Promise<void> {
       continuous: Boolean(health?.continuous),
       pid: Number(health?.pid ?? 0),
     },
+    // Operator state chips for the public console (2027-01-02). Read
+    // straight from the wipe-proof state files — the pusher stays
+    // dependency-light (no Prisma, no duress imports).
+    flags: {
+      freeze: await (async () => {
+        try {
+          const raw = await import("node:fs/promises");
+          const txt = await raw.readFile(
+            "/home/z/my-project/.git/info/loop-mutation-freeze.json",
+            "utf8"
+          );
+          return JSON.parse(txt).frozen === true;
+        } catch {
+          return false;
+        }
+      })(),
+      unrestricted: await (async () => {
+        try {
+          const raw = await import("node:fs/promises");
+          const txt = await raw.readFile(
+            "/home/z/my-project/.git/info/loop-unrestricted-files.json",
+            "utf8"
+          );
+          return JSON.parse(txt).enabled === true;
+        } catch {
+          return false;
+        }
+      })(),
+    },
     autonomous: {
       status: String(autonomous?.status ?? "unknown"),
       livePhase: String(autonomous?.livePhase ?? "unknown"),
