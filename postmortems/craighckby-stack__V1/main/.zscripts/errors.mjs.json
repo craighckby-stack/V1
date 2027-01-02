@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": ".zscripts/errors.mjs",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "REVIEW_REJECTED",
+  "symptom": "Review tribunal rejected: REJECTED (0% consensus)",
+  "evidence": "Review consensus: REJECTED\nSecurity findings: protected path: .zscripts/errors.mjs is in the runtime-gate or scaffolding protected set — the loop may not mutate its own scaffolding\nLead summary: Mutation guard rejected before review: finalAuthority layer.\nHalt reason: CONSECUTIVE_FAILURE_LIMIT",
+  "constraints": "Address the review tribunal's findings:\n  - protected path: .zscripts/errors.mjs is in the runtime-gate or scaffolding protected set — the loop may not mutate its own scaffolding\nDo not introduce credentials, eval(), or dynamic code execution.",
+  "attempts": 2,
+  "parentHash": "17de0d4f67ceb9e5ab2a1a5fb5602594529ca3a86573d99a69e0a24ded5c2e99",
+  "hash": "7d6768484ca079160ebc6f9bc009d995b9083d68e22f19cc38b7cc5b6d5cf87b",
+  "lastAttemptAt": "2027-01-02T11:43:28.300Z",
+  "resolvedAt": null,
+  "createdAt": "2027-01-02T11:43:28.123Z",
+  "updatedAt": "2027-01-02T11:43:28.300Z",
+  "schema": 2
+}

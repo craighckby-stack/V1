@@ -1,0 +1,19 @@
+{
+  "targetRepo": "self",
+  "branch": "main",
+  "filePath": "scripts/loop-state-sync.ts",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "COMPILE_ERROR",
+  "symptom": "Refactored code failed in-memory typecheck: /home/z/my-project/scripts/loop-state-sync.ts:39:10 'getExportedFiles' is defined but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
+  "evidence": "Original: 7424 bytes, Refactored: 5659 bytes. Errors: /home/z/my-project/scripts/loop-state-sync.ts:39:10 'getExportedFiles' is defined but never used. Allowed unused vars must match /^_/u. (@typescript-eslint/no-unused-vars)",
+  "constraints": "The previous refactor of scripts/loop-state-sync.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
+  "attempts": 1,
+  "parentHash": "8193f300a1c79490b4f71ac98af4311c8526c336d39682dc27bec2f93505d5c8",
+  "hash": "b5525cc5a3817a00dffe2b7bbaf33709a38ce4a37f0d5c480a13810af2fd45c6",
+  "lastAttemptAt": "2027-01-02T11:44:51.395Z",
+  "resolvedAt": null,
+  "createdAt": "2027-01-02T11:44:51.396Z",
+  "updatedAt": "2027-01-02T11:44:51.396Z",
+  "schema": 2
+}

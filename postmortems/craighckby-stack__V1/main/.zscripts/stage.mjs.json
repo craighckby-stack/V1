@@ -1,0 +1,19 @@
+{
+  "targetRepo": "craighckby-stack/V1",
+  "branch": "main",
+  "filePath": ".zscripts/stage.mjs",
+  "status": "active",
+  "verificationStatus": "verified",
+  "failureType": "AST_SYMBOL_DROPPED",
+  "symptom": "AST gate rejected: Dropped 9 original symbol(s): LIMITS, SKIPPED_NAMES, MAX_LISTED, CHECK_TIMEOUT_MS, CHECK_POLL_MS",
+  "evidence": "AST score: 67/100\nSymbol map: orig=68 proposed=67 retained=59\nMissing symbols: LIMITS (const), SKIPPED_NAMES (const), MAX_LISTED (const), CHECK_TIMEOUT_MS (const), CHECK_POLL_MS (const), CHECK_LOG_LINES (const), MIB (const), ENV_FILE (const), ENV_EXAMPLE (const)\nViolation [high] AST_SYMBOL_DROPPED: Dropped 9 original symbol(s): LIMITS, SKIPPED_NAMES, MAX_LISTED, CHECK_TIMEOUT_MS, CHECK_POLL_MS\nReview consensus: REJECTED\nSecurity findings: \nLead summary: Review skipped: AST gate failed (score 67/100) — structurally-broken proposal.\nHalt reason: CONSECUTIVE_FAILURE_LIMIT",
+  "constraints": "Preserve EVERY symbol from the original file. The following were dropped last time and MUST appear in the output:\n  - LIMITS (const)\n  - SKIPPED_NAMES (const)\n  - MAX_LISTED (const)\n  - CHECK_TIMEOUT_MS (const)\n  - CHECK_POLL_MS (const)\n  - CHECK_LOG_LINES (const)\n  - MIB (const)\n  - ENV_FILE (const)\n  - ENV_EXAMPLE (const)\nDo NOT remove, rename, or merge any function, class, method, interface, type, or const.",
+  "attempts": 1,
+  "parentHash": "7d6768484ca079160ebc6f9bc009d995b9083d68e22f19cc38b7cc5b6d5cf87b",
+  "hash": "8193f300a1c79490b4f71ac98af4311c8526c336d39682dc27bec2f93505d5c8",
+  "lastAttemptAt": "2027-01-02T11:44:10.277Z",
+  "resolvedAt": null,
+  "createdAt": "2027-01-02T11:44:10.278Z",
+  "updatedAt": "2027-01-02T11:44:10.278Z",
+  "schema": 2
+}

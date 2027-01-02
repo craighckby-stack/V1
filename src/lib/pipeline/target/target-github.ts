@@ -351,6 +351,17 @@ export async function commitTargetFile(opts: {
   token: string | null;
 }): Promise<CommitOutcome> {
   const { repo, path, branch, content, message, token } = opts;
+  
+  // Validate repository format before proceeding
+  if (!validTargetRepoFormat(repo)) {
+    return { ok: false, error: `Invalid repository format: ${repo}. Expected format is 'owner/repo'.` };
+  }
+  
+  // Skip commit if content is empty to avoid unnecessary API calls
+  if (!content || content.trim().length === 0) {
+    return { ok: false, error: `Cannot commit empty content for path: ${path}` };
+  }
+  
   try {
     const headers = ghHeaders(token, "application/vnd.github.v3+json");
     const url = `${GH_API}/repos/${repo}/contents/${path
