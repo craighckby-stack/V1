@@ -3,12 +3,15 @@
 import { useEffect, useState } from "react";
 
 /**
- * /live — public read-only mirror of the sandbox loop (2027-01-02).
+ * /live — public read-only live console for the sandbox loop.
  *
- * The deployed site has no worker, so this page does NOT probe :3004.
- * It renders whatever the sandbox pushes to /api/public/loop-heartbeat
- * and says plainly how fresh the data is. Styled to match the terminal
- * dashboard, but deliberately minimal.
+ * HISTORY: the deployed site has no worker, so this site's own dashboard
+ * shows the WORKER DOWN placeholder forever — that confused the operator,
+ * who kept opening the static "Helper Evolution" chat artifact instead
+ * (also a snapshot replica, also permanently WORKER DOWN). This page is
+ * the finished replacement: it renders what the sandbox ACTUALLY pushes
+ * to /api/public/loop-heartbeat every 5 minutes and labels the data's age
+ * honestly. It cannot control the loop — it is a window, not the system.
  */
 
 interface HeartbeatResponse {
@@ -18,6 +21,7 @@ interface HeartbeatResponse {
   payload: {
     pushedAt: string;
     worker: { ok: boolean; running: boolean; continuous: boolean; pid: number };
+    flags?: { freeze: boolean; unrestricted: boolean };
     autonomous: {
       status: string;
       livePhase: string;
@@ -42,6 +46,34 @@ interface HeartbeatResponse {
 const GREEN = "#22c55e";
 const RED = "#ef4444";
 const AMBER = "#f59e0b";
+const DIM = "#737373";
+const LINE = "#262626";
+
+function Chip({ label, tone }: { label: string; tone: "green" | "red" | "amber" | "dim" }) {
+  const color = tone === "green" ? GREEN : tone === "red" ? RED : tone === "amber" ? AMBER : DIM;
+  return (
+    <span
+      style={{
+        border: `1px solid ${color}`,
+        color,
+        padding: "2px 8px",
+        marginRight: 8,
+        fontSize: 12,
+        display: "inline-block",
+        marginBottom: 4,
+      }}
+    >
+      {label}
+    </span>
+  );
+}
+
+function ageLabel(seconds: number | null): string {
+  if (seconds === null) return "—";
+  if (seconds < 90) return `${seconds}s`;
+  if (seconds < 5400) return `${Math.round(seconds / 60)}m`;
+  return `${Math.round(seconds / 3600)}h`;
+}
 
 export default function LivePage() {
   const [data, setData] = useState<HeartbeatResponse | null>(null);
@@ -58,7 +90,7 @@ export default function LivePage() {
           setErr(null);
         }
       } catch {
-        if (alive) setErr("status fetch failed");
+        if (alive) setErr("status fetch failed — retrying");
       }
     };
     poll();
@@ -82,81 +114,101 @@ export default function LivePage() {
         background: "#0a0a0a",
         color: "#d4d4d4",
         fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-        padding: "24px 16px",
+        padding: "20px 14px 40px",
         fontSize: 14,
         lineHeight: 1.6,
       }}
     >
-      <h1 style={{ fontSize: 22, margin: "0 0 4px", color: "#fff" }}>LOOP — live mirror</h1>
-      <p style={{ margin: "0 0 16px", color: "#737373" }}>
-        pushed from the dev sandbox — the deployed site cannot host the worker itself
+      <h1 style={{ fontSize: 24, margin: "0 0 2px", color: "#fff" }}>
+        LOOP <span style={{ color: GREEN }}>·</span> live console
+      </h1>
+      <p style={{ margin: "0 0 14px", color: DIM, fontSize: 12 }}>
+        read-only window into the dev-sandbox loop · pushed heartbeat · NOT the control surface
       </p>
 
       {err && <p style={{ color: RED }}>status fetch failed — retrying…</p>}
-      {!data && !err && <p style={{ color: "#737373" }}>loading…</p>}
+      {!data && !err && <p style={{ color: DIM }}>loading…</p>}
       {data && !p && (
         <p style={{ color: AMBER }}>
-          no heartbeat received yet — the sandbox pusher has not run (or the sink is not
-          configured on this deployment).
+          no heartbeat received yet — the sandbox pusher has not run (or the sink is not configured
+          on this deployment).
         </p>
       )}
 
       {p && (
         <>
+          {/* freshness */}
           <div
             style={{
               border: `1px solid ${fresh ? GREEN : RED}`,
-              padding: "10px 14px",
-              marginBottom: 16,
+              padding: "8px 12px",
+              marginBottom: 14,
               display: "inline-block",
+              fontSize: 13,
             }}
           >
             {fresh ? (
               <span style={{ color: GREEN }}>
-                LIVE — heartbeat {age}s old (received {data?.receivedAt})
+                LIVE — heartbeat {ageLabel(age)} old (received {data?.receivedAt})
               </span>
             ) : (
               <span style={{ color: RED }}>
-                STALE — last heartbeat {age != null && age > 3600
-                  ? `${Math.round(age / 3600)}h`
-                  : `${Math.round((age ?? 0) / 60)}m`} ago — sandbox may be down
+                STALE — last heartbeat {ageLabel(age)} ago — sandbox likely down or recycled
               </span>
             )}
           </div>
 
-          <section style={{ marginBottom: 16 }}>
+          {/* chips */}
+          <div style={{ marginBottom: 12 }}>
+            {workerUp ? (
+              <Chip label={`worker RUNNING (pid ${p.worker.pid})`} tone="green" />
+            ) : (
+              <Chip label="sandbox worker DOWN" tone="red" />
+            )}
+            <Chip label={p.autonomous.livePhase} tone={p.autonomous.status === "running" ? "green" : "amber"} />
+            <Chip label={`mode ${p.autonomous.mode}`} tone="dim" />
+            {p.flags?.freeze ? <Chip label="FROZEN" tone="amber" /> : null}
+            {p.flags?.unrestricted ? <Chip label="UNRESTRICTED" tone="amber" /> : null}
+          </div>
+
+          {/* counters */}
+          <section style={{ marginBottom: 14 }}>
             <div>
-              worker:{" "}
-              <span style={{ color: workerUp ? GREEN : RED }}>
-                {workerUp ? `RUNNING (pid ${p.worker.pid}, continuous)` : "DOWN"}
-              </span>
+              cycles completed: <span style={{ color: "#fff" }}>{p.selfEnhance.cyclesCompleted}</span> ·
+              enhancements: <span style={{ color: GREEN }}>{p.selfEnhance.totalEnhanced}</span> · pushes:{" "}
+              {p.selfEnhance.totalPushed} · scans: {p.selfEnhance.totalScanned}
             </div>
-            <div>
-              loop phase: <span style={{ color: "#fff" }}>{p.autonomous.livePhase}</span> · mode{" "}
-              {p.autonomous.mode} · target {p.autonomous.targetRepo}
+            <div style={{ color: DIM }}>
+              target {p.autonomous.targetRepo}:{p.autonomous.branch} · total autonomous runs{" "}
+              {p.autonomous.totalRuns}
             </div>
-            <div>
-              cycles completed: {p.selfEnhance.cyclesCompleted} · enhancements:{" "}
-              {p.selfEnhance.totalEnhanced} · pushes: {p.selfEnhance.totalPushed} · scans:{" "}
-              {p.selfEnhance.totalScanned}
-            </div>
-            <div style={{ color: "#737373" }}>
+            <div style={{ color: DIM }}>
               last enhancement: {p.selfEnhance.lastEnhancementAt ?? "—"} · last run:{" "}
-              {p.autonomous.lastRunTime ?? "—"}
+              {p.autonomous.lastRunTime ?? "—"} · pushed: {p.pushedAt}
             </div>
           </section>
 
-          <section>
-            <div style={{ color: "#737373", marginBottom: 6 }}>recent loop log</div>
-            <div style={{ border: "1px solid #262626", padding: "8px 12px", maxWidth: 720 }}>
-              {(p.logs ?? []).slice(-8).map((l, i) => (
-                <div key={i} style={{ color: l.type === "error" ? RED : "#a3a3a3" }}>
+          {/* log stream */}
+          <section style={{ marginBottom: 14 }}>
+            <div style={{ color: DIM, marginBottom: 6 }}>recent loop log (last {Math.min((p.logs ?? []).length, 10)})</div>
+            <div style={{ border: `1px solid ${LINE}`, padding: "8px 12px", maxWidth: 760, overflowWrap: "anywhere" }}>
+              {(p.logs ?? []).slice(-10).map((l, i) => (
+                <div key={i} style={{ color: l.type === "error" ? RED : l.type === "success" ? GREEN : "#a3a3a3" }}>
                   [{l.timestamp}] {l.message}
                 </div>
               ))}
               {(p.logs ?? []).length === 0 && <div style={{ color: "#525252" }}>no log lines pushed</div>}
             </div>
           </section>
+
+          {/* honesty footer */}
+          <p style={{ color: DIM, fontSize: 12, maxWidth: 760, marginTop: 18 }}>
+            WHY the other page says WORKER DOWN: this deployed site cannot host the loop worker — it
+            has no bun runtime and no sandbox. The worker runs in the dev sandbox and pushes its
+            status here every 5 minutes. This page mirrors that status; it never fakes a DOWN or a
+            RUNNING. The full control surface (START/STOP, freeze, gates) lives in the sandbox
+            dashboard, not here.
+          </p>
         </>
       )}
     </main>
