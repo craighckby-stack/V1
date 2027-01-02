@@ -177,37 +177,43 @@ log_step_end "bun run db:push"
 #   - .env missing the key + tier has it  → restore into .env (boot heal)
 #   - .env has the key                    → refresh the tier from .env
 #     (operator rotations propagate; never overwrites a live key)
+# 2027-01-02: LOOP_HEARTBEAT_TOKEN joined the managed set — it gates the
+# sandbox→site heartbeat pusher (scripts/loop-heartbeat-push.ts, 5-min
+# cron). The 00:27 machine recycle wiped it from .env and the public
+# mirror froze at 00:20. Every managed key gets the same restore/refresh.
 ENV_TIER="$PROJECT_DIR/.git/info/loop-env-tier.env"
-# audit (env-heal.ts parity): grep '^LOOP_API_KEY=' also matches an EMPTY
-# value ("LOOP_API_KEY=") — after a platform .env wipe the regenerated
-# .env can hold the bare key with no value, and the old check then skipped
-# the restore (boot with no key → middleware fail-closed). Both checks
-# below require a non-empty value ('^LOOP_API_KEY=..'), matching
-# scripts/env-heal.ts readKeyed() semantics.
-if [ -f "$ENV_TIER" ] && ! grep -q '^LOOP_API_KEY=..' "$PROJECT_DIR/.env" 2>/dev/null; then
-        echo "[ENV-TIER] LOOP_API_KEY missing from .env — restoring from wipe-proof tier"
-        cat "$ENV_TIER" >> "$PROJECT_DIR/.env"
-elif grep -q '^LOOP_API_KEY=..' "$PROJECT_DIR/.env" 2>/dev/null; then
-        # audit: the refresh used to be
-        #   grep '^LOOP_API_KEY=' .env > "$ENV_TIER"
-        # which OVERWROTE the whole tier file, destroying every
-        # non-managed line already stored there. Port env-heal.ts's merge
-        # semantics: compose managed lines (from .env, last match wins) +
-        # every preserved non-managed line already in the tier, and only
-        # rewrite on an actual change (idempotent, same as env-heal.ts).
-        TIER_TMP="$(mktemp "${TMPDIR:-/tmp}/loop-env-tier.XXXXXX")"
-        {
-                grep '^LOOP_API_KEY=' "$PROJECT_DIR/.env" | tail -n 1 || true
-                if [ -f "$ENV_TIER" ]; then
-                        grep -Ev '^[[:space:]]*LOOP_API_KEY=|^[[:space:]]*$' "$ENV_TIER" || true
-                fi
-        } > "$TIER_TMP"
-        if ! cmp -s "$TIER_TMP" "$ENV_TIER" 2>/dev/null; then
-                mv "$TIER_TMP" "$ENV_TIER"
-                chmod 600 "$ENV_TIER" 2>/dev/null || true
-        else
-                rm -f "$TIER_TMP"
+ENV_TIER_KEYS="LOOP_API_KEY LOOP_HEARTBEAT_TOKEN"
+# audit (env-heal.ts parity): grep '^KEY=' also matches an EMPTY value
+# ("KEY=") — after a platform .env wipe the regenerated .env can hold the
+# bare key with no value, and a value-less check then skips the restore
+# (boot with no key → middleware fail-closed). The checks below require a
+# non-empty value ('^KEY=..'), matching scripts/env-heal.ts readKeyed().
+for ENV_KEY in $ENV_TIER_KEYS; do
+        if ! grep -q "^${ENV_KEY}=.." "$PROJECT_DIR/.env" 2>/dev/null \
+                && grep -q "^${ENV_KEY}=.." "$ENV_TIER" 2>/dev/null; then
+                echo "[ENV-TIER] ${ENV_KEY} missing from .env — restoring from wipe-proof tier"
+                grep "^${ENV_KEY}=" "$ENV_TIER" | tail -n 1 >> "$PROJECT_DIR/.env"
         fi
+done
+# audit: the refresh used to be `grep '^LOOP_API_KEY=' .env > "$ENV_TIER"`,
+# which OVERWROTE the whole tier file, destroying every non-managed line
+# already stored there. Merge semantics (env-heal.ts parity): compose the
+# managed lines (from .env, last match wins) + every preserved non-managed
+# line already in the tier, and only rewrite on an actual change.
+TIER_TMP="$(mktemp "${TMPDIR:-/tmp}/loop-env-tier.XXXXXX")"
+{
+        for ENV_KEY in $ENV_TIER_KEYS; do
+                grep "^${ENV_KEY}=" "$PROJECT_DIR/.env" 2>/dev/null | tail -n 1 || true
+        done
+        if [ -f "$ENV_TIER" ]; then
+                grep -Ev '^[[:space:]]*(LOOP_API_KEY|LOOP_HEARTBEAT_TOKEN)=|^[[:space:]]*$' "$ENV_TIER" || true
+        fi
+} > "$TIER_TMP"
+if ! cmp -s "$TIER_TMP" "$ENV_TIER" 2>/dev/null; then
+        mv "$TIER_TMP" "$ENV_TIER"
+        chmod 600 "$ENV_TIER" 2>/dev/null || true
+else
+        rm -f "$TIER_TMP"
 fi
 
 log_step_start "Starting Next.js dev server"
