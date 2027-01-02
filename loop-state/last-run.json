@@ -1,5 +1,5 @@
 {
-  "at": "2027-01-01T19:34:20.709Z",
+  "at": "2027-01-02T01:00:06.883Z",
   "ok": false,
   "cyclesAttempted": 0,
   "cyclesCompleted": 0,
@@ -10,6 +10,6 @@
     "typecheck": false,
     "lint": false
   },
-  "durationMs": 5568,
+  "durationMs": 7875,
   "error": "restore failed: 1"
 }
