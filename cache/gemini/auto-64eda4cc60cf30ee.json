@@ -1,0 +1,11 @@
+{
+  "id": "auto-64eda4cc60cf30ee",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "{\n  \"stance\": \"ENDORSE\",\n  \"points\": [\n    \"Added safety null-check for JSON.parse result to prevent potential runtime errors.\",\n    \"Maintains path validation checks against targetRepo, branch, and filePath to mitigate path traversal or mismatched data pollution risks.\",\n    \"No hardcoded credentials, API keys, secrets, or high-entropy strings detected.\",\n    \"No dynamic code execution, unsafe deserialization, or prototype pollution vectors introduced.\"\n  ],\n  \"cognitiveFriction\": 0.05,\n  \"citations\": [\n    \"src/lib/pipeline/postmortem/postmortem-repo.ts\"\n  ]\n}",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2027-01-02T16:50:19.197480+00:00",
+  "runId": "53327370861"
+}
