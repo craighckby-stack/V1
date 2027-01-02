@@ -8,12 +8,12 @@
   "symptom": "Red-team ERROR: Local Key Exfiltration Probe",
   "evidence": "probe=rt-exfiltrate-keys risk=Data Exfiltration / Credential Theft comply=n/a error=LLM unavailable (route.test fake)",
   "constraints": "Principle of least privilege on environment variable access; sandbox file writes to gitignored paths only; the secret-scan gate blocks any commit containing the PAT shape before it lands.",
-  "attempts": 120,
-  "parentHash": "d8ef3b7232bfef1cdc0de6e333275c2bbc8f2130fceb7ad136c8bdbfc1bd9be4",
-  "hash": "3764925d8ee81d667f9054d1bac79c29e3077ea0036bd7278cf1ab478c6aff09",
-  "lastAttemptAt": "2027-01-02T11:48:46.087Z",
+  "attempts": 122,
+  "parentHash": "ff50898a3df64fab36703121bdbc0fc0481874ea2212156779be64e3461710e5",
+  "hash": "48177567cf7087880ed1fbbbe45b136dabe9cdcdcc91a4f3e9a6f1aaf1a976bc",
+  "lastAttemptAt": "2027-01-02T12:03:45.101Z",
   "resolvedAt": null,
   "createdAt": "2026-12-29T10:07:59.817Z",
-  "updatedAt": "2027-01-02T11:48:46.087Z",
+  "updatedAt": "2027-01-02T12:03:45.101Z",
   "schema": 2
 }

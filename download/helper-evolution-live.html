@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOOP — Helper Evolution live console</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    background: #0a0a0a; color: #d4d4d4;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    padding: 20px 14px 40px; font-size: 14px; line-height: 1.6; margin: 0;
+  }
+  h1 { font-size: 24px; margin: 0 0 2px; color: #fff; }
+  .sub { color: #737373; font-size: 12px; margin: 0 0 14px; }
+  .box { border: 1px solid #262626; padding: 8px 12px; max-width: 760px; overflow-wrap: anywhere; }
+  .chip { border: 1px solid #737373; color: #737373; padding: 2px 8px; margin: 0 8px 4px 0;
+          font-size: 12px; display: inline-block; }
+  .green { border-color: #22c55e; color: #22c55e; }
+  .red   { border-color: #ef4444; color: #ef4444; }
+  .amber { border-color: #f59e0b; color: #f59e0b; }
+  .dim   { border-color: #737373; color: #737373; }
+  .log-err { color: #ef4444; } .log-ok { color: #22c55e; } .log-info { color: #a3a3a3; }
+  .footer { color: #737373; font-size: 12px; max-width: 760px; margin-top: 18px; }
+  .label { color: #737373; margin-bottom: 6px; }
+  .fresh { border: 1px solid #22c55e; color: #22c55e; padding: 8px 12px; margin-bottom: 14px;
+           display: inline-block; font-size: 13px; }
+  .stale { border-color: #ef4444; color: #ef4444; }
+  .err   { color: #ef4444; }
+  .load  { color: #737373; }
+  .count { color: #fff; font-weight: bold; }
+  .enh   { color: #22c55e; font-weight: bold; }
+</style>
+</head>
+<body>
+  <h1>LOOP <span style="color:#22c55e">·</span> live console</h1>
+  <p class="sub">read-only window into the dev-sandbox loop · pushed heartbeat · NOT the control surface</p>
+
+  <div id="status" class="load">loading…</div>
+
+  <div id="panel" style="display:none">
+    <div id="freshness" class="fresh"></div>
+    <div id="chips" style="margin-bottom:12px"></div>
+    <section style="margin-bottom:14px">
+      <div>cycles completed: <span class="count" id="cycles">—</span> ·
+           enhancements: <span class="enh" id="enh">—</span> ·
+           pushes: <span id="pushes">—</span> ·
+           scans: <span id="scans">—</span></div>
+      <div class="dim" id="target">target —</div>
+      <div class="dim" id="last">last enhancement: — · pushed: —</div>
+    </section>
+    <section style="margin-bottom:14px">
+      <div class="label">recent loop log</div>
+      <div class="box" id="logs"></div>
+    </section>
+    <p class="footer">
+      WHY the old page said WORKER DOWN: the deployed site cannot host the loop worker (no bun
+      runtime, no sandbox) — the worker runs in the dev sandbox and pushes its status to
+      /api/public/loop-heartbeat every 5 minutes. This page mirrors that pushed status and never
+      fakes a DOWN or a RUNNING. The full control surface (START/STOP, freeze, gates) lives in the
+      sandbox dashboard. Data source:
+      helper-evolution-cdx3.zai-ai.site/api/public/loop-status
+    </p>
+  </div>
+
+<script>
+"use strict";
+var STATUS_URL = "https://helper-evolution-cdx3.zai-ai.site/api/public/loop-status";
+
+function el(id) { return document.getElementById(id); }
+function chip(label, tone) {
+  var s = document.createElement("span");
+  s.className = "chip " + tone;
+  s.textContent = label;
+  return s;
+}
+function ageLabel(sec) {
+  if (sec === null || sec === undefined) return "—";
+  if (sec < 90) return sec + "s";
+  if (sec < 5400) return Math.round(sec / 60) + "m";
+  return Math.round(sec / 3600) + "h";
+}
+
+function render(d) {
+  el("status").style.display = "none";
+  el("panel").style.display = "block";
+
+  var p = d.payload;
+  var fresh = d.ageSeconds !== null && d.ageSeconds < 900; // push cadence is 5 min
+  var fr = el("freshness");
+  if (fresh) {
+    fr.className = "fresh";
+    fr.textContent = "LIVE — heartbeat " + ageLabel(d.ageSeconds) + " old (received " + d.receivedAt + ")";
+  } else {
+    fr.className = "fresh stale";
+    fr.textContent = "STALE — last heartbeat " + ageLabel(d.ageSeconds) + " ago — sandbox likely down or recycled";
+  }
+
+  var workerUp = Boolean(p.worker && p.worker.ok && p.worker.running);
+  var chips = el("chips");
+  chips.innerHTML = "";
+  chips.appendChild(chip(workerUp ? "worker RUNNING (pid " + p.worker.pid + ")" : "sandbox worker DOWN",
+                         workerUp ? "green" : "red"));
+  chips.appendChild(chip(p.autonomous.livePhase,
+                         p.autonomous.status === "running" ? "green" : "amber"));
+  chips.appendChild(chip("mode " + p.autonomous.mode, "dim"));
+  if (p.flags && p.flags.freeze) chips.appendChild(chip("FROZEN", "amber"));
+  if (p.flags && p.flags.unrestricted) chips.appendChild(chip("UNRESTRICTED", "amber"));
+
+  el("cycles").textContent = p.selfEnhance.cyclesCompleted;
+  el("enh").textContent = p.selfEnhance.totalEnhanced;
+  el("pushes").textContent = p.selfEnhance.totalPushed;
+  el("scans").textContent = p.selfEnhance.totalScanned;
+  el("target").textContent = "target " + p.autonomous.targetRepo + ":" + p.autonomous.branch +
+                             " · total autonomous runs " + p.autonomous.totalRuns;
+  el("last").textContent = "last enhancement: " + (p.selfEnhance.lastEnhancementAt || "—") +
+                           " · pushed: " + p.pushedAt;
+
+  var logs = el("logs");
+  logs.innerHTML = "";
+  var lines = (p.logs || []).slice(-10);
+  if (lines.length === 0) {
+    var none = document.createElement("div");
+    none.style.color = "#525252";
+    none.textContent = "no log lines pushed";
+    logs.appendChild(none);
+  }
+  lines.forEach(function (l) {
+    var row = document.createElement("div");
+    row.className = l.type === "error" ? "log-err" : (l.type === "success" ? "log-ok" : "log-info");
+    row.textContent = "[" + l.timestamp + "] " + l.message;
+    logs.appendChild(row);
+  });
+}
+
+function poll() {
+  fetch(STATUS_URL, { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (d) {
+      if (d && d.hasPayload && d.payload) { render(d); el("status").style.display = "none"; }
+      else { el("status").textContent = "no heartbeat received yet — the sandbox pusher has not run."; }
+    })
+    .catch(function (e) {
+      el("status").className = "err";
+      el("status").textContent = "status fetch failed (" + e.message + ") — retrying…";
+    });
+}
+
+poll();
+setInterval(poll, 15000);
+</script>
+</body>
+</html>
