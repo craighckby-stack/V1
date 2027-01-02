@@ -192,12 +192,15 @@ export default function LivePage() {
           <section style={{ marginBottom: 14 }}>
             <div style={{ color: DIM, marginBottom: 6 }}>recent loop log (last {Math.min((p.logs ?? []).length, 10)})</div>
             <div style={{ border: `1px solid ${LINE}`, padding: "8px 12px", maxWidth: 760, overflowWrap: "anywhere" }}>
-              {(p.logs ?? []).slice(-10).map((l, i) => (
-                <div key={i} style={{ color: l.type === "error" ? RED : l.type === "success" ? GREEN : "#a3a3a3" }}>
-                  [{l.timestamp}] {l.message}
-                </div>
-              ))}
-              {(p.logs ?? []).length === 0 && <div style={{ color: "#525252" }}>no log lines pushed</div>}
+              {Array.isArray(p.logs) && p.logs.length > 0 ? (
+                p.logs.slice(-10).map((l, i) => (
+                  <div key={i} style={{ color: l.type === "error" ? RED : l.type === "success" ? GREEN : "#a3a3a3" }}>
+                    [{l.timestamp}] {l.message}
+                  </div>
+                ))
+              ) : (
+                <div style={{ color: "#525252" }}>no log lines pushed</div>
+              )}
             </div>
           </section>
 

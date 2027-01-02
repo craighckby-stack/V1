@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/app/api/boot/scan/route.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): HOT_SWAP_INDEX",
@@ -12,8 +12,8 @@
   "parentHash": "87e371cdf1e4f2daa477a946b4cce12ba21fb990cd386b18fc00785ed3939d35",
   "hash": "e942171d6cb2ca572d4bea576050a92dc3bc1c07ca56214401cf5cd90e6b131a",
   "lastAttemptAt": "2027-01-02T11:53:17.830Z",
-  "resolvedAt": null,
+  "resolvedAt": "2027-01-02T16:13:29.495Z",
   "createdAt": "2026-12-29T10:07:59.926Z",
-  "updatedAt": "2027-01-02T11:53:17.830Z",
+  "updatedAt": "2027-01-02T16:13:29.495Z",
   "schema": 2
 }
