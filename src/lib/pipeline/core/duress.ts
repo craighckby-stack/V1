@@ -188,6 +188,31 @@ export async function clearSafeMode(by: string = "operator"): Promise<{ cleared:
   return { cleared: true };
 }
 
+/** Reconcile a raised runtime safe-mode flag against the durable DB row.
+ *  The runtime flag is PER-PROCESS (globalThis): the worker and the Next
+ *  server each hold their own copy. An operator clear through the API
+ *  clears the DB row and the API process's cache — but a raised flag in
+ *  the WORKER's cache stays stale, so the loop kept refusing cycles until
+ *  a full process restart (observed 2027-01-02: cleared in the Duress
+ *  panel, worker still halted). Call this before refusing a cycle: when
+ *  the DB row says "false" the operator cleared it — sync the cache and
+ *  resume. FAIL-CLOSED: a missing row, a "true" row, or a DB error keeps
+ *  the current runtime state (never fail-open on a read failure).
+ *  Returns the effective safe-mode state after the reconcile. */
+export async function reconcileSafeModeWithDb(): Promise<boolean> {
+  if (!getRuntimeSafeMode()) return false;
+  try {
+    const row = await db.systemFlag.findUnique({ where: { key: "safe-mode" } });
+    if (row && row.value === "false") {
+      setRuntimeSafeMode(false, null);
+      return false;
+    }
+  } catch {
+    // DB unavailable — keep the runtime flag exactly as it is (fail-closed).
+  }
+  return getRuntimeSafeMode();
+}
+
 // ── Anomaly detection (the duress trigger) ────────────────────────────
 
 /** Called by push-target after a successful push. Resets the

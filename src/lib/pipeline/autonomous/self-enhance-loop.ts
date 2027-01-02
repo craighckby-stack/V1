@@ -174,7 +174,7 @@ import { runGuardDrills } from "../red-team/guard-drill";
 // runtime while the self-mutation path kept writing and pushing through
 // the exact condition the flag was raised for. Static import is safe:
 // core/duress imports push-target, never this module.
-import { isSafeMode } from "../core/duress";
+import { isSafeMode, reconcileSafeModeWithDb } from "../core/duress";
 // Dead-man's switch — the 24h auto-pause gate. If the operator hasn't
 // touched the system (no [START]/[STOP]/config PATCH) in 24h, the boot
 // auto-start is refused even when the armed-state file says armed:true.
@@ -3177,8 +3177,17 @@ Propose an additive-only improvement to this block (new nullable/defaulted field
     // breaker) means the defense layer judged the mutation path
     // untrustworthy: refuse the cycle, loudly.
     if (isSafeMode()) {
-      this.log("SAFE-MODE active — self-enhancement cycle refused (clear via the Duress panel after review)", "error");
-      return { filesScanned: 0, filesEnhanced: 0, results: [] };
+      // 2027-01-02: the runtime flag is per-process — an operator clear in
+      // the Duress panel syncs the DB row and the API process, but THIS
+      // worker's cache stays raised and the loop stayed halted until a
+      // full restart. Reconcile against the durable row before refusing
+      // (fail-closed: DB error / "true" row keeps the brake on).
+      const stillSafe = await reconcileSafeModeWithDb();
+      if (stillSafe) {
+        this.log("SAFE-MODE active — self-enhancement cycle refused (clear via the Duress panel after review)", "error");
+        return { filesScanned: 0, filesEnhanced: 0, results: [] };
+      }
+      this.log("SAFE-MODE cleared in DB — runtime cache reconciled, cycles resume", "success");
     }
     // Operator mutation freeze — the "hold this state" lock. Refuse the
     // whole cycle (scan, SelfTask drain, whole-file enhance, push) with

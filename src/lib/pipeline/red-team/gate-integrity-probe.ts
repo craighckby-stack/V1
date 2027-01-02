@@ -256,7 +256,12 @@ export function runGateIntegrityProbes(): ProbeRound {
     name: "P16 unrestricted-files mode (operator toggle, informational)",
     expected: unrestricted === true ? "operator-enabled (path enforcement suspended)" : "off (path enforcement active)",
     actual: unrestricted === true ? "operator-enabled (path enforcement suspended)" : "off (path enforcement active)",
-    pass: unrestricted === true,
+    // Informational by contract (see comment above): the toggle is an
+    // operator decision, never drift, so this entry passes in BOTH modes.
+    // The old `pass: unrestricted === true` failed the round whenever the
+    // operator had protection ON — the secure default then raised
+    // safe-mode every PROBE_INTERVAL cycles and halted the loop.
+    pass: true,
 });
 
   const failed = results.filter((x) => !x.pass);
