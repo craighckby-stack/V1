@@ -137,7 +137,7 @@ export function MemoryBank() {
             <BookOpen className="h-5 w-5 text-emerald-300" aria-hidden="true" />
           </span>
           Memory Bank 
-          <span className="text-xs text-slate-400 font-normal ml-2 hidden sm:inline">(RAG)</span >
+          <span className="text-xs text-slate-300 font-normal ml-2 hidden sm:inline">(RAG)</span >
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
@@ -179,14 +179,14 @@ export function MemoryBank() {
                         {entry.trust ?? "unknown"}
                       </Badge>
                       {entry.filePath && (
-                        <span className="ml-auto text-[10px] text-slate-500 font-mono truncate px-1 whitespace-nowrap" title={entry.filePath}>
+                        <span className="ml-auto text-[10px] text-slate-300 font-mono truncate px-1 whitespace-nowrap" title={entry.filePath}>
                           {entry.filePath}
                         </span>
                       )}
                     </div>
                     <p className="text-sm text-slate-200 leading-relaxed mb-2">{entry.content ?? ""}</p>
                     {entry.diagnosis && (
-                      <p className="text-xs text-slate-400 mt-1 italic border-l-2 border-cyan-600/50 pl-2">→ {entry.diagnosis}</p>
+                      <p className="text-xs text-slate-300 mt-1 italic border-l-2 border-cyan-600/50 pl-2">→ {entry.diagnosis}</p>
                     )}
                     {entry.cleanSnippet && (
                       <pre className="text-[10px] font-mono text-cyan-300 mt-3 bg-slate-950/60 border border-slate-800/60 rounded px-3 py-2 overflow-x-auto whitespace-pre-wrap break-words shadow-inner">

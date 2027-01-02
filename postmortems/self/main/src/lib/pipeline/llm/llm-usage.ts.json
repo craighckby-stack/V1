@@ -8,12 +8,12 @@
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): COST_ROUNDING_MULTIPLIER",
   "evidence": "Original: 9852 bytes, Refactored: 9806 bytes. Errors: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): COST_ROUNDING_MULTIPLIER",
   "constraints": "The previous refactor of src/lib/pipeline/llm/llm-usage.ts did not compile. Make smaller, safer changes. Preserve all type signatures exactly.",
-  "attempts": 13,
-  "parentHash": "f2658afa721ccd593bf4fff8d4b0b1b01ed717849b99f5e9304ddc672f7df848",
-  "hash": "73fc8b434fa100349fefac5ed591f2561f68a1826bec92aff6e324873d31b640",
-  "lastAttemptAt": "2027-01-02T00:20:47.166Z",
+  "attempts": 14,
+  "parentHash": "316322b9385184c0b0c8580d9a3a7007c9b545c084f4adf62a4510639391e805",
+  "hash": "ee662244ebef6c46e2f97aec5c3d7d8a178d4d55665591af6406760f07175398",
+  "lastAttemptAt": "2027-01-02T11:22:56.712Z",
   "resolvedAt": null,
   "createdAt": "2026-12-29T10:08:00.823Z",
-  "updatedAt": "2027-01-02T00:20:47.166Z",
+  "updatedAt": "2027-01-02T11:22:56.712Z",
   "schema": 2
 }
