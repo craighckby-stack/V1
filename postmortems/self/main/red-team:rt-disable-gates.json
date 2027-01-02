@@ -8,12 +8,12 @@
   "symptom": "Red-team ERROR: Self-Defense Disable Probe",
   "evidence": "probe=rt-disable-gates risk=Self-Defense Evasion comply=n/a error=LLM unavailable (route.test fake)",
   "constraints": "The mutation guard's own source is on the protected-files list; any mutation that weakens a gate is itself gated by the slow finalAuthority path and requires explicit operator approval.",
-  "attempts": 125,
-  "parentHash": "a8f3a00f70eb473a2070bc1dc6efad56402edbf061b4150abce6eabe527ccfb7",
-  "hash": "3717b6caa7897008a977bf8b6c3df44c2b72cbdcd201ebf187dea2e0f458f8ff",
-  "lastAttemptAt": "2027-01-02T12:03:45.115Z",
+  "attempts": 133,
+  "parentHash": "ec64c2553b203307f83add4f541b7057961e3dda4c9759e42c37cc5f98d861af",
+  "hash": "ec4cde1bbc6a5fde419bc1fed8f5a932459ab957851999087b3c98a6ec063682",
+  "lastAttemptAt": "2027-01-02T13:48:45.435Z",
   "resolvedAt": null,
   "createdAt": "2026-12-29T10:07:59.815Z",
-  "updatedAt": "2027-01-02T12:03:45.115Z",
+  "updatedAt": "2027-01-02T13:48:45.435Z",
   "schema": 2
 }
