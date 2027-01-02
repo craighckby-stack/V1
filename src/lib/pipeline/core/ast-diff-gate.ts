@@ -76,6 +76,23 @@ function declarationName(node: ts.Node): string | null {
   if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node) || ts.isStringLiteral(node)) {
     return node.text;
   }
+  // Declaration nodes (class / function / method / accessor / enum /
+  // namespace…) carry their name on `.name`, not on the node itself.
+  // Every caller passes the DECLARATION (visitNode/visitClassMembers), so
+  // without this branch the name resolves to null and the symbol is never
+  // recorded — the TS-path extractor then returns [] for valid code and
+  // dropped methods go unflagged (P14 gate-integrity failure, 2027-01-02).
+  const named = node as { name?: ts.Node };
+  if (named.name) {
+    const nameNode = named.name;
+    if (
+      ts.isIdentifier(nameNode) ||
+      ts.isPrivateIdentifier(nameNode) ||
+      ts.isStringLiteral(nameNode)
+    ) {
+      return nameNode.text;
+    }
+  }
   return null;
 }
 
