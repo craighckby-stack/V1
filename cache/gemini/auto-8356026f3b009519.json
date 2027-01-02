@@ -1,0 +1,11 @@
+{
+  "id": "auto-8356026f3b009519",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "```json\n{\n  \"stance\": \"ENDORSE\",\n  \"points\": [\n    \"Clean separation of concerns with well-defined classes (`PathResolver`, `BudgetManager`, `StubGenerator`, `ImportWalker`, `TsConfigBuilder`).\",\n    \"Proper TypeScript types and encapsulation of state management across modules.\",\n    \"Improves architectural design and maintainability over inline procedural logic without introducing behavior-identical churn.\",\n    \"Robust error handling and execution flow for fetching and verifying dependency trees.\"\n  ],\n  \"cognitiveFriction\": 0.1,\n  \"citations\": [\n    \".zscripts/wen-dep-verify.ts\"\n  ]\n}\n```",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2027-01-02T08:55:42.286176+00:00",
+  "runId": "53275027891"
+}

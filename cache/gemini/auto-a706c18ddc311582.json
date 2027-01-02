@@ -1,0 +1,11 @@
+{
+  "id": "auto-a706c18ddc311582",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "{\n  \"stance\": \"ENDORSE\",\n  \"points\": [\n    \"No hardcoded credentials, API keys, or secret tokens found in the source code.\",\n    \"Uses safe file system APIs with predictable paths and well-bounded iteration limits (FETCH_BUDGET, depth limit).\",\n    \"Command execution via `execSync` is performed with fixed static arguments pointing to a generated `tsconfig.json`, preventing command injection risks.\",\n    \"Proper encapsulation using class-based modular design for path resolution, budget management, stub generation, import walking, and tsconfig creation.\"\n  ],\n  \"cognitiveFriction\": 0.05,\n  \"citations\": [\n    \".zscripts/wen-dep-verify.ts\"\n  ]\n}",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2027-01-02T08:55:41.590734+00:00",
+  "runId": "53275027891"
+}

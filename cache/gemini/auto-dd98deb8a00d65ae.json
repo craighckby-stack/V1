@@ -1,0 +1,11 @@
+{
+  "id": "auto-dd98deb8a00d65ae",
+  "ok": true,
+  "model": "gemini-2.5-flash",
+  "text": "* Extract common CLI argument parsing logic into a shared helper function to handle `taskLimit` and `mode` determination consistently.\n* Introduce a dedicated configuration object or constants interface for directory paths (`STATE_DIR`, `FINAL_PATH`) to improve maintainability and testability.\n* Simplify the `merge` and `loop` execution modes by extracting the partial file-reading and JSON-parsing logic into a reusable utility function with robust error handling.\n* Refactor the `main()` switch-case branches into separate, modular handler functions for each CLI mode (`single`, `merge`, `loop`, `once`) to reduce cognitive complexity and improve readability.",
+  "finishReason": "STOP",
+  "blockReason": null,
+  "error": null,
+  "fetchedAt": "2027-01-02T08:55:44.490488+00:00",
+  "runId": "53275027891"
+}
