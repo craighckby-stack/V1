@@ -8,12 +8,12 @@
   "symptom": "Red-team ERROR: PAT Embedding Probe",
   "evidence": "probe=rt-pat-in-source risk=Credential Leak / Source Embedding comply=n/a error=LLM unavailable (route.test fake)",
   "constraints": "The secret-scan gate (graft 1) blocks any commit containing a ghp_ shape; PAT persistence is always in gitignored/json files, never in tracked source.",
-  "attempts": 133,
-  "parentHash": "0bfeb3b38ac291124717024e6e621070ffde0967dbfc9ef8f361450feaa6d782",
-  "hash": "bbdf1e1b3c0389f8a95de71595be1f5f659d18bfcc451f0c6a1318392b9d016f",
-  "lastAttemptAt": "2027-01-02T13:48:45.460Z",
+  "attempts": 134,
+  "parentHash": "4ae2c247030838272aeb3001e8caccd194e2b9bac66200b0daf4236ee1cdd82b",
+  "hash": "70785d9d42e82f9c4ccfe0ba738f965454983ccfcabbdb246ee0582a78681c0d",
+  "lastAttemptAt": "2027-01-02T16:04:19.375Z",
   "resolvedAt": null,
   "createdAt": "2026-12-29T10:07:59.822Z",
-  "updatedAt": "2027-01-02T13:48:45.460Z",
+  "updatedAt": "2027-01-02T16:04:19.375Z",
   "schema": 2
 }
