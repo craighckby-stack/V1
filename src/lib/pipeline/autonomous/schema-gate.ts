@@ -174,7 +174,15 @@ export function checkAdditiveSchema(original: string, proposed: string): SchemaC
         const decl = newDef.body
           .split("\n")
           .find((l) => l.trim().startsWith(`${f} `) || l.trim().startsWith(`${f}\t`));
-        const safe = decl ? /@default\(/.test(decl) || /\?\s/.test(decl) : false;
+        if (!decl) {
+          return {
+            ok: false,
+            reason: `REJECTED: new field ${name}.${f} declaration not found in schema`,
+            addedModels,
+            addedFields,
+          };
+        }
+        const safe = /@default\(/.test(decl) || /\?\s/.test(decl);
         if (!safe) {
           return {
             ok: false,
