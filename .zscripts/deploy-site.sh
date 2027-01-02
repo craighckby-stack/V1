@@ -24,3 +24,10 @@
 # - cloud has NO git binary: git-dependent APIs (merge-back POST etc.) 500
 #   there; read APIs and dashboard degrade gracefully.
 # - never package stage/db (broken symlink) or stage/.env (secrets).
+#
+# HEARTBEAT SINK (2027-01-02, /live page): the deployed site now accepts the
+# sandbox loop's status pushes (POST /api/public/loop-heartbeat, token-gated).
+# At stage time (step 4), append to stage/start.sh BEFORE exec:
+#   export LOOP_HEARTBEAT_TOKEN="<value of LOOP_HEARTBEAT_TOKEN in sandbox .env>"
+# The token lives in sandbox .env and the stage copy only — never in git.
+# Sandbox pusher: scripts/loop-heartbeat-push.ts (platform cron, 5-min).

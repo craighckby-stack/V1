@@ -179,6 +179,22 @@ export async function middleware(req: NextRequest) {
     }
   }
 
+  // ── 1.6 PUBLIC HEARTBEAT BRIDGE (2027-01-02, option 3): the deployed
+  // snapshot site accepts the sandbox loop's status pushes on
+  // /api/public/loop-heartbeat so /live can show a real loop. Same bridge
+  // semantics as the worker exemption above: auth-only (valid
+  // x-heartbeat-token skips the shared mutation budget), no accounting,
+  // and the route re-validates the token itself.
+  if (req.nextUrl.pathname === "/api/public/loop-heartbeat") {
+    const expectedBeatToken = process.env.LOOP_HEARTBEAT_TOKEN;
+    if (
+      expectedBeatToken &&
+      (await keyMatches(req.headers.get("x-heartbeat-token"), expectedBeatToken))
+    ) {
+      return NextResponse.next();
+    }
+  }
+
   // ── 2. Auth compare FIRST (constant-time) ────────────────────────────
   // The compare runs BEFORE the limiter so a matched request can be
   // accounted in its own private bucket. The limiter-before-401 order is
