@@ -200,7 +200,8 @@ export async function GET() {
 
   const hotSwapPromise = (async () => {
     try {
-      return { lifetime: await getHotSwapSuccessCount(), thisBoot: 0 }; // getSwapCount was unused, replaced with 0 as it's not available here without import
+      const lifetime = await getHotSwapSuccessCount();
+      return { lifetime, thisBoot: 0 };
     } catch (e) {
       if (e instanceof Error) {
         console.error("Error retrieving hot-swap counts:", e.message);
