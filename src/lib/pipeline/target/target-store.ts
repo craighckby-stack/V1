@@ -214,6 +214,9 @@ export async function setTargetConfig(
 
 /** Disconnect the target (idempotent). Returns true if a config existed. */
 export async function clearTargetConfig(): Promise<boolean> {
+  if (!CONFIG_KEY) {
+    throw new Error('CONFIG_KEY is not defined - cannot clear target configuration');
+  }
   try {
     const existing = await db.systemFlag.findUnique({ where: { key: CONFIG_KEY } });
     if (!existing) return false;
