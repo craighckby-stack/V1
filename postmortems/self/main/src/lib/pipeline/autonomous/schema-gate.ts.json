@@ -2,7 +2,7 @@
   "targetRepo": "self",
   "branch": "main",
   "filePath": "src/lib/pipeline/autonomous/schema-gate.ts",
-  "status": "active",
+  "status": "resolved",
   "verificationStatus": "verified",
   "failureType": "COMPILE_ERROR",
   "symptom": "Refactored code failed in-memory typecheck: [AST_SYMBOL_DROPPED] Dropped 1 original symbol(s): decl",
@@ -12,8 +12,8 @@
   "parentHash": "fb8db939536fc70442589fb11e6253eee9f792445d0aba9d775103ec692b4e12",
   "hash": "2426c025c258ec0c59b112333a17e9fb6d860cf322b89a27fbfb20690d370bd9",
   "lastAttemptAt": "2026-12-28T00:13:14.602Z",
-  "resolvedAt": null,
+  "resolvedAt": "2027-01-02T00:12:41.719Z",
   "createdAt": "2026-12-22T22:04:01.877Z",
-  "updatedAt": "2026-12-28T00:13:14.602Z",
+  "updatedAt": "2027-01-02T00:12:41.719Z",
   "schema": 2
 }
